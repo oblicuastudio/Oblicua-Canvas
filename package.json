@@ -1,0 +1,39 @@
+{
+  "name": "oblik",
+  "private": true,
+  "type": "module",
+  "description": "Oblik: editor de diseño de interfaces de Oblicua Core.",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @oblik/web dev",
+    "build": "pnpm --filter @oblik/web build",
+    "lint": "biome check .",
+    "fix": "biome check --write .",
+    "typecheck": "pnpm -r --parallel typecheck && tsc -p tools/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "pnpm --filter @oblik/web test:e2e",
+    "i18n:extract": "lingui extract --clean",
+    "check:i18n": "lingui extract --clean && git diff --exit-code -I POT-Creation-Date -- packages/i18n/locales",
+    "check:boundaries": "node tools/check-boundaries.ts",
+    "check:licenses": "node tools/check-licenses.ts",
+    "check:size": "node tools/check-size.ts",
+    "measure:wasm": "node tools/measure-wasm.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:boundaries && pnpm check:licenses"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@lingui/cli": "6.12.0",
+    "@lingui/conf": "6.12.0",
+    "@lingui/format-po": "6.12.0",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "happy-dom": "21.0.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "package": "lightningcss",
+    "license": "MPL-2.0",
+    "reason": "Minificador de CSS que usa Vite 8 durante el build. No se incluye en lo que se distribuye; solo su resultado (el CSS de Oblik), que no queda alcanzado por la MPL.",
+    "status": "pendiente"
+  },
+  {
+    "package": "lightningcss-*",
+    "license": "MPL-2.0",
+    "reason": "Binarios de lightningcss para cada plataforma (Windows, Linux, macOS). Mismo caso que lightningcss.",
+    "status": "pendiente"
+  },
+  {
+    "package": "caniuse-lite",
+    "license": "CC-BY-4.0",
+    "reason": "Datos de compatibilidad de navegadores que usa Babel al compilar (llega vía la macro de Lingui). Es una licencia de contenido permisiva con atribución y no entra en el bundle.",
+    "status": "pendiente"
+  }
+]

@@ -1,0 +1,73 @@
+.ob-toolrail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--ob-space-2) 0;
+}
+
+.ob-toolrail__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-1);
+}
+
+.ob-toolrail__tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--ob-radius-md);
+  background: transparent;
+  color: var(--ob-text-2);
+  cursor: default;
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease-out),
+    color var(--ob-duration-fast) var(--ob-ease-out);
+}
+
+.ob-toolrail__tool svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ob-toolrail__tool[data-hovered] {
+  background: var(--ob-surface-2);
+  color: var(--ob-text-1);
+}
+
+.ob-toolrail__tool[data-selected] {
+  background: var(--ob-accent-soft);
+  color: var(--ob-accent-text);
+}
+
+/* Marca de herramienta activa: una franja con el gradiente de Oblicua Core */
+.ob-toolrail__tool[data-selected]::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ob-core-gradient);
+}
+
+.ob-toolrail__tool[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 1px;
+}
+
+.ob-toolrail__tooltip {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-1) var(--ob-space-2);
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-surface-3);
+  box-shadow: var(--ob-shadow-popover);
+  color: var(--ob-text-1);
+  font-size: var(--ob-text-md);
+  font-weight: 600;
+}

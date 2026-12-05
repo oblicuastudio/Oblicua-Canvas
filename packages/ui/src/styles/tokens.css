@@ -1,0 +1,92 @@
+/*
+ * Tokens del sistema de diseño de Oblicua.
+ * Tema oscuro primero. Colores derivados de la marca Oblicua Group (ver docs/identidad-visual.md).
+ * Contrastes verificados: todo texto ≥ 4,5:1 sobre todas las superficies.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Superficies: negro violáceo de la marca, con croma bajo para no teñir los diseños */
+  --ob-bg: #0e0b13;
+  --ob-surface-1: #15111b;
+  --ob-surface-2: #1e1926;
+  --ob-surface-3: #2a2335;
+  --ob-canvas: #1a1820;
+  --ob-canvas-dot: #2c2833;
+
+  /* Bordes */
+  --ob-border-subtle: #262030;
+  --ob-border: #3a3146;
+  --ob-border-control: #7d7090; /* ≥ 3:1 sobre todas las superficies: límites de controles */
+
+  /* Texto */
+  --ob-text-1: #f3eff7;
+  --ob-text-2: #b9afc6;
+  --ob-text-3: #968ba3;
+
+  /* Acento: violeta magenta de Oblicua */
+  --ob-accent: #8b2cf5; /* rellenos con texto blanco (5,6:1) */
+  --ob-accent-hover: #9b45f7;
+  --ob-accent-text: #d49bff; /* texto y trazos de acento sobre oscuro (≥ 7:1) */
+  --ob-accent-soft: rgb(139 44 245 / 0.22);
+  --ob-focus: #d08cff;
+
+  /* Estados */
+  --ob-danger: #ff6b86;
+  --ob-success: #3ddc97;
+  --ob-warning: #ffc24b;
+
+  /* Gradiente de Oblicua Core, solo para momentos de marca */
+  --ob-core-gradient: conic-gradient(
+    from 210deg at 50% 50%,
+    #ff1a4b,
+    #ff8a00,
+    #ffe600,
+    #3cff6b,
+    #10d0ff,
+    #3d6bff,
+    #b23df5,
+    #ff1ab4,
+    #ff1a4b
+  );
+
+  /* Tipografía */
+  --ob-font-ui: "Manrope Variable", system-ui, sans-serif;
+  --ob-font-brand: "Montserrat Variable", "Manrope Variable", system-ui, sans-serif;
+  --ob-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ob-text-xs: 0.6875rem; /* 11px */
+  --ob-text-sm: 0.75rem; /* 12px: texto de paneles */
+  --ob-text-md: 0.8125rem; /* 13px: menús y controles */
+  --ob-text-lg: 0.9375rem; /* 15px */
+
+  /* Espaciado (base 4px) */
+  --ob-space-1: 0.25rem;
+  --ob-space-2: 0.5rem;
+  --ob-space-3: 0.75rem;
+  --ob-space-4: 1rem;
+  --ob-space-6: 1.5rem;
+
+  /* Radios */
+  --ob-radius-sm: 4px;
+  --ob-radius-md: 6px;
+  --ob-radius-lg: 10px;
+
+  /* Medidas del editor */
+  --ob-topbar-height: 44px;
+  --ob-rail-width: 48px;
+  --ob-panel-width: 248px;
+  --ob-statusbar-height: 26px;
+
+  /* Elevación */
+  --ob-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px var(--ob-border);
+
+  /* Movimiento */
+  --ob-duration-fast: 120ms;
+  --ob-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ob-duration-fast: 0ms;
+  }
+}

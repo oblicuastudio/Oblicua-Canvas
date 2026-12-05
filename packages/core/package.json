@@ -1,0 +1,16 @@
+{
+  "name": "@oblik/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modelo de documento, comandos, transacciones, historial y selección. Sin DOM.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@oblik/format": "workspace:*"
+  }
+}

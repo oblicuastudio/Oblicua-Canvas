@@ -1,0 +1,17 @@
+{
+  "name": "@oblik/plugin-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API pública y sandbox de plugins.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@oblik/core": "workspace:*",
+    "@oblik/format": "workspace:*"
+  }
+}

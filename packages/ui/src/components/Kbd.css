@@ -1,0 +1,14 @@
+.ob-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-surface-1);
+  color: var(--ob-text-2);
+  font-family: var(--ob-font-mono);
+  font-size: var(--ob-text-xs);
+  line-height: 1;
+}

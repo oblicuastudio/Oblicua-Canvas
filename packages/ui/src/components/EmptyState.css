@@ -1,0 +1,28 @@
+.ob-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ob-space-1);
+  padding: var(--ob-space-6) var(--ob-space-4);
+  text-align: center;
+}
+
+.ob-empty__icon {
+  margin-bottom: var(--ob-space-2);
+  color: var(--ob-text-3);
+}
+
+.ob-empty__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ob-empty__title {
+  font-weight: 600;
+  color: var(--ob-text-2);
+}
+
+.ob-empty__description {
+  max-width: 26ch;
+  color: var(--ob-text-3);
+}

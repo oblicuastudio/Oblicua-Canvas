@@ -1,0 +1,17 @@
+{
+  "name": "@oblik/vector",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Redes vectoriales, geometría Bézier y booleanas.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@oblik/core": "workspace:*",
+    "@oblik/format": "workspace:*"
+  }
+}

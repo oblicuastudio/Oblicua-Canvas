@@ -1,0 +1,40 @@
+/* Fuentes incluidas en el paquete (OFL-1.1): la app funciona sin conexión. */
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/montserrat";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--ob-bg);
+  color: var(--ob-text-1);
+  font-family: var(--ob-font-ui);
+  font-size: var(--ob-text-sm);
+  line-height: 1.4;
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--ob-accent-soft);
+}

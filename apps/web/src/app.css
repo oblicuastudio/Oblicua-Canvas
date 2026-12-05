@@ -1,0 +1,108 @@
+/* Estructura del editor: barra superior, herramientas, capas, lienzo, propiedades y estado. */
+.editor {
+  display: grid;
+  grid-template-columns: var(--ob-rail-width) var(--ob-panel-width) minmax(0, 1fr) var(
+      --ob-panel-width
+    );
+  grid-template-rows: var(--ob-topbar-height) minmax(0, 1fr) var(--ob-statusbar-height);
+  grid-template-areas:
+    "top top top top"
+    "rail layers canvas properties"
+    "status status status status";
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.topbar {
+  grid-area: top;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-4);
+  padding: 0 var(--ob-space-3);
+  background: var(--ob-surface-1);
+  border-bottom: 1px solid var(--ob-border-subtle);
+}
+
+/* Filete de marca: el gradiente de Oblicua Core en el borde superior */
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #ff1a4b,
+    #ff8a00,
+    #ffe600,
+    #3cff6b,
+    #10d0ff,
+    #3d6bff,
+    #b23df5,
+    #ff1ab4
+  );
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+}
+
+.topbar__brand img {
+  border-radius: 5px;
+}
+
+.topbar__name {
+  font-family: var(--ob-font-brand);
+  font-size: var(--ob-text-lg);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.topbar__document {
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-md);
+  font-weight: 600;
+}
+
+.topbar__actions {
+  margin-left: auto;
+}
+
+.editor__rail {
+  grid-area: rail;
+  background: var(--ob-surface-1);
+  border-right: 1px solid var(--ob-border-subtle);
+}
+
+.editor__layers {
+  grid-area: layers;
+  border-right: 1px solid var(--ob-border-subtle);
+}
+
+.editor__canvas {
+  grid-area: canvas;
+  display: grid;
+  place-items: center;
+  background-color: var(--ob-canvas);
+  background-image: radial-gradient(var(--ob-canvas-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.editor__properties {
+  grid-area: properties;
+  border-left: 1px solid var(--ob-border-subtle);
+}
+
+.statusbar {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--ob-space-3);
+  background: var(--ob-surface-1);
+  border-top: 1px solid var(--ob-border-subtle);
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-xs);
+}

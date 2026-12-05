@@ -1,0 +1,19 @@
+{
+  "name": "@oblik/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Idiomas de Oblik: catálogos de mensajes (Lingui, ICU) y activación del idioma.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@lingui/core": "6.12.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

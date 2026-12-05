@@ -1,0 +1,78 @@
+.ob-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+}
+
+.ob-select__label {
+  color: var(--ob-text-2);
+}
+
+.ob-select__hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ob-select__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+  height: 28px;
+  padding: 0 var(--ob-space-2);
+  border: 1px solid var(--ob-border-control);
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-surface-2);
+  color: var(--ob-text-1);
+  font: inherit;
+  font-size: var(--ob-text-md);
+  cursor: default;
+}
+
+.ob-select__trigger[data-hovered] {
+  background: var(--ob-surface-3);
+}
+
+.ob-select__trigger[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+.ob-select__chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--ob-text-2);
+}
+
+.ob-select__popover {
+  min-width: var(--trigger-width);
+  border-radius: var(--ob-radius-lg);
+  background: var(--ob-surface-2);
+  box-shadow: var(--ob-shadow-popover);
+}
+
+.ob-select__listbox {
+  padding: var(--ob-space-1);
+  outline: none;
+}
+
+.ob-select__option {
+  padding: var(--ob-space-1) var(--ob-space-2);
+  border-radius: var(--ob-radius-sm);
+  color: var(--ob-text-1);
+  font-size: var(--ob-text-md);
+  outline: none;
+  cursor: default;
+}
+
+.ob-select__option[data-focused] {
+  background: var(--ob-surface-3);
+}
+
+.ob-select__option[data-selected] {
+  color: var(--ob-accent-text);
+  font-weight: 700;
+}

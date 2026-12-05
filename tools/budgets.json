@@ -1,0 +1,8 @@
+{
+  "$comment": "Presupuesto de carga inicial del editor web, comprimido con brotli. Ver docs/adr/0015-presupuesto-de-carga.md.",
+  "web": {
+    "appBrotliKiB": 600,
+    "wasmBrotliKiB": 3400,
+    "totalBrotliKiB": 4096
+  }
+}

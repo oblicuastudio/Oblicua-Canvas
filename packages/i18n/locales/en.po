@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-04 23:18-0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: apps/web/src/App.tsx
+msgid "Capas"
+msgstr "Layers"
+
+#: apps/web/src/App.tsx
+msgid "El dibujo sobre el lienzo llega en el hito H3."
+msgstr "Drawing on the canvas arrives in milestone H3."
+
+#: apps/web/src/App.tsx
+msgid "El documento está vacío"
+msgstr "The document is empty"
+
+#: apps/web/src/tools.ts
+msgid "Elipse"
+msgstr "Ellipse"
+
+#: apps/web/src/App.tsx
+msgid "Herramienta activa"
+msgstr "Active tool"
+
+#: apps/web/src/App.tsx
+msgid "Herramienta: {toolName}"
+msgstr "Tool: {toolName}"
+
+#: apps/web/src/App.tsx
+msgid "Herramientas"
+msgstr "Tools"
+
+#: apps/web/src/App.tsx
+msgid "Herramientas del lienzo"
+msgstr "Canvas tools"
+
+#: apps/web/src/App.tsx
+msgid "Idioma"
+msgstr "Language"
+
+#: apps/web/src/App.tsx
+msgid "Las capas que crees aparecerán aquí."
+msgstr "Layers you create will appear here."
+
+#: apps/web/src/App.tsx
+msgid "Lienzo"
+msgstr "Canvas"
+
+#: apps/web/src/App.tsx
+msgid "Lienzo en construcción"
+msgstr "Canvas under construction"
+
+#: apps/web/src/tools.ts
+msgid "Mano"
+msgstr "Hand"
+
+#: apps/web/src/tools.ts
+msgid "Marco"
+msgstr "Frame"
+
+#: apps/web/src/tools.ts
+msgid "Mover"
+msgstr "Move"
+
+#: apps/web/src/App.tsx
+msgid "Nada seleccionado"
+msgstr "Nothing selected"
+
+#: apps/web/src/tools.ts
+msgid "Pluma"
+msgstr "Pen"
+
+#: apps/web/src/App.tsx
+msgid "Propiedades"
+msgstr "Properties"
+
+#: apps/web/src/tools.ts
+msgid "Rectángulo"
+msgstr "Rectangle"
+
+#: apps/web/src/App.tsx
+msgid "Selecciona una capa para ver y editar sus propiedades."
+msgstr "Select a layer to view and edit its properties."
+
+#: apps/web/src/App.tsx
+msgid "Sin título"
+msgstr "Untitled"
+
+#: apps/web/src/App.tsx
+msgid "Sin título — Oblik"
+msgstr "Untitled — Oblik"
+
+#: apps/web/src/tools.ts
+msgid "Texto"
+msgstr "Text"
+
+#: apps/web/src/App.tsx
+msgid "Versión de desarrollo"
+msgstr "Development build"

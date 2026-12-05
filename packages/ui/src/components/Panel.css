@@ -1,0 +1,27 @@
+.ob-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ob-surface-1);
+}
+
+.ob-panel__header {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--ob-space-3);
+  border-bottom: 1px solid var(--ob-border-subtle);
+}
+
+.ob-panel__title {
+  font-size: var(--ob-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ob-text-1);
+}
+
+.ob-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}

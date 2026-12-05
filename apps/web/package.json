@@ -1,0 +1,36 @@
+{
+  "name": "@oblik/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Editor web de Oblik (React + Vite).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
+    "@oblik/core": "workspace:*",
+    "@oblik/i18n": "workspace:*",
+    "@oblik/ui": "workspace:*",
+    "lucide-react": "1.87.0",
+    "react": "19.3.1",
+    "react-aria-components": "1.23.0",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@lingui/vite-plugin": "6.12.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
