@@ -26,12 +26,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm test:coverage
       - run: pnpm check:boundaries
       - run: pnpm check:licenses
       - run: pnpm check:i18n
       - run: pnpm build
       - run: pnpm check:size
+
+  benchmarks:
+    name: Benchmarks (informativos)
+    runs-on: ubuntu-latest
+    # Las máquinas compartidas de CI son ruidosas: se sigue la tendencia sin bloquear.
+    # Los presupuestos estrictos se miden en la máquina de referencia (docs/arquitectura.md §5).
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm bench
 
   e2e:
     name: E2E (Chromium, Firefox, WebKit)

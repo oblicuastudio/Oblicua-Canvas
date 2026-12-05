@@ -1,9 +1,43 @@
 /**
  * @oblik/format
  *
- * Formato .oblik: esquema (Zod → JSON Schema), tipos, migraciones y lectura/escritura.
- * Es el SDK público: no depende del editor, del DOM ni de librerías de render.
+ * Formato abierto de Oblik: esquema, tipos, validación, migraciones y lectura/escritura.
+ * Es el SDK público para leer y escribir documentos desde código: no depende del editor,
+ * del DOM ni de librerías de render.
  *
- * Se implementa en el hito H1 (docs/arquitectura.md §4.4).
+ * Especificación: docs/formato/README.md
  */
-export {};
+export * from './catalog';
+export {
+  type ParseOptions,
+  type ParseResult,
+  parseOblik,
+  parseOblikJson,
+  serializeOblikJson,
+} from './io';
+export * from './issues';
+export {
+  cloneJson,
+  isPlainObject,
+  type JsonObject,
+  type JsonValue,
+  jsonEqual,
+  restoreUnknownFields,
+} from './json';
+export { buildJsonSchema } from './json-schema';
+export * from './migrations';
+export * from './schema/file';
+export * from './schema/nodes';
+export * from './schema/paint';
+export {
+  BlendMode,
+  Color,
+  Id,
+  identity,
+  Point,
+  Size,
+  Transform,
+} from './schema/primitives';
+export * from './schema/text';
+export * from './schema/vector';
+export { validateReferences } from './validate';

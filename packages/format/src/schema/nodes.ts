@@ -1,0 +1,238 @@
+import { z } from 'zod';
+import { Paint } from './paint';
+import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
+import { TextStyle } from './text';
+import { VectorNetwork } from './vector';
+
+export const ExportSetting = z
+  .object({
+    format: z.enum(['png', 'svg', 'pdf']),
+    scale: z.number().positive().default(1),
+    suffix: z.string().default(''),
+  })
+  .register(registry, { id: 'ExportSetting', description: 'Configuración de exportación.' });
+
+/** Datos propios de cada plugin: `{ [idDelPlugin]: { [clave]: valor } }`. */
+const PluginData = z.record(z.string(), z.record(z.string(), z.string())).register(registry, {
+  id: 'PluginData',
+  description: 'Datos de plugins, separados por identificador de plugin.',
+});
+
+/** Radio de esquinas: uno para todas o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`. */
+const CornerRadius = z
+  .union([
+    z.number().min(0),
+    z.tuple([z.number().min(0), z.number().min(0), z.number().min(0), z.number().min(0)]),
+  ])
+  .register(registry, {
+    id: 'CornerRadius',
+    description: 'Radio de esquinas: un valor, o [arriba-izq, arriba-der, abajo-der, abajo-izq].',
+  });
+
+/** Propiedades comunes a todo nodo de escena. */
+const sceneBase = {
+  id: Id,
+  name: z.string().default(''),
+  visible: z.boolean().default(true),
+  locked: z.boolean().default(false),
+  opacity: unit.default(1),
+  blendMode: BlendMode.default('normal'),
+  transform: Transform.default(identity),
+  exportSettings: z.array(ExportSetting).default(() => []),
+  pluginData: PluginData.default(() => ({})),
+};
+
+/** Propiedades de los nodos con forma propia. */
+const geometry = {
+  size: Size,
+  fills: z.array(Paint).default(() => []),
+  strokes: z.array(Paint).default(() => []),
+  strokeWeight: z.number().min(0).default(1),
+  strokeAlign: z.enum(['inside', 'center', 'outside']).default('center'),
+  strokeDashes: z.array(z.number().min(0)).default(() => []),
+  strokeCap: z.enum(['none', 'round', 'square']).default('none'),
+  strokeJoin: z.enum(['miter', 'round', 'bevel']).default('miter'),
+  strokeMiterLimit: z.number().min(1).default(4),
+};
+
+export const RectangleNode = z
+  .object({
+    type: z.literal('rectangle'),
+    ...sceneBase,
+    ...geometry,
+    cornerRadius: CornerRadius.default(0),
+  })
+  .register(registry, { id: 'RectangleNode', description: 'Rectángulo.' });
+
+export const EllipseNode = z
+  .object({
+    type: z.literal('ellipse'),
+    ...sceneBase,
+    ...geometry,
+  })
+  .register(registry, { id: 'EllipseNode', description: 'Elipse inscrita en su tamaño.' });
+
+export const PolygonNode = z
+  .object({
+    type: z.literal('polygon'),
+    ...sceneBase,
+    ...geometry,
+    pointCount: z.int().min(3).max(100).default(3),
+    cornerRadius: z.number().min(0).default(0),
+  })
+  .register(registry, {
+    id: 'PolygonNode',
+    description: 'Polígono regular inscrito en su tamaño.',
+  });
+
+export const StarNode = z
+  .object({
+    type: z.literal('star'),
+    ...sceneBase,
+    ...geometry,
+    pointCount: z.int().min(3).max(100).default(5),
+    /** Radio interior relativo al exterior. */
+    innerRadius: unit.default(0.382),
+    cornerRadius: z.number().min(0).default(0),
+  })
+  .register(registry, { id: 'StarNode', description: 'Estrella inscrita en su tamaño.' });
+
+export const LineNode = z
+  .object({
+    type: z.literal('line'),
+    ...sceneBase,
+    ...geometry,
+  })
+  .register(registry, {
+    id: 'LineNode',
+    description: 'Línea de (0, 0) a (ancho, 0) en coordenadas locales; el alto es 0.',
+  });
+
+export const VectorNode = z
+  .object({
+    type: z.literal('vector'),
+    ...sceneBase,
+    ...geometry,
+    network: VectorNetwork.prefault({}),
+  })
+  .register(registry, { id: 'VectorNode', description: 'Vector definido por una red vectorial.' });
+
+export const TextNode = z
+  .object({
+    type: z.literal('text'),
+    ...sceneBase,
+    ...geometry,
+    characters: z.string().default(''),
+    style: TextStyle.prefault({}),
+    autoResize: z.enum(['none', 'height', 'width-and-height']).default('width-and-height'),
+  })
+  .register(registry, { id: 'TextNode', description: 'Texto.' });
+
+// Los contenedores son recursivos (un marco contiene nodos que pueden ser marcos).
+// TypeScript no infiere esa recursión mutua, así que sus tipos se declaran a mano
+// y la unión de nodos de escena se resuelve en diferido con z.lazy.
+const FrameProps = z.object({
+  type: z.literal('frame'),
+  ...sceneBase,
+  ...geometry,
+  cornerRadius: CornerRadius.default(0),
+  clipsContent: z.boolean().default(true),
+});
+
+const GroupProps = z.object({
+  type: z.literal('group'),
+  ...sceneBase,
+});
+
+export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
+export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
+export type SceneNode =
+  | FrameNode
+  | GroupNode
+  | RectangleNode
+  | EllipseNode
+  | PolygonNode
+  | StarNode
+  | LineNode
+  | VectorNode
+  | TextNode;
+
+type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
+type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
+export type SceneNodeInput =
+  | FrameNodeInput
+  | GroupNodeInput
+  | z.input<typeof RectangleNode>
+  | z.input<typeof EllipseNode>
+  | z.input<typeof PolygonNode>
+  | z.input<typeof StarNode>
+  | z.input<typeof LineNode>
+  | z.input<typeof VectorNode>
+  | z.input<typeof TextNode>;
+
+export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
+  z.discriminatedUnion('type', [
+    FrameNode,
+    GroupNode,
+    RectangleNode,
+    EllipseNode,
+    PolygonNode,
+    StarNode,
+    LineNode,
+    VectorNode,
+    TextNode,
+  ]),
+);
+
+export const FrameNode = FrameProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'FrameNode',
+  description: 'Marco: contenedor con forma propia que puede recortar su contenido.',
+});
+
+export const GroupNode = GroupProps.extend({
+  children: z.array(SceneNode).min(1),
+}).register(registry, {
+  id: 'GroupNode',
+  description: 'Grupo: contenedor sin forma propia; su caja es la de sus hijos. Nunca está vacío.',
+});
+
+registry.add(SceneNode, { id: 'SceneNode', description: 'Nodo de escena.' });
+
+export const PageNode = z
+  .object({
+    id: Id,
+    type: z.literal('page'),
+    name: z.string().default(''),
+    background: Color.default(() => ({ r: 26 / 255, g: 24 / 255, b: 32 / 255, a: 1 })),
+    pluginData: PluginData.default(() => ({})),
+    children: z.array(SceneNode).default(() => []),
+  })
+  .register(registry, { id: 'PageNode', description: 'Página del documento.' });
+
+export const DocumentNode = z
+  .object({
+    id: Id,
+    type: z.literal('document'),
+    name: z.string().default(''),
+    colorSpace: z.enum(['srgb', 'display-p3']).default('srgb'),
+    pluginData: PluginData.default(() => ({})),
+    children: z.array(PageNode).min(1),
+  })
+  .register(registry, {
+    id: 'DocumentNode',
+    description: 'Raíz del documento. Tiene al menos una página.',
+  });
+
+export type ExportSetting = z.output<typeof ExportSetting>;
+export type CornerRadius = z.output<typeof CornerRadius>;
+export type RectangleNode = z.output<typeof RectangleNode>;
+export type EllipseNode = z.output<typeof EllipseNode>;
+export type PolygonNode = z.output<typeof PolygonNode>;
+export type StarNode = z.output<typeof StarNode>;
+export type LineNode = z.output<typeof LineNode>;
+export type VectorNode = z.output<typeof VectorNode>;
+export type TextNode = z.output<typeof TextNode>;
+export type PageNode = z.output<typeof PageNode>;
+export type DocumentNode = z.output<typeof DocumentNode>;

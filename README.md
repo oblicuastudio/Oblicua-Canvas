@@ -2,7 +2,7 @@
 
 Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato abierto, render nativo vía WebAssembly y colaboración en tiempo real basada en CRDT.
 
-> **Estado:** hito H0 terminado (fundaciones del monorepo). El editor todavía no dibuja: el lienzo llega en H3. Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos).
+> **Estado:** hitos H0 (fundaciones) y H1 (formato `.oblik` y modelo del documento) terminados. El editor todavía no dibuja: el lienzo llega en H3. Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos).
 
 ## Requisitos
 
@@ -27,13 +27,14 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | `pnpm check:size`        | Controla el peso del build contra el presupuesto de carga                                                                 |
 | `pnpm i18n:extract`      | Extrae los textos nuevos a los catálogos                                                                                  |
 | `pnpm measure:wasm`      | Mide el peso de los módulos WASM                                                                                          |
+| `pnpm bench`             | Benchmarks del modelo con 10.000 nodos                                                                                    |
 
 ## Estructura
 
 ```
 apps/web          Editor (React + Vite)
-packages/format   Formato .oblik y SDK público          (H1)
-packages/core     Modelo, comandos, historial            (H1)
+packages/format   Formato .oblik y SDK público          ✓ H1
+packages/core     Modelo, comandos, historial            ✓ H1
 packages/sync     CRDT (Loro) y persistencia local       (H2)
 packages/renderer Render con CanvasKit                   (H3)
 packages/vector   Redes vectoriales y booleanas          (H8)
@@ -49,6 +50,7 @@ docs/             Arquitectura, ADRs e identidad visual
 ## Documentación
 
 - [Arquitectura](docs/arquitectura.md)
+- [Especificación del formato `.oblik`](docs/formato/README.md)
 - [Decisiones (ADR)](docs/adr/README.md)
 - [Dirección visual](docs/identidad-visual.md)
 

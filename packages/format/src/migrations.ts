@@ -1,0 +1,70 @@
+import type { JsonObject } from './json';
+import { FORMAT_VERSION } from './schema/file';
+
+export interface FormatVersion {
+  major: number;
+  minor: number;
+}
+
+/** Una migración transforma un archivo de la versión `from` a la versión `to`. */
+export interface Migration {
+  from: string;
+  to: string;
+  migrate(file: JsonObject): JsonObject;
+}
+
+/**
+ * Migraciones del formato, en orden. Vacía mientras el formato sea 1.0.
+ * Cada cambio de versión mayor agrega una entrada.
+ */
+export const MIGRATIONS: readonly Migration[] = [];
+
+export function parseVersion(value: unknown): FormatVersion | undefined {
+  if (typeof value !== 'string') return undefined;
+  const match = /^(\d+)\.(\d+)$/.exec(value);
+  if (!match?.[1] || !match[2]) return undefined;
+  return { major: Number(match[1]), minor: Number(match[2]) };
+}
+
+export function compareVersions(a: FormatVersion, b: FormatVersion): number {
+  return a.major !== b.major ? a.major - b.major : a.minor - b.minor;
+}
+
+export class MigrationError extends Error {
+  override readonly name = 'MigrationError';
+}
+
+/**
+ * Aplica en cadena las migraciones necesarias hasta `target`.
+ * Devuelve el archivo migrado y la lista de pasos aplicados ("0.9→1.0").
+ */
+export function migrate(
+  file: JsonObject,
+  target: string = FORMAT_VERSION,
+  migrations: readonly Migration[] = MIGRATIONS,
+): { file: JsonObject; applied: string[] } {
+  const goal = parseVersion(target);
+  if (!goal) throw new MigrationError(`Versión de destino inválida: "${target}"`);
+
+  let current = file;
+  const applied: string[] = [];
+  for (;;) {
+    const version = parseVersion(current.formatVersion);
+    if (!version) throw new MigrationError('El archivo no tiene una versión de formato válida');
+    if (compareVersions(version, goal) >= 0) return { file: current, applied };
+
+    const step = migrations.find((migration) => migration.from === current.formatVersion);
+    if (!step) {
+      throw new MigrationError(
+        `No hay una migración desde la versión ${String(current.formatVersion)} del formato`,
+      );
+    }
+    current = step.migrate(current);
+    if (current.formatVersion !== step.to) {
+      throw new MigrationError(
+        `La migración ${step.from}→${step.to} dejó la versión ${String(current.formatVersion)}`,
+      );
+    }
+    applied.push(`${step.from}→${step.to}`);
+  }
+}

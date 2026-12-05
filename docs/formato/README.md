@@ -1,0 +1,164 @@
+# Formato `.oblik` 1.0
+
+> **Estado:** alfa. Hasta la versión 0.1.0 de Oblik (hito H10), el formato 1.0 puede cambiar sin migraciones. Desde ahí, todo cambio incompatible sube la versión mayor y trae su migración.
+
+El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
+
+- **Esquema validable:** [`packages/format/schema/oblik-1.0.schema.json`](../../packages/format/schema/oblik-1.0.schema.json) (JSON Schema draft 2020-12). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
+- **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
+
+## Contenedor
+
+| Variante      | Uso                                                                                                          | Estado      |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | ----------- |
+| `.oblik.json` | Un único JSON. Para tests, ejemplos, diffs en git y archivos chicos.                                         | Disponible  |
+| `.oblik`      | ZIP con `mimetype`, `manifest.json`, `document.json` (este mismo JSON), `assets/` y el estado CRDT opcional. | Llega en H9 |
+
+## Estructura
+
+```json
+{
+  "formatVersion": "1.0",
+  "generator": "Oblik 0.1.0",
+  "document": {
+    "id": "doc000000001",
+    "type": "document",
+    "name": "Mi diseño",
+    "colorSpace": "srgb",
+    "children": [{ "id": "page00000001", "type": "page", "name": "Página 1", "children": [] }]
+  }
+}
+```
+
+- `formatVersion` (obligatorio): `"mayor.menor"`.
+- `generator` (opcional): programa que escribió el archivo.
+- `document`: la raíz. Contiene una o más páginas, y cada página contiene nodos de escena.
+
+## Árbol y orden
+
+```
+document → page → frame | group | rectangle | ellipse | polygon | star | line | vector | text
+                  frame y group contienen nodos de escena; las formas no contienen nada.
+```
+
+- **El orden de `children` es el orden de pintado:** el primero queda abajo y el último arriba.
+- **Un grupo nunca está vacío.**
+- **Los ids son únicos en todo el documento:** de 1 a 64 caracteres `[0-9A-Za-z_-]`. Oblik genera 12 caracteres base62 aleatorios.
+
+## Coordenadas
+
+- Unidades en píxeles del documento. El eje _x_ crece a la derecha y el eje _y_ hacia abajo.
+- `transform` es una matriz afín `[a, b, c, d, e, f]` **relativa al padre**, con la misma convención que SVG y Canvas:
+  `x′ = a·x + c·y + e`, `y′ = b·x + d·y + f`. La identidad es `[1, 0, 0, 1, 0, 0]`; una traslación pura es `[1, 0, 0, 1, x, y]`.
+- `size` es el tamaño del nodo en su propio espacio: el nodo ocupa de `(0, 0)` a `(width, height)` antes de aplicar `transform`.
+- Los grupos tienen `transform` pero no `size`: su caja es la unión de las cajas de sus hijos.
+- Las páginas no tienen `transform`: su espacio es el del lienzo.
+
+## Propiedades comunes de los nodos de escena
+
+| Propiedad        | Tipo                                                          | Por defecto   |
+| ---------------- | ------------------------------------------------------------- | ------------- |
+| `id`             | id                                                            | (obligatorio) |
+| `type`           | tipo de nodo                                                  | (obligatorio) |
+| `name`           | texto                                                         | `""`          |
+| `visible`        | booleano                                                      | `true`        |
+| `locked`         | booleano                                                      | `false`       |
+| `opacity`        | 0 a 1                                                         | `1`           |
+| `blendMode`      | modo de fusión                                                | `"normal"`    |
+| `transform`      | matriz                                                        | identidad     |
+| `exportSettings` | lista de `{ format: "png" \| "svg" \| "pdf", scale, suffix }` | `[]`          |
+| `pluginData`     | `{ [idDelPlugin]: { [clave]: texto } }`                       | `{}`          |
+
+Los nodos con forma propia (todos menos `group`) suman:
+
+| Propiedad          | Tipo                                    | Por defecto   |
+| ------------------ | --------------------------------------- | ------------- |
+| `size`             | `{ width, height }` ≥ 0                 | (obligatorio) |
+| `fills`            | lista de pinturas                       | `[]`          |
+| `strokes`          | lista de pinturas                       | `[]`          |
+| `strokeWeight`     | ≥ 0                                     | `1`           |
+| `strokeAlign`      | `"inside"` \| `"center"` \| `"outside"` | `"center"`    |
+| `strokeDashes`     | lista de longitudes ≥ 0                 | `[]`          |
+| `strokeCap`        | `"none"` \| `"round"` \| `"square"`     | `"none"`      |
+| `strokeJoin`       | `"miter"` \| `"round"` \| `"bevel"`     | `"miter"`     |
+| `strokeMiterLimit` | ≥ 1                                     | `4`           |
+
+## Tipos de nodo
+
+| Tipo        | Propiedades propias                                                                                             |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `frame`     | `children`, `cornerRadius` (número o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`), `clipsContent` (`true`) |
+| `group`     | `children` (al menos uno)                                                                                       |
+| `rectangle` | `cornerRadius`                                                                                                  |
+| `ellipse`   | — (elipse inscrita en `size`)                                                                                   |
+| `polygon`   | `pointCount` (3 a 100, por defecto 3), `cornerRadius`                                                           |
+| `star`      | `pointCount` (por defecto 5), `innerRadius` (0 a 1, por defecto 0,382), `cornerRadius`                          |
+| `line`      | — (de `(0, 0)` a `(width, 0)`; el alto es 0)                                                                    |
+| `vector`    | `network` (red vectorial)                                                                                       |
+| `text`      | `characters`, `style`, `autoResize` (`"none"` \| `"height"` \| `"width-and-height"`)                            |
+| `page`      | `children`, `background` (color)                                                                                |
+| `document`  | `children` (páginas, al menos una), `colorSpace` (`"srgb"` \| `"display-p3"`)                                   |
+
+## Color y pinturas
+
+- Un color es `{ r, g, b, a }` con canales de 0 a 1 (`a` es 1 por defecto), en el espacio de color del documento.
+- Pintura sólida: `{ "type": "solid", "color": … }`.
+- Gradiente: `{ "type": "linear-gradient" | "radial-gradient" | "angular-gradient" | "diamond-gradient", "stops": [{ "position": 0..1, "color": … }, …], "transform": … }`. El `transform` lo ubica en el espacio normalizado del nodo (0..1): con la identidad, un gradiente lineal va de (0, 0,5) a (1, 0,5).
+- Toda pintura admite `opacity`, `visible` y `blendMode`.
+
+## Texto
+
+`style` agrupa `fontFamily` (`"Manrope"`), `fontWeight` (400), `fontStyle` (`"normal"`), `fontSize` (16), `lineHeight` (`{ "unit": "auto" }`, o `px` / `percent` con `value`), `letterSpacing` (`{ "unit": "px", "value": 0 }`), `textAlign`, `verticalAlign`, `textDecoration` y `textCase`. Los estilos por tramo de texto llegan en H7 como un campo opcional nuevo.
+
+## Redes vectoriales
+
+```json
+"network": {
+  "vertices": [{ "x": 0, "y": 100 }, { "x": 50, "y": 0 }, { "x": 100, "y": 100 }],
+  "segments": [
+    { "start": 0, "end": 1, "tangentStart": { "x": 0, "y": -40 }, "tangentEnd": { "x": -20, "y": 0 } },
+    { "start": 1, "end": 2 },
+    { "start": 2, "end": 0 }
+  ],
+  "regions": [{ "windingRule": "nonzero", "loops": [[0, 1, 2]] }]
+}
+```
+
+(Un triángulo cerrado, con el primer lado curvo y la región rellena.)
+
+- Los vértices están en coordenadas locales del nodo.
+- Cada segmento une dos vértices por índice. Las tangentes son relativas a cada vértice (los puntos de control de la Bézier cúbica son `inicio + tangentStart` y `fin + tangentEnd`); `(0, 0)` es una recta.
+- Una región es uno o más bucles cerrados de segmentos.
+- Un path SVG es una red cuyos vértices tienen como máximo dos segmentos.
+
+## Reglas que el JSON Schema no expresa
+
+Un lector correcto también verifica:
+
+1. Los ids son únicos en todo el documento.
+2. Los índices de vértices y segmentos de cada red vectorial están dentro de rango.
+
+`parseOblik` del SDK hace las dos verificaciones y devuelve problemas con código estable (`duplicate-id`, `invalid-reference`) y su ruta.
+
+## Versiones y compatibilidad
+
+- **Versión menor:** solo agrega campos opcionales. Un lector de una versión menor anterior abre el archivo con un aviso (`newer-version`) y **conserva los campos que no conoce** al volver a guardar, sin perder datos.
+- **Versión mayor:** rompe la compatibilidad. Un lector rechaza archivos de una versión mayor más nueva (`unsupported-version`) y migra en cadena los de una versión anterior.
+- Al guardar se escribe la versión del SDK, salvo que el archivo sea de una versión menor más nueva: en ese caso se conserva la suya.
+
+## Uso desde código
+
+```ts
+import { parseOblikJson, serializeOblikJson } from '@oblik/format';
+
+const result = parseOblikJson(texto);
+if (!result.ok) {
+  for (const issue of result.issues) console.error(issue.code, issue.path, issue.message);
+} else {
+  result.file.document.name = 'Renombrado';
+  const salida = serializeOblikJson(result.file);
+}
+```
+
+Los mensajes de los problemas están en español; los códigos son estables y sirven para traducirlos.

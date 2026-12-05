@@ -1,9 +1,35 @@
 /**
  * @oblik/core
  *
- * Modelo de documento, comandos, transacciones, parches, historial y selección.
- * No conoce el DOM, el render ni el CRDT: define puertos que implementan otros paquetes.
+ * Modelo de documento de Oblik: nodos, parches, transacciones, comandos, historial
+ * y selección. No conoce el DOM, el render ni el CRDT: la sincronización se conecta
+ * con el puerto `DocBackend`.
  *
- * Se implementa en el hito H1 (docs/arquitectura.md §4.2).
+ * Arquitectura: docs/arquitectura.md §4.2 y ADR 0004 / 0017.
  */
-export {};
+
+export { documentOrder, sceneTargets, topLevel } from './commands/helpers';
+export * from './commands/nodes';
+export * from './geometry/matrix';
+export * from './geometry/rect';
+export { createId, sequentialIds } from './ids';
+export { ModelError, type ModelErrorCode } from './model/errors';
+export type { NodeId, Patch } from './model/patch';
+export { type AppliedPatch, DocumentStore, transformOf } from './model/store';
+export { applyTolerant } from './model/tolerant';
+export { type CreatableType, type CreateInput, Transaction } from './model/transaction';
+export type {
+  ChangeEvent,
+  ChangeListener,
+  ChangeOrigin,
+  DocBackend,
+  SelectionListener,
+} from './session/backend';
+export { type Command, type CommandContext, defineCommand } from './session/command';
+export { History, type HistoryEntry } from './session/history';
+export {
+  type Gesture,
+  type NewDocumentOptions,
+  Session,
+  type SessionOptions,
+} from './session/session';

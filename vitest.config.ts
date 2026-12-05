@@ -6,7 +6,13 @@ export default defineConfig({
     projects: ['packages/*', 'apps/web', 'tools'],
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**', 'apps/web/src/**'],
+      include: ['**/src/**'],
+      exclude: ['**/testing/**', '**/bench/**', '**/*.test.*', '**/*.bench.*', '**/*.d.ts'],
+      // El modelo y el formato son la base de todo: cobertura mínima exigida (docs/arquitectura.md §6).
+      thresholds: {
+        '**/format/src/**': { statements: 90, branches: 85, functions: 90, lines: 90 },
+        '**/core/src/**': { statements: 90, branches: 80, functions: 90, lines: 90 },
+      },
     },
   },
 });
