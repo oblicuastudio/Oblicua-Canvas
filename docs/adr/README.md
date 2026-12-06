@@ -21,5 +21,6 @@
 | 0017 | [Detalles del modelo: parches, gestos y deshacer colaborativo](0017-modelo-parches-gestos-y-deshacer.md)       | Aceptada                                                  |
 | 0018 | [Implementación del formato con Zod](0018-implementacion-del-formato.md)                                       | Aceptada                                                  |
 | 0019 | [Sincronización con Loro: reconciliación, ids repetidos, guardado y pestañas](0019-sincronizacion-con-loro.md) | Aceptada                                                  |
+| 0020 | [Render del lienzo: escena neutral, descarte, navegación y snapshots](0020-render-del-lienzo.md)               | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

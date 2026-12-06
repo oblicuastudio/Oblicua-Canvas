@@ -1,0 +1,62 @@
+{
+  "$comment": "Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. Ver docs/adr/0020-render-del-lienzo.md.",
+  "date": "2026-12-06",
+  "nodes": 10000,
+  "framesPerScenario": 240,
+  "machine": {
+    "os": "win32 10.0.26300",
+    "cpu": "AMD Ryzen 7 5700G with Radeon Graphics",
+    "memoryGiB": 15,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "browser": "Chromium 159.0.8154.6",
+    "headed": true,
+    "backend": "webgl"
+  },
+  "results": {
+    "pan-general": {
+      "frames": 240,
+      "fps": 46.7,
+      "intervalMs": {
+        "p50": 16.8,
+        "p95": 33.8,
+        "max": 50.2
+      },
+      "drawMs": {
+        "p50": 18.6,
+        "p95": 30.2,
+        "max": 42.2
+      },
+      "visible": 6364
+    },
+    "zoom-general": {
+      "frames": 240,
+      "fps": 45.8,
+      "intervalMs": {
+        "p50": 16.8,
+        "p95": 33.6,
+        "max": 50.8
+      },
+      "drawMs": {
+        "p50": 12,
+        "p95": 27.9,
+        "max": 30.4
+      },
+      "visible": 4169
+    },
+    "pan-100": {
+      "frames": 240,
+      "fps": 59.8,
+      "intervalMs": {
+        "p50": 16.7,
+        "p95": 17.2,
+        "max": 17.4
+      },
+      "drawMs": {
+        "p50": 1.6,
+        "p95": 2.1,
+        "max": 2.9
+      },
+      "visible": 423
+    }
+  }
+}

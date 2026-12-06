@@ -9,13 +9,16 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H0     | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                                                    |
 | H1     | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                                                    |
 | H2     | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                                    |
-| **H3** | **Lienzo y render con CanvasKit**                                   | **Siguiente**                                                  |
-| H4–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| H3     | Lienzo y render con CanvasKit                                       | ✓                                                              |
+| **H4** | **Selección y transformación**                                      | **Siguiente**                                                  |
+| H5–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
 **Qué se puede hacer hoy en el editor:**
 
 - El documento se abre solo: el último usado en este dispositivo, o uno nuevo.
-- Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T), un clic en el lienzo crea la forma. El lienzo todavía no dibuja (llega en H3), pero las formas aparecen en el panel de **Capas**, donde se pueden seleccionar.
+- El lienzo dibuja el documento con CanvasKit sobre WebGL2 (o por CPU si no hay WebGL): marcos, rectángulos, elipses, polígonos, estrellas, líneas y vectores, con rellenos sólidos y gradientes, trazos, radios, opacidad, modos de fusión y recorte. Los textos se ven como bloques hasta H6.
+- Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T), un clic en el lienzo crea la forma ahí. Las capas se seleccionan en el panel de **Capas** y la selección se marca en el lienzo.
+- Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
 - Ctrl+Z deshace, Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - La interfaz está en español, portugués de Brasil e inglés.
@@ -35,7 +38,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | `pnpm test`              | Tests unitarios y de integración (Vitest)                                                                                 |
 | `pnpm test:coverage`     | Tests con cobertura (mínimos exigidos en `format`, `core` y `sync`)                                                       |
 | `pnpm test:e2e`          | Tests de punta a punta en Chromium, Firefox y WebKit (la primera vez: `pnpm --filter @oblik/web exec playwright install`) |
-| `pnpm bench`             | Benchmarks del modelo con 10.000 nodos                                                                                    |
+| `pnpm bench`             | Benchmarks del modelo y del render con 10.000 nodos                                                                       |
+| `pnpm bench:fps`         | Mide los fps del lienzo con 10.000 nodos en Chromium (con `OBLIK_FPS_HEADED=1`, con la GPU real)                          |
 | `pnpm lint` / `pnpm fix` | Lint y formato con Biome                                                                                                  |
 | `pnpm typecheck`         | Tipos estrictos en todos los paquetes                                                                                     |
 | `pnpm check`             | Lint, tipos, tests, límites y licencias juntos                                                                            |
@@ -52,6 +56,20 @@ Prueba de estrés de la sincronización (5.000 escenarios de tres pares, unos mi
 $env:OBLIK_FUZZ_RUNS = '5000'; pnpm exec vitest run --project @oblik/sync -t 'tres pares'; $env:OBLIK_FUZZ_RUNS = $null
 ```
 
+Regenerar las imágenes de referencia del render después de un cambio intencional (revisalas antes de hacer commit):
+
+```powershell
+$env:OBLIK_UPDATE_SNAPSHOTS = '1'; pnpm exec vitest run --project @oblik/renderer; $env:OBLIK_UPDATE_SNAPSHOTS = $null
+```
+
+Actualizar la línea base de fps en la máquina de referencia (abre una ventana de Chromium):
+
+```powershell
+$env:OBLIK_FPS_HEADED = '1'; $env:OBLIK_FPS_BASE = '1'; pnpm bench:fps; $env:OBLIK_FPS_HEADED = $null; $env:OBLIK_FPS_BASE = $null
+```
+
+El editor también abre un documento sintético en memoria, que no se guarda, para probar el rendimiento a mano: <http://localhost:5173/?escena=sintetica&nodos=10000>.
+
 ## Estructura
 
 ```
@@ -59,8 +77,8 @@ apps/web             Editor (React + Vite)                     en uso desde H0
 packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
-packages/renderer    Render con CanvasKit                       H3
-packages/vector      Redes vectoriales y booleanas              H8
+packages/renderer    Escena, cámara y render con CanvasKit      ✓ H3
+packages/vector      Geometría de formas y redes vectoriales    H3 (edición en H8)
 packages/export      PNG, SVG, PDF y generación de código       H9
 packages/layout      Auto-layout con Taffy                      Fase 2
 packages/plugin-api  API y sandbox de plugins                   Fase 4
@@ -70,22 +88,23 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H3, lienzo y render
+## Próximo hito: H4, selección y transformación
 
-Según el [plan](docs/arquitectura.md#9-plan-por-hitos) y el [ADR 0007](docs/adr/0007-canvaskit-webgl2.md):
+Según el [plan](docs/arquitectura.md#9-plan-por-hitos):
 
-- Renderer CanvasKit (Skia) sobre WebGL2, detrás de la interfaz `Renderer` en `packages/renderer`, que recibe una escena neutral sin tipos de Skia.
-- Lienzo infinito: pan y zoom con mouse, trackpad y teclado; ajustar a la selección; densidad de píxeles.
-- Dibujo de marcos y formas: rellenos sólidos y gradientes, trazos, radios, opacidad, modos de fusión y recorte.
-- Descarte por viewport con índice espacial (`rbush`) y bucle de cuadro solo cuando hay cambios.
-- Snapshots de render en Node y línea base de fps con 10.000 nodos.
-- El WASM de CanvasKit se carga en segundo plano, igual que Loro ([ADR 0015](docs/adr/0015-presupuesto-de-carga.md)).
+- Herramientas de selección: clic, Mayús, rectángulo y selección profunda.
+- Mover, redimensionar (manijas, mantener proporción, desde el centro) y rotar.
+- Crear marcos y formas arrastrando.
+- Hit-testing preciso, snapping y guías inteligentes.
+- Empujar con las flechas, duplicar, borrar, copiar y pegar.
+- Sistema de atajos.
 
 Puntos de partida en el código:
 
-- `Session` y `DocumentStore` de `@oblik/core` ya dan la transformación global y la caja de cada nodo (`worldTransform`, `worldBounds`), con una versión por nodo para invalidar cachés.
-- `onChange` avisa cada cambio con sus parches.
-- `makeSyntheticFile(10_000)` de `@oblik/core/testing` genera documentos para benchmarks.
+- `Scene.query(página, rect)` de `@oblik/renderer` ya da los candidatos de cada punto o rectángulo, desde el índice `rbush`. El hit-testing fino sobre la geometría va encima de eso.
+- `CanvasController.toPage()` (`apps/web/src/canvas`) convierte posiciones del puntero a coordenadas de la página. `Renderer.setOverlay` dibuja encima del documento: ahí van las manijas y las guías.
+- Los gestos (`Session.beginGesture`) ya tienen deshacer como un solo paso, y la escena se actualiza en cada paso del gesto.
+- Las flechas desplazan la vista cuando no hay selección. Con selección, quedan libres para empujar.
 
 ## Forma de trabajo
 

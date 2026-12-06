@@ -1,0 +1,335 @@
+import type { NodeId, Session, Vec2 } from '@oblik/core';
+import type { CanvasKitRenderer, FrameStats, RGBA, Scene } from '@oblik/renderer';
+import {
+  type Camera,
+  DEFAULT_CAMERA,
+  fitRect,
+  panBy,
+  screenToPage,
+  type Viewport,
+  zoomAt,
+  zoomBy,
+  zoomStep,
+} from '@oblik/renderer/camera';
+import { shouldIgnoreShortcut } from '../shortcuts';
+import type { RenderEngine } from './engine';
+import {
+  arrowPan,
+  CLICK_SLOP,
+  startsPan,
+  wheelAction,
+  type ZoomAction,
+  zoomActionForKey,
+} from './navigation';
+
+export interface CanvasControllerOptions {
+  /** Si la herramienta Mano está activa (arrastrar con el botón principal desplaza). */
+  isHandTool: () => boolean;
+  onZoom: (zoom: number) => void;
+  onFrame?: (stats: FrameStats) => void;
+  selectionColor: RGBA;
+}
+
+/** Zoom máximo al ajustar a la selección (un ícono chico se puede ver grande). */
+const FIT_SELECTION_MAX_ZOOM = 8;
+
+/**
+ * Conecta una sesión con el render: mantiene la escena al día con los cambios, la cámara
+ * de cada página (estado de la interfaz, no del documento), el contorno de la selección,
+ * el tamaño y la densidad del lienzo, y la navegación con rueda, puntero y teclado.
+ */
+export class CanvasController {
+  readonly scene: Scene;
+  private readonly renderer: CanvasKitRenderer;
+  private readonly session: Session;
+  private readonly engine: RenderEngine;
+  private readonly container: HTMLElement;
+  private readonly options: CanvasControllerOptions;
+  private readonly cameras = new Map<NodeId, Camera>();
+  private readonly cleanups: (() => void)[] = [];
+
+  private page: NodeId;
+  private camera: Camera = DEFAULT_CAMERA;
+  private viewport: Viewport = { width: 0, height: 0 };
+  /** Páginas cuya cámara se eligió antes de conocer el tamaño de la vista. */
+  private readonly provisional = new Set<NodeId>();
+  private spaceHeld = false;
+  private pan: { pointerId: number; x: number; y: number; distance: number } | undefined;
+  private suppressClick = false;
+  private overlayShown = false;
+
+  /**
+   * Crea su propio `<canvas>` dentro de `container` (y lo quita al terminar): así cada
+   * controlador tiene un contexto WebGL nuevo, también cuando React monta dos veces.
+   */
+  constructor(
+    engine: RenderEngine,
+    session: Session,
+    container: HTMLElement,
+    options: CanvasControllerOptions,
+  ) {
+    this.engine = engine;
+    this.session = session;
+    this.container = container;
+    this.options = options;
+    this.scene = engine.module.Scene.fromDocument(session.doc);
+    this.renderer = new engine.module.CanvasKitRenderer(engine.ck, this.scene, {
+      ...(options.onFrame ? { onFrame: options.onFrame } : {}),
+    });
+    const canvas = document.createElement('canvas');
+    canvas.className = 'canvas__surface';
+    canvas.setAttribute('aria-hidden', 'true');
+    container.prepend(canvas);
+    this.cleanups.push(() => canvas.remove());
+    this.renderer.attach(canvas);
+    this.page = session.currentPage;
+    this.renderer.setPage(this.page);
+    this.applyCamera(this.initialCamera(this.page));
+
+    this.cleanups.push(
+      session.onChange((event) => {
+        // Un error del render no puede cortar el aviso a los demás (paneles, guardado).
+        try {
+          this.renderer.update(this.scene.apply(session.doc, event.patches));
+          if (session.selection.length > 0 || this.overlayShown) this.updateOverlay();
+        } catch (error) {
+          console.error('Oblik: no se pudo actualizar el lienzo', error);
+        }
+      }),
+      session.onSelectionChange((_selection, page) => {
+        if (page !== this.page) this.switchPage(page);
+        this.updateOverlay();
+      }),
+    );
+    this.updateOverlay();
+    this.observeSize();
+    this.listen(container, 'wheel', this.onWheel, { passive: false });
+    this.listen(container, 'pointerdown', this.onPointerDown);
+    this.listen(container, 'pointermove', this.onPointerMove);
+    this.listen(container, 'pointerup', this.onPointerUp);
+    this.listen(container, 'pointercancel', this.onPointerUp);
+    this.listen(container, 'keydown', this.onCanvasKeyDown);
+    this.listen(window, 'keydown', this.onWindowKeyDown);
+    this.listen(window, 'keyup', this.onWindowKeyUp);
+    this.listen(window, 'blur', this.onWindowBlur);
+  }
+
+  get backend() {
+    return this.renderer.backend;
+  }
+
+  get currentCamera(): Camera {
+    return this.camera;
+  }
+
+  /** Punto de la página bajo una posición del puntero (coordenadas de la ventana). */
+  toPage(clientX: number, clientY: number): Vec2 {
+    const box = this.container.getBoundingClientRect();
+    return screenToPage(this.camera, { x: clientX - box.left, y: clientY - box.top });
+  }
+
+  /** `true` si el último arrastre fue un desplazamiento: el clic que lo cierra no crea nada. */
+  takeSuppressedClick(): boolean {
+    const suppressed = this.suppressClick;
+    this.suppressClick = false;
+    return suppressed;
+  }
+
+  zoom(action: ZoomAction): void {
+    const center = { x: this.viewport.width / 2, y: this.viewport.height / 2 };
+    switch (action) {
+      case 'in':
+      case 'out':
+        this.applyCamera(
+          zoomAt(this.camera, center, zoomStep(this.camera.zoom, action === 'in' ? 1 : -1)),
+        );
+        return;
+      case 'reset':
+        this.applyCamera(zoomAt(this.camera, center, 1));
+        return;
+      case 'fit-all': {
+        const content = this.scene.contentBounds(this.page);
+        if (content) this.applyCamera(fitRect(content, this.viewport));
+        return;
+      }
+      case 'fit-selection': {
+        const bounds = this.session.selectionBounds();
+        if (bounds) {
+          this.applyCamera(fitRect(bounds, this.viewport, { maxZoom: FIT_SELECTION_MAX_ZOOM }));
+        }
+        return;
+      }
+    }
+  }
+
+  dispose(): void {
+    this.renderer.dispose();
+    for (const cleanup of this.cleanups.splice(0).reverse()) cleanup();
+  }
+
+  // ── Cámara y páginas ─────────────────────────────────────────────────────────
+
+  private applyCamera(camera: Camera): void {
+    this.camera = camera;
+    this.cameras.set(this.page, camera);
+    this.renderer.setCamera(camera);
+    this.options.onZoom(camera.zoom);
+  }
+
+  /** Al abrir una página: ajustada a su contenido (sin pasar del 100 %), o en el origen. */
+  private initialCamera(page: NodeId): Camera {
+    const content = this.scene.contentBounds(page);
+    if (!content) return DEFAULT_CAMERA;
+    if (this.viewport.width === 0 || this.viewport.height === 0) {
+      this.provisional.add(page);
+      return DEFAULT_CAMERA;
+    }
+    return fitRect(content, this.viewport);
+  }
+
+  private switchPage(page: NodeId): void {
+    this.page = page;
+    this.renderer.setPage(page);
+    this.applyCamera(this.cameras.get(page) ?? this.initialCamera(page));
+  }
+
+  private updateOverlay(): void {
+    const outlineOf = this.engine.module.outlineOf;
+    const selection = this.session.selection
+      .map((id) => outlineOf(this.session.doc, id))
+      .filter((outline): outline is Vec2[] => outline !== undefined);
+    this.overlayShown = selection.length > 0;
+    this.renderer.setOverlay({ selection, color: this.options.selectionColor });
+  }
+
+  // ── Tamaño y densidad ────────────────────────────────────────────────────────
+
+  private observeSize(): void {
+    const observer = new ResizeObserver((entries) => {
+      const box = entries.at(-1)?.contentRect;
+      if (box) this.resize(box.width, box.height);
+    });
+    observer.observe(this.container);
+    this.cleanups.push(() => observer.disconnect());
+
+    // La densidad cambia al mover la ventana a otra pantalla o al hacer zoom del navegador.
+    let query: MediaQueryList | undefined;
+    const watchRatio = () => {
+      query?.removeEventListener('change', onRatioChange);
+      query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      query.addEventListener('change', onRatioChange);
+    };
+    const onRatioChange = () => {
+      this.resize(this.viewport.width, this.viewport.height);
+      watchRatio();
+    };
+    watchRatio();
+    this.cleanups.push(() => query?.removeEventListener('change', onRatioChange));
+  }
+
+  private resize(width: number, height: number): void {
+    if (width <= 0 || height <= 0) return;
+    this.viewport = { width, height };
+    this.renderer.resize(width, height, window.devicePixelRatio || 1);
+    if (this.provisional.delete(this.page)) this.applyCamera(this.initialCamera(this.page));
+  }
+
+  // ── Entrada ──────────────────────────────────────────────────────────────────
+
+  private readonly onWheel = (event: WheelEvent): void => {
+    // El lienzo es dueño de la rueda: tampoco hay que dejar que el navegador haga zoom.
+    event.preventDefault();
+    const action = wheelAction(event);
+    if (action.type === 'pan') {
+      this.applyCamera(panBy(this.camera, action.dx, action.dy));
+    } else {
+      const box = this.container.getBoundingClientRect();
+      const anchor = { x: event.clientX - box.left, y: event.clientY - box.top };
+      this.applyCamera(zoomBy(this.camera, anchor, action.factor));
+    }
+  };
+
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    if (!startsPan(event.button, this.options.isHandTool(), this.spaceHeld)) return;
+    // Sin esto, el botón del medio activa el desplazamiento automático del navegador.
+    event.preventDefault();
+    this.container.focus({ preventScroll: true });
+    this.container.setPointerCapture(event.pointerId);
+    this.pan = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, distance: 0 };
+    this.container.dataset.panning = '';
+  };
+
+  private readonly onPointerMove = (event: PointerEvent): void => {
+    const pan = this.pan;
+    if (!pan || event.pointerId !== pan.pointerId) return;
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    pan.x = event.clientX;
+    pan.y = event.clientY;
+    pan.distance += Math.hypot(dx, dy);
+    this.applyCamera(panBy(this.camera, dx, dy));
+  };
+
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    const pan = this.pan;
+    if (!pan || event.pointerId !== pan.pointerId) return;
+    if (this.container.hasPointerCapture(event.pointerId)) {
+      this.container.releasePointerCapture(event.pointerId);
+    }
+    this.suppressClick = pan.distance > CLICK_SLOP;
+    this.pan = undefined;
+    delete this.container.dataset.panning;
+  };
+
+  /** Flechas con el lienzo enfocado y sin selección: desplazan la vista. */
+  private readonly onCanvasKeyDown = (event: KeyboardEvent): void => {
+    if (event.target !== this.container || this.session.selection.length > 0) return;
+    const delta = arrowPan(event);
+    if (!delta) return;
+    event.preventDefault();
+    this.applyCamera(panBy(this.camera, delta.dx, delta.dy));
+  };
+
+  private readonly onWindowKeyDown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || shouldIgnoreShortcut(event.target)) return;
+    if (event.code === 'Space' && this.isCanvasTarget(event.target)) {
+      // Mantener el espacio convierte el arrastre en desplazamiento (y no baja la página).
+      event.preventDefault();
+      this.spaceHeld = true;
+      this.container.dataset.space = '';
+      return;
+    }
+    const action = zoomActionForKey(event);
+    if (!action) return;
+    event.preventDefault();
+    this.zoom(action);
+  };
+
+  private readonly onWindowKeyUp = (event: KeyboardEvent): void => {
+    if (event.code === 'Space') this.releaseSpace();
+  };
+
+  private readonly onWindowBlur = (): void => {
+    this.releaseSpace();
+  };
+
+  private releaseSpace(): void {
+    this.spaceHeld = false;
+    delete this.container.dataset.space;
+  }
+
+  /** El espacio solo es "mano temporal" si no está enfocado un control (que lo usa para sí). */
+  private isCanvasTarget(target: EventTarget | null): boolean {
+    return target === document.body || target === this.container;
+  }
+
+  private listen<K extends keyof HTMLElementEventMap>(
+    target: HTMLElement | Window,
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+    options?: AddEventListenerOptions,
+  ): void {
+    target.addEventListener(type, listener as EventListener, options);
+    this.cleanups.push(() => target.removeEventListener(type, listener as EventListener, options));
+  }
+}

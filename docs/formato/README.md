@@ -104,7 +104,7 @@ Los nodos con forma propia (todos menos `group`) suman:
 
 - Un color es `{ r, g, b, a }` con canales de 0 a 1 (`a` es 1 por defecto), en el espacio de color del documento.
 - Pintura sólida: `{ "type": "solid", "color": … }`.
-- Gradiente: `{ "type": "linear-gradient" | "radial-gradient" | "angular-gradient" | "diamond-gradient", "stops": [{ "position": 0..1, "color": … }, …], "transform": … }`. El `transform` lo ubica en el espacio normalizado del nodo (0..1): con la identidad, un gradiente lineal va de (0, 0,5) a (1, 0,5).
+- Gradiente: `{ "type": "linear-gradient" | "radial-gradient" | "angular-gradient" | "diamond-gradient", "stops": [{ "position": 0..1, "color": … }, …], "transform": … }`. El `transform` lo ubica en el espacio normalizado del nodo (0..1); la posición de cada tipo está en [Cómo se dibuja](#cómo-se-dibuja).
 - Toda pintura admite `opacity`, `visible` y `blendMode`.
 
 ## Texto
@@ -131,6 +131,35 @@ Los nodos con forma propia (todos menos `group`) suman:
 - Cada segmento une dos vértices por índice. Las tangentes son relativas a cada vértice (los puntos de control de la Bézier cúbica son `inicio + tangentStart` y `fin + tangentEnd`); `(0, 0)` es una recta.
 - Una región es uno o más bucles cerrados de segmentos.
 - Un path SVG es una red cuyos vértices tienen como máximo dos segmentos.
+
+## Cómo se dibuja
+
+Reglas de render que tiene que seguir cualquier implementación para que un archivo se vea igual en todas. Las verifica el renderer de Oblik con snapshots (`packages/renderer/test`).
+
+**Orden de pintado.** Los hijos se pintan en el orden de la lista: el primero queda abajo. Dentro de un nodo, primero los rellenos (en orden: el primero abajo), después los hijos y por último los trazos. En un marco, los trazos quedan encima de sus hijos. Si `clipsContent` es `true`, los hijos se recortan con la forma del marco, radios incluidos; el trazo del marco no se recorta.
+
+**Gradientes.** `transform` lleva del espacio del gradiente al espacio normalizado del nodo, donde (0, 0) es la esquina superior izquierda y (1, 1) la inferior derecha de su `size`. Con la identidad:
+
+| Tipo               | Posición                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| `linear-gradient`  | De (0, 0,5) a (1, 0,5).                                                                           |
+| `radial-gradient`  | Centro en (0,5, 0,5); la posición 1 está a 0,5 del centro (toca (1, 0,5)).                        |
+| `angular-gradient` | Centro en (0,5, 0,5); empieza en dirección a (1, 0,5) y gira en sentido horario una vuelta.       |
+| `diamond-gradient` | Centro en (0,5, 0,5); la posición es 2 · (\|x − 0,5\| + \|y − 0,5\|): un rombo que toca (1, 0,5). |
+
+Las paradas se ordenan por `position` (a igual posición se respeta el orden de la lista). Antes de la primera y después de la última se extiende el color del extremo. Los colores se interpolan sin premultiplicar, en el espacio de color del documento.
+
+**Polígonos y estrellas.** Los vértices están sobre una circunferencia, empezando por el de arriba y en sentido horario; en la estrella se alternan las puntas (radio 1) y los vértices interiores (radio `innerRadius`). Después la forma se estira para ocupar exactamente su `size`: un triángulo apoya su base abajo. `cornerRadius` reemplaza cada vértice por un arco tangente a sus dos lados; si no entra, el radio se achica hasta la mitad del lado más corto.
+
+**Radios de rectángulos y marcos.** Si la suma de dos radios vecinos supera el lado, todos los radios se reducen en la misma proporción.
+
+**Trazos.** `inside` y `outside` solo existen en formas cerradas; las líneas y los vectores sin regiones se trazan centrados. Una lista de `strokeDashes` impar se repite para quedar par (como en SVG), y una lista cuya suma es 0 es un trazo continuo.
+
+**Vectores.** Se rellenan solo las regiones (cada una con su `windingRule`); los segmentos forman el contorno que se traza.
+
+**Opacidad y fusión.** La `opacity` de un nodo se aplica al nodo entero: su relleno y su trazo no se transparentan entre sí, ni los hijos de un grupo o marco. Un `blendMode` distinto de `normal` fusiona el resultado del nodo con lo que está debajo. En un contenedor, `pass-through` no aísla: cada hijo se fusiona directamente con lo de abajo.
+
+**Texto.** Hasta que exista el render de texto (hito H6), Oblik muestra cada línea como un bloque tenue del color del relleno. No es parte del formato: es un marcador del editor.
 
 ## Reglas que el JSON Schema no expresa
 

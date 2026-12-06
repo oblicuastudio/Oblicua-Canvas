@@ -12,3 +12,6 @@ Thumbs.db
 .env
 .env.*
 .claude/
+
+# Diferencias de los snapshots de render que fallan (se generan al correr los tests)
+__diff__/

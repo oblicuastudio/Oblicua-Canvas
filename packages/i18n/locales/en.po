@@ -23,13 +23,17 @@ msgstr "Layers"
 msgid "Capas de la página"
 msgstr "Page layers"
 
-#: apps/web/src/App.tsx
-msgid "El dibujo sobre el lienzo llega en el hito H3. Mientras tanto, las formas que crees aparecen en Capas."
-msgstr "Drawing on the canvas arrives in milestone H3. Meanwhile, shapes you create appear in Layers."
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "Cargando el lienzo…"
+msgstr "Loading the canvas…"
 
 #: apps/web/src/App.tsx
 msgid "El documento está vacío"
 msgstr "The document is empty"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
+msgstr "The browser couldn't load the drawing engine. Reload the page to try again."
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
@@ -39,6 +43,10 @@ msgstr "Ellipse"
 #: apps/web/src/nodes.ts
 msgid "Estrella"
 msgstr "Star"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "Flechas o espacio y arrastrar: desplazar la vista. Ctrl+más y Ctrl+menos: acercar y alejar. Mayús+0: zoom al 100 %. Mayús+1: ver todo. Mayús+2: ver la selección."
+msgstr "Arrow keys, or Space and drag: move the view. Ctrl+plus and Ctrl+minus: zoom in and out. Shift+0: zoom to 100%. Shift+1: show everything. Shift+2: show the selection."
 
 #: apps/web/src/nodes.ts
 msgid "Grupo"
@@ -76,13 +84,9 @@ msgstr "Language"
 msgid "Las capas que crees aparecerán aquí."
 msgstr "Layers you create will appear here."
 
-#: apps/web/src/App.tsx
+#: apps/web/src/canvas/CanvasView.tsx
 msgid "Lienzo"
 msgstr "Canvas"
-
-#: apps/web/src/App.tsx
-msgid "Lienzo en construcción"
-msgstr "Canvas under construction"
 
 #: apps/web/src/nodes.ts
 msgid "Línea"
@@ -112,6 +116,10 @@ msgstr "Couldn't open the document"
 #: apps/web/src/App.tsx
 msgid "No se pudo guardar"
 msgstr "Couldn't save"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "No se pudo iniciar el lienzo"
+msgstr "Couldn't start the canvas"
 
 #: apps/web/src/App.tsx
 msgid "Página 1"
@@ -146,7 +154,7 @@ msgstr "Select a layer to view and edit its properties."
 msgid "Sin título"
 msgstr "Untitled"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Texto"
@@ -159,3 +167,7 @@ msgstr "Vector"
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Development build"
+
+#: apps/web/src/App.tsx
+msgid "Zoom: {zoom}"
+msgstr "Zoom: {zoom}"

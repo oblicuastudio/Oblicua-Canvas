@@ -257,20 +257,23 @@ mi-diseño.oblik
 
 **Decisión:** CanvasKit sobre WebGL2, con superficie por CPU como respaldo. **WebGPU queda como investigación en 2027**: un spike que compare Vello con CanvasKit-Graphite (si sale) detrás de la misma interfaz. Hoy WebGPU funciona en Chrome, Edge, Safari 26 y Firefox 141 en Windows, pero **no está completo en Linux** ni en Firefox para Mac Intel. Un render de lanzamiento que depende de WebGPU dejaría usuarios afuera.
 
-**Interfaz `Renderer`** (en `renderer`):
+**Interfaz `Renderer`** (en `renderer`; implementada en H3, ver ADR 0020):
 
 ```ts
 interface Renderer {
-  attach(surface: RenderSurface): void;
+  attach(canvas: HTMLCanvasElement | OffscreenCanvas): void;
+  resize(width: number, height: number, pixelRatio: number): void; // tamaño y densidad
+  setPage(page: NodeId): void;
   setCamera(camera: Camera): void; // pan y zoom
+  setOverlay(overlay: Overlay): void; // contorno de la selección
   update(changes: SceneChanges): void; // nodos cambiados desde el último cuadro
-  frame(): void; // dibuja solo si hay algo sucio
-  rasterize(req: RasterRequest): Promise<Uint8Array>; // export PNG, miniaturas
+  frame(): FrameStats | undefined; // dibuja solo si hay algo sucio
+  rasterize(req: RasterRequest): RasterImage; // snapshots, export PNG, miniaturas
   dispose(): void;
 }
 ```
 
-El backend recibe una **escena neutral**: geometría con paths en coordenadas propias y descriptores de pintura, sin tipos de Skia. Por dentro, el backend CanvasKit cachea `SkPath` y `SkPicture` por nodo según su versión. Cambiar de backend implica reescribir la traducción, no el editor.
+El backend recibe una **escena neutral**: geometría con paths en coordenadas propias y descriptores de pintura, sin tipos de Skia. Por dentro, el backend CanvasKit cachea `SkPath` y pinturas por nodo según su versión (desde H10, también `SkPicture` si las mediciones lo piden). Cambiar de backend implica reescribir la traducción, no el editor.
 
 **Estrategia para 60 fps con más de 10.000 nodos** (se aplica por etapas según lo que digan los benchmarks):
 
@@ -398,8 +401,8 @@ Tauri 2 (2.13, MIT/Apache) usa el webview del sistema:
 | Primera carga, con brotli                                    | ≤ 4 MiB en total: app ≤ 600 KiB y WASM ≤ 3,4 MiB (medido: CanvasKit 2,17 MiB, Loro 0,93 MiB, Taffy 0,16 MiB; ver ADR 0015) | H0                              |
 
 - Los benchmarks viven en `tools/bench` (Vitest bench) con documentos sintéticos de 1k, 10k y 50k nodos en `fixtures/`.
-- Los fps se miden con Playwright y la Performance API en recorridos de pan y zoom automatizados.
-- **Máquina de referencia:** se define en H0 (una notebook de gama media del equipo). Los runners de CI son ruidosos: ahí se sigue la tendencia y una regresión mayor al 10 % genera un aviso; los presupuestos estrictos se miden en la máquina de referencia.
+- Los fps se miden con Playwright en recorridos de pan y zoom automatizados (`pnpm bench:fps`); la línea base está en `tools/bench/fps-base.json` (H3, ADR 0020).
+- **Máquina de referencia:** una notebook del equipo con AMD Ryzen 7 5700G (gráficos integrados Radeon), 16 GB y Windows 11, definida en H3. Los runners de CI son ruidosos: ahí se sigue la tendencia y una regresión mayor al 10 % genera un aviso; los presupuestos estrictos se miden en la máquina de referencia.
 
 ---
 

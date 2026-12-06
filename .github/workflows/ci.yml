@@ -48,6 +48,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm bench
+      # Sin GPU, Chromium dibuja por software: sirve para seguir la tendencia, no para el presupuesto.
+      - run: pnpm --filter @oblik/web exec playwright install --with-deps chromium
+      - run: pnpm bench:fps
 
   e2e:
     name: E2E (Chromium, Firefox, WebKit)

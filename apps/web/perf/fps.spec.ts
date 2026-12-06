@@ -1,0 +1,165 @@
+/**
+ * Línea base de fps del lienzo con 10.000 nodos (docs/arquitectura.md §5, ADR 0020).
+ *
+ * Recorre tres escenarios (ver `Scenario`) moviendo la cámara en cada cuadro con eventos de rueda reales
+ * (el mismo camino que el usuario) y mide:
+ * - el intervalo entre cuadros (`requestAnimationFrame`): lo que se siente como fps;
+ * - el tiempo de CPU de cada cuadro dibujado, que informa el propio renderer.
+ *
+ * `pnpm bench:fps` imprime los resultados; con `OBLIK_FPS_BASE=1` además los guarda en
+ * `tools/bench/fps-base.json`, que es la línea base versionada.
+ */
+import { writeFileSync } from 'node:fs';
+import { cpus, platform, release, totalmem } from 'node:os';
+import { join } from 'node:path';
+import { expect, type Page, test } from '@playwright/test';
+
+declare global {
+  interface Window {
+    __oblik?: { frames: { drawMs: number; visible: number }[]; backend?: string };
+  }
+}
+
+const NODES = 10_000;
+const FRAMES = 240;
+const BASE_FILE = join(import.meta.dirname, '../../../tools/bench/fps-base.json');
+
+interface Summary {
+  frames: number;
+  fps: number;
+  intervalMs: { p50: number; p95: number; max: number };
+  drawMs: { p50: number; p95: number; max: number };
+  visible: number;
+}
+
+/**
+ * - `pan-general`: desplazar con el documento entero ajustado a la vista (miles de nodos).
+ * - `zoom-general`: acercar y alejar entre el ajuste total y unas tres veces más cerca.
+ * - `pan-100`: desplazar al 100 % (unos cientos de nodos).
+ */
+type Scenario = 'pan-general' | 'zoom-general' | 'pan-100';
+
+/** Corre un escenario dentro de la página y devuelve sus mediciones. */
+async function run(page: Page, scenario: Scenario): Promise<Summary> {
+  return page.evaluate(
+    async ({ scenario, frames }) => {
+      const probe = window.__oblik;
+      if (!probe) throw new Error('Falta la sonda de medición (¿falta ?escena=sintetica?)');
+      const canvas = document.querySelector('main') as HTMLElement;
+      const box = canvas.getBoundingClientRect();
+      const center = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
+      const wheel = (init: WheelEventInit) =>
+        canvas.dispatchEvent(
+          new WheelEvent('wheel', { ...center, bubbles: true, cancelable: true, ...init }),
+        );
+      const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+
+      // Punto de partida de cada escenario.
+      window.dispatchEvent(
+        new KeyboardEvent(
+          'keydown',
+          scenario === 'pan-100'
+            ? { key: '=', code: 'Digit0', shiftKey: true }
+            : { key: '!', code: 'Digit1', shiftKey: true },
+        ),
+      );
+      for (let i = 0; i < 10; i++) await nextFrame();
+
+      probe.frames.length = 0;
+      const stamps: number[] = [];
+      for (let i = 0; i < frames; i++) {
+        stamps.push(await nextFrame());
+        const phase = Math.floor(i / 60) % 2 === 0 ? 1 : -1;
+        // Acerca y aleja entre el ajuste total y unas tres veces más cerca: casi todo sigue visible.
+        if (scenario === 'zoom-general') wheel({ deltaY: -2 * phase, ctrlKey: true });
+        else wheel({ deltaX: 9 * phase, deltaY: 5 * phase });
+      }
+      await nextFrame();
+
+      const sorted = (values: number[]) => [...values].sort((a, b) => a - b);
+      const pick = (values: number[], q: number) =>
+        values.length === 0
+          ? 0
+          : (values[Math.min(values.length - 1, Math.floor(values.length * q))] as number);
+      const stats = (values: number[]) => {
+        const s = sorted(values);
+        return { p50: pick(s, 0.5), p95: pick(s, 0.95), max: s.at(-1) ?? 0 };
+      };
+      const intervals = stamps.slice(1).map((t, i) => t - (stamps[i] as number));
+      const mean = intervals.reduce((sum, value) => sum + value, 0) / Math.max(1, intervals.length);
+      const draws = probe.frames.map((f) => f.drawMs);
+      return {
+        frames: probe.frames.length,
+        fps: 1000 / mean,
+        intervalMs: stats(intervals),
+        drawMs: stats(draws),
+        visible: stats(probe.frames.map((f) => f.visible)).p50,
+      };
+    },
+    { scenario, frames: FRAMES },
+  );
+}
+
+/** GPU que usa el navegador (si lo informa). */
+async function gpu(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return 'sin WebGL2';
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(
+      info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    );
+  });
+}
+
+const round = (value: number) => Math.round(value * 10) / 10;
+const roundAll = (summary: Summary): Summary => ({
+  frames: summary.frames,
+  fps: round(summary.fps),
+  intervalMs: {
+    p50: round(summary.intervalMs.p50),
+    p95: round(summary.intervalMs.p95),
+    max: round(summary.intervalMs.max),
+  },
+  drawMs: {
+    p50: round(summary.drawMs.p50),
+    p95: round(summary.drawMs.p95),
+    max: round(summary.drawMs.max),
+  },
+  visible: summary.visible,
+});
+
+test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
+  await page.goto(`/?escena=sintetica&nodos=${NODES}`);
+  await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
+  await page.waitForFunction(() => (window.__oblik?.frames.length ?? 0) > 0);
+
+  const results: Record<Scenario, Summary> = {
+    'pan-general': roundAll(await run(page, 'pan-general')),
+    'zoom-general': roundAll(await run(page, 'zoom-general')),
+    'pan-100': roundAll(await run(page, 'pan-100')),
+  };
+  const report = {
+    $comment:
+      'Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. Ver docs/adr/0020-render-del-lienzo.md.',
+    date: new Date().toISOString().slice(0, 10),
+    nodes: NODES,
+    framesPerScenario: FRAMES,
+    machine: {
+      os: `${platform()} ${release()}`,
+      cpu: cpus()[0]?.model.trim() ?? 'desconocida',
+      memoryGiB: Math.round(totalmem() / 2 ** 30),
+      gpu: await gpu(page),
+      browser: `Chromium ${browser.version()}`,
+      headed: process.env.OBLIK_FPS_HEADED === '1',
+      backend: await page.evaluate(() => window.__oblik?.backend),
+    },
+    results,
+  };
+  process.stdout.write(`${JSON.stringify(report, null, 2)}
+`);
+  if (process.env.OBLIK_FPS_BASE === '1')
+    writeFileSync(BASE_FILE, `${JSON.stringify(report, null, 2)}\n`);
+
+  for (const summary of Object.values(results)) expect(summary.frames).toBeGreaterThan(FRAMES / 2);
+});

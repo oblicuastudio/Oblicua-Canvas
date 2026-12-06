@@ -1,0 +1,220 @@
+import type { DocumentStore, NodeId, Patch, Rect } from '@oblik/core';
+import { SpatialIndex } from '../spatial/index';
+import { buildItem } from './build';
+import type { SceneChanges, SceneItem, ScenePage } from './types';
+
+/**
+ * Escena derivada del documento: un `SceneItem` por nodo de escena, las páginas y un índice
+ * espacial por página. Se arma una vez y después se actualiza solo con lo que tocan los
+ * parches de cada cambio (el documento sigue siendo la única verdad).
+ */
+export class Scene {
+  private readonly items = new Map<NodeId, SceneItem>();
+  private readonly pageEntries = new Map<NodeId, ScenePage>();
+  private readonly indexes = new Map<NodeId, SpatialIndex>();
+  private pageOrder: NodeId[] = [];
+
+  static fromDocument(doc: DocumentStore): Scene {
+    const scene = new Scene();
+    scene.pageOrder = [...doc.pages()];
+    for (const page of scene.pageOrder) {
+      scene.pageEntries.set(page, pageOf(doc, page));
+      const boxes: [NodeId, Rect][] = [];
+      for (const id of doc.descendants(page)) {
+        const item = buildItem(doc, id, page);
+        scene.items.set(id, item);
+        if (item.bounds) boxes.push([id, item.bounds]);
+      }
+      scene.indexOf(page).load(boxes);
+    }
+    return scene;
+  }
+
+  // ── Lectura ──────────────────────────────────────────────────────────────────
+
+  get size(): number {
+    return this.items.size;
+  }
+
+  ids(): IterableIterator<NodeId> {
+    return this.items.keys();
+  }
+
+  get(id: NodeId): SceneItem | undefined {
+    return this.items.get(id);
+  }
+
+  page(id: NodeId): ScenePage | undefined {
+    return this.pageEntries.get(id);
+  }
+
+  pages(): readonly NodeId[] {
+    return this.pageOrder;
+  }
+
+  /** Nodos de la página cuya caja visual toca el rectángulo (en coordenadas de la página). */
+  query(page: NodeId, rect: Rect): NodeId[] {
+    return this.indexes.get(page)?.search(rect) ?? [];
+  }
+
+  /** Caja de todo lo que dibuja la página, o `undefined` si está vacía. */
+  contentBounds(page: NodeId): Rect | undefined {
+    return this.indexes.get(page)?.bounds();
+  }
+
+  // ── Cambios ──────────────────────────────────────────────────────────────────
+
+  /**
+   * Actualiza la escena con los parches de un cambio, que ya están aplicados en `doc`.
+   * Reconstruye los nodos tocados (y los subárboles cuya posición cambió), quita lo borrado
+   * y rehace las páginas afectadas.
+   */
+  apply(doc: DocumentStore, patches: readonly Patch[]): SceneChanges {
+    const rebuild = new Set<NodeId>();
+    const subtrees = new Set<NodeId>();
+    const deleted = new Set<NodeId>();
+    const dirtyPages = new Set<NodeId>();
+    let pageListChanged = false;
+
+    const touchContainer = (id: NodeId | undefined) => {
+      if (id === undefined) return;
+      if (id === doc.rootId) pageListChanged = true;
+      else if (this.pageEntries.has(id) || doc.parentOf(id) === doc.rootId) dirtyPages.add(id);
+      else rebuild.add(id);
+    };
+
+    for (const patch of patches) {
+      switch (patch.op) {
+        case 'create':
+          touchContainer(patch.parent);
+          if (patch.parent === doc.rootId) dirtyPages.add(patch.node.id);
+          else rebuild.add(patch.node.id);
+          break;
+        case 'delete':
+          deleted.add(patch.id);
+          touchContainer(this.items.get(patch.id)?.parent);
+          if (this.pageEntries.has(patch.id)) pageListChanged = true;
+          break;
+        case 'set':
+          if (this.pageEntries.has(patch.id) || doc.parentOf(patch.id) === doc.rootId) {
+            dirtyPages.add(patch.id);
+          } else if (patch.id !== doc.rootId) {
+            rebuild.add(patch.id);
+            if (patch.key === 'transform') subtrees.add(patch.id);
+          }
+          break;
+        case 'move':
+          if (patch.parent === doc.rootId || this.pageEntries.has(patch.id)) {
+            pageListChanged = true;
+            break;
+          }
+          touchContainer(this.items.get(patch.id)?.parent);
+          touchContainer(patch.parent);
+          rebuild.add(patch.id);
+          subtrees.add(patch.id);
+          break;
+      }
+    }
+
+    const updated = new Set<NodeId>();
+    const removed = new Set<NodeId>();
+
+    // 1. Lo borrado (y lo que quedó colgando de ello) sale de la escena.
+    for (const id of deleted) {
+      if (this.pageEntries.has(id) && !doc.has(id)) this.removePage(id, doc, removed);
+      else this.prune(id, doc, removed);
+    }
+
+    // 2. Si cambió la posición de un nodo, cambian las cajas de todo su subárbol.
+    for (const id of subtrees) {
+      if (doc.has(id)) for (const descendant of doc.descendants(id)) rebuild.add(descendant);
+    }
+
+    // 3. Reconstruir lo tocado.
+    const indexChanges = new Map<NodeId, [NodeId, Rect | undefined][]>();
+    const queue = (page: NodeId, id: NodeId, rect: Rect | undefined) => {
+      const list = indexChanges.get(page) ?? [];
+      list.push([id, rect]);
+      indexChanges.set(page, list);
+    };
+    for (const id of rebuild) {
+      const page = doc.has(id) ? doc.pageOf(id) : undefined;
+      const previous = this.items.get(id);
+      if (page === undefined || page === id) {
+        if (previous) this.removeItem(previous, removed);
+        continue;
+      }
+      const item = buildItem(doc, id, page);
+      this.items.set(id, item);
+      updated.add(id);
+      removed.delete(id);
+      if (previous && previous.page !== page) this.indexes.get(previous.page)?.delete(id);
+      queue(page, id, item.bounds);
+    }
+    for (const [page, changes] of indexChanges) this.indexOf(page).update(changes);
+
+    // 4. Páginas.
+    if (pageListChanged) {
+      for (const id of doc.pages()) if (!this.pageEntries.has(id)) dirtyPages.add(id);
+      for (const id of [...this.pageEntries.keys()]) {
+        if (!doc.has(id) || doc.parentOf(id) !== doc.rootId) this.removePage(id, doc, removed);
+      }
+      this.pageOrder = [...doc.pages()];
+    }
+    for (const id of dirtyPages) {
+      if (doc.has(id) && doc.parentOf(id) === doc.rootId) this.pageEntries.set(id, pageOf(doc, id));
+    }
+
+    return { updated, removed, pages: pageListChanged || dirtyPages.size > 0 };
+  }
+
+  // ── Internos ─────────────────────────────────────────────────────────────────
+
+  private indexOf(page: NodeId): SpatialIndex {
+    let index = this.indexes.get(page);
+    if (!index) {
+      index = new SpatialIndex();
+      this.indexes.set(page, index);
+    }
+    return index;
+  }
+
+  /**
+   * Quita de la escena el nodo (si ya no existe) y los descendientes que ya no existen.
+   * Un descendiente que sigue en el documento fue movido a otro lugar: lo rehace su parche.
+   */
+  private prune(id: NodeId, doc: DocumentStore, removed: Set<NodeId>): void {
+    const item = this.items.get(id);
+    if (!item) return;
+    for (const child of item.children) {
+      if (!doc.has(child)) this.prune(child, doc, removed);
+    }
+    if (!doc.has(id)) this.removeItem(item, removed);
+  }
+
+  private removeItem(item: SceneItem, removed: Set<NodeId>): void {
+    this.items.delete(item.id);
+    this.indexes.get(item.page)?.delete(item.id);
+    removed.add(item.id);
+  }
+
+  private removePage(id: NodeId, doc: DocumentStore, removed: Set<NodeId>): void {
+    const page = this.pageEntries.get(id);
+    if (!page) return;
+    for (const child of page.children) {
+      if (!doc.has(child)) this.prune(child, doc, removed);
+    }
+    this.pageEntries.delete(id);
+    this.indexes.delete(id);
+  }
+}
+
+function pageOf(doc: DocumentStore, id: NodeId): ScenePage {
+  const node = doc.require(id);
+  const background = node.type === 'page' ? node.background : { r: 1, g: 1, b: 1, a: 1 };
+  return {
+    id,
+    background: { r: background.r, g: background.g, b: background.b, a: background.a },
+    children: [...doc.childrenOf(id)],
+  };
+}

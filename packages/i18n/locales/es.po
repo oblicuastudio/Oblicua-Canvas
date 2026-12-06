@@ -23,13 +23,17 @@ msgstr "Capas"
 msgid "Capas de la página"
 msgstr "Capas de la página"
 
-#: apps/web/src/App.tsx
-msgid "El dibujo sobre el lienzo llega en el hito H3. Mientras tanto, las formas que crees aparecen en Capas."
-msgstr "El dibujo sobre el lienzo llega en el hito H3. Mientras tanto, las formas que crees aparecen en Capas."
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "Cargando el lienzo…"
+msgstr "Cargando el lienzo…"
 
 #: apps/web/src/App.tsx
 msgid "El documento está vacío"
 msgstr "El documento está vacío"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
+msgstr "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
@@ -39,6 +43,10 @@ msgstr "Elipse"
 #: apps/web/src/nodes.ts
 msgid "Estrella"
 msgstr "Estrella"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "Flechas o espacio y arrastrar: desplazar la vista. Ctrl+más y Ctrl+menos: acercar y alejar. Mayús+0: zoom al 100 %. Mayús+1: ver todo. Mayús+2: ver la selección."
+msgstr "Flechas o espacio y arrastrar: desplazar la vista. Ctrl+más y Ctrl+menos: acercar y alejar. Mayús+0: zoom al 100 %. Mayús+1: ver todo. Mayús+2: ver la selección."
 
 #: apps/web/src/nodes.ts
 msgid "Grupo"
@@ -76,13 +84,9 @@ msgstr "Idioma"
 msgid "Las capas que crees aparecerán aquí."
 msgstr "Las capas que crees aparecerán aquí."
 
-#: apps/web/src/App.tsx
+#: apps/web/src/canvas/CanvasView.tsx
 msgid "Lienzo"
 msgstr "Lienzo"
-
-#: apps/web/src/App.tsx
-msgid "Lienzo en construcción"
-msgstr "Lienzo en construcción"
 
 #: apps/web/src/nodes.ts
 msgid "Línea"
@@ -112,6 +116,10 @@ msgstr "No se pudo abrir el documento"
 #: apps/web/src/App.tsx
 msgid "No se pudo guardar"
 msgstr "No se pudo guardar"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "No se pudo iniciar el lienzo"
+msgstr "No se pudo iniciar el lienzo"
 
 #: apps/web/src/App.tsx
 msgid "Página 1"
@@ -146,7 +154,7 @@ msgstr "Selecciona una capa para ver y editar sus propiedades."
 msgid "Sin título"
 msgstr "Sin título"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Texto"
@@ -159,3 +167,7 @@ msgstr "Vector"
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Versión de desarrollo"
+
+#: apps/web/src/App.tsx
+msgid "Zoom: {zoom}"
+msgstr "Zoom: {zoom}"

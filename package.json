@@ -18,6 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "pnpm --filter @oblik/web test:e2e",
     "bench": "vitest bench --run --reporter=verbose",
+    "bench:fps": "pnpm --filter @oblik/web bench:fps",
     "i18n:extract": "lingui extract --clean",
     "check:i18n": "lingui extract --clean && git diff --exit-code -I POT-Creation-Date -- packages/i18n/locales",
     "check:boundaries": "node tools/check-boundaries.ts",

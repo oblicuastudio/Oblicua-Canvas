@@ -5,15 +5,25 @@
   "type": "module",
   "description": "Interfaz Renderer y backend CanvasKit sobre WebGL2.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./camera": "./src/camera.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"
   },
   "dependencies": {
     "@oblik/core": "workspace:*",
     "@oblik/format": "workspace:*",
     "@oblik/vector": "workspace:*",
-    "canvaskit-wasm": "0.42.0"
-  }
+    "canvaskit-wasm": "0.42.0",
+    "rbush": "4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/rbush": "4.0.0",
+    "fast-check": "4.11.0",
+    "pixelmatch": "8.0.0",
+    "vitest": "5.1.2"
+  },
+  "sideEffects": false
 }

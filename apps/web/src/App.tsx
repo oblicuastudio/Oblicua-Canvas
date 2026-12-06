@@ -11,9 +11,11 @@ import {
   rememberLocale,
 } from '@oblik/i18n';
 import { EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
-import { Layers, LoaderCircle, PencilRuler, SlidersHorizontal, TriangleAlert } from 'lucide-react';
-import { type MouseEvent, useEffect } from 'react';
+import { Layers, LoaderCircle, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider } from 'react-aria-components';
+import { CanvasView } from './canvas/CanvasView';
+import { useViewStore } from './canvas/view-store';
 import {
   DocumentProvider,
   useDocument,
@@ -22,7 +24,7 @@ import {
   useSelection,
   useSession,
 } from './document';
-import { CREATION_TOOLS, createAt, NODE_KINDS } from './nodes';
+import { NODE_KINDS } from './nodes';
 import { useEditShortcuts, useToolShortcuts } from './shortcuts';
 import { TOOLS, useToolStore } from './tools';
 
@@ -65,7 +67,7 @@ function Editor() {
         <Panel title={t`Capas`} className="editor__layers">
           <LayersPanel />
         </Panel>
-        <Canvas session={session} />
+        <CanvasView session={session} />
         <Panel title={t`Propiedades`} className="editor__properties">
           <EmptyState
             icon={<SlidersHorizontal />}
@@ -73,7 +75,7 @@ function Editor() {
             description={t`Selecciona una capa para ver y editar sus propiedades.`}
           />
         </Panel>
-        <StatusBar />
+        <StatusBar locale={locale} />
       </div>
     </AriaI18nProvider>
   );
@@ -129,42 +131,6 @@ function Tools() {
         onSelect={setActive}
       />
     </nav>
-  );
-}
-
-/**
- * Lienzo. El dibujo llega en H3; por ahora, con una herramienta de forma, un clic crea la
- * forma en ese punto (y aparece en Capas).
- */
-function Canvas({ session }: { session: Session | undefined }) {
-  const { t } = useLingui();
-  const { i18n: runtime } = useLinguiRuntime();
-  const tool = useToolStore((state) => state.active);
-  const setTool = useToolStore((state) => state.setActive);
-  const kind = CREATION_TOOLS[tool];
-
-  function onClick(event: MouseEvent<HTMLElement>) {
-    if (!session || !kind) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const label = runtime._(NODE_KINDS[kind]?.label ?? { id: kind });
-    createAt(session, kind, event.clientX - box.left, event.clientY - box.top, label, t`Texto`);
-    setTool('move');
-  }
-
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: crear con el puntero es un atajo; el teclado tendrá su camino en H4.
-    <main
-      className="editor__canvas"
-      aria-label={t`Lienzo`}
-      data-creating={kind ? '' : undefined}
-      onClick={onClick}
-    >
-      <EmptyState
-        icon={<PencilRuler />}
-        title={t`Lienzo en construcción`}
-        description={t`El dibujo sobre el lienzo llega en el hito H3. Mientras tanto, las formas que crees aparecen en Capas.`}
-      />
-    </main>
   );
 }
 
@@ -263,9 +229,21 @@ function LayerItem({
   );
 }
 
-function StatusBar() {
+/** "100 %" en español, "100%" en inglés; con un decimal por debajo del 10 %. */
+function formatZoom(zoom: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: zoom < 0.1 ? 1 : 0,
+  }).format(zoom);
+}
+
+function StatusBar({ locale }: { locale: Locale }) {
   const { t } = useLingui();
   const { i18n: runtime } = useLinguiRuntime();
+  const zoom = formatZoom(
+    useViewStore((state) => state.zoom),
+    locale,
+  );
   const active = useToolStore((state) => state.active);
   const tool = TOOLS.find((candidate) => candidate.id === active);
   const toolName = tool ? runtime._(tool.label) : '';
@@ -286,6 +264,7 @@ function StatusBar() {
       <span className="statusbar__save" role="status" data-status={saveStatus}>
         {saveText}
       </span>
+      <span className="statusbar__zoom" data-testid="zoom">{t`Zoom: ${zoom}`}</span>
       <span>{t`Versión de desarrollo`}</span>
     </footer>
   );

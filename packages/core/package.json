@@ -6,7 +6,8 @@
   "description": "Modelo de documento, comandos, transacciones, historial y selección. Sin DOM.",
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./testing/synthetic": "./src/testing/synthetic.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

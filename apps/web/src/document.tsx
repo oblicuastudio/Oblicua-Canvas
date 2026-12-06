@@ -1,4 +1,4 @@
-import type { NodeId, Session } from '@oblik/core';
+import { type NodeId, Session } from '@oblik/core';
 import type { NewDocumentNames, OpenDocument, SaveStatus } from '@oblik/sync';
 import {
   createContext,
@@ -8,23 +8,46 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { type BenchConfig, benchConfig } from './bench';
+
+/** Documento abierto en el editor: guardado en el dispositivo o, al medir, solo en memoria. */
+export type EditorDocument = Pick<OpenDocument, 'id' | 'session' | 'close'> & {
+  persistence: OpenDocument['persistence'] | undefined;
+};
 
 export type DocumentState =
   | { status: 'loading' }
-  | { status: 'ready'; document: OpenDocument }
+  | { status: 'ready'; document: EditorDocument }
   | { status: 'error'; error: unknown };
 
 const LAST_DOCUMENT_KEY = 'oblik.ultimoDocumento';
 
-let opening: Promise<OpenDocument> | undefined;
+let opening: Promise<EditorDocument> | undefined;
 
 /**
  * Abre el último documento de este dispositivo (o crea uno nuevo) una sola vez por carga de
  * página. `@oblik/sync` y el WASM de Loro se cargan en segundo plano: la interfaz ya se ve
  * mientras tanto (ADR 0015).
  */
-function openCurrentDocument(names: NewDocumentNames): Promise<OpenDocument> {
-  opening ??= (async () => {
+function openCurrentDocument(names: NewDocumentNames): Promise<EditorDocument> {
+  opening ??= benchConfig ? openBenchDocument(benchConfig) : openStoredDocument(names);
+  return opening;
+}
+
+/** Documento sintético en memoria para medir el render (ver `bench.ts`). */
+async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
+  const { makeSyntheticFile } = await import('@oblik/core/testing/synthetic');
+  const session = Session.fromFile(makeSyntheticFile(config.nodes));
+  return {
+    id: 'sintetico',
+    session,
+    persistence: undefined,
+    close: async () => session.dispose(),
+  };
+}
+
+function openStoredDocument(names: NewDocumentNames): Promise<OpenDocument> {
+  return (async () => {
     const sync = await import('@oblik/sync');
     const repository = await sync.DocumentRepository.open();
     const documentId = readLastDocument();
@@ -39,7 +62,6 @@ function openCurrentDocument(names: NewDocumentNames): Promise<OpenDocument> {
     });
     return document;
   })();
-  return opening;
 }
 
 function readLastDocument(): string | undefined {
