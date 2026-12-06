@@ -106,3 +106,74 @@
   color: var(--ob-text-2);
   font-size: var(--ob-text-xs);
 }
+
+.editor__canvas[data-creating] {
+  cursor: crosshair;
+}
+
+.statusbar__save {
+  margin-left: auto;
+  margin-right: var(--ob-space-4);
+}
+
+.statusbar__save[data-status="error"] {
+  color: var(--ob-danger);
+}
+
+/* Panel de capas (versión inicial; la completa llega en H5) */
+.layers,
+.layers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layers {
+  padding: var(--ob-space-1) 0;
+}
+
+.layers__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  width: 100%;
+  height: 28px;
+  padding-right: var(--ob-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ob-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.layers__item svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--ob-text-2);
+}
+
+.layers__item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layers__item:hover {
+  background: var(--ob-surface-2);
+}
+
+.layers__item[aria-pressed="true"] {
+  background: var(--ob-accent-soft);
+  color: var(--ob-accent-text);
+}
+
+.layers__item[aria-pressed="true"] svg {
+  color: var(--ob-accent-text);
+}
+
+.layers__item:focus-visible {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: -2px;
+}

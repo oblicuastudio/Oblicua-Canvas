@@ -11,6 +11,7 @@ import type {
   ChangeListener,
   ChangeOrigin,
   DocBackend,
+  RemoteChange,
   SelectionListener,
 } from './backend';
 import type { Command, CommandContext } from './command';
@@ -99,7 +100,7 @@ export class Session {
     }
     this.page = firstPage;
     this.backend = options.backend;
-    this.unsubscribe = options.backend?.subscribe((patches) => this.applyRemote(patches));
+    this.unsubscribe = options.backend?.subscribe((change) => this.applyRemoteChange(change));
   }
 
   // ── Lectura ──────────────────────────────────────────────────────────────────
@@ -222,14 +223,22 @@ export class Session {
     return this.replay('redo');
   }
 
-  /**
-   * Aplica cambios que vienen de otra persona (vía sincronización). No entran en el
-   * historial propio. Si dejan un grupo vacío, se repara con un cambio local.
-   */
+  /** Aplica parches que vienen de otra persona. Ver `applyRemoteChange`. */
   applyRemote(patches: readonly Patch[]): void {
+    this.applyRemoteChange((tx) => {
+      for (const patch of patches) tx.apply(patch);
+    });
+  }
+
+  /**
+   * Aplica un cambio que viene de otra persona (vía sincronización). No entra en el
+   * historial propio. Si el resultado rompe una regla que solo puede romperse por
+   * concurrencia (un grupo vacío, ninguna página), se repara con un cambio local.
+   */
+  applyRemoteChange(change: RemoteChange): void {
     const tx = new Transaction(this.doc, this.nextId);
     try {
-      for (const patch of patches) tx.apply(patch);
+      change(tx);
     } catch (error) {
       tx.rollback();
       throw error;
@@ -238,6 +247,7 @@ export class Session {
 
     const repair = new Transaction(this.doc, this.nextId);
     this.removeEmptyGroups(repair, tx.touchedParents());
+    if (this.doc.pages().length === 0) repair.create('page', { name: '' }, this.doc.rootId);
     if (!repair.isEmpty) this.emitChange('local', REPAIR_COMMAND, repair.patches, false);
 
     this.setSelection(this.selected, this.page);

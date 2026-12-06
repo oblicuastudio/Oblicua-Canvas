@@ -2,7 +2,7 @@
 
 Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato abierto, render nativo vía WebAssembly y colaboración en tiempo real basada en CRDT.
 
-> **Estado:** hitos H0 (fundaciones) y H1 (formato `.oblik` y modelo del documento) terminados. El editor todavía no dibuja: el lienzo llega en H3. Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos).
+> **Estado:** hitos H0 (fundaciones), H1 (formato `.oblik` y modelo) y H2 (sincronización local con Loro) terminados. Los documentos se guardan en el dispositivo y se sincronizan entre pestañas. El editor todavía no dibuja: el lienzo llega en H3; mientras tanto, las formas creadas con un clic aparecen en Capas. Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos).
 
 ## Requisitos
 
@@ -35,7 +35,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 apps/web          Editor (React + Vite)
 packages/format   Formato .oblik y SDK público          ✓ H1
 packages/core     Modelo, comandos, historial            ✓ H1
-packages/sync     CRDT (Loro) y persistencia local       (H2)
+packages/sync     CRDT (Loro) y persistencia local       ✓ H2
 packages/renderer Render con CanvasKit                   (H3)
 packages/vector   Redes vectoriales y booleanas          (H8)
 packages/export   PNG, SVG, PDF y generación de código   (H9)

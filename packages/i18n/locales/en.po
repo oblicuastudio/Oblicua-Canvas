@@ -8,20 +8,49 @@ msgstr ""
 "Language: en\n"
 
 #: apps/web/src/App.tsx
+msgid "{name} — Oblik"
+msgstr "{name} — Oblik"
+
+#: apps/web/src/App.tsx
+msgid "Abriendo documento…"
+msgstr "Opening document…"
+
+#: apps/web/src/App.tsx
 msgid "Capas"
 msgstr "Layers"
 
 #: apps/web/src/App.tsx
-msgid "El dibujo sobre el lienzo llega en el hito H3."
-msgstr "Drawing on the canvas arrives in milestone H3."
+msgid "Capas de la página"
+msgstr "Page layers"
+
+#: apps/web/src/App.tsx
+msgid "El dibujo sobre el lienzo llega en el hito H3. Mientras tanto, las formas que crees aparecen en Capas."
+msgstr "Drawing on the canvas arrives in milestone H3. Meanwhile, shapes you create appear in Layers."
 
 #: apps/web/src/App.tsx
 msgid "El documento está vacío"
 msgstr "The document is empty"
 
+#: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Elipse"
 msgstr "Ellipse"
+
+#: apps/web/src/nodes.ts
+msgid "Estrella"
+msgstr "Star"
+
+#: apps/web/src/nodes.ts
+msgid "Grupo"
+msgstr "Group"
+
+#: apps/web/src/App.tsx
+msgid "Guardado en este dispositivo"
+msgstr "Saved on this device"
+
+#: apps/web/src/App.tsx
+msgid "Guardando…"
+msgstr "Saving…"
 
 #: apps/web/src/App.tsx
 msgid "Herramienta activa"
@@ -55,10 +84,15 @@ msgstr "Canvas"
 msgid "Lienzo en construcción"
 msgstr "Canvas under construction"
 
+#: apps/web/src/nodes.ts
+msgid "Línea"
+msgstr "Line"
+
 #: apps/web/src/tools.ts
 msgid "Mano"
 msgstr "Hand"
 
+#: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Marco"
 msgstr "Frame"
@@ -71,14 +105,35 @@ msgstr "Move"
 msgid "Nada seleccionado"
 msgstr "Nothing selected"
 
+#: apps/web/src/App.tsx
+msgid "No se pudo abrir el documento"
+msgstr "Couldn't open the document"
+
+#: apps/web/src/App.tsx
+msgid "No se pudo guardar"
+msgstr "Couldn't save"
+
+#: apps/web/src/App.tsx
+msgid "Página 1"
+msgstr "Page 1"
+
 #: apps/web/src/tools.ts
 msgid "Pluma"
 msgstr "Pen"
+
+#: apps/web/src/nodes.ts
+msgid "Polígono"
+msgstr "Polygon"
 
 #: apps/web/src/App.tsx
 msgid "Propiedades"
 msgstr "Properties"
 
+#: apps/web/src/App.tsx
+msgid "Recarga la página para intentarlo de nuevo."
+msgstr "Reload the page to try again."
+
+#: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Rectángulo"
 msgstr "Rectangle"
@@ -92,12 +147,14 @@ msgid "Sin título"
 msgstr "Untitled"
 
 #: apps/web/src/App.tsx
-msgid "Sin título — Oblik"
-msgstr "Untitled — Oblik"
-
+#: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Texto"
 msgstr "Text"
+
+#: apps/web/src/nodes.ts
+msgid "Vector"
+msgstr "Vector"
 
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"

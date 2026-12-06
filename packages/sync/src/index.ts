@@ -1,10 +1,41 @@
 /**
  * @oblik/sync
  *
- * Adaptador CRDT (Loro) que implementa el puerto DocBackend de core,
- * persistencia local (IndexedDB) y proveedores (pestañas, WebSocket).
- * Usa APIs de Worker, no del DOM, para poder correr en un Web Worker.
+ * Sincronización del documento sobre Loro (CRDT): adaptador `DocBackend` para `core`,
+ * persistencia local en IndexedDB y sincronización entre pestañas.
+ * Usa APIs de Worker (no del DOM) para poder correr en un Web Worker.
  *
- * Se implementa en el hito H2 (docs/arquitectura.md §4.3 y §4.11).
+ * Arquitectura: docs/arquitectura.md §4.3 y §4.11; ADR 0005 y 0019.
  */
-export {};
+export { LOCAL_ORIGIN, LoroBackend, type LoroBackendOptions } from './loro/backend';
+export {
+  documentRoot,
+  nodesTree,
+  readFile,
+  repairDocument,
+  TREE_NAME,
+  writeFile,
+} from './loro/document';
+export {
+  DocumentLoadError,
+  fileFromLoro,
+  type LoroSession,
+  loroFromFile,
+  openLoroSession,
+} from './loro/session';
+export {
+  initLoro,
+  type NewDocumentNames,
+  newDocumentFile,
+  type OpenDocument,
+  type OpenDocumentOptions,
+  openDocument,
+} from './open';
+export { LocalPersistence, type PersistenceOptions, type SaveStatus } from './storage/persistence';
+export {
+  DocumentRepository,
+  type RepositoryOptions,
+  type StoredContent,
+  type StoredDocument,
+} from './storage/repository';
+export { TabSync, type TabSyncOptions } from './tabs/tab-sync';

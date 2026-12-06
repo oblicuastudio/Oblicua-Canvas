@@ -23,6 +23,7 @@ export type {
   ChangeListener,
   ChangeOrigin,
   DocBackend,
+  RemoteChange,
   SelectionListener,
 } from './session/backend';
 export { type Command, type CommandContext, defineCommand } from './session/command';

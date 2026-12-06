@@ -1,24 +1,25 @@
 # Registro de decisiones (ADR)
 
-| N.º  | Decisión                                                                                                 | Estado                                                    |
-| ---- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 0001 | [Registrar las decisiones de arquitectura en ADRs](0001-registrar-decisiones.md)                         | Aceptada                                                  |
-| 0002 | [TypeScript estricto; Rust solo cuando un benchmark lo pida](0002-typescript-y-rust-bajo-demanda.md)     | Aceptada                                                  |
-| 0003 | [Monorepo con pnpm, TypeScript 7, Biome, Vitest y Playwright](0003-monorepo-y-herramientas.md)           | Aceptada                                                  |
-| 0004 | [Modelo en `core` con comandos, transacciones y parches](0004-modelo-comandos-y-parches.md)              | Aceptada                                                  |
-| 0005 | [Loro como CRDT, detrás del puerto `DocBackend`](0005-loro-como-crdt.md)                                 | Aceptada                                                  |
-| 0006 | [Formato `.oblik`: ZIP con JSON documentado](0006-formato-oblik.md)                                      | Aceptada                                                  |
-| 0007 | [CanvasKit sobre WebGL2; WebGPU como investigación](0007-canvaskit-webgl2.md)                            | Aceptada                                                  |
-| 0008 | [Taffy para el auto-layout](0008-taffy-auto-layout.md)                                                   | Aceptada                                                  |
-| 0009 | [Redes vectoriales en el formato; booleanas con PathOps](0009-redes-vectoriales.md)                      | Aceptada                                                  |
-| 0010 | [Plugins en QuickJS-WASM con UI en iframe aislado](0010-plugins-quickjs.md)                              | Propuesta (se confirma con un spike al iniciar la Fase 4) |
-| 0011 | [Local-first: IndexedDB, File System Access y Loro Protocol](0011-local-first.md)                        | Aceptada                                                  |
-| 0012 | [Tauri 2 para escritorio, validado con un spike](0012-tauri-escritorio.md)                               | Aceptada                                                  |
-| 0013 | [Interfaz: React, React Aria, Lingui y sistema de diseño propio](0013-interfaz-web.md)                   | Aceptada                                                  |
-| 0014 | [Política de licencias verificada en CI](0014-politica-de-licencias.md)                                  | Aceptada                                                  |
-| 0015 | [Presupuesto de carga inicial del editor web](0015-presupuesto-de-carga.md)                              | Aceptada                                                  |
-| 0016 | [Límites entre paquetes verificados en CI](0016-limites-entre-paquetes.md)                               | Aceptada                                                  |
-| 0017 | [Detalles del modelo: parches, gestos y deshacer colaborativo](0017-modelo-parches-gestos-y-deshacer.md) | Aceptada                                                  |
-| 0018 | [Implementación del formato con Zod](0018-implementacion-del-formato.md)                                 | Aceptada                                                  |
+| N.º  | Decisión                                                                                                       | Estado                                                    |
+| ---- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 0001 | [Registrar las decisiones de arquitectura en ADRs](0001-registrar-decisiones.md)                               | Aceptada                                                  |
+| 0002 | [TypeScript estricto; Rust solo cuando un benchmark lo pida](0002-typescript-y-rust-bajo-demanda.md)           | Aceptada                                                  |
+| 0003 | [Monorepo con pnpm, TypeScript 7, Biome, Vitest y Playwright](0003-monorepo-y-herramientas.md)                 | Aceptada                                                  |
+| 0004 | [Modelo en `core` con comandos, transacciones y parches](0004-modelo-comandos-y-parches.md)                    | Aceptada                                                  |
+| 0005 | [Loro como CRDT, detrás del puerto `DocBackend`](0005-loro-como-crdt.md)                                       | Aceptada                                                  |
+| 0006 | [Formato `.oblik`: ZIP con JSON documentado](0006-formato-oblik.md)                                            | Aceptada                                                  |
+| 0007 | [CanvasKit sobre WebGL2; WebGPU como investigación](0007-canvaskit-webgl2.md)                                  | Aceptada                                                  |
+| 0008 | [Taffy para el auto-layout](0008-taffy-auto-layout.md)                                                         | Aceptada                                                  |
+| 0009 | [Redes vectoriales en el formato; booleanas con PathOps](0009-redes-vectoriales.md)                            | Aceptada                                                  |
+| 0010 | [Plugins en QuickJS-WASM con UI en iframe aislado](0010-plugins-quickjs.md)                                    | Propuesta (se confirma con un spike al iniciar la Fase 4) |
+| 0011 | [Local-first: IndexedDB, File System Access y Loro Protocol](0011-local-first.md)                              | Aceptada                                                  |
+| 0012 | [Tauri 2 para escritorio, validado con un spike](0012-tauri-escritorio.md)                                     | Aceptada                                                  |
+| 0013 | [Interfaz: React, React Aria, Lingui y sistema de diseño propio](0013-interfaz-web.md)                         | Aceptada                                                  |
+| 0014 | [Política de licencias verificada en CI](0014-politica-de-licencias.md)                                        | Aceptada                                                  |
+| 0015 | [Presupuesto de carga inicial del editor web](0015-presupuesto-de-carga.md)                                    | Aceptada                                                  |
+| 0016 | [Límites entre paquetes verificados en CI](0016-limites-entre-paquetes.md)                                     | Aceptada                                                  |
+| 0017 | [Detalles del modelo: parches, gestos y deshacer colaborativo](0017-modelo-parches-gestos-y-deshacer.md)       | Aceptada                                                  |
+| 0018 | [Implementación del formato con Zod](0018-implementacion-del-formato.md)                                       | Aceptada                                                  |
+| 0019 | [Sincronización con Loro: reconciliación, ids repetidos, guardado y pestañas](0019-sincronizacion-con-loro.md) | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

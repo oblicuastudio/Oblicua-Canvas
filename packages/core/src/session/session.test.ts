@@ -17,10 +17,9 @@ import { IDENTITY, matricesClose, rotation } from '../geometry/matrix';
 import { rectsClose } from '../geometry/rect';
 import { sequentialIds } from '../ids';
 import { ModelError } from '../model/errors';
-import type { Patch } from '../model/patch';
 import { exampleFile } from '../testing/fixtures';
 import { checkInvariants } from '../testing/invariants';
-import type { ChangeEvent } from './backend';
+import type { ChangeEvent, RemoteChange } from './backend';
 import { defineCommand } from './command';
 import { Session } from './session';
 
@@ -398,7 +397,7 @@ describe('bordes de la sesión', () => {
 
   it('después de cerrar la sesión ya no recibe cambios ni avisa', () => {
     const received: number[] = [];
-    let remote: ((patches: readonly Patch[]) => void) | undefined;
+    let remote: ((change: RemoteChange) => void) | undefined;
     const closed = Session.fromFile(exampleFile(), {
       backend: {
         pushLocal: () => {},

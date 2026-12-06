@@ -1,0 +1,106 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { type CreateNodeArgs, createNode, type NodeId, type Session } from '@oblik/core';
+import type { NodeType } from '@oblik/format';
+import {
+  Circle,
+  Component,
+  Frame,
+  Hexagon,
+  type LucideIcon,
+  Minus,
+  PenTool,
+  Square,
+  Star,
+  Type,
+} from 'lucide-react';
+import type { ToolId } from './tools';
+
+/** Nombre visible y ícono de cada tipo de nodo de escena. */
+export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Icon: LucideIcon }>> =
+  {
+    frame: { label: msg`Marco`, Icon: Frame },
+    group: { label: msg`Grupo`, Icon: Component },
+    rectangle: { label: msg`Rectángulo`, Icon: Square },
+    ellipse: { label: msg`Elipse`, Icon: Circle },
+    polygon: { label: msg`Polígono`, Icon: Hexagon },
+    star: { label: msg`Estrella`, Icon: Star },
+    line: { label: msg`Línea`, Icon: Minus },
+    vector: { label: msg`Vector`, Icon: PenTool },
+    text: { label: msg`Texto`, Icon: Type },
+  };
+
+type CreatableKind = 'frame' | 'rectangle' | 'ellipse' | 'text';
+
+/** Herramientas que crean un nodo con un clic en el lienzo. */
+export const CREATION_TOOLS: Partial<Record<ToolId, CreatableKind>> = {
+  frame: 'frame',
+  rectangle: 'rectangle',
+  ellipse: 'ellipse',
+  text: 'text',
+};
+
+const GRAY = { r: 0.851, g: 0.851, b: 0.851, a: 1 };
+const WHITE = { r: 1, g: 1, b: 1, a: 1 };
+const BLACK = { r: 0, g: 0, b: 0, a: 1 };
+const solid = (color: typeof GRAY) => [{ type: 'solid' as const, color }];
+
+/** "Rectángulo 3": el tipo más uno por encima de los que ya hay en el documento. */
+export function nextName(session: Session, type: NodeType, label: string): string {
+  let count = 0;
+  for (const id of session.doc.ids()) if (session.doc.typeOf(id) === type) count++;
+  return `${label} ${count + 1}`;
+}
+
+/** Valores iniciales de un nodo creado con un clic en (x, y) de la página. */
+export function creationArgs(
+  kind: CreatableKind,
+  x: number,
+  y: number,
+  name: string,
+  text: string,
+): CreateNodeArgs {
+  const transform = [1, 0, 0, 1, x, y] as [number, number, number, number, number, number];
+  switch (kind) {
+    case 'frame':
+      return {
+        type: 'frame',
+        props: { name, transform, size: { width: 200, height: 150 }, fills: solid(WHITE) },
+      };
+    case 'rectangle':
+      return {
+        type: 'rectangle',
+        props: { name, transform, size: { width: 100, height: 100 }, fills: solid(GRAY) },
+      };
+    case 'ellipse':
+      return {
+        type: 'ellipse',
+        props: { name, transform, size: { width: 100, height: 100 }, fills: solid(GRAY) },
+      };
+    case 'text':
+      return {
+        type: 'text',
+        props: {
+          name,
+          transform,
+          size: { width: 100, height: 24 },
+          fills: solid(BLACK),
+          characters: text,
+        },
+      };
+  }
+}
+
+export function createAt(
+  session: Session,
+  kind: CreatableKind,
+  x: number,
+  y: number,
+  label: string,
+  text: string,
+): NodeId {
+  return session.execute(
+    createNode,
+    creationArgs(kind, Math.round(x), Math.round(y), nextName(session, kind, label), text),
+  );
+}

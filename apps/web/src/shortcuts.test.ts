@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shouldIgnoreShortcut, toolForKey } from './shortcuts';
+import { editActionForKey, shouldIgnoreShortcut, toolForKey } from './shortcuts';
 
 const key = (k: string, mods: Partial<Record<'ctrlKey' | 'metaKey' | 'altKey', boolean>> = {}) => ({
   key: k,
@@ -23,6 +23,36 @@ describe('toolForKey', () => {
     expect(toolForKey(key('r', { ctrlKey: true }))).toBeUndefined();
     expect(toolForKey(key('v', { metaKey: true }))).toBeUndefined();
     expect(toolForKey(key('t', { altKey: true }))).toBeUndefined();
+  });
+});
+
+describe('editActionForKey', () => {
+  const press = (
+    k: string,
+    mods: Partial<Record<'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey', boolean>> = {},
+  ) => ({
+    ...key(k),
+    shiftKey: false,
+    ...mods,
+  });
+
+  it('deshace y rehace con Ctrl o ⌘', () => {
+    expect(editActionForKey(press('z', { ctrlKey: true }))).toBe('undo');
+    expect(editActionForKey(press('z', { metaKey: true }))).toBe('undo');
+    expect(editActionForKey(press('Z', { ctrlKey: true, shiftKey: true }))).toBe('redo');
+    expect(editActionForKey(press('y', { ctrlKey: true }))).toBe('redo');
+  });
+
+  it('elimina con Supr o Retroceso y quita la selección con Esc', () => {
+    expect(editActionForKey(press('Delete'))).toBe('delete');
+    expect(editActionForKey(press('Backspace'))).toBe('delete');
+    expect(editActionForKey(press('Escape'))).toBe('deselect');
+  });
+
+  it('ignora el resto', () => {
+    expect(editActionForKey(press('z'))).toBeUndefined();
+    expect(editActionForKey(press('z', { ctrlKey: true, altKey: true }))).toBeUndefined();
+    expect(editActionForKey(press('Delete', { ctrlKey: true }))).toBeUndefined();
   });
 });
 

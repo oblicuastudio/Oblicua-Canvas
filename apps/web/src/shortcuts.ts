@@ -1,3 +1,4 @@
+import { deleteNodes, type Session } from '@oblik/core';
 import { useEffect } from 'react';
 import { TOOLS, type ToolId, useToolStore } from './tools';
 
@@ -19,6 +20,42 @@ const TYPEAHEAD_SELECTOR = '[role="listbox"], [role="menu"], [role="combobox"], 
 export function shouldIgnoreShortcut(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return target.closest(`${TEXT_INPUT_SELECTOR}, ${TYPEAHEAD_SELECTOR}`) !== null;
+}
+
+export type EditAction = 'undo' | 'redo' | 'delete' | 'deselect';
+
+/** Acción de edición de una combinación de teclas (Ctrl o ⌘ según el sistema). */
+export function editActionForKey(
+  event: KeyInfo & Pick<KeyboardEvent, 'shiftKey'>,
+): EditAction | undefined {
+  const command = event.ctrlKey || event.metaKey;
+  const key = event.key.toLowerCase();
+  if (command && !event.altKey && key === 'z') return event.shiftKey ? 'redo' : 'undo';
+  if (command && !event.altKey && key === 'y') return 'redo';
+  if (!command && !event.altKey && (event.key === 'Delete' || event.key === 'Backspace')) {
+    return 'delete';
+  }
+  if (event.key === 'Escape') return 'deselect';
+  return undefined;
+}
+
+/** Deshacer (Ctrl+Z), rehacer (Ctrl+Mayús+Z o Ctrl+Y), eliminar (Supr) y quitar la selección (Esc). */
+export function useEditShortcuts(session: Session | undefined): void {
+  useEffect(() => {
+    if (!session) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || shouldIgnoreShortcut(event.target) || !session) return;
+      const action = editActionForKey(event);
+      if (!action || session.gestureActive) return;
+      event.preventDefault();
+      if (action === 'undo') session.undo();
+      else if (action === 'redo') session.redo();
+      else if (action === 'deselect') session.clearSelection();
+      else if (session.selection.length > 0) session.execute(deleteNodes, undefined);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [session]);
 }
 
 /** Activa herramientas con una sola tecla (V, F, R, O, P, T, H). */

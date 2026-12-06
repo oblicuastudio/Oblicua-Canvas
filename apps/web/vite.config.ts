@@ -12,6 +12,11 @@ export default defineConfig({
     }),
     react(),
   ],
+  resolve: {
+    // En el navegador, Loro se inicializa de forma asíncrona (no bloquea la interfaz).
+    alias: [{ find: /^loro-crdt$/, replacement: 'loro-crdt/web' }],
+  },
+  optimizeDeps: { exclude: ['loro-crdt', 'loro-crdt/web'] },
   build: {
     target: 'es2024',
     sourcemap: true,

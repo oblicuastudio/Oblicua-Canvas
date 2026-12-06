@@ -67,7 +67,8 @@ test.describe('idiomas', () => {
     await page.getByRole('option', { name: 'English' }).click();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('Untitled — Oblik');
+    // El título es el nombre del documento: es contenido, no se traduce con la interfaz.
+    await expect(page).toHaveTitle('Sin título — Oblik');
     await expect(page.getByRole('complementary', { name: 'Layers' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Move' })).toBeChecked();
 

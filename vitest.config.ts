@@ -12,6 +12,7 @@ export default defineConfig({
       thresholds: {
         '**/format/src/**': { statements: 90, branches: 85, functions: 90, lines: 90 },
         '**/core/src/**': { statements: 90, branches: 80, functions: 90, lines: 90 },
+        '**/sync/src/**': { statements: 85, branches: 75, functions: 85, lines: 85 },
       },
     },
   },

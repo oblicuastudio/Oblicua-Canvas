@@ -1,0 +1,157 @@
+import { jsonEqual } from '@oblik/format';
+import fc from 'fast-check';
+import {
+  type CreateNodeArgs,
+  createNode,
+  createPage,
+  deleteNodes,
+  duplicateNodes,
+  groupNodes,
+  moveNodes,
+  reorderNodes,
+  translateNodes,
+  ungroupNodes,
+  updateNodes,
+} from '../commands/nodes';
+import { rotation } from '../geometry/matrix';
+import { ModelError } from '../model/errors';
+import type { Session } from '../session/session';
+
+const ratio = fc.double({ min: 0, max: 0.999, noNaN: true });
+const picks = fc.array(ratio, { minLength: 1, maxLength: 3 });
+const coord = fc.integer({ min: -200, max: 200 });
+
+/**
+ * Intención aleatoria de edición. Los números entre 0 y 1 eligen nodos y contenedores
+ * del documento en el momento de ejecutarla, así cualquier secuencia es aplicable.
+ */
+export const intentArbitrary = fc.oneof(
+  fc.record({
+    kind: fc.constant('create' as const),
+    type: fc.constantFrom('rectangle', 'ellipse', 'frame', 'text', 'star' as const),
+    parent: ratio,
+    x: coord,
+    y: coord,
+    size: fc.integer({ min: 0, max: 300 }),
+  }),
+  fc.record({ kind: fc.constant('delete' as const), picks }),
+  fc.record({
+    kind: fc.constant('update' as const),
+    pick: ratio,
+    prop: fc.constantFrom('opacity', 'name', 'visible', 'transform', 'size'),
+    value: ratio,
+  }),
+  fc.record({ kind: fc.constant('translate' as const), picks, dx: coord, dy: coord }),
+  fc.record({ kind: fc.constant('move' as const), picks, parent: ratio, index: fc.nat(5) }),
+  fc.record({ kind: fc.constant('duplicate' as const), picks }),
+  fc.record({ kind: fc.constant('group' as const), container: ratio, picks }),
+  fc.record({ kind: fc.constant('ungroup' as const), pick: ratio }),
+  fc.record({
+    kind: fc.constant('reorder' as const),
+    picks,
+    direction: fc.constantFrom('forward', 'backward', 'front', 'back' as const),
+  }),
+  fc.record({ kind: fc.constant('page' as const), switchTo: fc.option(ratio) }),
+  fc.record({ kind: fc.constant('deletePage' as const), pick: ratio }),
+);
+
+export type Intent = typeof intentArbitrary extends fc.Arbitrary<infer T> ? T : never;
+export type IntentResult = 'accepted' | 'rejected';
+
+function choose<T>(list: readonly T[], r: number): T | undefined {
+  return list[Math.floor(r * list.length)];
+}
+
+/**
+ * Ejecuta una intención sobre la sesión. Devuelve `rejected` si el modelo la rechazó;
+ * en ese caso verifica que no haya quedado ningún cambio a medias (si quedó, lanza).
+ */
+export function performIntent(session: Session, step: Intent): IntentResult {
+  const doc = session.doc;
+  const page = session.currentPage;
+  const nodes = doc.descendants(page);
+  const containers = [page, ...nodes.filter((id) => ['frame', 'group'].includes(doc.typeOf(id)))];
+  const several = (rs: readonly number[]) =>
+    rs.map((r) => choose(nodes, r)).filter((id): id is string => id !== undefined);
+
+  const before = session.toFile();
+  try {
+    switch (step.kind) {
+      case 'create':
+        session.execute(createNode, {
+          type: step.type,
+          parent: choose(containers, step.parent) ?? page,
+          props: {
+            size: { width: step.size, height: step.size / 2 },
+            transform: [1, 0, 0, 1, step.x, step.y],
+          },
+        } as CreateNodeArgs);
+        break;
+      case 'delete':
+        session.execute(deleteNodes, { ids: several(step.picks) });
+        break;
+      case 'update': {
+        const id = choose(nodes, step.pick);
+        if (!id) return 'rejected';
+        const value = {
+          opacity: step.value,
+          name: `n${step.value.toFixed(3)}`,
+          visible: step.value > 0.5,
+          transform: [...rotation(step.value * 6).slice(0, 4), step.value * 100, -step.value * 50],
+          size: { width: step.value * 300, height: step.value * 100 },
+        }[step.prop];
+        const props =
+          step.prop === 'size' && !('size' in doc.require(id))
+            ? { name: 'x' }
+            : { [step.prop]: value };
+        session.execute(updateNodes, { ids: [id], props });
+        break;
+      }
+      case 'translate':
+        session.execute(translateNodes, { ids: several(step.picks), dx: step.dx, dy: step.dy });
+        break;
+      case 'move':
+        session.execute(moveNodes, {
+          ids: several(step.picks),
+          parent: choose(containers, step.parent) ?? page,
+          index: step.index,
+        });
+        break;
+      case 'duplicate':
+        session.execute(duplicateNodes, { ids: several(step.picks) });
+        break;
+      case 'group': {
+        const container = choose(containers, step.container) ?? page;
+        const children = doc.childrenOf(container);
+        const ids = step.picks.map((r) => choose(children, r)).filter((id) => id !== undefined);
+        session.execute(groupNodes, { ids });
+        break;
+      }
+      case 'ungroup': {
+        const groups = nodes.filter((id) => doc.typeOf(id) === 'group');
+        const id = choose(groups, step.pick);
+        if (id) session.execute(ungroupNodes, { ids: [id] });
+        break;
+      }
+      case 'reorder':
+        session.execute(reorderNodes, { ids: several(step.picks), direction: step.direction });
+        break;
+      case 'page':
+        if (step.switchTo === null) session.execute(createPage, { name: 'Otra' });
+        else session.setCurrentPage(choose(doc.pages(), step.switchTo) ?? page);
+        break;
+      case 'deletePage': {
+        const target = choose(doc.pages(), step.pick);
+        if (target) session.execute(deleteNodes, { ids: [target] });
+        break;
+      }
+    }
+    return 'accepted';
+  } catch (error) {
+    if (!(error instanceof ModelError)) throw error;
+    if (!jsonEqual(session.toFile(), before)) {
+      throw new Error(`El comando "${step.kind}" se rechazó pero dejó cambios a medias`);
+    }
+    return 'rejected';
+  }
+}

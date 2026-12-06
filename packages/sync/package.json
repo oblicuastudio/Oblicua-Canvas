@@ -14,5 +14,10 @@
     "@oblik/core": "workspace:*",
     "@oblik/format": "workspace:*",
     "loro-crdt": "1.19.1"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8",
+    "fast-check": "4.11.0",
+    "vitest": "5.1.2"
   }
 }
