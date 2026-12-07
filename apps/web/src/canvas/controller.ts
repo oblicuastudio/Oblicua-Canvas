@@ -14,7 +14,10 @@ import {
   zoomStep,
 } from '@oblik/renderer/camera';
 import { Interaction, type PointerInfo } from '../interaction/interaction';
+import { PenTool } from '../interaction/pen';
+import { VectorEditor } from '../interaction/vector-edit';
 import type { CreatableKind } from '../nodes';
+import { nextName } from '../nodes';
 import { shouldIgnoreShortcut } from '../shortcuts';
 import { TextEditor } from '../text/editor';
 import type { ToolId } from '../tools';
@@ -25,7 +28,7 @@ export interface CanvasControllerOptions {
   tool: () => ToolId;
   setTool: (tool: ToolId) => void;
   /** Nombre visible de un tipo de nodo nuevo ("Rectángulo") y texto inicial de los textos. */
-  label: (kind: CreatableKind) => string;
+  label: (kind: CreatableKind | 'vector') => string;
   defaultText: () => string;
   onZoom: (zoom: number) => void;
   onFrame?: (stats: FrameStats) => void;
@@ -74,6 +77,8 @@ export class CanvasController {
   readonly scene: Scene;
   readonly interaction: Interaction;
   readonly editor: TextEditor;
+  readonly pen: PenTool;
+  readonly vectorEdit: VectorEditor;
   private readonly renderer: CanvasKitRenderer;
   private readonly session: Session;
   private readonly engine: RenderEngine;
@@ -93,6 +98,9 @@ export class CanvasController {
   private toolPointer: number | undefined;
   /** Puntero que está eligiendo texto dentro del texto que se edita. */
   private textPointer: number | undefined;
+  /** Punteros de la edición de puntos y de la pluma. */
+  private vectorPointer: number | undefined;
+  private penPointer: number | undefined;
   private lastClick: { time: number; x: number; y: number; count: number } | undefined;
   private disposed = false;
 
@@ -133,8 +141,31 @@ export class CanvasController {
         return screen.x < RULER_SIZE || screen.y < RULER_SIZE;
       },
       titleAt: (point) => this.titleAt(point),
-      editText: (id, placement) => this.editor.begin(id, placement),
+      editText: (id, placement) => {
+        // Los clics que llevaron hasta acá no cuentan como doble clic adentro.
+        this.lastClick = undefined;
+        this.editor.begin(id, placement);
+      },
       textEditing: () => this.editor.active,
+      editVector: (id) => {
+        this.lastClick = undefined;
+        this.vectorEdit.begin(id);
+      },
+      vectorEditing: () => this.vectorEdit.active,
+    });
+    this.pen = new PenTool({
+      session,
+      zoom: () => this.camera.zoom,
+      snap: (point) => this.interaction.snapFree(point),
+      containerAt: (point) => this.interaction.containerAt(point),
+      newName: () => nextName(session, 'vector', options.label('vector')),
+      setTool: (tool) => options.setTool(tool),
+      changed: () => this.updateOverlay(),
+    });
+    this.vectorEdit = new VectorEditor({
+      session,
+      zoom: () => this.camera.zoom,
+      changed: () => this.updateOverlay(),
     });
     this.editor = new TextEditor({
       session,
@@ -185,8 +216,12 @@ export class CanvasController {
         const texts = textsTouched(session, event.patches);
         if (texts.length > 0) void engine.fonts.ensureDocument(session.doc, texts);
       }),
-      session.onSelectionChange((_selection, page) => {
+      session.onSelectionChange((selection, page) => {
         if (page !== this.page) this.switchPage(page);
+        const editing = this.vectorEdit?.active;
+        if (editing !== undefined && (selection.length !== 1 || selection[0] !== editing)) {
+          this.vectorEdit.end();
+        }
         this.updateOverlay();
       }),
     );
@@ -306,6 +341,8 @@ export class CanvasController {
 
   private switchPage(page: NodeId): void {
     this.editor.end();
+    this.vectorEdit.end();
+    if (this.pen.active) this.pen.finish();
     this.interaction.cancel();
     this.page = page;
     this.renderer.setPage(page);
@@ -316,12 +353,14 @@ export class CanvasController {
     // La interacción se crea después del render: en ese momento todavía no hay ayudas.
     if (!this.interaction) return;
     const outlineOf = this.engine.module.outlineOf;
-    const selection = this.session.selection
+    // Editando puntos se ve el contorno del vector, no su caja.
+    const selection = (this.vectorEdit?.active !== undefined ? [] : this.session.selection)
       .map((id) => outlineOf(this.session.doc, id))
       .filter((outline): outline is Vec2[] => outline !== undefined);
     const view = this.interaction.view();
     // Mientras se edita un texto, su selección y su cursor (el editor se crea después).
     const editing = this.editor?.view();
+    const vectorEdit = this.pen?.view() ?? this.vectorEdit?.view();
     const page = this.session.doc.get(this.page);
     const area = visibleRect(this.camera, this.viewport);
     const pageGuides =
@@ -359,12 +398,13 @@ export class CanvasController {
       hover: view.hover,
       frame: view.frame,
       handles: view.handles,
-      marquee: view.marquee,
+      marquee: view.marquee ?? this.vectorEdit?.marquee,
       guides: view.guides,
       guideColor: this.options.guideColor,
       textSelection: editing?.selection,
       caret: editing?.caret,
       composition: editing?.composition,
+      vectorEdit,
       labels,
       measures: view.measures.map((measure) => ({
         from: measure.from,
@@ -373,7 +413,8 @@ export class CanvasController {
       })),
     });
     // El cursor de la herramienta, salvo cuando la Mano o el espacio ponen el suyo (CSS).
-    this.container.style.cursor = view.cursor === 'default' ? '' : view.cursor;
+    const cursor = this.options.tool() === 'pen' ? 'crosshair' : view.cursor;
+    this.container.style.cursor = cursor === 'default' ? '' : cursor;
   }
 
   // ── Nombres de los marcos ────────────────────────────────────────────────────
@@ -507,9 +548,71 @@ export class CanvasController {
       // Un clic fuera del texto termina la edición y se trata como siempre.
       this.editor.end();
     }
+    const modifiers = { shift: event.shiftKey, alt: event.altKey };
+    if (this.vectorEdit.active !== undefined) {
+      const point = this.toPage(event.clientX, event.clientY);
+      if (this.vectorEdit.pointerDown(point, modifiers, clicks)) {
+        this.vectorPointer = event.pointerId;
+        return;
+      }
+      this.vectorEdit.end();
+    }
+    if (this.options.tool() === 'pen') {
+      this.pen.pointerDown(this.toPage(event.clientX, event.clientY), modifiers);
+      this.penPointer = event.pointerId;
+      return;
+    }
     this.toolPointer = event.pointerId;
     this.interaction.pointerDown(this.pointerInfo(event));
   };
+
+  /**
+   * Teclas de la pluma y de la edición de puntos (antes que los atajos generales). Devuelve
+   * `true` si las usó.
+   */
+  handleToolKey(event: KeyboardEvent): boolean {
+    const mod = event.ctrlKey || event.metaKey;
+    if (this.pen.active) {
+      if (event.key === 'Escape' || event.key === 'Enter') {
+        this.pen.finish();
+        return true;
+      }
+      return false;
+    }
+    if (this.vectorEdit.active === undefined) return false;
+    if (event.key === 'Escape' || event.key === 'Enter') {
+      this.vectorEdit.end();
+      return true;
+    }
+    if (!mod && !event.altKey && (event.key === 'Delete' || event.key === 'Backspace')) {
+      this.vectorEdit.deleteSelected();
+      return true;
+    }
+    if (mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'a') {
+      this.vectorEdit.selectAll();
+      return true;
+    }
+    const arrows: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    const arrow = arrows[event.key];
+    if (arrow && !mod && !event.altKey) {
+      const step = event.shiftKey ? 10 : 1;
+      this.vectorEdit.nudge(arrow[0] * step, arrow[1] * step);
+      return true;
+    }
+    return false;
+  }
+
+  /** Al cambiar de herramienta: termina la pluma y la edición de puntos o de texto. */
+  toolChanged(previous: ToolId): void {
+    this.editor.end();
+    this.vectorEdit.end();
+    if (previous === 'pen' && this.pen.active) this.pen.finish();
+  }
 
   /** Clics seguidos en el mismo lugar (el `detail` de pointerdown no es igual en todos). */
   private countClicks(event: PointerEvent): number {
@@ -532,6 +635,20 @@ export class CanvasController {
       pan.x = event.clientX;
       pan.y = event.clientY;
       this.applyCamera(panBy(this.camera, dx, dy));
+      return;
+    }
+    const modifiers = { shift: event.shiftKey, alt: event.altKey };
+    if (this.vectorPointer !== undefined) {
+      if (event.pointerId === this.vectorPointer) {
+        this.vectorEdit.pointerMove(this.toPage(event.clientX, event.clientY), modifiers);
+      }
+      return;
+    }
+    if (
+      this.options.tool() === 'pen' &&
+      (this.penPointer === undefined || this.penPointer === event.pointerId)
+    ) {
+      this.pen.pointerMove(this.toPage(event.clientX, event.clientY), modifiers);
       return;
     }
     if (this.textPointer !== undefined) {
@@ -558,6 +675,16 @@ export class CanvasController {
       this.editor.pointerUp();
       return;
     }
+    if (event.pointerId === this.vectorPointer) {
+      this.vectorPointer = undefined;
+      this.vectorEdit.pointerUp();
+      return;
+    }
+    if (event.pointerId === this.penPointer) {
+      this.penPointer = undefined;
+      this.pen.pointerUp();
+      return;
+    }
     if (event.pointerId !== this.toolPointer) return;
     this.toolPointer = undefined;
     this.interaction.pointerUp(this.pointerInfo(event));
@@ -578,7 +705,8 @@ export class CanvasController {
 
   private readonly onDoubleClick = (event: MouseEvent): void => {
     // Mientras se edita, el doble clic (elegir la palabra) ya lo resolvió el editor.
-    if (this.editor.active !== undefined) return;
+    if (this.editor.active !== undefined || this.vectorEdit.active !== undefined) return;
+    if (this.options.tool() === 'pen') return;
     this.interaction.doubleClick(this.pointerInfo(event));
   };
 

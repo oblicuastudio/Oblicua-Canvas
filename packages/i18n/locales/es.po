@@ -104,6 +104,10 @@ msgstr "Alinear el texto a la izquierda"
 msgid "Alinear y distribuir"
 msgstr "Alinear y distribuir"
 
+#: apps/web/src/shortcuts.ts
+msgid "Alternar punto recto y curvo"
+msgstr "Alternar punto recto y curvo"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alto"
 msgstr "Alto"
@@ -119,6 +123,10 @@ msgstr "Ancho"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Ancho automático"
 msgstr "Ancho automático"
+
+#: apps/web/src/shortcuts.ts
+msgid "Aplanar (convertir a vector)"
+msgstr "Aplanar (convertir a vector)"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "arrastrar"
@@ -282,6 +290,10 @@ msgstr "Edición"
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Editar el texto «{name}»"
 msgstr "Editar el texto «{name}»"
+
+#: apps/web/src/shortcuts.ts
+msgid "Editar los puntos"
+msgstr "Editar los puntos"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "El documento está vacío"
@@ -521,6 +533,10 @@ msgstr "Mover"
 msgid "Mover en un solo eje"
 msgstr "Mover en un solo eje"
 
+#: apps/web/src/shortcuts.ts
+msgid "Mover una manija sola"
+msgstr "Mover una manija sola"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Multiplicar"
 msgstr "Multiplicar"
@@ -623,6 +639,14 @@ msgstr "Plegar"
 #: apps/web/src/tools.ts
 msgid "Pluma"
 msgstr "Pluma"
+
+#: apps/web/src/shortcuts.ts
+msgid "Pluma: punto curvo"
+msgstr "Pluma: punto curvo"
+
+#: apps/web/src/shortcuts.ts
+msgid "Pluma: segmento a 45°"
+msgstr "Pluma: segmento a 45°"
 
 #: apps/web/src/nodes.ts
 msgid "Polígono"
@@ -817,6 +841,10 @@ msgstr "Tamaño de la fuente"
 msgid "Tamaño fijo"
 msgstr "Tamaño fijo"
 
+#: apps/web/src/shortcuts.ts
+msgid "Terminar la forma o salir"
+msgstr "Terminar la forma o salir"
+
 #: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/TextSection.tsx
@@ -892,9 +920,14 @@ msgstr "Uniones del trazo"
 msgid "Usar las fuentes del equipo"
 msgstr "Usar las fuentes del equipo"
 
+#: apps/web/src/clipboard.ts
 #: apps/web/src/nodes.ts
 msgid "Vector"
 msgstr "Vector"
+
+#: apps/web/src/shortcuts.ts
+msgid "Vectores"
+msgstr "Vectores"
 
 #: apps/web/src/shortcuts.ts
 msgid "Ver la selección"

@@ -13,6 +13,7 @@ import {
   ungroupNodes,
   updateNodes,
 } from '@oblik/core';
+import { flattenNodes } from '@oblik/vector';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
 import {
@@ -98,7 +99,8 @@ export type ArrangeAction =
   | 'back'
   | 'toggle-visible'
   | 'toggle-locked'
-  | 'rename';
+  | 'rename'
+  | 'flatten';
 
 /** Alt + letra (por tecla física: en Mac, Alt cambia el carácter). Como en Figma. */
 const ALIGN_KEYS: Record<string, AlignEdge> = {
@@ -128,6 +130,7 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     const key = event.key.toLowerCase();
     if (event.code === 'KeyG')
       return { type: 'arrange', action: event.shiftKey ? 'ungroup' : 'group' };
+    if (event.code === 'KeyE' && !event.shiftKey) return { type: 'arrange', action: 'flatten' };
     if (event.shiftKey && event.code === 'KeyH')
       return { type: 'arrange', action: 'toggle-visible' };
     if (event.shiftKey && event.code === 'KeyL')
@@ -272,6 +275,18 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Ocultar o mostrar`, keys: [['mod', 'shift', 'H']] },
       { label: msg`Bloquear o desbloquear`, keys: [['mod', 'shift', 'L']] },
       { label: msg`Renombrar`, keys: [['F2']] },
+      { label: msg`Aplanar (convertir a vector)`, keys: [['mod', 'E']] },
+    ],
+  },
+  {
+    title: msg`Vectores`,
+    entries: [
+      { label: msg`Editar los puntos`, keys: [['enter'], ['click', 'click']] },
+      { label: msg`Pluma: punto curvo`, keys: [['drag']] },
+      { label: msg`Pluma: segmento a 45°`, keys: [['shift', 'click']] },
+      { label: msg`Terminar la forma o salir`, keys: [['enter'], ['esc']] },
+      { label: msg`Alternar punto recto y curvo`, keys: [['click', 'click']] },
+      { label: msg`Mover una manija sola`, keys: [['alt', 'drag']] },
     ],
   },
   {
@@ -345,6 +360,10 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
       const typing =
         event.target instanceof Element && event.target.closest(TEXT_INPUT_SELECTOR) !== null;
       if (rename ? typing : shouldIgnoreShortcut(event.target)) return;
+      if (controller()?.handleToolKey(event)) {
+        event.preventDefault();
+        return;
+      }
       if (run(action, event)) event.preventDefault();
     }
 
@@ -406,7 +425,10 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
           return true;
         case 'enter':
           if (!onCanvas || busy || !canvas) return false;
-          if (useToolStore.getState().active === 'move' && canvas.interaction.editSelectedText()) {
+          if (
+            useToolStore.getState().active === 'move' &&
+            (canvas.interaction.editSelectedText() || canvas.interaction.editSelectedVector())
+          ) {
             return true;
           }
           if (CREATION_TOOLS[useToolStore.getState().active]) {
@@ -462,6 +484,9 @@ function arrange(session: Session, action: ArrangeAction, event: KeyboardEvent):
         break;
       case 'ungroup':
         session.execute(ungroupNodes, undefined);
+        break;
+      case 'flatten':
+        session.execute(flattenNodes, undefined);
         break;
       case 'forward':
       case 'backward':

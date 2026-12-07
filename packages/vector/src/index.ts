@@ -3,8 +3,47 @@
  *
  * Geometría de formas y redes vectoriales en una representación neutral (comandos de path),
  * que comparten el render y la exportación. La edición de redes, el hit-testing de curvas
- * y las booleanas (PathOps inyectado) llegan en el hito H8 (docs/arquitectura.md §4.8).
+ * Desde H8 también edita redes (pluma, puntos), aplana formas y lee SVG; las booleanas
+ * (PathOps) llegan en la Fase 2 (docs/arquitectura.md §4.8, ADR 0025).
  */
+
+export {
+  type Cubic,
+  cubicBounds,
+  cubicPoint,
+  exactPathBounds,
+  lineAsCubic,
+  nearestOnCubic,
+  splitCubic,
+} from './bezier';
+export {
+  type FlattenNodesArgs,
+  flattenNodes,
+  type PasteSvgArgs,
+  pasteSvg,
+  type SetVectorNetworkArgs,
+  setVectorNetwork,
+  shapeOutline,
+} from './commands';
+export {
+  addRegion,
+  addSegment,
+  addVertex,
+  deleteVertices,
+  emptyNetwork,
+  insertVertex,
+  moveVertices,
+  nearestSegment,
+  nearestVertex,
+  networkBounds,
+  normalizeNetwork,
+  pathToNetwork,
+  segmentCurve,
+  segmentsAt,
+  setTangent,
+  tangentAt,
+  toggleVertexCurve,
+} from './edit';
 export {
   distanceToPath,
   distanceToSegment,
@@ -32,3 +71,4 @@ export {
   roundedRectPath,
   starPoints,
 } from './shapes';
+export { arcToCubics, parseSvg, parseSvgColor, parseSvgPath, type SvgShape } from './svg';

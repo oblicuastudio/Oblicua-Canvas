@@ -90,6 +90,10 @@ export interface InteractionHost {
   editText?(id: NodeId, placement: EditPlacement): void;
   /** Texto que se está editando (mientras tanto no hay manijas). */
   textEditing?(): NodeId | undefined;
+  /** Empieza a editar los puntos de un vector. */
+  editVector?(id: NodeId): void;
+  /** Vector cuyos puntos se están editando (mientras tanto no hay manijas). */
+  vectorEditing?(): NodeId | undefined;
 }
 
 /** Ayudas que la interacción quiere dibujar, en coordenadas de la página. */
@@ -382,12 +386,36 @@ export class Interaction {
     const editable =
       doc.typeOf(hit) === 'text' &&
       (target === hit || (target === undefined && selection.includes(hit)));
+    const vectorTarget =
+      doc.typeOf(hit) === 'vector' &&
+      (target === hit || (target === undefined && selection.includes(hit)));
     if (editable && this.host.editText) {
       this.host.editText(hit, { kind: 'point', point: pointer.page });
+    } else if (vectorTarget && this.host.editVector) {
+      this.host.editVector(hit);
     } else if (target !== undefined) {
       this.session.select([target]);
     }
     this.host.changed();
+  }
+
+  /** Enter con un vector elegido: editar sus puntos (como en Figma). */
+  editSelectedVector(): boolean {
+    const [only, ...rest] = this.session.selection;
+    if (only === undefined || rest.length > 0 || !this.host.editVector) return false;
+    if (this.session.doc.typeOf(only) !== 'vector') return false;
+    this.host.editVector(only);
+    return true;
+  }
+
+  /** Ajusta un punto suelto (la pluma): guías inteligentes, de la página y píxeles enteros. */
+  snapFree(point: Vec2): Vec2 {
+    return this.snap(point, this.targets([])).point;
+  }
+
+  /** Contenedor de lo que se crea en un punto: el marco más profundo de abajo, o la página. */
+  containerAt(point: Vec2): NodeId {
+    return this.frameUnder(point, []) ?? this.page;
   }
 
   /** Enter con un texto elegido: editarlo con todo seleccionado (como en Figma). */
@@ -493,6 +521,7 @@ export class Interaction {
     const selection = this.session.selection;
     const showFrame =
       this.host.textEditing?.() === undefined &&
+      this.host.vectorEditing?.() === undefined &&
       this.host.tool() === 'move' &&
       state.kind !== 'marquee' &&
       state.kind !== 'move' &&

@@ -129,7 +129,7 @@ Los nodos con forma propia (todos menos `group`) suman:
 
 (Un triángulo cerrado, con el primer lado curvo y la región rellena.)
 
-- Los vértices están en coordenadas locales del nodo.
+- Los vértices están en coordenadas locales del nodo. Oblik guarda la red normalizada, como Figma: su caja exacta (las curvas por sus extremos reales) empieza en (0, 0) y `size` es esa caja. Un lector puede recibir redes que no lo están y tiene que dibujarlas igual.
 - Cada segmento une dos vértices por índice. Las tangentes son relativas a cada vértice (los puntos de control de la Bézier cúbica son `inicio + tangentStart` y `fin + tangentEnd`); `(0, 0)` es una recta.
 - Una región es uno o más bucles cerrados de segmentos.
 - Un path SVG es una red cuyos vértices tienen como máximo dos segmentos.

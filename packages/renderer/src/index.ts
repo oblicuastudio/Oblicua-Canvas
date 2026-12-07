@@ -18,6 +18,7 @@ export {
   type Overlay,
   type OverlayLabel,
   type OverlayMeasure,
+  type OverlayVectorEdit,
   outlineOf,
   type RasterImage,
   type RasterRequest,

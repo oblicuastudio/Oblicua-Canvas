@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import {
   type ClipboardPayload,
   clipboardBounds,
@@ -9,8 +10,11 @@ import {
   rectsIntersect,
   type Session,
 } from '@oblik/core';
+import { i18n } from '@oblik/i18n';
+import { parseSvg, pasteSvg } from '@oblik/vector';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
+import { NODE_KINDS } from './nodes';
 import { shouldIgnoreShortcut } from './shortcuts';
 
 /** Tipo propio en el portapapeles; además va el mismo JSON como texto. */
@@ -46,6 +50,12 @@ export function pastePayload(
     };
   }
   return session.execute(pasteNodes, { payload, parent: pasteParent(session), offset });
+}
+
+/** ¿Parece un SVG? Un documento `<svg>` o un `d` que empieza con M. */
+export function looksLikeSvg(text: string): boolean {
+  const trimmed = text.trim();
+  return /^(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(trimmed) || /^[Mm]\s*[-+.\d]/.test(trimmed);
 }
 
 function readPayload(text: string | undefined): ClipboardPayload | undefined {
@@ -123,9 +133,30 @@ export function useClipboard(
       if (text === '') return;
       pending = undefined;
       const payload = readPayload(text);
-      if (!payload) return;
+      if (!payload) {
+        // Un SVG (de otra aplicación o un `d` suelto) se pega como vectores.
+        const svg = data?.getData('image/svg+xml') || text;
+        if (pasteSvgText(svg)) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       paste(payload);
+    }
+
+    /** Pega un SVG centrado en la vista. Devuelve `false` si el texto no es un SVG. */
+    function pasteSvgText(text: string): boolean {
+      if (!looksLikeSvg(text) || busy() || !session) return false;
+      const shapes = parseSvg(text);
+      const view = controller()?.view;
+      if (shapes.length === 0 || !view) return false;
+      session.execute(pasteSvg, {
+        shapes,
+        parent: pasteParent(session),
+        center: { x: view.x + view.width / 2, y: view.y + view.height / 2 },
+        name: i18n._(NODE_KINDS.vector?.label ?? msg`Vector`),
+        groupName: 'SVG',
+      });
+      return true;
     }
 
     /**

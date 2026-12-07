@@ -45,7 +45,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
   const kind = CREATION_TOOLS[tool];
   // Los textos se leen al usarse, así siguen al idioma actual sin recrear el lienzo.
   const texts = useRef<{
-    label: (k: CreatableKind) => string;
+    label: (k: CreatableKind | 'vector') => string;
     text: () => string;
     editing: (name: string) => string;
   }>({
@@ -81,7 +81,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
     setBackend(controller.backend);
     // Elegir otra herramienta termina la edición de texto.
     const stopTools = useToolStore.subscribe((state, previous) => {
-      if (state.active !== previous.active) controller.editor.end();
+      if (state.active !== previous.active) controller.toolChanged(previous.active);
     });
     if (probe) probe.backend = controller.backend;
     setReady(true);

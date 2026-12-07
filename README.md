@@ -13,9 +13,10 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H4     | Selección y transformación                                          | ✓ `dabd524`                                                    |
 | H5     | Paneles, alineación y guías                                         | ✓ `72da8ca`                                                    |
 | H6     | Texto I: render y propiedades                                       | ✓ `d5b83a9`                                                    |
-| H7     | Texto II: edición en el lienzo                                      | ✓                                                              |
-| **H8** | **Vectores con pluma**                                              | **Siguiente (falta aprobar el plan)**                          |
-| H9–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| H7     | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`                                                    |
+| H8     | Vectores con pluma                                                  | ✓                                                              |
+| **H9** | **Archivos y exportación**                                          | **Siguiente (falta aprobar el plan)**                          |
+| H10    | Cierre de la Fase 1                                                 | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -27,6 +28,9 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Estilos por tramo: el panel de texto y el de relleno cambian solo lo seleccionado, y muestran "Mixto" si hay estilos distintos.
 - Panel de texto: fuente con buscador, estilo, tamaño, interlineado, espaciado, alineación, decoración, mayúsculas y tamaño automático (ancho y alto, solo alto o fijo). El tamaño de los textos automáticos se guarda en el documento, en el mismo paso del historial.
 - Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T) se crea arrastrando (Mayús: cuadrado; Alt: desde el centro) o con un clic (tamaño por defecto). La forma queda dentro del marco que está debajo.
+- Pluma (P): clic para puntos rectos, arrastrar para curvos (Alt rompe la simetría, Mayús lleva a 45°), clic en el primer punto para cerrar, Enter o Esc para terminar.
+- Edición de puntos (Enter o doble clic sobre un vector): elegir, mover y borrar puntos (el camino se cura), arrastrar manijas, doble clic para alternar recto y curvo o para agregar un punto en un segmento.
+- Aplanar (Ctrl/⌘+E) convierte rectángulos, elipses, polígonos, estrellas y líneas en vectores. Pegar un SVG de otra aplicación crea vectores.
 - Los marcos de primer nivel muestran su nombre sobre el lienzo: un clic en el nombre los elige. En el fondo de un marco con contenido, un clic deselecciona y arrastrar elige a sus hijos (como en Figma).
 - Con Mover (V): un clic elige, Mayús+clic suma o quita, Ctrl/⌘+clic elige dentro de grupos y marcos, el doble clic entra un nivel y arrastrar en el vacío dibuja un rectángulo de selección. Arrastrar mueve (Mayús: un solo eje; Alt: una copia) y soltar sobre un marco lo mete adentro.
 - La selección tiene manijas para redimensionar (Mayús: en proporción; Alt: desde el centro) y se rota desde afuera de una esquina (Mayús: de a 15°). Mover, redimensionar y crear se ajustan a los bordes y centros de los objetos cercanos, con guías y la distancia a los vecinos.
@@ -96,7 +100,7 @@ packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
 packages/renderer    Escena, cámara, render y texto (CanvasKit)  ✓ H3, H6
-packages/vector      Geometría de formas, redes y hit-testing   H3, H4 (edición en H8)
+packages/vector      Geometría, redes, pluma, SVG, aplanar      ✓ H3, H4, H8
 packages/export      PNG, SVG, PDF y generación de código       H9
 packages/layout      Auto-layout con Taffy                      Fase 2
 packages/plugin-api  API y sandbox de plugins                   Fase 4
@@ -106,18 +110,18 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H8, vectores con pluma
+## Próximo hito: H9, archivos y exportación
 
-**El plan está para aprobar.** No hay decisiones de licencias, red ni presupuesto: todo sigue a Figma y no suma dependencias.
+**El plan está para aprobar.** No hay decisiones nuevas: el contenedor ZIP con `fflate` (MIT) ya está en la arquitectura (§4.3, ADR 0006).
 
-Qué entrega, con el comportamiento de Figma:
+Qué entrega, con el comportamiento de Figma donde aplica:
 
-- **Pluma (P):** clic agrega un punto recto; clic y arrastrar, uno con curva (manijas simétricas; Alt las separa). Cerrar sobre el primer punto cierra la forma y la rellena; Enter o Esc terminan una forma abierta. Mayús lleva los segmentos a múltiplos de 45°.
-- **Editar puntos:** Enter o doble clic sobre un vector entra al modo de edición. Se eligen puntos (clic, Mayús, rectángulo), se mueven (con flechas también), se borran y se agregan sobre un segmento. Las manijas se arrastran (Alt rompe la simetría) y doble clic en un punto alterna recto y curvo. Snapping a puntos y a guías.
-- **Convertir a vector (aplanar, Ctrl/⌘+E como en Figma):** rectángulos, elipses, polígonos, estrellas y líneas pasan a vector, conservando su aspecto.
-- **Pegar paths SVG:** pegar un `<svg>` o un atributo `d` crea vectores. El parser de paths es propio (comandos M, L, H, V, C, S, Q, T, A, Z), sin dependencias.
-- **Geometría en `@oblik/vector`:** cajas exactas de curvas, hit-testing de segmentos, partir una curva en un punto (De Casteljau) y redes vectoriales con más de dos segmentos por vértice en el modelo (la edición de regiones de red completa es de la Fase 2).
-- **Calidad:** tests de geometría (bounds, hit-testing de curvas, partir curvas, parser SVG con casos de los navegadores), snapshots de vectores, E2E de la pluma y de la edición de puntos, ADR 0025.
+- **Archivos `.oblik`:** ZIP con `mimetype`, `manifest.json`, `document.json`, miniatura y `assets/`, y la variante plana `.oblik.json`. Abrir, Guardar y Guardar como, con File System Access en Chrome y Edge (se guarda sobre el mismo archivo) y descarga y subida en Firefox y Safari. Arrastrar un archivo al editor lo abre.
+- **Recientes:** lista de documentos del dispositivo y de archivos abiertos, para volver a ellos.
+- **Migraciones:** abrir un archivo de una versión anterior del formato lo actualiza; uno más nuevo se abre conservando lo que no se entiende.
+- **Exportar PNG** (1×, 2×, 3× y escala libre) con el mismo motor que la pantalla, y **SVG semántico** (`<rect>`, `<ellipse>`, `<path>`, `<text>`, gradientes, opacidad y recorte), de la selección o de un marco.
+- **Configuración de exportación por nodo** en el panel de propiedades (formato, escala y sufijo, como la sección Export de Figma), que ya existe en el formato (`exportSettings`).
+- **Calidad:** ida y vuelta de fixtures (ZIP y JSON), SVG válido, PNG idéntico al render dentro de la tolerancia, E2E de abrir, guardar y exportar en los tres navegadores, ADR 0026.
 
 ## Forma de trabajo
 

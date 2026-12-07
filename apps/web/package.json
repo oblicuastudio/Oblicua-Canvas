@@ -24,6 +24,7 @@
     "@oblik/renderer": "workspace:*",
     "@oblik/sync": "workspace:*",
     "@oblik/ui": "workspace:*",
+    "@oblik/vector": "workspace:*",
     "canvaskit-wasm": "0.42.0",
     "culori": "4.0.2",
     "lucide-react": "1.87.0",

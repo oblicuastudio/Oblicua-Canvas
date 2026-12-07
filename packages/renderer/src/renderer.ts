@@ -6,6 +6,7 @@ import {
   rectCorners,
   type Vec2,
 } from '@oblik/core';
+import type { PathCommand } from '@oblik/vector';
 import type { Camera } from './camera';
 import type { RGBA, SceneChanges } from './scene/types';
 
@@ -28,6 +29,19 @@ export interface OverlayMeasure {
   readonly from: Vec2;
   readonly to: Vec2;
   readonly text: string;
+}
+
+/** Edición de un vector (pluma o puntos), en coordenadas de la página. */
+export interface OverlayVectorEdit {
+  /** Contorno del vector que se edita. */
+  readonly outline: readonly PathCommand[];
+  readonly vertices: readonly { readonly point: Vec2; readonly selected: boolean }[];
+  /** Manijas: de su punto al extremo de la tangente. */
+  readonly handles: readonly { readonly from: Vec2; readonly to: Vec2 }[];
+  /** Lo que agregaría el próximo clic de la pluma. */
+  readonly preview?: readonly PathCommand[] | undefined;
+  /** Punto marcado bajo el puntero (por ejemplo, el primero, para cerrar la forma). */
+  readonly highlight?: Vec2 | undefined;
 }
 
 /** Tamaño de letra de las etiquetas del overlay, en píxeles CSS. */
@@ -66,6 +80,8 @@ export interface Overlay {
   readonly caret?: readonly [Vec2, Vec2] | undefined;
   /** Texto en edición: lo que se compone con un IME, subrayado. */
   readonly composition?: readonly (readonly [Vec2, Vec2])[] | undefined;
+  /** Vector en edición: contorno, puntos, manijas y la vista previa de la pluma. */
+  readonly vectorEdit?: OverlayVectorEdit | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };

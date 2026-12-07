@@ -1,4 +1,5 @@
 import type { Matrix, NodeId, Rect, Vec2 } from '@oblik/core';
+import type { PathCommand } from '@oblik/vector';
 import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
 import { HANDLE_SIZE, LABEL_FONT_SIZE, type Overlay, type OverlayLabel } from '../renderer';
 import type { Scene } from '../scene/scene';
@@ -199,6 +200,8 @@ export class SceneDrawer {
       }
     }
 
+    if (overlay.vectorEdit) this.drawVectorEdit(canvas, overlay, toScreen, px);
+
     if (overlay.handles && overlay.handles.length > 0) {
       const half = (HANDLE_SIZE * px) / 2;
       for (const handle of overlay.handles) {
@@ -209,6 +212,84 @@ export class SceneDrawer {
         stroke(overlay.color, px);
         canvas.drawRect(rect, paint);
       }
+    }
+  }
+
+  /** Pluma y edición de puntos: contorno, vista previa, manijas y puntos (estilo Figma). */
+  private drawVectorEdit(
+    canvas: Canvas,
+    overlay: Overlay,
+    toScreen: (point: Vec2) => [number, number],
+    px: number,
+  ): void {
+    const edit = overlay.vectorEdit;
+    if (!edit) return;
+    const ck = this.ck;
+    this.overlayPaint ??= new ck.Paint();
+    const paint = this.overlayPaint;
+    paint.setAntiAlias(true);
+    const pathOf = (commands: readonly PathCommand[]) => {
+      const flat: number[] = [];
+      for (const command of commands) {
+        if (command[0] === 'Z') flat.push(ck.CLOSE_VERB);
+        else if (command[0] === 'C') {
+          flat.push(
+            ck.CUBIC_VERB,
+            ...toScreen({ x: command[1], y: command[2] }),
+            ...toScreen({ x: command[3], y: command[4] }),
+            ...toScreen({ x: command[5], y: command[6] }),
+          );
+        } else {
+          flat.push(
+            command[0] === 'M' ? ck.MOVE_VERB : ck.LINE_VERB,
+            ...toScreen({ x: command[1], y: command[2] }),
+          );
+        }
+      }
+      return ck.Path.MakeFromCmds(flat);
+    };
+    const strokeWith = (color: RGBA, width: number) => {
+      paint.setStyle(ck.PaintStyle.Stroke);
+      paint.setStrokeWidth(width);
+      paint.setColor(toSkColor(ck, color));
+    };
+    const fillWith = (color: RGBA) => {
+      paint.setStyle(ck.PaintStyle.Fill);
+      paint.setColor(toSkColor(ck, color));
+    };
+    const draw = (commands: readonly PathCommand[]) => {
+      const path = pathOf(commands);
+      if (!path) return;
+      canvas.drawPath(path, paint);
+      path.delete();
+    };
+    strokeWith(overlay.color, px);
+    draw(edit.outline);
+    if (edit.preview) draw(edit.preview);
+    const white = { r: 1, g: 1, b: 1, a: 1 };
+    for (const handle of edit.handles) {
+      strokeWith(overlay.color, px);
+      draw([
+        ['M', handle.from.x, handle.from.y],
+        ['L', handle.to.x, handle.to.y],
+      ]);
+      const [hx, hy] = toScreen(handle.to);
+      fillWith(white);
+      canvas.drawCircle(hx, hy, 3 * px, paint);
+      strokeWith(overlay.color, px);
+      canvas.drawCircle(hx, hy, 3 * px, paint);
+    }
+    for (const vertex of edit.vertices) {
+      const [vx, vy] = toScreen(vertex.point);
+      fillWith(vertex.selected ? overlay.color : white);
+      canvas.drawCircle(vx, vy, 3.5 * px, paint);
+      strokeWith(overlay.color, px);
+      canvas.drawCircle(vx, vy, 3.5 * px, paint);
+    }
+    if (edit.highlight) {
+      const [hx, hy] = toScreen(edit.highlight);
+      strokeWith(overlay.color, 2 * px);
+      canvas.drawCircle(hx, hy, 6 * px, paint);
     }
   }
 
