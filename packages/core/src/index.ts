@@ -44,6 +44,18 @@ export {
   TEXT_OVERRIDE_KEYS,
 } from './commands/text';
 export { type TransformNodesArgs, transformNodes } from './commands/transform';
+export {
+  type CreateComponentArgs,
+  type CreateInstanceArgs,
+  createComponent,
+  createInstance,
+  detachInstance,
+  type InstanceArgs,
+  resetInstance,
+  type SwapInstanceArgs,
+  swapInstance,
+} from './components/commands';
+export { instantiate, isInstanceCopy, syncInstance } from './components/instances';
 export * from './geometry/matrix';
 export * from './geometry/rect';
 export { createId, sequentialIds } from './ids';

@@ -4,6 +4,14 @@ import {
   type NodeInputOf,
   type SceneNodeType,
 } from '@oblik/format';
+import {
+  createComponent,
+  createInstance,
+  detachInstance,
+  resetInstance,
+  swapInstance,
+} from '../components/commands';
+import { instantiate } from '../components/instances';
 import { applyToVector, invert, type Matrix, multiply, translation } from '../geometry/matrix';
 import { type Rect, transformRect, unionRects } from '../geometry/rect';
 import { ModelError } from '../model/errors';
@@ -234,7 +242,12 @@ export const duplicateNodes = defineCommand<DuplicateNodesArgs | undefined, Node
 });
 
 function cloneSubtree(tx: Transaction, sourceId: NodeId, parent: NodeId, index: number): NodeId {
-  const { id: _source, ...props } = tx.doc.require(sourceId);
+  const source = tx.doc.require(sourceId);
+  // Duplicar un componente principal crea una instancia (como copiar y pegar en Figma).
+  if (source.type === 'component') {
+    return instantiate(tx, sourceId, parent, index, source.transform);
+  }
+  const { id: _source, ...props } = source;
   const copyId = tx.create(
     props.type as SceneNodeType,
     props as CreateInput<SceneNodeType>,
@@ -464,6 +477,11 @@ export const builtinCommands = {
   ungroupNodes,
   booleanNodes,
   useAsMask,
+  createComponent,
+  createInstance,
+  detachInstance,
+  resetInstance,
+  swapInstance,
   createPage,
   transformNodes,
   pasteNodes,

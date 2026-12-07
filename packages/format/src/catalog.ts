@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import {
   BooleanNode,
+  ComponentNode,
   DocumentNode,
   EllipseNode,
   FrameNode,
   GroupNode,
+  InstanceNode,
   LineNode,
   PageNode,
   PolygonNode,
@@ -31,6 +33,8 @@ export type EditableKey<T extends NodeType> = Exclude<keyof NodePropsOf<T>, 'id'
 
 export const SCENE_NODE_TYPES: readonly SceneNodeType[] = [
   'frame',
+  'component',
+  'instance',
   'group',
   'boolean',
   'rectangle',
@@ -49,6 +53,8 @@ export const CHILD_TYPES: Readonly<Record<NodeType, readonly NodeType[]>> = {
   document: ['page'],
   page: SCENE_NODE_TYPES,
   frame: SCENE_NODE_TYPES,
+  component: SCENE_NODE_TYPES,
+  instance: SCENE_NODE_TYPES,
   group: SCENE_NODE_TYPES,
   boolean: SCENE_NODE_TYPES,
   rectangle: [],
@@ -72,6 +78,11 @@ export function isContainerType(type: NodeType): boolean {
  * Contenedores sin forma ni tamaño propios (grupos y operaciones booleanas): su caja es la de
  * sus hijos, al escalarlos se escalan sus hijos y nunca quedan vacíos.
  */
+/** Marcos, componentes e instancias: contenedores con forma propia que pueden recortar. */
+export function isFrameLike(type: NodeType): type is 'frame' | 'component' | 'instance' {
+  return type === 'frame' || type === 'component' || type === 'instance';
+}
+
 export function isGroupLike(type: NodeType): type is 'group' | 'boolean' {
   return type === 'group' || type === 'boolean';
 }
@@ -85,6 +96,8 @@ const PROPS_SCHEMAS = {
   document: DocumentNode.omit({ children: true }),
   page: PageNode.omit({ children: true }),
   frame: FrameNode.omit({ children: true }),
+  component: ComponentNode.omit({ children: true }),
+  instance: InstanceNode.omit({ children: true }),
   group: GroupNode.omit({ children: true }),
   boolean: BooleanNode.omit({ children: true }),
   rectangle: RectangleNode,

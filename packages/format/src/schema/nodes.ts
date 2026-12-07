@@ -52,6 +52,16 @@ const sceneBase = {
    * importar el relleno (`vector`) o por su luminancia (`luminance`).
    */
   maskType: z.enum(['alpha', 'vector', 'luminance']).default('alpha'),
+  /**
+   * Solo en las copias dentro de una instancia (desde 1.3): el id del nodo del componente
+   * principal del que es copia. Vacío o ausente: no es una copia.
+   */
+  componentRef: z.string().optional(),
+  /**
+   * Propiedades cambiadas a mano en esta copia (o en la raíz de la instancia): no se
+   * actualizan cuando cambia el componente principal.
+   */
+  overrides: z.array(z.string()).optional(),
   pluginData: PluginData.default(() => ({})),
 };
 
@@ -162,6 +172,30 @@ const FrameProps = z.object({
   clipsContent: z.boolean().default(true),
 });
 
+/** Componente principal (desde 1.3): un marco que se puede reutilizar como instancias. */
+const ComponentProps = z.object({
+  type: z.literal('component'),
+  ...sceneBase,
+  ...geometry,
+  cornerRadius: CornerRadius.default(0),
+  clipsContent: z.boolean().default(true),
+  description: z.string().default(''),
+});
+
+/**
+ * Instancia (desde 1.3): un marco cuyos hijos son copias de los del componente principal
+ * `componentId` (cada una con su `componentRef`). Cuando cambia el componente, las copias se
+ * actualizan salvo en lo que tienen en `overrides`.
+ */
+const InstanceProps = z.object({
+  type: z.literal('instance'),
+  ...sceneBase,
+  ...geometry,
+  cornerRadius: CornerRadius.default(0),
+  clipsContent: z.boolean().default(true),
+  componentId: z.string(),
+});
+
 const GroupProps = z.object({
   type: z.literal('group'),
   ...sceneBase,
@@ -186,8 +220,12 @@ const BooleanProps = z.object({
 export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
 export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
 export type BooleanNode = z.output<typeof BooleanProps> & { children: SceneNode[] };
+export type ComponentNode = z.output<typeof ComponentProps> & { children: SceneNode[] };
+export type InstanceNode = z.output<typeof InstanceProps> & { children: SceneNode[] };
 export type SceneNode =
   | FrameNode
+  | ComponentNode
+  | InstanceNode
   | GroupNode
   | BooleanNode
   | RectangleNode
@@ -201,8 +239,16 @@ export type SceneNode =
 type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
 type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
 type BooleanNodeInput = z.input<typeof BooleanProps> & { children: SceneNodeInput[] };
+type ComponentNodeInput = z.input<typeof ComponentProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
+type InstanceNodeInput = z.input<typeof InstanceProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
 export type SceneNodeInput =
   | FrameNodeInput
+  | ComponentNodeInput
+  | InstanceNodeInput
   | GroupNodeInput
   | BooleanNodeInput
   | z.input<typeof RectangleNode>
@@ -216,6 +262,8 @@ export type SceneNodeInput =
 export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
   z.discriminatedUnion('type', [
     FrameNode,
+    ComponentNode,
+    InstanceNode,
     GroupNode,
     BooleanNode,
     RectangleNode,
@@ -240,6 +288,21 @@ export const GroupNode = GroupProps.extend({
 }).register(registry, {
   id: 'GroupNode',
   description: 'Grupo: contenedor sin forma propia; su caja es la de sus hijos. Nunca está vacío.',
+});
+
+export const ComponentNode = ComponentProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'ComponentNode',
+  description: 'Componente principal: un marco que se reutiliza en instancias (desde 1.3).',
+});
+
+export const InstanceNode = InstanceProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'InstanceNode',
+  description:
+    'Instancia de un componente (desde 1.3): sus hijos son copias de los del componente, con sus cambios propios en overrides.',
 });
 
 export const BooleanNode = BooleanProps.extend({

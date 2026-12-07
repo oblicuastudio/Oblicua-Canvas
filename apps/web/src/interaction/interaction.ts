@@ -18,7 +18,7 @@ import {
   type Vec2,
 } from '@oblik/core';
 import type { Guide as PageGuide } from '@oblik/format';
-import { isGroupLike } from '@oblik/format';
+import { isFrameLike, isGroupLike } from '@oblik/format';
 import { hitTest, outlineOf, type Scene } from '@oblik/renderer';
 import {
   CREATION_TOOLS,
@@ -675,7 +675,7 @@ export class Interaction {
   ): NodeId | undefined {
     const doc = this.session.doc;
     if (pointer?.mod) return undefined;
-    if (doc.typeOf(hit) !== 'frame' || doc.parentOf(hit) !== this.page) return undefined;
+    if (!isFrameLike(doc.typeOf(hit)) || doc.parentOf(hit) !== this.page) return undefined;
     if (doc.childrenOf(hit).length === 0 || selection.includes(hit)) return undefined;
     return hit;
   }
@@ -686,7 +686,7 @@ export class Interaction {
     const excluded = new Set(exclude);
     return hitTest(this.host.scene, this.page, point).find(
       (id) =>
-        doc.typeOf(id) === 'frame' &&
+        (doc.typeOf(id) === 'frame' || doc.typeOf(id) === 'component') &&
         !excluded.has(id) &&
         !doc.ancestors(id).some((ancestor) => excluded.has(ancestor)),
     );

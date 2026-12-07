@@ -69,7 +69,7 @@ describe('lectura', () => {
   });
 
   it('abre una versión menor más nueva con un aviso', () => {
-    const result = parseOblik({ ...minimo, formatVersion: '1.3' });
+    const result = parseOblik({ ...minimo, formatVersion: '1.99' });
     expectOk(result);
     expect(result.ok && result.warnings.map((warning) => warning.code)).toEqual(['newer-version']);
   });
@@ -151,7 +151,7 @@ describe('escritura', () => {
   it('escribe JSON legible con salto de línea final y la versión actual', () => {
     const text = serializeOblikJson(expectOk(parseOblik(minimo)));
     expect(text.endsWith('}\n')).toBe(true);
-    expect(text).toContain('\n  "formatVersion": "1.2"');
+    expect(text).toContain('\n  "formatVersion": "1.3"');
   });
 
   it('ida y vuelta: leer lo escrito devuelve el mismo documento', () => {
@@ -163,14 +163,14 @@ describe('escritura', () => {
 
   it('conserva los campos que no conoce, en cualquier nivel', () => {
     const future = cloneJson(ejemplo);
-    at(future).formatVersion = '1.4';
+    at(future).formatVersion = '1.99';
     at(future).thumbnailHint = 'top-left';
     at(future, 'document', 'children', 0).guides = [{ axis: 'x', offset: 10 }];
     at(future, 'document', 'children', 0, 'children', 0, 'fills', 0).imageHash = 'abc';
 
     const text = serializeOblikJson(expectOk(parseOblik(future)));
     const written = JSON.parse(text);
-    expect(written.formatVersion).toBe('1.4');
+    expect(written.formatVersion).toBe('1.99');
     expect(written.thumbnailHint).toBe('top-left');
     expect(written.document.children[0].guides).toEqual([{ axis: 'x', offset: 10 }]);
     expect(written.document.children[0].children[0].fills[0].imageHash).toBe('abc');

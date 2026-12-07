@@ -30,7 +30,10 @@ let memory: string | undefined;
 /** Dónde pegar: dentro del marco seleccionado, o en la página. */
 export function pasteParent(session: Session): NodeId {
   const [only, ...rest] = session.selection;
-  if (only !== undefined && rest.length === 0 && session.doc.typeOf(only) === 'frame') return only;
+  if (only !== undefined && rest.length === 0) {
+    const type = session.doc.typeOf(only);
+    if (type === 'frame' || type === 'component') return only;
+  }
   return session.currentPage;
 }
 

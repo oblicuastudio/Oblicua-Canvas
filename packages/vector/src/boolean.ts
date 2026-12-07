@@ -33,6 +33,8 @@ export function nodeAreas(doc: DocumentStore, id: NodeId, pathOps?: PathBoolean)
     case 'group':
       return doc.childrenOf(id).flatMap((child) => childAreas(doc, child, pathOps));
     case 'frame':
+    case 'component':
+    case 'instance':
       return [
         {
           commands: roundedRectPath(node.size.width, node.size.height, radii(node.cornerRadius)),

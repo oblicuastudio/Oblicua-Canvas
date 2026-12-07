@@ -1,4 +1,5 @@
 import { applyToPoint, invert, type NodeId, type Vec2 } from '@oblik/core';
+import { isFrameLike } from '@oblik/format';
 import {
   distanceToPath,
   ellipsePath,
@@ -51,7 +52,7 @@ export function hitsItem(item: SceneItem, point: Vec2, tolerance = 0): boolean {
     : 0;
 
   // Marcos y textos se toman por toda su caja.
-  if (item.type === 'frame' || item.type === 'text') {
+  if (isFrameLike(item.type) || item.type === 'text') {
     const { width, height } = item.box;
     const radii = geometry.kind === 'rect' ? geometry.radii : ([0, 0, 0, 0] as const);
     if (pointInRoundedRect(width, height, radii, local)) return true;

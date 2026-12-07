@@ -5,7 +5,9 @@ import type { NodeType } from '@oblik/format';
 import {
   Circle,
   Component,
+  Diamond,
   Frame,
+  Group,
   Hexagon,
   type LucideIcon,
   Minus,
@@ -21,7 +23,9 @@ import type { ToolId } from './tools';
 export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Icon: LucideIcon }>> =
   {
     frame: { label: msg`Marco`, Icon: Frame },
-    group: { label: msg`Grupo`, Icon: Component },
+    component: { label: msg`Componente`, Icon: Component },
+    instance: { label: msg`Instancia`, Icon: Diamond },
+    group: { label: msg`Grupo`, Icon: Group },
     boolean: { label: msg`Operación booleana`, Icon: SquaresUnite },
     rectangle: { label: msg`Rectángulo`, Icon: Square },
     ellipse: { label: msg`Elipse`, Icon: Circle },

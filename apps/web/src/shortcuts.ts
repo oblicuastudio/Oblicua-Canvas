@@ -4,7 +4,9 @@ import {
   type AlignEdge,
   alignNodes,
   booleanNodes,
+  createComponent,
   deleteNodes,
+  detachInstance,
   distributeNodes,
   duplicateNodes,
   groupNodes,
@@ -109,6 +111,8 @@ export type ArrangeAction =
   | 'rename'
   | 'flatten'
   | 'mask'
+  | 'component'
+  | 'detach'
   | BooleanOperation;
 
 /** Alt + Mayús + letra: operaciones booleanas, como en Figma. */
@@ -157,8 +161,10 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyE' && event.shiftKey) return { type: 'file', action: 'export' };
     if (event.code === 'KeyK' && event.shiftKey) return { type: 'file', action: 'place-image' };
   }
-  if (command && event.altKey && !event.shiftKey && event.code === 'KeyM') {
-    return { type: 'arrange', action: 'mask' };
+  if (command && event.altKey && !event.shiftKey) {
+    if (event.code === 'KeyM') return { type: 'arrange', action: 'mask' };
+    if (event.code === 'KeyK') return { type: 'arrange', action: 'component' };
+    if (event.code === 'KeyB') return { type: 'arrange', action: 'detach' };
   }
   if (command && !event.altKey) {
     const key = event.key.toLowerCase();
@@ -313,6 +319,8 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Renombrar`, keys: [['F2']] },
       { label: msg`Aplanar (convertir a vector)`, keys: [['mod', 'E']] },
       { label: msg`Usar como máscara`, keys: [['mod', 'alt', 'M']] },
+      { label: msg`Crear componente`, keys: [['mod', 'alt', 'K']] },
+      { label: msg`Desacoplar instancia`, keys: [['mod', 'alt', 'B']] },
       { label: msg`Unión`, keys: [['alt', 'shift', 'U']] },
       { label: msg`Resta`, keys: [['alt', 'shift', 'S']] },
       { label: msg`Intersección`, keys: [['alt', 'shift', 'I']] },
@@ -554,6 +562,12 @@ function arrange(session: Session, action: ArrangeAction, event: KeyboardEvent):
         break;
       case 'flatten':
         session.execute(flattenNodes, loadedEngine ? { pathOps: loadedEngine.pathOps } : undefined);
+        break;
+      case 'component':
+        session.execute(createComponent, { name: i18n._(msg`Componente`) });
+        break;
+      case 'detach':
+        session.execute(detachInstance, undefined);
         break;
       case 'mask':
         session.execute(useAsMask, { groupName: i18n._(msg`Grupo de máscara`) });

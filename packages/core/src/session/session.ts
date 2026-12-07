@@ -1,4 +1,5 @@
 import { FORMAT_VERSION, isGroupLike, OblikFile } from '@oblik/format';
+import { applyComponentRules } from '../components/instances';
 import { type Rect, unionRects } from '../geometry/rect';
 import { createId } from '../ids';
 import { ModelError } from '../model/errors';
@@ -307,6 +308,8 @@ export class Session {
     };
     try {
       const result = command.run(ctx, args);
+      // Overrides, reglas de las instancias y actualización desde sus componentes.
+      applyComponentRules(tx, 0);
       if (this.measurer) fitTexts(tx, this.measurer);
       this.finalize(tx);
       return { tx, result, selection: selectionAfter, page: pageAfter };

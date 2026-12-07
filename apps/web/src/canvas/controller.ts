@@ -1,6 +1,6 @@
 import type { NodeId, Patch, Session, Vec2 } from '@oblik/core';
 import { exportFileName, exportPng, exportSvg } from '@oblik/export';
-import type { ExportSetting } from '@oblik/format';
+import { type ExportSetting, isFrameLike } from '@oblik/format';
 import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
 import {
   type Camera,
@@ -489,7 +489,7 @@ export class CanvasController {
     const titles: { id: NodeId; at: Vec2; text: string; maxWidth: number }[] = [];
     for (const id of doc.childrenOf(this.page)) {
       const node = doc.get(id);
-      if (node?.type !== 'frame' || !node.visible) continue;
+      if (!node || !isFrameLike(node.type) || !('size' in node) || !node.visible) continue;
       const box = doc.worldBounds(id);
       if (!box || box.x > view.x + view.width || box.x + box.width < view.x) continue;
       if (box.y - 20 / this.camera.zoom > view.y + view.height || box.y + box.height < view.y) {

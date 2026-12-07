@@ -805,6 +805,51 @@
   outline-offset: 1px;
 }
 
+/* Componentes e instancias (violeta, como Figma) */
+.component-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+  color: var(--ob-component, #9747ff);
+}
+
+.component-title__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.component-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ob-space-1);
+  margin-top: var(--ob-space-2);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ob-accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-button[data-disabled] {
+  color: var(--ob-text-muted, #888);
+  cursor: default;
+}
+
+.link-button[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+.layer-row[data-component] .layer-row__icon,
+.layer-row[data-component] .layer-row__name {
+  color: var(--ob-component, #9747ff);
+}
+
 /* Operaciones booleanas */
 .boolean-bar {
   display: flex;

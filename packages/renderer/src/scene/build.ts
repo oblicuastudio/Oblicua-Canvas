@@ -9,15 +9,16 @@ import {
   translation,
   unionRects,
 } from '@oblik/core';
-import type {
-  Color,
-  CornerRadius,
-  Effect,
-  ImageFilters,
-  ImagePaint,
-  NodeProps,
-  Paint,
-  SceneNodeType,
+import {
+  type Color,
+  type CornerRadius,
+  type Effect,
+  type ImageFilters,
+  type ImagePaint,
+  isFrameLike,
+  type NodeProps,
+  type Paint,
+  type SceneNodeType,
 } from '@oblik/format';
 import {
   booleanResult,
@@ -126,7 +127,7 @@ export function buildItem(
     effects,
     isMask: node.isMask,
     maskType: node.maskType,
-    clipsContent: node.type === 'frame' && node.clipsContent,
+    clipsContent: isFrameLike(node.type) && 'clipsContent' in node && node.clipsContent,
     bounds,
   };
 }
@@ -222,6 +223,8 @@ export function geometryOf(node: ShapeProps): SceneGeometry {
   const { width, height } = node.size;
   switch (node.type) {
     case 'frame':
+    case 'component':
+    case 'instance':
     case 'rectangle':
       return { kind: 'rect', width, height, radii: radiiOf(node.cornerRadius) };
     case 'ellipse':

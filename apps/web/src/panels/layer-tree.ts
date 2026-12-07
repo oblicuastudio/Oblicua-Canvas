@@ -63,7 +63,13 @@ export function dropMove(
   const parent = position === 'on' ? target : doc.parentOf(target);
   if (parent === undefined) return undefined;
   const type = doc.typeOf(parent);
-  if (position === 'on' && type !== 'frame' && type !== 'group' && type !== 'boolean') {
+  if (
+    position === 'on' &&
+    type !== 'frame' &&
+    type !== 'component' &&
+    type !== 'group' &&
+    type !== 'boolean'
+  ) {
     return undefined;
   }
   // Nada puede quedar dentro de sí mismo.

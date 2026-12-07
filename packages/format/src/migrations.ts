@@ -22,6 +22,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: '1.0', to: '1.1', migrate: (file) => ({ ...file, formatVersion: '1.1' }) },
   // 1.2 suma las máscaras y el nodo booleano: también son agregados.
   { from: '1.1', to: '1.2', migrate: (file) => ({ ...file, formatVersion: '1.2' }) },
+  // 1.3 suma componentes e instancias.
+  { from: '1.2', to: '1.3', migrate: (file) => ({ ...file, formatVersion: '1.3' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

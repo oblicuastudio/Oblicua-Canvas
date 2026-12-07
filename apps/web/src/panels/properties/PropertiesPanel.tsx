@@ -20,7 +20,14 @@ import {
   translation,
   updateNodes,
 } from '@oblik/core';
-import type { BlendMode, CornerRadius, Effect, NodeProps, Paint } from '@oblik/format';
+import {
+  type BlendMode,
+  type CornerRadius,
+  type Effect,
+  isFrameLike,
+  type NodeProps,
+  type Paint,
+} from '@oblik/format';
 import { EmptyState, Select } from '@oblik/ui';
 import {
   AlignCenterHorizontal,
@@ -44,6 +51,7 @@ import { frameAngle, type SelectionFrame, selectionFrame } from '../../interacti
 import { useTextEditStore } from '../../text/edit-store';
 import { BooleanSection } from './BooleanSection';
 import { ColorEditor } from './ColorEditor';
+import { ComponentSection } from './ComponentSection';
 import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
 import { NumberField } from './NumberField';
@@ -131,11 +139,11 @@ export function PropertiesPanel({ session }: { session: Session }) {
             value={blend}
             onChange={(mode) => update({ blendMode: mode })}
             withPassThrough={[...types].every(
-              (type) => type === 'group' || type === 'boolean' || type === 'frame',
+              (type) => type === 'group' || type === 'boolean' || isFrameLike(type),
             )}
           />
         </div>
-        {[...types].every((type) => type === 'frame') ? (
+        {[...types].every((type) => isFrameLike(type)) ? (
           <Checkbox
             className="checkbox"
             isSelected={
@@ -154,6 +162,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
         />
       </section>
 
+      <ComponentSection session={session} ids={ids} />
       <BooleanSection session={session} ids={ids} />
 
       <RadiusSection session={session} ids={ids} />
@@ -417,7 +426,10 @@ function RadiusSection({ session, ids }: { session: Session; ids: readonly NodeI
         ? [radius, radius, radius, radius]
         : [...radius];
   // Polígonos y estrellas tienen un solo radio.
-  const canSplit = ids.every((id) => ['rectangle', 'frame'].includes(session.doc.typeOf(id)));
+  const canSplit = ids.every((id) => {
+    const type = session.doc.typeOf(id);
+    return type === 'rectangle' || isFrameLike(type);
+  });
   const showCorners = canSplit && (independent || (perCorner && uniform === null));
   const set = (value: CornerRadius) =>
     run(session, updateNodes, { ids, props: { cornerRadius: value }, mergeKey: 'radius' });

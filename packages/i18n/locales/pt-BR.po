@@ -282,6 +282,16 @@ msgstr "Cor em hexadecimal"
 msgid "Como se escribió"
 msgstr "Como foi digitado"
 
+#: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/ComponentSection.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Componente"
+msgstr "Componente"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Componente principal"
+msgstr "Componente principal"
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 msgstr "Com uma camada selecionada, as setas a deslocam e Tab passa para a seguinte. Sem seleção, as setas movem a visualização. Enter cria a forma da ferramenta ativa. Ctrl+/ mostra todos os atalhos."
@@ -299,8 +309,16 @@ msgid "Copiar, cortar y pegar"
 msgstr "Copiar, recortar e colar"
 
 #: apps/web/src/shortcuts.ts
+msgid "Crear componente"
+msgstr "Criar componente"
+
+#: apps/web/src/shortcuts.ts
 msgid "Crear la forma en el centro de la vista"
 msgstr "Criar a forma no centro da visualização"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Crear una instancia"
+msgstr "Criar instância"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Croma OKLCH"
@@ -309,6 +327,14 @@ msgstr "Croma OKLCH"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Decoración"
 msgstr "Decoração"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Desacoplar"
+msgstr "Desanexar"
+
+#: apps/web/src/shortcuts.ts
+msgid "Desacoplar instancia"
+msgstr "Desanexar instância"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Desbloquear {name}"
@@ -407,6 +433,10 @@ msgstr "Efeito {0}"
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Efectos"
 msgstr "Efeitos"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "El componente principal ya no existe."
+msgstr "O componente principal não existe mais."
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "El documento está vacío"
@@ -615,6 +645,11 @@ msgstr "Imagem"
 msgid "Incluida"
 msgstr "Incluída"
 
+#: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Instancia"
+msgstr "Instância"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Interlineado"
 msgstr "Altura da linha"
@@ -622,6 +657,10 @@ msgstr "Altura da linha"
 #: apps/web/src/shortcuts.ts
 msgid "Intersección"
 msgstr "Interseção"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Ir al componente principal"
+msgstr "Ir para o componente principal"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Justificar el texto"
@@ -991,6 +1030,10 @@ msgstr "Renomear"
 #: apps/web/src/shortcuts.ts
 msgid "Resta"
 msgstr "Subtração"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Restablecer los cambios"
+msgstr "Redefinir alterações"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
