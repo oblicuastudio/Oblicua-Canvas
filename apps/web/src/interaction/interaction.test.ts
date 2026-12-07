@@ -1,0 +1,310 @@
+import { type NodeId, Session, sequentialIds } from '@oblik/core';
+import { exampleFile } from '@oblik/core/testing';
+import { Scene } from '@oblik/renderer';
+import { describe, expect, it } from 'vitest';
+import type { ToolId } from '../tools';
+import { Interaction, type InteractionHost, type PointerInfo } from './interaction';
+
+/**
+ * Documento de ejemplo: "Tarjeta" (marco en 100, 80, de 360 × 240) con un encabezado, un
+ * texto y un grupo con tres íconos; afuera, una onda (vector) y una línea.
+ */
+function setup(zoom = 1) {
+  const session = Session.fromFile(exampleFile(), { idGenerator: sequentialIds('i') });
+  const scene = Scene.fromDocument(session.doc);
+  session.onChange((event) => scene.apply(session.doc, event.patches));
+  let tool: ToolId = 'move';
+  let changes = 0;
+  const host: InteractionHost = {
+    session,
+    scene,
+    zoom: () => zoom,
+    view: () => ({ x: -1000, y: -1000, width: 3000, height: 3000 }),
+    tool: () => tool,
+    setTool: (next) => {
+      tool = next;
+    },
+    label: (kind) =>
+      ({ frame: 'Marco', rectangle: 'Rectángulo', ellipse: 'Elipse', text: 'Texto' })[kind],
+    defaultText: () => 'Texto',
+    changed: () => {
+      changes++;
+    },
+  };
+  const interaction = new Interaction(host);
+  const at = (x: number, y: number, mods: Partial<PointerInfo> = {}): PointerInfo => ({
+    page: { x, y },
+    shift: false,
+    alt: false,
+    mod: false,
+    ...mods,
+  });
+  const click = (x: number, y: number, mods: Partial<PointerInfo> = {}) => {
+    interaction.pointerDown(at(x, y, mods));
+    interaction.pointerUp(at(x, y, mods));
+  };
+  const drag = (from: [number, number], to: [number, number], mods: Partial<PointerInfo> = {}) => {
+    interaction.pointerDown(at(...from, mods));
+    interaction.pointerMove(at((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, mods));
+    interaction.pointerMove(at(...to, mods));
+    interaction.pointerUp(at(...to, mods));
+  };
+  return {
+    session,
+    scene,
+    interaction,
+    at,
+    click,
+    drag,
+    useTool: (next: ToolId) => {
+      tool = next;
+    },
+    tool: () => tool,
+    changes: () => changes,
+  };
+}
+
+const bounds = (session: Session, id: NodeId) => session.doc.worldBounds(id);
+
+describe('seleccionar', () => {
+  it('un clic elige el nodo de primer nivel; Ctrl/⌘+clic, el más profundo', () => {
+    const { session, click } = setup();
+    click(148, 224); // la elipse, dentro de un grupo dentro del marco
+    expect(session.selection).toEqual(['frame0000001']);
+    click(148, 224, { mod: true });
+    expect(session.selection).toEqual(['ellipse00001']);
+  });
+
+  it('el doble clic entra un nivel por vez; adentro, un clic pasa entre hermanos', () => {
+    const { session, click, interaction, at } = setup();
+    click(148, 224);
+    interaction.doubleClick(at(148, 224));
+    expect(session.selection).toEqual(['group0000001']);
+    interaction.doubleClick(at(148, 224));
+    expect(session.selection).toEqual(['ellipse00001']);
+    click(212, 224); // la estrella, hermana de la elipse
+    expect(session.selection).toEqual(['star00000001']);
+  });
+
+  it('Mayús+clic suma y quita; un clic en el vacío deselecciona', () => {
+    const { session, click } = setup();
+    click(200, 380); // onda
+    click(200, 200, { shift: true }); // marco
+    expect(session.selection).toEqual(['vector000001', 'frame0000001']);
+    click(200, 200, { shift: true });
+    expect(session.selection).toEqual(['vector000001']);
+    click(700, 700);
+    expect(session.selection).toEqual([]);
+  });
+
+  it('un clic sobre uno de varios seleccionados deja solo ese', () => {
+    const { session, click } = setup();
+    session.select(['vector000001', 'frame0000001']);
+    click(200, 200);
+    expect(session.selection).toEqual(['frame0000001']);
+  });
+
+  it('el rectángulo de selección toma lo que toca en el nivel actual', () => {
+    const { session, drag } = setup();
+    drag([50, 330], [250, 420]);
+    expect(session.selection).toEqual(['vector000001']);
+    drag([50, 50], [700, 700]);
+    expect(session.selection).toEqual(['frame0000001', 'vector000001', 'line00000001']);
+  });
+
+  it('con el teclado: hermanos con Tab, hijos con Enter y padre con Mayús+Enter', () => {
+    const { session, interaction } = setup();
+    interaction.selectSibling(1);
+    expect(session.selection).toEqual(['line00000001']);
+    interaction.selectSibling(1);
+    expect(session.selection).toEqual(['vector000001']);
+    interaction.selectSibling(-1);
+    expect(session.selection).toEqual(['line00000001']);
+    session.select(['frame0000001']);
+    interaction.selectChildren();
+    expect(session.selection).toEqual(['rect00000001', 'text00000001', 'group0000001']);
+    interaction.selectParent();
+    expect(session.selection).toEqual(['frame0000001']);
+    session.select(['star00000001']);
+    interaction.selectAll();
+    expect(session.selection).toEqual(['ellipse00001', 'star00000001', 'poly00000001']);
+  });
+});
+
+describe('mover', () => {
+  it('arrastrar mueve en un solo paso del historial, a píxeles enteros', () => {
+    const { session, drag } = setup();
+    // Lejos de toda guía: solo se lleva a píxeles enteros (-80,4 → -80; 210,8 → 211).
+    drag([200, 380], [19.6, 230.8]);
+    expect(session.selection).toEqual(['vector000001']);
+    expect(session.doc.require('vector000001')).toMatchObject({
+      transform: [1, 0, 0, 1, -80, 211],
+    });
+    session.undo();
+    expect(session.doc.require('vector000001')).toMatchObject({
+      transform: [1, 0, 0, 1, 100, 360],
+    });
+  });
+
+  it('se ajusta a los bordes de otros nodos y muestra guías', () => {
+    const { session, interaction, at } = setup();
+    // La onda (x = 100) se lleva cerca del borde derecho del marco (x = 460).
+    interaction.pointerDown(at(200, 380));
+    interaction.pointerMove(at(250, 380));
+    interaction.pointerMove(at(558, 380));
+    expect(interaction.view().guides.length).toBeGreaterThan(0);
+    interaction.pointerUp(at(558, 380));
+    expect(bounds(session, 'vector000001')?.x).toBe(460);
+    expect(interaction.view().guides).toEqual([]);
+  });
+
+  it('con Mayús solo en un eje; con Alt, una copia', () => {
+    const { session, drag } = setup();
+    drag([200, 380], [260, 395], { shift: true });
+    expect(bounds(session, 'vector000001')).toMatchObject({ x: 160, y: 360 });
+    const before = session.doc.childrenOf('page00000001').length;
+    drag([260, 380], [260, 480], { alt: true });
+    expect(session.doc.childrenOf('page00000001')).toHaveLength(before + 1);
+    expect(session.selection).not.toContain('vector000001');
+    expect(bounds(session, 'vector000001')?.y).toBe(360);
+  });
+
+  it('soltar sobre un marco lo mete adentro sin moverlo en pantalla; sacarlo lo devuelve', () => {
+    const { session, drag } = setup();
+    drag([200, 380], [300, 200]);
+    expect(session.doc.parentOf('vector000001')).toBe('frame0000001');
+    const inside = bounds(session, 'vector000001');
+    expect(inside).toMatchObject({ x: 200, y: 180 });
+    // La onda pasa por (100, 20) de su espacio: ahora, (300, 200) de la página.
+    drag([300, 200], [300, 500]);
+    expect(session.doc.parentOf('vector000001')).toBe('page00000001');
+  });
+
+  it('dentro de un grupo, mover no saca del grupo', () => {
+    const { session, drag } = setup();
+    session.select(['ellipse00001']);
+    drag([148, 224], [148, 400]);
+    expect(session.doc.parentOf('ellipse00001')).toBe('group0000001');
+  });
+
+  it('las flechas empujan; Esc en medio de un arrastre lo deshace', () => {
+    const { session, interaction, at } = setup();
+    expect(interaction.nudge(1, 0)).toBe(false);
+    session.select(['vector000001']);
+    expect(interaction.nudge(10, -1)).toBe(true);
+    expect(bounds(session, 'vector000001')).toMatchObject({ x: 110, y: 359 });
+    interaction.pointerDown(at(210, 379));
+    interaction.pointerMove(at(310, 479));
+    expect(interaction.busy).toBe(true);
+    interaction.cancel();
+    expect(bounds(session, 'vector000001')).toMatchObject({ x: 110, y: 359 });
+    expect(session.gestureActive).toBe(false);
+  });
+});
+
+describe('redimensionar y rotar', () => {
+  it('la manija de la esquina cambia el tamaño; con Mayús, en proporción', () => {
+    const { session, drag } = setup();
+    session.select(['frame0000001']);
+    drag([460, 320], [560, 340]);
+    expect(session.doc.require('frame0000001')).toMatchObject({
+      size: { width: 460, height: 260 },
+    });
+    session.undo();
+    drag([460, 320], [640, 330], { shift: true });
+    expect(session.doc.require('frame0000001')).toMatchObject({
+      size: { width: 540, height: 360 },
+    });
+  });
+
+  it('con Alt, desde el centro', () => {
+    const { session, drag } = setup();
+    session.select(['frame0000001']);
+    drag([460, 200], [470, 200], { alt: true }); // manija derecha
+    expect(bounds(session, 'frame0000001')).toEqual({ x: 90, y: 80, width: 380, height: 240 });
+  });
+
+  it('afuera de una esquina se rota; con Mayús, de a 15°', () => {
+    const { session, drag } = setup();
+    session.select(['frame0000001']);
+    const center = { x: 280, y: 200 };
+    // Desde afuera de la esquina inferior derecha, girando casi 90° en sentido horario.
+    drag([470, 330], [center.x - 128, center.y + 190], { shift: true });
+    const transform = session.doc.require('frame0000001');
+    expect(
+      'transform' in transform &&
+        Math.round((Math.atan2(transform.transform[1], transform.transform[0]) * 180) / Math.PI),
+    ).toBe(90);
+  });
+});
+
+describe('crear', () => {
+  it('arrastrando, con el tamaño del arrastre; luego vuelve a Mover', () => {
+    const { session, drag, useTool, tool } = setup();
+    useTool('rectangle');
+    drag([600, 100], [680, 150]);
+    const [created] = session.selection;
+    expect(session.doc.require(created as NodeId)).toMatchObject({
+      type: 'rectangle',
+      name: 'Rectángulo 2',
+      size: { width: 80, height: 50 },
+    });
+    expect(bounds(session, created as NodeId)).toMatchObject({ x: 600, y: 100 });
+    expect(tool()).toBe('move');
+    session.undo();
+    expect(session.doc.has(created as NodeId)).toBe(false);
+  });
+
+  it('con Mayús, cuadrado; con Alt, desde el centro', () => {
+    const { session, drag, useTool } = setup();
+    useTool('ellipse');
+    drag([600, 100], [640, 180], { shift: true, alt: true });
+    const [created] = session.selection;
+    expect(bounds(session, created as NodeId)).toEqual({ x: 520, y: 20, width: 160, height: 160 });
+  });
+
+  it('con un clic, el tamaño por defecto; dentro de un marco, queda adentro', () => {
+    const { session, click, useTool } = setup();
+    useTool('frame');
+    click(300.4, 250.6);
+    const [created] = session.selection;
+    expect(session.doc.parentOf(created as NodeId)).toBe('frame0000001');
+    expect(bounds(session, created as NodeId)).toEqual({ x: 300, y: 251, width: 200, height: 150 });
+  });
+
+  it('con el teclado, centrado en la vista', () => {
+    const { session, interaction, useTool } = setup();
+    useTool('text');
+    const id = interaction.createAt({ x: 700, y: 700 });
+    expect(bounds(session, id as NodeId)).toEqual({ x: 650, y: 688, width: 100, height: 24 });
+    expect(interaction.createAt({ x: 0, y: 0 })).toBeUndefined();
+  });
+});
+
+describe('lo que se dibuja', () => {
+  it('pasar por encima marca el nodo; la selección muestra manijas y cursores', () => {
+    const { session, interaction, at, changes } = setup();
+    interaction.pointerMove(at(200, 380));
+    expect(interaction.view().hover).toHaveLength(4);
+    expect(changes()).toBeGreaterThan(0);
+    interaction.leave();
+    expect(interaction.view().hover).toBeUndefined();
+    session.select(['frame0000001']);
+    expect(interaction.view().handles).toHaveLength(8);
+    interaction.pointerMove(at(460, 320));
+    expect(interaction.view().cursor).toBe('nwse-resize');
+    interaction.pointerMove(at(470, 330));
+    expect(interaction.view().cursor).toContain('crosshair');
+    session.select(['frame0000001', 'vector000001']);
+    expect(interaction.view().frame).toHaveLength(4);
+  });
+
+  it('el rectángulo de selección se ve mientras se arrastra', () => {
+    const { interaction, at } = setup();
+    interaction.pointerDown(at(600, 600));
+    interaction.pointerMove(at(650, 640));
+    expect(interaction.view().marquee).toEqual({ x: 600, y: 600, width: 50, height: 40 });
+    interaction.pointerUp(at(650, 640));
+    expect(interaction.view().marquee).toBeUndefined();
+  });
+});

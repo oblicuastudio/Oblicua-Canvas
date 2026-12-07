@@ -1,5 +1,6 @@
 import { jsonEqual } from '@oblik/format';
 import fc from 'fast-check';
+import { copyNodes, pasteNodes } from '../commands/clipboard';
 import {
   type CreateNodeArgs,
   createNode,
@@ -13,7 +14,8 @@ import {
   ungroupNodes,
   updateNodes,
 } from '../commands/nodes';
-import { rotation } from '../geometry/matrix';
+import { transformNodes } from '../commands/transform';
+import { multiply, rotation, scaling, translation } from '../geometry/matrix';
 import { ModelError } from '../model/errors';
 import type { Session } from '../session/session';
 
@@ -43,6 +45,16 @@ export const intentArbitrary = fc.oneof(
   }),
   fc.record({ kind: fc.constant('translate' as const), picks, dx: coord, dy: coord }),
   fc.record({ kind: fc.constant('move' as const), picks, parent: ratio, index: fc.nat(5) }),
+  fc.record({
+    kind: fc.constant('transform' as const),
+    picks,
+    sx: fc.constantFrom(0, 0.5, 1, 2, -1),
+    sy: fc.constantFrom(0.5, 1, 3),
+    angle: fc.constantFrom(0, 0.3, 1.5),
+    x: coord,
+    y: coord,
+  }),
+  fc.record({ kind: fc.constant('paste' as const), picks, parent: ratio, dx: coord, dy: coord }),
   fc.record({ kind: fc.constant('duplicate' as const), picks }),
   fc.record({ kind: fc.constant('group' as const), container: ratio, picks }),
   fc.record({ kind: fc.constant('ungroup' as const), pick: ratio }),
@@ -117,6 +129,29 @@ export function performIntent(session: Session, step: Intent): IntentResult {
           index: step.index,
         });
         break;
+      case 'transform': {
+        // Escala y rotación alrededor de un punto de la página.
+        const pivot = translation(step.x, step.y);
+        const matrix = multiply(
+          pivot,
+          multiply(
+            multiply(rotation(step.angle), scaling(step.sx, step.sy)),
+            translation(-step.x, -step.y),
+          ),
+        );
+        session.execute(transformNodes, { ids: several(step.picks), matrix });
+        break;
+      }
+      case 'paste': {
+        const payload = copyNodes(doc, several(step.picks));
+        if (!payload) return 'rejected';
+        session.execute(pasteNodes, {
+          payload,
+          parent: choose(containers, step.parent) ?? page,
+          offset: { x: step.dx, y: step.dy },
+        });
+        break;
+      }
       case 'duplicate':
         session.execute(duplicateNodes, { ids: several(step.picks) });
         break;

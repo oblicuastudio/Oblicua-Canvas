@@ -1,4 +1,5 @@
 import type { Vec2 } from '@oblik/core';
+import { fitRadii } from './hit';
 import type { PathCommand } from './path';
 
 /**
@@ -45,6 +46,42 @@ export function ellipsePath(width: number, height: number): PathCommand[] {
     ['C', rx + kx, 0, width, ry - ky, width, ry],
     ['Z'],
   ];
+}
+
+/**
+ * Rectángulo `[0, width] × [0, height]` con radios `[arriba-izq, arriba-der, abajo-der,
+ * abajo-izq]` (reducidos si no entran), como path cerrado.
+ */
+export function roundedRectPath(
+  width: number,
+  height: number,
+  radii: readonly [number, number, number, number],
+): PathCommand[] {
+  const [tl, tr, br, bl] = fitRadii(width, height, radii);
+  const k = KAPPA;
+  const commands: PathCommand[] = [
+    ['M', tl, 0],
+    ['L', width - tr, 0],
+  ];
+  if (tr > 0) commands.push(['C', width - tr + tr * k, 0, width, tr - tr * k, width, tr]);
+  commands.push(['L', width, height - br]);
+  if (br > 0) {
+    commands.push([
+      'C',
+      width,
+      height - br + br * k,
+      width - br + br * k,
+      height,
+      width - br,
+      height,
+    ]);
+  }
+  commands.push(['L', bl, height]);
+  if (bl > 0) commands.push(['C', bl - bl * k, height, 0, height - bl + bl * k, 0, height - bl]);
+  commands.push(['L', 0, tl]);
+  if (tl > 0) commands.push(['C', 0, tl - tl * k, tl - tl * k, 0, tl, 0]);
+  commands.push(['Z']);
+  return commands;
 }
 
 /** Largo de la manija de una cúbica que aproxima un cuarto de círculo de radio 1. */

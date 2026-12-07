@@ -1,0 +1,638 @@
+import {
+  type CreateNodeArgs,
+  createNode,
+  type Gesture,
+  invert,
+  multiply,
+  type NodeId,
+  type Rect,
+  rectsIntersect,
+  type Session,
+  type TransformNodesArgs,
+  transformNodes,
+  translateNodes,
+  translation,
+  unionRects,
+  type Vec2,
+} from '@oblik/core';
+import { hitTest, outlineOf, type Scene } from '@oblik/renderer';
+import {
+  CREATION_TOOLS,
+  type CreatableKind,
+  creationArgs,
+  DEFAULT_SIZES,
+  nextName,
+} from '../nodes';
+import type { ToolId } from '../tools';
+import { type DragNodesArgs, dragNodes } from './commands';
+import {
+  frameAngle,
+  frameCorners,
+  framePoint,
+  frameTargetAt,
+  HANDLES,
+  type HandleId,
+  resizeCursor,
+  resizeMatrix,
+  rotateMatrix,
+  type SelectionFrame,
+  selectionFrame,
+  visibleHandles,
+} from './frame';
+import { type Guide, SNAP_DISTANCE, snapPoint, snapRect, snapTargets } from './snapping';
+import { clickTarget, enterTarget, marqueeScope } from './targets';
+
+/** Lo que el lienzo le cuenta a la interacción de cada evento del puntero. */
+export interface PointerInfo {
+  /** Posición en la página. */
+  readonly page: Vec2;
+  readonly shift: boolean;
+  readonly alt: boolean;
+  /** Ctrl o ⌘. */
+  readonly mod: boolean;
+}
+
+/** Lo que la interacción necesita del editor. */
+export interface InteractionHost {
+  readonly session: Session;
+  readonly scene: Scene;
+  /** Zoom actual (para convertir píxeles de pantalla en unidades de la página). */
+  zoom(): number;
+  /** Parte visible de la página. */
+  view(): Rect;
+  tool(): ToolId;
+  setTool(tool: ToolId): void;
+  /** Nombre visible de un tipo de nodo nuevo ("Rectángulo") y texto inicial de los textos. */
+  label(kind: CreatableKind): string;
+  defaultText(): string;
+  /** Algo de lo que se dibuja encima (o el cursor) cambió. */
+  changed(): void;
+}
+
+/** Ayudas que la interacción quiere dibujar, en coordenadas de la página. */
+export interface InteractionView {
+  hover: Vec2[] | undefined;
+  frame: Vec2[] | undefined;
+  handles: Vec2[] | undefined;
+  marquee: Rect | undefined;
+  guides: readonly Guide[];
+  cursor: string;
+}
+
+/** Píxeles que hay que arrastrar para que un clic se convierta en arrastre. */
+const DRAG_SLOP = 3;
+/** Tolerancia para tocar trazos finos y líneas, en píxeles de pantalla. */
+const HIT_SLOP = 4;
+/** Cursor de rotar: una flecha curva (SVG), con el centro como punto activo. */
+const ROTATE_CURSOR =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 12a7 7 0 0 1 12-5l2-2v6h-6l2-2a4.5 4.5 0 1 0 1 5' fill='none' stroke='white' stroke-width='3.5'/%3E%3Cpath d='M5 12a7 7 0 0 1 12-5l2-2v6h-6l2-2a4.5 4.5 0 1 0 1 5' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E\") 12 12, crosshair";
+
+type State =
+  | { kind: 'idle' }
+  | {
+      kind: 'press';
+      start: PointerInfo;
+      target: NodeId;
+      /** Mayús+clic: al soltar sin arrastrar, se suma o se quita de la selección. */
+      toggle: boolean;
+      wasSelected: boolean;
+    }
+  | {
+      kind: 'move';
+      start: PointerInfo;
+      ids: readonly NodeId[];
+      box: Rect;
+      targets: Rect[];
+      gesture: Gesture<DragNodesArgs>;
+    }
+  | {
+      kind: 'resize';
+      frame: SelectionFrame;
+      handle: HandleId;
+      ids: readonly NodeId[];
+      targets: Rect[];
+      gesture: Gesture<TransformNodesArgs>;
+    }
+  | {
+      kind: 'rotate';
+      frame: SelectionFrame;
+      start: Vec2;
+      ids: readonly NodeId[];
+      gesture: Gesture<TransformNodesArgs>;
+    }
+  | { kind: 'marquee'; start: Vec2; base: readonly NodeId[]; scope: NodeId; rect: Rect }
+  | {
+      kind: 'create';
+      start: Vec2;
+      kindOf: CreatableKind;
+      parent: NodeId;
+      name: string;
+      targets: Rect[];
+      gesture: Gesture<CreateNodeArgs> | undefined;
+    };
+
+/**
+ * Herramientas del lienzo (Mover y las de crear) como una máquina de estados sobre el
+ * puntero. Todo cambio pasa por comandos: cada arrastre es un gesto, que queda como un
+ * solo paso del historial (ADR 0017 y 0021).
+ */
+export class Interaction {
+  private state: State = { kind: 'idle' };
+  private hover: NodeId | undefined;
+  private guides: readonly Guide[] = [];
+  private cursor = 'default';
+  private readonly host: InteractionHost;
+
+  constructor(host: InteractionHost) {
+    this.host = host;
+  }
+
+  get busy(): boolean {
+    return this.state.kind !== 'idle';
+  }
+
+  private get session(): Session {
+    return this.host.session;
+  }
+
+  private get page(): NodeId {
+    return this.host.session.currentPage;
+  }
+
+  // ── Puntero ──────────────────────────────────────────────────────────────────
+
+  pointerDown(pointer: PointerInfo): void {
+    if (this.busy) this.cancel();
+    const tool = this.host.tool();
+    const creatable = CREATION_TOOLS[tool];
+    if (creatable) {
+      const start = this.snap(pointer.page, []).point;
+      this.state = {
+        kind: 'create',
+        start,
+        kindOf: creatable,
+        parent: this.frameUnder(start, []) ?? this.page,
+        name: nextName(this.session, creatable, this.host.label(creatable)),
+        targets: this.targets([]),
+        gesture: undefined,
+      };
+      return;
+    }
+    if (tool !== 'move') return;
+
+    const selection = this.session.selection;
+    const frame = selection.length > 0 ? selectionFrame(this.session.doc, selection) : undefined;
+    const onFrame = frame && frameTargetAt(frame, pointer.page, this.host.zoom());
+    if (frame && onFrame) {
+      const ids = [...selection];
+      this.state =
+        onFrame.kind === 'resize'
+          ? {
+              kind: 'resize',
+              frame,
+              handle: onFrame.handle,
+              ids,
+              targets: this.targets(ids),
+              gesture: this.session.beginGesture(transformNodes),
+            }
+          : {
+              kind: 'rotate',
+              frame,
+              start: pointer.page,
+              ids,
+              gesture: this.session.beginGesture(transformNodes),
+            };
+      return;
+    }
+
+    const hit = this.hitAt(pointer.page)[0];
+    if (hit !== undefined) {
+      const target = clickTarget(this.session.doc, hit, selection, pointer.mod);
+      const wasSelected = selection.includes(target);
+      if (!pointer.shift && !wasSelected) this.session.select([target]);
+      this.state = { kind: 'press', start: pointer, target, toggle: pointer.shift, wasSelected };
+      return;
+    }
+
+    if (!pointer.shift) this.session.clearSelection();
+    this.state = {
+      kind: 'marquee',
+      start: pointer.page,
+      base: pointer.shift ? [...selection] : [],
+      scope: marqueeScope(this.session.doc, this.page, selection),
+      rect: { ...pointer.page, width: 0, height: 0 },
+    };
+  }
+
+  pointerMove(pointer: PointerInfo): void {
+    const state = this.state;
+    switch (state.kind) {
+      case 'idle':
+        this.updateHover(pointer.page);
+        return;
+      case 'press':
+        if (this.dragged(state.start.page, pointer.page)) this.startMove(state, pointer);
+        return;
+      case 'move':
+        this.updateMove(state, pointer);
+        return;
+      case 'resize':
+        this.updateResize(state, pointer);
+        return;
+      case 'rotate':
+        state.gesture.update({
+          ids: state.ids,
+          matrix: rotateMatrix(state.frame, state.start, pointer.page, pointer.shift),
+        });
+        this.host.changed();
+        return;
+      case 'marquee':
+        this.updateMarquee(state, pointer.page);
+        return;
+      case 'create':
+        this.updateCreate(state, pointer);
+        return;
+    }
+  }
+
+  pointerUp(pointer: PointerInfo): void {
+    const state = this.state;
+    this.state = { kind: 'idle' };
+    this.guides = [];
+    switch (state.kind) {
+      case 'press': {
+        const selection = this.session.selection;
+        if (state.toggle) {
+          this.session.select(
+            state.wasSelected
+              ? selection.filter((id) => id !== state.target)
+              : [...selection, state.target],
+          );
+        } else if (state.wasSelected && selection.length > 1) {
+          // Clic sin arrastrar sobre uno de varios seleccionados: queda solo ese.
+          this.session.select([state.target]);
+        }
+        break;
+      }
+      case 'move':
+      case 'resize':
+      case 'rotate':
+        state.gesture.commit();
+        break;
+      case 'create':
+        this.finishCreate(state);
+        break;
+      default:
+        break;
+    }
+    this.updateHover(pointer.page);
+    this.host.changed();
+  }
+
+  /** Doble clic: entra un nivel (selección profunda). */
+  doubleClick(pointer: PointerInfo): void {
+    if (this.host.tool() !== 'move') return;
+    const hit = this.hitAt(pointer.page)[0];
+    if (hit === undefined) return;
+    const target = enterTarget(this.session.doc, hit, this.session.selection);
+    if (target !== undefined) this.session.select([target]);
+    this.host.changed();
+  }
+
+  /** Corta lo que esté en curso, dejando el documento como estaba (Esc). */
+  cancel(): void {
+    const state = this.state;
+    this.state = { kind: 'idle' };
+    this.guides = [];
+    if ('gesture' in state) state.gesture?.cancel();
+    this.host.changed();
+  }
+
+  /** El puntero salió del lienzo. */
+  leave(): void {
+    if (this.hover === undefined) return;
+    this.hover = undefined;
+    this.host.changed();
+  }
+
+  // ── Teclado ──────────────────────────────────────────────────────────────────
+
+  /** Empuja la selección (flechas): 1 px, o 10 con Mayús. */
+  nudge(dx: number, dy: number): boolean {
+    if (this.session.selection.length === 0 || this.busy) return false;
+    this.session.execute(translateNodes, { dx, dy });
+    return true;
+  }
+
+  /** Tab / Mayús+Tab: el hermano siguiente o el anterior (o el primero de la página). */
+  selectSibling(direction: 1 | -1): void {
+    const doc = this.session.doc;
+    const current = this.session.selection[0];
+    const parent = current === undefined ? this.page : (doc.parentOf(current) ?? this.page);
+    const siblings = doc.childrenOf(parent);
+    if (siblings.length === 0) return;
+    // En el panel de capas lo de más arriba va primero: Tab baja por esa lista.
+    const ordered = [...siblings].reverse();
+    if (current === undefined) {
+      this.session.select([(direction === 1 ? ordered[0] : ordered.at(-1)) as NodeId]);
+      return;
+    }
+    const index = ordered.indexOf(current);
+    this.session.select([ordered[(index + direction + ordered.length) % ordered.length] as NodeId]);
+  }
+
+  /** Enter: los hijos de lo seleccionado. */
+  selectChildren(): void {
+    const doc = this.session.doc;
+    const children = this.session.selection.flatMap((id) => [...doc.childrenOf(id)]);
+    if (children.length > 0) this.session.select(children);
+  }
+
+  /** Mayús+Enter: el contenedor de lo seleccionado. */
+  selectParent(): void {
+    const doc = this.session.doc;
+    const parents = this.session.selection
+      .map((id) => doc.parentOf(id))
+      .filter((id): id is NodeId => id !== undefined && id !== this.page);
+    if (parents.length > 0) this.session.select([...new Set(parents)]);
+  }
+
+  /** Ctrl/⌘+A: todo lo del nivel en el que se está trabajando. */
+  selectAll(): void {
+    const doc = this.session.doc;
+    const scope = marqueeScope(doc, this.page, this.session.selection);
+    this.session.select(doc.childrenOf(scope));
+  }
+
+  /** Enter con una herramienta de forma: crea la forma centrada en `center`. */
+  createAt(center: Vec2): NodeId | undefined {
+    const kind = CREATION_TOOLS[this.host.tool()];
+    if (!kind) return undefined;
+    const name = nextName(this.session, kind, this.host.label(kind));
+    const size = DEFAULT_SIZES[kind];
+    const corner = {
+      x: Math.round(center.x - size.width / 2),
+      y: Math.round(center.y - size.height / 2),
+    };
+    const parent = this.frameUnder(center, []) ?? this.page;
+    const id = this.session.execute(
+      createNode,
+      this.shapeArgs(kind, parent, name, { ...corner, ...size }, false),
+    );
+    this.host.setTool('move');
+    return id;
+  }
+
+  // ── Lo que se dibuja ─────────────────────────────────────────────────────────
+
+  view(): InteractionView {
+    const state = this.state;
+    const doc = this.session.doc;
+    const selection = this.session.selection;
+    const showFrame =
+      this.host.tool() === 'move' &&
+      state.kind !== 'marquee' &&
+      state.kind !== 'move' &&
+      selection.length > 0;
+    const frame = showFrame ? selectionFrame(doc, selection) : undefined;
+    const zoom = this.host.zoom();
+    return {
+      hover:
+        this.hover !== undefined && !selection.includes(this.hover)
+          ? outlineOf(doc, this.hover)
+          : undefined,
+      // Con un solo nodo, su contorno ya es el marco.
+      frame: frame && selection.length > 1 ? frameCorners(frame) : undefined,
+      handles: frame
+        ? visibleHandles(frame, zoom).map((id) =>
+            framePoint(frame, ...(HANDLES[id] as [number, number])),
+          )
+        : undefined,
+      marquee: state.kind === 'marquee' ? state.rect : undefined,
+      guides: this.guides,
+      cursor: this.cursor,
+    };
+  }
+
+  // ── Internos ─────────────────────────────────────────────────────────────────
+
+  private hitAt(point: Vec2): NodeId[] {
+    return hitTest(this.host.scene, this.page, point, HIT_SLOP / this.host.zoom());
+  }
+
+  private dragged(from: Vec2, to: Vec2): boolean {
+    return Math.hypot(to.x - from.x, to.y - from.y) * this.host.zoom() > DRAG_SLOP;
+  }
+
+  private threshold(): number {
+    return SNAP_DISTANCE / this.host.zoom();
+  }
+
+  private targets(exclude: readonly NodeId[]): Rect[] {
+    return snapTargets(this.session.doc, this.page, this.host.view(), exclude);
+  }
+
+  private snap(point: Vec2, targets: readonly Rect[]) {
+    return snapPoint(point, targets, { threshold: this.threshold() });
+  }
+
+  /** Marco más profundo bajo el punto, que no sea parte de `exclude`. */
+  private frameUnder(point: Vec2, exclude: readonly NodeId[]): NodeId | undefined {
+    const doc = this.session.doc;
+    const excluded = new Set(exclude);
+    return hitTest(this.host.scene, this.page, point).find(
+      (id) =>
+        doc.typeOf(id) === 'frame' &&
+        !excluded.has(id) &&
+        !doc.ancestors(id).some((ancestor) => excluded.has(ancestor)),
+    );
+  }
+
+  private updateHover(point: Vec2): void {
+    const selection = this.session.selection;
+    let cursor = 'default';
+    let hover: NodeId | undefined;
+    if (this.host.tool() === 'move') {
+      const frame = selection.length > 0 ? selectionFrame(this.session.doc, selection) : undefined;
+      const onFrame = frame && frameTargetAt(frame, point, this.host.zoom());
+      if (frame && onFrame) {
+        cursor = onFrame.kind === 'resize' ? resizeCursor(frame, onFrame.handle) : ROTATE_CURSOR;
+      } else {
+        const hit = this.hitAt(point)[0];
+        if (hit !== undefined) hover = clickTarget(this.session.doc, hit, selection, false);
+      }
+    } else if (CREATION_TOOLS[this.host.tool()]) {
+      cursor = 'crosshair';
+    }
+    if (hover !== this.hover || cursor !== this.cursor) {
+      this.hover = hover;
+      this.cursor = cursor;
+      this.host.changed();
+    }
+  }
+
+  private startMove(state: Extract<State, { kind: 'press' }>, pointer: PointerInfo): void {
+    const doc = this.session.doc;
+    if (!this.session.selection.includes(state.target)) {
+      this.session.select(
+        state.toggle ? [...this.session.selection, state.target] : [state.target],
+      );
+    }
+    const ids = [...this.session.selection];
+    const box = unionRects(
+      ids.map((id) => doc.worldBounds(id)).filter((rect) => rect !== undefined),
+    ) ?? { ...state.start.page, width: 0, height: 0 };
+    this.hover = undefined;
+    this.state = {
+      kind: 'move',
+      start: state.start,
+      ids,
+      box,
+      targets: this.targets(ids),
+      gesture: this.session.beginGesture(dragNodes),
+    };
+    this.updateMove(this.state as Extract<State, { kind: 'move' }>, pointer);
+  }
+
+  private updateMove(state: Extract<State, { kind: 'move' }>, pointer: PointerInfo): void {
+    let dx = pointer.page.x - state.start.page.x;
+    let dy = pointer.page.y - state.start.page.y;
+    // Con Mayús, solo en horizontal o en vertical.
+    if (pointer.shift) {
+      if (Math.abs(dx) > Math.abs(dy)) dy = 0;
+      else dx = 0;
+    }
+    const moved = { ...state.box, x: state.box.x + dx, y: state.box.y + dy };
+    const snap = snapRect(moved, state.targets, { threshold: this.threshold() });
+    dx += pointer.shift && dx === 0 ? 0 : snap.dx;
+    dy += pointer.shift && dy === 0 ? 0 : snap.dy;
+    this.guides = snap.guides;
+
+    const doc = this.session.doc;
+    const parentNow = doc.parentOf(state.ids[0] as NodeId);
+    const inGroup = parentNow !== undefined && doc.typeOf(parentNow) === 'group';
+    const parent = inGroup ? undefined : (this.frameUnder(pointer.page, state.ids) ?? this.page);
+    state.gesture.update({ ids: state.ids, dx, dy, duplicate: pointer.alt, parent });
+    this.host.changed();
+  }
+
+  private updateResize(state: Extract<State, { kind: 'resize' }>, pointer: PointerInfo): void {
+    let point = pointer.page;
+    // Las guías solo tienen sentido si el marco no está rotado.
+    const angle = frameAngle(state.frame);
+    if (Math.abs(Math.sin(angle * 2)) < 1e-9) {
+      const [fx, fy] = HANDLES[state.handle];
+      const snapped = snapPoint(point, state.targets, {
+        threshold: this.threshold(),
+        axes: { x: fx !== 0.5, y: fy !== 0.5 },
+      });
+      point = snapped.point;
+      this.guides = snapped.guides;
+    }
+    state.gesture.update({
+      ids: state.ids,
+      matrix: resizeMatrix(state.frame, state.handle, point, {
+        proportional: pointer.shift,
+        fromCenter: pointer.alt,
+      }),
+    });
+    this.host.changed();
+  }
+
+  private updateMarquee(state: Extract<State, { kind: 'marquee' }>, point: Vec2): void {
+    const rect = {
+      x: Math.min(state.start.x, point.x),
+      y: Math.min(state.start.y, point.y),
+      width: Math.abs(point.x - state.start.x),
+      height: Math.abs(point.y - state.start.y),
+    };
+    state.rect = rect;
+    const doc = this.session.doc;
+    const touched = doc.childrenOf(state.scope).filter((id) => {
+      const node = doc.require(id);
+      if (('visible' in node && !node.visible) || ('locked' in node && node.locked)) return false;
+      const box = doc.worldBounds(id);
+      return box !== undefined && rectsIntersect(box, rect);
+    });
+    const next = [...new Set([...state.base, ...touched])];
+    this.session.select(next);
+    this.host.changed();
+  }
+
+  private updateCreate(state: Extract<State, { kind: 'create' }>, pointer: PointerInfo): void {
+    if (!state.gesture && !this.dragged(state.start, pointer.page)) return;
+    const snapped = this.snap(pointer.page, state.targets);
+    this.guides = snapped.guides;
+    let { x, y } = snapped.point;
+    if (pointer.shift) {
+      const side = Math.max(Math.abs(x - state.start.x), Math.abs(y - state.start.y));
+      x = state.start.x + Math.sign(x - state.start.x || 1) * side;
+      y = state.start.y + Math.sign(y - state.start.y || 1) * side;
+    }
+    let left = Math.min(state.start.x, x);
+    let top = Math.min(state.start.y, y);
+    let width = Math.abs(x - state.start.x);
+    let height = Math.abs(y - state.start.y);
+    if (pointer.alt) {
+      left = state.start.x - width;
+      top = state.start.y - height;
+      width *= 2;
+      height *= 2;
+    }
+    state.gesture ??= this.session.beginGesture(createNode);
+    state.gesture.update(
+      this.shapeArgs(
+        state.kindOf,
+        state.parent,
+        state.name,
+        { x: left, y: top, width, height },
+        true,
+      ),
+    );
+    this.host.changed();
+  }
+
+  private finishCreate(state: Extract<State, { kind: 'create' }>): void {
+    if (state.gesture) {
+      state.gesture.commit();
+    } else {
+      // Un clic sin arrastrar: la forma con su tamaño por defecto, desde ese punto.
+      const size = DEFAULT_SIZES[state.kindOf];
+      this.session.execute(
+        createNode,
+        this.shapeArgs(
+          state.kindOf,
+          state.parent,
+          state.name,
+          { x: Math.round(state.start.x), y: Math.round(state.start.y), ...size },
+          false,
+        ),
+      );
+    }
+    this.host.setTool('move');
+  }
+
+  /** Datos de una forma nueva que ocupa `rect` (en la página) dentro de `parent`. */
+  private shapeArgs(
+    kind: CreatableKind,
+    parent: NodeId,
+    name: string,
+    rect: Rect,
+    dragged: boolean,
+  ): CreateNodeArgs {
+    const base = creationArgs(kind, 0, 0, name, this.host.defaultText());
+    const toParent = invert(this.session.doc.worldTransform(parent)) ?? [1, 0, 0, 1, 0, 0];
+    const transform = multiply(toParent, translation(rect.x, rect.y));
+    return {
+      ...base,
+      parent,
+      props: {
+        ...base.props,
+        transform: [...transform] as [number, number, number, number, number, number],
+        size: { width: rect.width, height: rect.height },
+        // Un texto dibujado arrastrando tiene ancho fijo.
+        ...(kind === 'text' && dragged ? { autoResize: 'none' as const } : {}),
+      },
+    } as CreateNodeArgs;
+  }
+}

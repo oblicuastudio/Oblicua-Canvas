@@ -71,30 +71,7 @@ export function zoomActionForKey(event: KeyInfo): ZoomAction | undefined {
 export const ARROW_STEP = 48;
 export const ARROW_STEP_LARGE = 240;
 
-/** Desplazamiento del contenido para una flecha; `undefined` si la tecla no es una flecha. */
-export function arrowPan(
-  event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey'>,
-): { dx: number; dy: number } | undefined {
-  if (event.ctrlKey || event.metaKey || event.altKey) return undefined;
-  const step = event.shiftKey ? ARROW_STEP_LARGE : ARROW_STEP;
-  switch (event.key) {
-    case 'ArrowLeft':
-      return { dx: step, dy: 0 };
-    case 'ArrowRight':
-      return { dx: -step, dy: 0 };
-    case 'ArrowUp':
-      return { dx: 0, dy: step };
-    case 'ArrowDown':
-      return { dx: 0, dy: -step };
-    default:
-      return undefined;
-  }
-}
-
 /** Se arrastra para desplazar con el botón del medio, o con el principal si está la Mano o el espacio. */
 export function startsPan(button: number, handTool: boolean, spaceHeld: boolean): boolean {
   return button === 1 || (button === 0 && (handTool || spaceHeld));
 }
-
-/** Por debajo de esta distancia (px) un arrastre todavía cuenta como clic. */
-export const CLICK_SLOP = 3;

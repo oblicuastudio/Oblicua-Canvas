@@ -15,6 +15,24 @@ msgstr "{name} — Oblik"
 msgid "Abriendo documento…"
 msgstr "Opening document…"
 
+#: apps/web/src/shortcuts.ts
+msgid "Acercar y alejar"
+msgstr "Zoom in and out"
+
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "arrastrar"
+msgstr "drag"
+
+#: apps/web/src/App.tsx
+#: apps/web/src/shortcuts.ts
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "Atajos de teclado"
+msgstr "Keyboard shortcuts"
+
+#: apps/web/src/shortcuts.ts
+msgid "Capa siguiente o anterior"
+msgstr "Next or previous layer"
+
 #: apps/web/src/App.tsx
 msgid "Capas"
 msgstr "Layers"
@@ -27,6 +45,42 @@ msgstr "Page layers"
 msgid "Cargando el lienzo…"
 msgstr "Loading the canvas…"
 
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "Cerrar"
+msgstr "Close"
+
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "clic"
+msgstr "click"
+
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
+msgstr "With a layer selected, arrow keys nudge it and Tab moves to the next one. With nothing selected, arrow keys move the view. Enter creates the shape of the active tool. Ctrl+/ shows all shortcuts."
+
+#: apps/web/src/shortcuts.ts
+msgid "Copiar, cortar y pegar"
+msgstr "Copy, cut and paste"
+
+#: apps/web/src/shortcuts.ts
+msgid "Crear la forma en el centro de la vista"
+msgstr "Create the shape in the center of the view"
+
+#: apps/web/src/shortcuts.ts
+msgid "Deshacer"
+msgstr "Undo"
+
+#: apps/web/src/shortcuts.ts
+msgid "Desplazar la vista"
+msgstr "Move the view"
+
+#: apps/web/src/shortcuts.ts
+msgid "Duplicar"
+msgstr "Duplicate"
+
+#: apps/web/src/shortcuts.ts
+msgid "Edición"
+msgstr "Editing"
+
 #: apps/web/src/App.tsx
 msgid "El documento está vacío"
 msgstr "The document is empty"
@@ -35,18 +89,38 @@ msgstr "The document is empty"
 msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 msgstr "The browser couldn't load the drawing engine. Reload the page to try again."
 
+#: apps/web/src/shortcuts.ts
+msgid "Elegir dentro de grupos y marcos"
+msgstr "Select inside groups and frames"
+
+#: apps/web/src/shortcuts.ts
+msgid "Eliminar"
+msgstr "Delete"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Elipse"
 msgstr "Ellipse"
 
+#: apps/web/src/shortcuts.ts
+msgid "Empujar 1 px (10 px con Mayús)"
+msgstr "Nudge 1 px (10 px with Shift)"
+
+#: apps/web/src/shortcuts.ts
+msgid "Entrar a un grupo o marco"
+msgstr "Enter a group or frame"
+
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "Espacio"
+msgstr "Space"
+
 #: apps/web/src/nodes.ts
 msgid "Estrella"
 msgstr "Star"
 
-#: apps/web/src/canvas/CanvasView.tsx
-msgid "Flechas o espacio y arrastrar: desplazar la vista. Ctrl+más y Ctrl+menos: acercar y alejar. Mayús+0: zoom al 100 %. Mayús+1: ver todo. Mayús+2: ver la selección."
-msgstr "Arrow keys, or Space and drag: move the view. Ctrl+plus and Ctrl+minus: zoom in and out. Shift+0: zoom to 100%. Shift+1: show everything. Shift+2: show the selection."
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "Flechas"
+msgstr "Arrows"
 
 #: apps/web/src/nodes.ts
 msgid "Grupo"
@@ -69,6 +143,7 @@ msgid "Herramienta: {toolName}"
 msgstr "Tool: {toolName}"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/shortcuts.ts
 msgid "Herramientas"
 msgstr "Tools"
 
@@ -101,9 +176,17 @@ msgstr "Hand"
 msgid "Marco"
 msgstr "Frame"
 
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "Mayús"
+msgstr "Shift"
+
 #: apps/web/src/tools.ts
 msgid "Mover"
 msgstr "Move"
+
+#: apps/web/src/shortcuts.ts
+msgid "Mover en un solo eje"
+msgstr "Move along one axis"
 
 #: apps/web/src/App.tsx
 msgid "Nada seleccionado"
@@ -121,6 +204,10 @@ msgstr "Couldn't save"
 msgid "No se pudo iniciar el lienzo"
 msgstr "Couldn't start the canvas"
 
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "o"
+msgstr "or"
+
 #: apps/web/src/App.tsx
 msgid "Página 1"
 msgstr "Page 1"
@@ -137,6 +224,10 @@ msgstr "Polygon"
 msgid "Propiedades"
 msgstr "Properties"
 
+#: apps/web/src/shortcuts.ts
+msgid "Quitar la selección"
+msgstr "Clear the selection"
+
 #: apps/web/src/App.tsx
 msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Reload the page to try again."
@@ -146,13 +237,53 @@ msgstr "Reload the page to try again."
 msgid "Rectángulo"
 msgstr "Rectangle"
 
+#: apps/web/src/shortcuts.ts
+msgid "Redimensionar en proporción"
+msgstr "Resize proportionally"
+
+#: apps/web/src/shortcuts.ts
+msgid "Redimensionar o crear desde el centro"
+msgstr "Resize or create from the center"
+
+#: apps/web/src/shortcuts.ts
+msgid "Rehacer"
+msgstr "Redo"
+
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "rueda"
+msgstr "wheel"
+
+#: apps/web/src/shortcuts.ts
+msgid "Selección"
+msgstr "Selection"
+
 #: apps/web/src/App.tsx
 msgid "Selecciona una capa para ver y editar sus propiedades."
 msgstr "Select a layer to view and edit its properties."
 
+#: apps/web/src/shortcuts.ts
+msgid "Seleccionar el contenedor"
+msgstr "Select the parent"
+
+#: apps/web/src/shortcuts.ts
+msgid "Seleccionar los hijos"
+msgstr "Select the children"
+
+#: apps/web/src/shortcuts.ts
+msgid "Seleccionar todo"
+msgstr "Select all"
+
 #: apps/web/src/App.tsx
 msgid "Sin título"
 msgstr "Untitled"
+
+#: apps/web/src/shortcuts.ts
+msgid "Sumar o quitar de la selección"
+msgstr "Add to or remove from the selection"
+
+#: apps/web/src/ShortcutsDialog.tsx
+msgid "Supr"
+msgstr "Delete"
 
 #: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
@@ -164,9 +295,25 @@ msgstr "Text"
 msgid "Vector"
 msgstr "Vector"
 
+#: apps/web/src/shortcuts.ts
+msgid "Ver la selección"
+msgstr "Show the selection"
+
+#: apps/web/src/shortcuts.ts
+msgid "Ver todo"
+msgstr "Show everything"
+
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Development build"
+
+#: apps/web/src/shortcuts.ts
+msgid "Vista"
+msgstr "View"
+
+#: apps/web/src/shortcuts.ts
+msgid "Zoom al 100 %"
+msgstr "Zoom to 100%"
 
 #: apps/web/src/App.tsx
 msgid "Zoom: {zoom}"

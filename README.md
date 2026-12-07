@@ -9,17 +9,21 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H0     | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                                                    |
 | H1     | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                                                    |
 | H2     | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                                    |
-| H3     | Lienzo y render con CanvasKit                                       | ✓                                                              |
-| **H4** | **Selección y transformación**                                      | **Siguiente**                                                  |
-| H5–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| H3     | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                                    |
+| H4     | Selección y transformación                                          | ✓                                                              |
+| **H5** | **Paneles, alineación y guías**                                     | **Siguiente**                                                  |
+| H6–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
 **Qué se puede hacer hoy en el editor:**
 
 - El documento se abre solo: el último usado en este dispositivo, o uno nuevo.
 - El lienzo dibuja el documento con CanvasKit sobre WebGL2 (o por CPU si no hay WebGL): marcos, rectángulos, elipses, polígonos, estrellas, líneas y vectores, con rellenos sólidos y gradientes, trazos, radios, opacidad, modos de fusión y recorte. Los textos se ven como bloques hasta H6.
-- Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T), un clic en el lienzo crea la forma ahí. Las capas se seleccionan en el panel de **Capas** y la selección se marca en el lienzo.
+- Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T) se crea arrastrando (Mayús: cuadrado; Alt: desde el centro) o con un clic (tamaño por defecto). La forma queda dentro del marco que está debajo.
+- Con Mover (V): un clic elige, Mayús+clic suma o quita, Ctrl/⌘+clic elige dentro de grupos y marcos, el doble clic entra un nivel y arrastrar en el vacío dibuja un rectángulo de selección. Arrastrar mueve (Mayús: un solo eje; Alt: una copia) y soltar sobre un marco lo mete adentro.
+- La selección tiene manijas para redimensionar (Mayús: en proporción; Alt: desde el centro) y se rota desde afuera de una esquina (Mayús: de a 15°). Mover, redimensionar y crear se ajustan a los bordes y centros de los objetos cercanos, con guías.
+- Las flechas empujan la selección (10 px con Mayús); Ctrl/⌘+D duplica; Ctrl/⌘+C, X y V copian, cortan y pegan, también entre pestañas y documentos. Con el lienzo enfocado: Tab recorre las capas, Enter entra a los hijos (o crea la forma de la herramienta activa en el centro) y Mayús+Enter sube al contenedor. Ctrl/⌘+/ muestra todos los atajos.
 - Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
-- Ctrl+Z deshace, Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección.
+- Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - La interfaz está en español, portugués de Brasil e inglés.
 
@@ -78,7 +82,7 @@ packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
 packages/renderer    Escena, cámara y render con CanvasKit      ✓ H3
-packages/vector      Geometría de formas y redes vectoriales    H3 (edición en H8)
+packages/vector      Geometría de formas, redes y hit-testing   H3, H4 (edición en H8)
 packages/export      PNG, SVG, PDF y generación de código       H9
 packages/layout      Auto-layout con Taffy                      Fase 2
 packages/plugin-api  API y sandbox de plugins                   Fase 4
@@ -88,23 +92,23 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H4, selección y transformación
+## Próximo hito: H5, paneles, alineación y guías
 
 Según el [plan](docs/arquitectura.md#9-plan-por-hitos):
 
-- Herramientas de selección: clic, Mayús, rectángulo y selección profunda.
-- Mover, redimensionar (manijas, mantener proporción, desde el centro) y rotar.
-- Crear marcos y formas arrastrando.
-- Hit-testing preciso, snapping y guías inteligentes.
-- Empujar con las flechas, duplicar, borrar, copiar y pegar.
-- Sistema de atajos.
+- Panel de capas completo: árbol accesible, reordenar arrastrando, renombrar, ocultar y bloquear.
+- Panel de propiedades: transformación, relleno, trazo y radios.
+- Selector de color (HEX y OKLCH con `culori`).
+- Alinear y distribuir.
+- Reglas y guías.
+- Páginas.
 
 Puntos de partida en el código:
 
-- `Scene.query(página, rect)` de `@oblik/renderer` ya da los candidatos de cada punto o rectángulo, desde el índice `rbush`. El hit-testing fino sobre la geometría va encima de eso.
-- `CanvasController.toPage()` (`apps/web/src/canvas`) convierte posiciones del puntero a coordenadas de la página. `Renderer.setOverlay` dibuja encima del documento: ahí van las manijas y las guías.
-- Los gestos (`Session.beginGesture`) ya tienen deshacer como un solo paso, y la escena se actualiza en cada paso del gesto.
-- Las flechas desplazan la vista cuando no hay selección. Con selección, quedan libres para empujar.
+- `transformNodes` de `@oblik/core` ya aplica posición, tamaño y rotación con el criterio de Figma (cambia `size`, no la escala) y redondea los valores. El panel de propiedades puede usarlo para X, Y, ancho, alto y ángulo.
+- `updateNodes` con `mergeKey` funde en un solo paso los cambios seguidos de un control deslizante.
+- `selectionFrame` (`apps/web/src/interaction/frame.ts`) da el marco de la selección, que sirve también para alinear y distribuir.
+- El registro de atajos (`apps/web/src/shortcuts.ts`) arma el diálogo de atajos: los atajos nuevos se agregan ahí.
 
 ## Forma de trabajo
 

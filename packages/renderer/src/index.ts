@@ -13,6 +13,7 @@ export { CanvasKitRenderer, type CanvasKitRendererOptions } from './canvaskit/re
 export {
   EMPTY_OVERLAY,
   type FrameStats,
+  HANDLE_SIZE,
   type Overlay,
   outlineOf,
   type RasterImage,
@@ -21,6 +22,7 @@ export {
   type Renderer,
 } from './renderer';
 export { buildItem, TEXT_PLACEHOLDER_OPACITY } from './scene/build';
+export { hitsItem, hitTest, sortTopmostFirst } from './scene/hit';
 export { Scene } from './scene/scene';
 export type * from './scene/types';
 export { SpatialIndex } from './spatial/index';

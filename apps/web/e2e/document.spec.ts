@@ -3,6 +3,8 @@ import { expect, type Page, test } from '@playwright/test';
 async function openEditor(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
+  // Las herramientas trabajan sobre el lienzo: hay que esperar a que esté listo.
+  await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
 }
 
 /** Elige una herramienta con su atajo y hace clic en el lienzo para crear la forma. */

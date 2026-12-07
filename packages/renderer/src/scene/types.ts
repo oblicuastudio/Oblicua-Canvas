@@ -92,8 +92,14 @@ export interface SceneItem {
   readonly visible: boolean;
   readonly opacity: number;
   readonly blendMode: BlendMode;
+  /** Bloqueado: se dibuja, pero no se puede elegir en el lienzo. */
+  readonly locked: boolean;
   /** Transformación relativa al contenedor. */
   readonly transform: Matrix;
+  /** Transformación del nodo a la página. */
+  readonly worldTransform: Matrix;
+  /** Caja del nodo en su propio espacio (`size`); los grupos no tienen. */
+  readonly box: Rect | undefined;
   /** Sin geometría propia: grupos. */
   readonly geometry: SceneGeometry | undefined;
   readonly fills: readonly ScenePaint[];

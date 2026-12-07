@@ -8,8 +8,18 @@
  * Arquitectura: docs/arquitectura.md §4.2 y ADR 0004 / 0017.
  */
 
+export {
+  CLIPBOARD_KIND,
+  type ClipboardPayload,
+  clipboardBounds,
+  copyNodes,
+  type PasteNodesArgs,
+  parseClipboard,
+  pasteNodes,
+} from './commands/clipboard';
 export { documentOrder, sceneTargets, topLevel } from './commands/helpers';
 export * from './commands/nodes';
+export { type TransformNodesArgs, transformNodes } from './commands/transform';
 export * from './geometry/matrix';
 export * from './geometry/rect';
 export { createId, sequentialIds } from './ids';

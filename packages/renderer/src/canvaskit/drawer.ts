@@ -1,8 +1,8 @@
-import type { Matrix, NodeId, Rect } from '@oblik/core';
+import type { Matrix, NodeId, Rect, Vec2 } from '@oblik/core';
 import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
-import type { Overlay } from '../renderer';
+import { HANDLE_SIZE, type Overlay } from '../renderer';
 import type { Scene } from '../scene/scene';
-import type { SceneChanges, SceneItem } from '../scene/types';
+import type { RGBA, SceneChanges, SceneItem } from '../scene/types';
 import { hasRadii, toSkColor, toSkMatrix, toSkRRect } from './convert';
 import { buildResources, type ItemResources } from './resources';
 
@@ -59,28 +59,95 @@ export class SceneDrawer {
     return hits.size;
   }
 
-  /** Contornos de la selección con un grosor fijo de un píxel de pantalla. */
+  /** Ayudas de edición (selección, manijas, guías) con grosor fijo en pantalla. */
   drawOverlay(canvas: Canvas, overlay: Overlay, matrix: Matrix, pixelRatio: number): void {
-    if (overlay.selection.length === 0) return;
     const ck = this.ck;
     this.overlayPaint ??= new ck.Paint();
     const paint = this.overlayPaint;
     paint.setAntiAlias(true);
-    paint.setStyle(ck.PaintStyle.Stroke);
-    paint.setStrokeWidth(Math.max(1, pixelRatio));
-    paint.setColor(toSkColor(ck, overlay.color));
-    for (const outline of overlay.selection) {
+    const px = Math.max(1, pixelRatio);
+    const toScreen = (point: Vec2): [number, number] => [
+      matrix[0] * point.x + matrix[2] * point.y + matrix[4],
+      matrix[1] * point.x + matrix[3] * point.y + matrix[5],
+    ];
+    const stroke = (color: RGBA, width: number) => {
+      paint.setStyle(ck.PaintStyle.Stroke);
+      paint.setStrokeWidth(width);
+      paint.setColor(toSkColor(ck, color));
+    };
+    const fill = (color: RGBA) => {
+      paint.setStyle(ck.PaintStyle.Fill);
+      paint.setColor(toSkColor(ck, color));
+    };
+    const polygon = (points: readonly Vec2[], closed: boolean) => {
       const flat: number[] = [];
-      outline.forEach((point, i) => {
-        const x = matrix[0] * point.x + matrix[2] * point.y + matrix[4];
-        const y = matrix[1] * point.x + matrix[3] * point.y + matrix[5];
-        flat.push(i === 0 ? ck.MOVE_VERB : ck.LINE_VERB, x, y);
+      points.forEach((point, i) => {
+        flat.push(i === 0 ? ck.MOVE_VERB : ck.LINE_VERB, ...toScreen(point));
       });
-      flat.push(ck.CLOSE_VERB);
+      if (closed) flat.push(ck.CLOSE_VERB);
       const path = ck.Path.MakeFromCmds(flat);
-      if (!path) continue;
+      if (!path) return;
       canvas.drawPath(path, paint);
       path.delete();
+    };
+
+    if (overlay.marquee) {
+      const { x, y, width, height } = overlay.marquee;
+      const corners = [
+        { x, y },
+        { x: x + width, y },
+        { x: x + width, y: y + height },
+        { x, y: y + height },
+      ];
+      fill({ ...overlay.color, a: 0.12 });
+      polygon(corners, true);
+      stroke(overlay.color, px);
+      polygon(corners, true);
+    }
+    if (overlay.hover) {
+      stroke(overlay.color, 2 * px);
+      polygon(overlay.hover, true);
+    }
+    stroke(overlay.color, px);
+    for (const outline of overlay.selection) polygon(outline, true);
+    if (overlay.frame) polygon(overlay.frame, true);
+
+    if (overlay.guides && overlay.guides.length > 0) {
+      const color = overlay.guideColor ?? overlay.color;
+      stroke(color, px);
+      const mark = 3 * px;
+      for (const [from, to] of overlay.guides) {
+        polygon([from, to], false);
+        // Una cruz chica en cada extremo de la guía.
+        for (const end of [from, to]) {
+          const [sx, sy] = toScreen(end);
+          for (const sign of [1, -1]) {
+            const cross = ck.Path.MakeFromCmds([
+              ck.MOVE_VERB,
+              sx - mark,
+              sy - mark * sign,
+              ck.LINE_VERB,
+              sx + mark,
+              sy + mark * sign,
+            ]);
+            if (!cross) continue;
+            canvas.drawPath(cross, paint);
+            cross.delete();
+          }
+        }
+      }
+    }
+
+    if (overlay.handles && overlay.handles.length > 0) {
+      const half = (HANDLE_SIZE * px) / 2;
+      for (const handle of overlay.handles) {
+        const [sx, sy] = toScreen(handle);
+        const rect = ck.LTRBRect(sx - half, sy - half, sx + half, sy + half);
+        fill({ r: 1, g: 1, b: 1, a: 1 });
+        canvas.drawRect(rect, paint);
+        stroke(overlay.color, px);
+        canvas.drawRect(rect, paint);
+      }
     }
   }
 

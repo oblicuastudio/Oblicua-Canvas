@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { editActionForKey, shouldIgnoreShortcut, toolForKey } from './shortcuts';
+import {
+  editActionForKey,
+  SHORTCUT_GROUPS,
+  shortcutAction,
+  shouldIgnoreShortcut,
+  toolForKey,
+} from './shortcuts';
 
 const key = (k: string, mods: Partial<Record<'ctrlKey' | 'metaKey' | 'altKey', boolean>> = {}) => ({
   key: k,
@@ -77,5 +83,64 @@ describe('shouldIgnoreShortcut', () => {
     expect(shouldIgnoreShortcut(document.body)).toBe(false);
     expect(shouldIgnoreShortcut(document.createElement('button'))).toBe(false);
     expect(shouldIgnoreShortcut(null)).toBe(false);
+  });
+});
+
+describe('shortcutAction', () => {
+  const press = (overrides: Partial<Parameters<typeof shortcutAction>[0]>) => ({
+    key: '',
+    code: '',
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    shiftKey: false,
+    ...overrides,
+  });
+
+  it('reúne herramientas, edición, zoom, flechas y navegación de capas', () => {
+    expect(shortcutAction(press({ key: 'r' }))).toEqual({ type: 'tool', tool: 'rectangle' });
+    expect(shortcutAction(press({ key: 'R', shiftKey: true }))).toBeUndefined();
+    expect(shortcutAction(press({ key: 'd', ctrlKey: true }))).toEqual({
+      type: 'edit',
+      action: 'duplicate',
+    });
+    expect(shortcutAction(press({ key: 'a', metaKey: true }))).toEqual({
+      type: 'edit',
+      action: 'select-all',
+    });
+    expect(shortcutAction(press({ key: '=', ctrlKey: true }))).toEqual({
+      type: 'zoom',
+      action: 'in',
+    });
+    expect(shortcutAction(press({ key: 'ArrowLeft', shiftKey: true }))).toEqual({
+      type: 'arrow',
+      dx: -1,
+      dy: 0,
+      large: true,
+    });
+    expect(shortcutAction(press({ key: 'ArrowDown' }))).toEqual({
+      type: 'arrow',
+      dx: 0,
+      dy: 1,
+      large: false,
+    });
+    expect(shortcutAction(press({ key: 'ArrowUp', ctrlKey: true }))).toBeUndefined();
+    expect(shortcutAction(press({ key: 'Tab', shiftKey: true }))).toEqual({
+      type: 'sibling',
+      direction: -1,
+    });
+    expect(shortcutAction(press({ key: 'Enter' }))).toEqual({ type: 'enter' });
+    expect(shortcutAction(press({ key: 'Enter', shiftKey: true }))).toEqual({ type: 'parent' });
+    expect(shortcutAction(press({ key: '/', code: 'Slash', ctrlKey: true }))).toEqual({
+      type: 'help',
+    });
+    expect(shortcutAction(press({ key: 'c', ctrlKey: true }))).toBeUndefined();
+    expect(shortcutAction(press({ key: 'x' }))).toBeUndefined();
+  });
+
+  it('el diálogo lista cada herramienta con su tecla', () => {
+    const tools = SHORTCUT_GROUPS[0]?.entries ?? [];
+    expect(tools.map((entry) => entry.keys[0]?.[0])).toEqual(['V', 'F', 'R', 'O', 'P', 'T', 'H']);
+    for (const group of SHORTCUT_GROUPS) expect(group.entries.length).toBeGreaterThan(0);
   });
 });

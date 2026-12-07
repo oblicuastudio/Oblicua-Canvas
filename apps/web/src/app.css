@@ -68,6 +68,9 @@
 
 .topbar__actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
 }
 
 .editor__rail {
@@ -117,11 +120,13 @@
 
 .editor__canvas[data-hand],
 .editor__canvas[data-space] {
-  cursor: grab;
+  /* biome-ignore lint/complexity/noImportantStyles: tiene que ganarle al cursor que cada herramienta pone en línea. */
+  cursor: grab !important;
 }
 
 .editor__canvas[data-panning] {
-  cursor: grabbing;
+  /* biome-ignore lint/complexity/noImportantStyles: idem. */
+  cursor: grabbing !important;
 }
 
 .editor__properties {
@@ -228,4 +233,89 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Diálogo de atajos de teclado */
+.shortcuts__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.shortcuts__modal {
+  width: min(880px, calc(100vw - 2 * var(--ob-space-6)));
+  max-height: calc(100dvh - 2 * var(--ob-space-6));
+  overflow: auto;
+  background: var(--ob-surface-2);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  box-shadow: var(--ob-shadow-popover);
+}
+
+.shortcuts {
+  padding: var(--ob-space-4) var(--ob-space-6) var(--ob-space-6);
+  outline: none;
+}
+
+.shortcuts__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--ob-space-4);
+}
+
+.shortcuts__title {
+  margin: 0;
+  font-size: var(--ob-text-lg);
+}
+
+.shortcuts__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--ob-space-6);
+}
+
+.shortcuts__group h3 {
+  margin: 0 0 var(--ob-space-2);
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.shortcuts__group dl {
+  margin: 0;
+}
+
+.shortcuts__entry {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ob-space-4);
+  padding: var(--ob-space-1) 0;
+  border-bottom: 1px solid var(--ob-border-subtle);
+  font-size: var(--ob-text-sm);
+}
+
+.shortcuts__entry dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ob-space-2);
+  white-space: nowrap;
+}
+
+.shortcuts__combo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+}
+
+.shortcuts__or,
+.shortcuts__action {
+  color: var(--ob-text-3);
 }

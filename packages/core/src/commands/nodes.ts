@@ -6,7 +6,9 @@ import type { NodeId } from '../model/patch';
 import { type DocumentStore, transformOf } from '../model/store';
 import type { CreateInput, Transaction } from '../model/transaction';
 import { defineCommand } from '../session/command';
+import { pasteNodes } from './clipboard';
 import { documentOrder, sceneTargets, topLevel } from './helpers';
+import { transformNodes } from './transform';
 
 // ── Crear ──────────────────────────────────────────────────────────────────────
 
@@ -346,4 +348,6 @@ export const builtinCommands = {
   groupNodes,
   ungroupNodes,
   createPage,
+  transformNodes,
+  pasteNodes,
 } as const;

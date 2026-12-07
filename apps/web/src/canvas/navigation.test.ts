@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ARROW_STEP,
-  ARROW_STEP_LARGE,
-  arrowPan,
-  startsPan,
-  wheelAction,
-  zoomActionForKey,
-} from './navigation';
+import { startsPan, wheelAction, zoomActionForKey } from './navigation';
 
 const wheel = (overrides: Partial<Parameters<typeof wheelAction>[0]> = {}) => ({
   deltaX: 0,
@@ -98,40 +91,7 @@ describe('atajos de zoom', () => {
   });
 });
 
-describe('flechas y arrastre', () => {
-  it('las flechas desplazan; con Mayús, un paso largo', () => {
-    expect(
-      arrowPan({
-        key: 'ArrowLeft',
-        shiftKey: false,
-        ctrlKey: false,
-        metaKey: false,
-        altKey: false,
-      }),
-    ).toEqual({ dx: ARROW_STEP, dy: 0 });
-    expect(
-      arrowPan({ key: 'ArrowDown', shiftKey: true, ctrlKey: false, metaKey: false, altKey: false }),
-    ).toEqual({ dx: 0, dy: -ARROW_STEP_LARGE });
-    expect(
-      arrowPan({
-        key: 'ArrowRight',
-        shiftKey: false,
-        ctrlKey: false,
-        metaKey: false,
-        altKey: false,
-      }),
-    ).toEqual({ dx: -ARROW_STEP, dy: 0 });
-    expect(
-      arrowPan({ key: 'ArrowUp', shiftKey: false, ctrlKey: false, metaKey: false, altKey: false }),
-    ).toEqual({ dx: 0, dy: ARROW_STEP });
-    expect(
-      arrowPan({ key: 'ArrowUp', shiftKey: false, ctrlKey: true, metaKey: false, altKey: false }),
-    ).toBeUndefined();
-    expect(
-      arrowPan({ key: 'a', shiftKey: false, ctrlKey: false, metaKey: false, altKey: false }),
-    ).toBeUndefined();
-  });
-
+describe('arrastre', () => {
   it('se desplaza con el botón del medio, o con el principal y la Mano o el espacio', () => {
     expect(startsPan(1, false, false)).toBe(true);
     expect(startsPan(0, true, false)).toBe(true);

@@ -30,7 +30,7 @@ export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Ic
     text: { label: msg`Texto`, Icon: Type },
   };
 
-type CreatableKind = 'frame' | 'rectangle' | 'ellipse' | 'text';
+export type CreatableKind = 'frame' | 'rectangle' | 'ellipse' | 'text';
 
 /** Herramientas que crean un nodo con un clic en el lienzo. */
 export const CREATION_TOOLS: Partial<Record<ToolId, CreatableKind>> = {
@@ -38,6 +38,14 @@ export const CREATION_TOOLS: Partial<Record<ToolId, CreatableKind>> = {
   rectangle: 'rectangle',
   ellipse: 'ellipse',
   text: 'text',
+};
+
+/** Tamaño de una forma creada con un clic (sin arrastrar). */
+export const DEFAULT_SIZES: Readonly<Record<CreatableKind, { width: number; height: number }>> = {
+  frame: { width: 200, height: 150 },
+  rectangle: { width: 100, height: 100 },
+  ellipse: { width: 100, height: 100 },
+  text: { width: 100, height: 24 },
 };
 
 const GRAY = { r: 0.851, g: 0.851, b: 0.851, a: 1 };
@@ -65,17 +73,17 @@ export function creationArgs(
     case 'frame':
       return {
         type: 'frame',
-        props: { name, transform, size: { width: 200, height: 150 }, fills: solid(WHITE) },
+        props: { name, transform, size: DEFAULT_SIZES.frame, fills: solid(WHITE) },
       };
     case 'rectangle':
       return {
         type: 'rectangle',
-        props: { name, transform, size: { width: 100, height: 100 }, fills: solid(GRAY) },
+        props: { name, transform, size: DEFAULT_SIZES.rectangle, fills: solid(GRAY) },
       };
     case 'ellipse':
       return {
         type: 'ellipse',
-        props: { name, transform, size: { width: 100, height: 100 }, fills: solid(GRAY) },
+        props: { name, transform, size: DEFAULT_SIZES.ellipse, fills: solid(GRAY) },
       };
     case 'text':
       return {
@@ -83,7 +91,7 @@ export function creationArgs(
         props: {
           name,
           transform,
-          size: { width: 100, height: 24 },
+          size: DEFAULT_SIZES.text,
           fills: solid(BLACK),
           characters: text,
         },

@@ -9,14 +9,32 @@ import {
 import type { Camera } from './camera';
 import type { RGBA, SceneChanges } from './scene/types';
 
-/** Lo que se dibuja encima del documento, en espacio de pantalla (grosor constante). */
+/**
+ * Lo que se dibuja encima del documento: ayudas de edición con grosor constante en
+ * pantalla. Las posiciones están en coordenadas de la página.
+ */
 export interface Overlay {
-  /** Contornos de la selección: polígonos en coordenadas de la página. */
+  /** Contornos de los nodos seleccionados. */
   readonly selection: readonly (readonly Vec2[])[];
+  /** Color de la selección, las manijas y el rectángulo de selección. */
   readonly color: RGBA;
+  /** Contorno del nodo bajo el puntero. */
+  readonly hover?: readonly Vec2[] | undefined;
+  /** Marco de la selección (polígono de cuatro esquinas) sobre el que van las manijas. */
+  readonly frame?: readonly Vec2[] | undefined;
+  /** Centros de las manijas de redimensionar. */
+  readonly handles?: readonly Vec2[] | undefined;
+  /** Rectángulo de selección mientras se arrastra. */
+  readonly marquee?: Rect | undefined;
+  /** Guías inteligentes: segmentos con una marca en cada extremo. */
+  readonly guides?: readonly (readonly [Vec2, Vec2])[] | undefined;
+  readonly guideColor?: RGBA | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };
+
+/** Lado de una manija, en píxeles de pantalla. */
+export const HANDLE_SIZE = 8;
 
 export interface RasterRequest {
   readonly page: NodeId;

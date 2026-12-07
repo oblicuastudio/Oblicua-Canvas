@@ -4,9 +4,9 @@ import type { Session } from '@oblik/core';
 import type { RGBA } from '@oblik/renderer';
 import { EmptyState } from '@oblik/ui';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
-import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';
-import { CREATION_TOOLS, createAt, NODE_KINDS } from '../nodes';
+import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
 import { CanvasController } from './controller';
 import { useRenderEngine } from './engine';
@@ -14,64 +14,63 @@ import { useViewStore } from './view-store';
 
 /** Contorno de la selección: el acento de Oblicua (`--ob-accent`), visible sobre claro y oscuro. */
 const SELECTION_COLOR: RGBA = { r: 0x8b / 255, g: 0x2c / 255, b: 0xf5 / 255, a: 1 };
+/** Guías inteligentes: el magenta del gradiente de Oblicua Core, distinto de la selección. */
+const GUIDE_COLOR: RGBA = { r: 1, g: 0x1a / 255, b: 0xb4 / 255, a: 1 };
 
 /**
  * Lienzo infinito. Dibuja la página actual con CanvasKit; se navega con la rueda, el
- * trackpad, el puntero (botón del medio, espacio o Mano) y el teclado. Con una herramienta
- * de forma, un clic crea la forma en ese punto de la página.
+ * trackpad, el puntero (botón del medio, espacio o Mano) y el teclado. Las herramientas
+ * (seleccionar, mover, redimensionar, rotar, crear) las atiende `Interaction`.
  */
 export function CanvasView({ session }: { session: Session | undefined }) {
   const { t } = useLingui();
   const { i18n: runtime } = useLinguiRuntime();
   const engine = useRenderEngine();
   const containerRef = useRef<HTMLElement>(null);
-  const controllerRef = useRef<CanvasController | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const tool = useToolStore((state) => state.active);
-  const setTool = useToolStore((state) => state.setActive);
   const setZoom = useViewStore((state) => state.setZoom);
   const setBackend = useViewStore((state) => state.setBackend);
+  const setController = useViewStore((state) => state.setController);
   const backend = useViewStore((state) => state.backend);
   const kind = CREATION_TOOLS[tool];
+  // Los textos se leen al usarse, así siguen al idioma actual sin recrear el lienzo.
+  const texts = useRef<{ label: (k: CreatableKind) => string; text: () => string }>({
+    label: (k) => k,
+    text: () => '',
+  });
+  texts.current = {
+    label: (k) => runtime._(NODE_KINDS[k]?.label ?? { id: k }),
+    text: () => t`Texto`,
+  };
 
   useEffect(() => {
     const container = containerRef.current;
     if (!session || engine.status !== 'ready' || !container) return;
     const probe = benchProbe;
     const controller = new CanvasController(engine.engine, session, container, {
-      isHandTool: () => useToolStore.getState().active === 'hand',
+      tool: () => useToolStore.getState().active,
+      setTool: (next) => useToolStore.getState().setActive(next),
+      label: (k) => texts.current.label(k),
+      defaultText: () => texts.current.text(),
       onZoom: setZoom,
       selectionColor: SELECTION_COLOR,
+      guideColor: GUIDE_COLOR,
       ...(probe ? { onFrame: (stats) => probe.frames.push(stats) } : {}),
     });
-    controllerRef.current = controller;
+    setController(controller);
     setBackend(controller.backend);
     if (probe) probe.backend = controller.backend;
     setReady(true);
     return () => {
       controller.dispose();
-      controllerRef.current = undefined;
+      setController(undefined);
       setBackend(undefined);
       setReady(false);
     };
-  }, [session, engine, setZoom, setBackend]);
-
-  function onClick(event: MouseEvent<HTMLElement>) {
-    const controller = controllerRef.current;
-    if (controller?.takeSuppressedClick() || !session || !kind) return;
-    // Si el lienzo todavía no cargó, la vista está en el origen al 100 %.
-    const box = event.currentTarget.getBoundingClientRect();
-    const point = controller?.toPage(event.clientX, event.clientY) ?? {
-      x: event.clientX - box.left,
-      y: event.clientY - box.top,
-    };
-    const label = runtime._(NODE_KINDS[kind]?.label ?? { id: kind });
-    createAt(session, kind, point.x, point.y, label, t`Texto`);
-    setTool('move');
-  }
+  }, [session, engine, setZoom, setBackend, setController]);
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: crear con el puntero es un atajo; con teclado llega en H4.
     <main
       ref={containerRef}
       className="editor__canvas"
@@ -84,10 +83,9 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       data-hand={tool === 'hand' ? '' : undefined}
       data-ready={ready ? '' : undefined}
       data-backend={backend}
-      onClick={onClick}
     >
       <p id="canvas-help" className="visually-hidden">
-        {t`Flechas o espacio y arrastrar: desplazar la vista. Ctrl+más y Ctrl+menos: acercar y alejar. Mayús+0: zoom al 100 %. Mayús+1: ver todo. Mayús+2: ver la selección.`}
+        {t`Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos.`}
       </p>
       {engine.status === 'error' ? (
         <div className="canvas__message">

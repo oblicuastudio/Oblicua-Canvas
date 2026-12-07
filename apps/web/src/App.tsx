@@ -10,12 +10,13 @@ import {
   type Locale,
   rememberLocale,
 } from '@oblik/i18n';
-import { EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
-import { Layers, LoaderCircle, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { Button, EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
+import { Keyboard, Layers, LoaderCircle, SlidersHorizontal, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider } from 'react-aria-components';
 import { CanvasView } from './canvas/CanvasView';
 import { useViewStore } from './canvas/view-store';
+import { useClipboard } from './clipboard';
 import {
   DocumentProvider,
   useDocument,
@@ -25,7 +26,8 @@ import {
   useSession,
 } from './document';
 import { NODE_KINDS } from './nodes';
-import { useEditShortcuts, useToolShortcuts } from './shortcuts';
+import { ShortcutsDialog } from './ShortcutsDialog';
+import { useShortcuts } from './shortcuts';
 import { TOOLS, useToolStore } from './tools';
 
 export function App() {
@@ -45,6 +47,9 @@ function WithDocument() {
   );
 }
 
+const currentController = () => useViewStore.getState().controller;
+const openHelp = () => useViewStore.getState().setHelpOpen(true);
+
 function Editor() {
   const { t, i18n: active } = useLingui();
   const locale: Locale = isLocale(active.locale) ? active.locale : 'es';
@@ -52,8 +57,8 @@ function Editor() {
   useDocumentVersion(session);
   const name = session ? session.doc.require(session.doc.rootId).name : '';
 
-  useToolShortcuts();
-  useEditShortcuts(session);
+  useShortcuts({ session, controller: currentController, openHelp });
+  useClipboard(session, currentController);
 
   useEffect(() => {
     document.title = name ? t`${name} — Oblik` : 'Oblik';
@@ -76,6 +81,7 @@ function Editor() {
           />
         </Panel>
         <StatusBar locale={locale} />
+        <ShortcutsDialog />
       </div>
     </AriaI18nProvider>
   );
@@ -93,6 +99,9 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
       </div>
       <p className="topbar__document">{documentName}</p>
       <div className="topbar__actions">
+        <Button variant="ghost" onPress={openHelp} aria-label={t`Atajos de teclado`}>
+          <Keyboard aria-hidden="true" />
+        </Button>
         <Select
           label={t`Idioma`}
           hideLabel
