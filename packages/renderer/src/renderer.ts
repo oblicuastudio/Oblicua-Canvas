@@ -60,6 +60,12 @@ export interface Overlay {
   readonly labels?: readonly OverlayLabel[] | undefined;
   /** Distancias de las guías inteligentes (con el color de las guías). */
   readonly measures?: readonly OverlayMeasure[] | undefined;
+  /** Texto en edición: la selección (polígonos rellenos, translúcidos). */
+  readonly textSelection?: readonly (readonly Vec2[])[] | undefined;
+  /** Texto en edición: el cursor. */
+  readonly caret?: readonly [Vec2, Vec2] | undefined;
+  /** Texto en edición: lo que se compone con un IME, subrayado. */
+  readonly composition?: readonly (readonly [Vec2, Vec2])[] | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };

@@ -2,8 +2,17 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { ModelError, type NodeId, type Session, setTextStyle, updateNodes } from '@oblik/core';
-import type { NodePropsOf, TextStyle } from '@oblik/format';
+import {
+  type CharacterStyle,
+  ModelError,
+  type NodeId,
+  OVERRIDE_KEYS,
+  type Session,
+  setTextStyle,
+  stylesInRange,
+  updateNodes,
+} from '@oblik/core';
+import { jsonEqual, type NodePropsOf, type TextStyle, type TextStyleOverride } from '@oblik/format';
 import { Select } from '@oblik/ui';
 import {
   ArrowDownToLine,
@@ -32,6 +41,7 @@ import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { useFonts } from '../../fonts/react';
 import type { FontService } from '../../fonts/service';
 import { WEIGHT_NAMES } from '../../fonts/sources';
+import { useTextEditStore } from '../../text/edit-store';
 import { FontPicker } from './FontPicker';
 import { NumberField } from './NumberField';
 import {
@@ -53,13 +63,25 @@ type TextNode = NodePropsOf<'text'>;
 export function TextSection({ session, ids }: { session: Session; ids: readonly NodeId[] }) {
   const { t } = useLingui();
   const fonts = useFonts();
+  const editing = useTextEditStore((state) => state.editing);
+  const applyStyle = useTextEditStore((state) => state.applyStyle);
   const texts = ids
     .map((id) => session.doc.get(id))
     .filter((node): node is TextNode => node?.type === 'text');
   if (texts.length === 0) return null;
   const textIds = texts.map((node) => node.id);
 
-  const style = <T,>(read: (style: TextStyle) => T) =>
+  // Estilos de los caracteres: los de lo seleccionado si se está editando, o de todo el texto.
+  const editingThis = editing !== undefined && textIds.length === 1 && textIds[0] === editing.id;
+  const characterStyles: CharacterStyle[] = texts.flatMap((node) =>
+    editingThis && editing
+      ? stylesInRange(node, editing.start, editing.end).map((s) =>
+          editing.start === editing.end ? ({ ...s, ...editing.typingStyle } as CharacterStyle) : s,
+        )
+      : stylesInRange(node, 0, node.characters.length),
+  );
+  const style = <T,>(read: (style: CharacterStyle) => T) => commonOf(characterStyles, read);
+  const paragraph = <T,>(read: (style: TextStyle) => T) =>
     commonValue(session.doc, textIds, (node) =>
       node.type === 'text' ? read(node.style) : undefined,
     );
@@ -69,17 +91,24 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
   const fontSize = style((s) => s.fontSize);
   const lineHeight = style((s) => s.lineHeight);
   const letterSpacing = style((s) => s.letterSpacing);
-  const textAlign = style((s) => s.textAlign);
-  const verticalAlign = style((s) => s.verticalAlign);
+  const textAlign = paragraph((s) => s.textAlign);
+  const verticalAlign = paragraph((s) => s.verticalAlign);
   const decoration = style((s) => s.textDecoration);
   const textCase = style((s) => s.textCase);
   const autoResize = commonValue(session.doc, textIds, (node) =>
     node.type === 'text' ? node.autoResize : undefined,
   );
 
-  /** Cambia campos del estilo de cada texto (conserva el resto, que puede ser distinto). */
+  /**
+   * Cambia campos del estilo de cada texto (conserva el resto, que puede ser distinto). Si se
+   * está editando, los de carácter van a lo seleccionado (o a lo próximo que se escriba).
+   */
   const setStyle = (patch: Partial<TextStyle>, mergeKey?: string) => {
     if (session.gestureActive) return;
+    if (editingThis && applyStyle && Object.keys(patch).every((key) => isOverrideKey(key))) {
+      void applyStyle(patch as TextStyleOverride);
+      return;
+    }
     try {
       session.execute(setTextStyle, {
         ids: textIds,
@@ -95,6 +124,11 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
   const setFont = async (
     patch: Partial<Pick<TextStyle, 'fontFamily' | 'fontWeight' | 'fontStyle'>>,
   ) => {
+    if (editingThis && applyStyle) {
+      // El editor carga la fuente antes de aplicarla.
+      await applyStyle(patch);
+      return;
+    }
     if (fonts) {
       await Promise.all(
         texts.map((node) =>
@@ -246,6 +280,19 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
       </div>
     </section>
   );
+}
+
+const isOverrideKey = (key: string) => (OVERRIDE_KEYS as readonly string[]).includes(key);
+
+/** Valor común de una lista (o "Mixto"). */
+function commonOf<S, T>(list: readonly S[], read: (item: S) => T): Mixed<T> | undefined {
+  let found: { value: T } | undefined;
+  for (const item of list) {
+    const value = read(item);
+    if (!found) found = { value };
+    else if (!jsonEqual(found.value, value)) return MIXED;
+  }
+  return found?.value;
 }
 
 // ── Estilo (peso e itálica) ───────────────────────────────────────────────────

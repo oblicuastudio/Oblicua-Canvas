@@ -12,9 +12,10 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H3     | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                                    |
 | H4     | Selección y transformación                                          | ✓ `dabd524`                                                    |
 | H5     | Paneles, alineación y guías                                         | ✓ `72da8ca`                                                    |
-| H6     | Texto I: render y propiedades                                       | ✓                                                              |
-| **H7** | **Texto II: edición en el lienzo**                                  | **Siguiente**                                                  |
-| H8–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| H6     | Texto I: render y propiedades                                       | ✓ `d5b83a9`                                                    |
+| H7     | Texto II: edición en el lienzo                                      | ✓                                                              |
+| **H8** | **Vectores con pluma**                                              | **Siguiente (falta aprobar el plan)**                          |
+| H9–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -22,6 +23,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - El lienzo dibuja el documento con CanvasKit sobre WebGL2 (o por CPU si no hay WebGL): marcos, rectángulos, elipses, polígonos, estrellas, líneas y vectores, con rellenos sólidos y gradientes, trazos, radios, opacidad, modos de fusión y recorte.
 - Los textos se dibujan con SkParagraph: acentos, ñ, texto bidireccional (árabe, hebreo), pesos de fuentes variables, interlineado, espaciado, alineación horizontal y vertical, subrayado y tachado, mayúsculas, minúsculas o tipo título, y gradientes.
 - Fuentes: las incluidas (Manrope, Montserrat y JetBrains Mono), el catálogo de Google Fonts (se descarga al usarla y queda guardada para usar sin conexión) y las del equipo en Chrome y Edge. Si falta una, el texto se ve con otra y el panel avisa. Los alfabetos que no tiene ninguna fuente cargada (japonés, devanagari…) traen su Noto de Google.
+- Escribir en el lienzo: con la herramienta Texto (T) un clic crea un texto y ya se escribe; doble clic o Enter edita uno que existe, y Esc termina. Cursor y selección con el teclado (flechas, Inicio, Fin, por palabra) y el puntero (clic, Mayús+clic, doble clic para la palabra, triple clic para el párrafo, arrastrar). Funciona con IME (acentos, japonés, chino), copiar, cortar y pegar, y deshacer sin salir de la edición. Ctrl/⌘+B, I y U ponen negrita, cursiva y subrayado.
+- Estilos por tramo: el panel de texto y el de relleno cambian solo lo seleccionado, y muestran "Mixto" si hay estilos distintos.
 - Panel de texto: fuente con buscador, estilo, tamaño, interlineado, espaciado, alineación, decoración, mayúsculas y tamaño automático (ancho y alto, solo alto o fijo). El tamaño de los textos automáticos se guarda en el documento, en el mismo paso del historial.
 - Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T) se crea arrastrando (Mayús: cuadrado; Alt: desde el centro) o con un clic (tamaño por defecto). La forma queda dentro del marco que está debajo.
 - Los marcos de primer nivel muestran su nombre sobre el lienzo: un clic en el nombre los elige. En el fondo de un marco con contenido, un clic deselecciona y arrastrar elige a sus hijos (como en Figma).
@@ -103,17 +106,18 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H7, texto II: edición en el lienzo
+## Próximo hito: H8, vectores con pluma
+
+**El plan está para aprobar.** No hay decisiones de licencias, red ni presupuesto: todo sigue a Figma y no suma dependencias.
 
 Qué entrega, con el comportamiento de Figma:
 
-- **Escribir en el lienzo:** doble clic en un texto (o Enter con un texto elegido) entra a editarlo; la herramienta Texto crea uno y empieza a escribir. Esc sale.
-- **Cursor y selección** dibujados con las posiciones de SkParagraph: flechas, Inicio y Fin, Ctrl/⌘ por palabra, Mayús para seleccionar, clic, doble clic (palabra), triple clic (párrafo) y arrastrar.
-- **IME y portapapeles:** un `<textarea>` oculto recibe el teclado, la composición (acentos muertos, japonés, chino) y copiar, cortar y pegar, en los tres navegadores.
-- **Estilos por tramo:** el panel de texto aplica a lo seleccionado; con tramos distintos muestra "Mixto". Es un campo opcional nuevo del formato (`styleRuns`).
-- **Historial:** escribir se agrupa en pasos (como en Figma), y el tamaño automático se vuelve a medir mientras se escribe.
-- **Accesibilidad:** el campo oculto tiene nombre y anuncia lo que se edita.
-- **Calidad:** E2E de escritura, IME y deshacer en Chromium, Firefox y WebKit; ADR 0024.
+- **Pluma (P):** clic agrega un punto recto; clic y arrastrar, uno con curva (manijas simétricas; Alt las separa). Cerrar sobre el primer punto cierra la forma y la rellena; Enter o Esc terminan una forma abierta. Mayús lleva los segmentos a múltiplos de 45°.
+- **Editar puntos:** Enter o doble clic sobre un vector entra al modo de edición. Se eligen puntos (clic, Mayús, rectángulo), se mueven (con flechas también), se borran y se agregan sobre un segmento. Las manijas se arrastran (Alt rompe la simetría) y doble clic en un punto alterna recto y curvo. Snapping a puntos y a guías.
+- **Convertir a vector (aplanar, Ctrl/⌘+E como en Figma):** rectángulos, elipses, polígonos, estrellas y líneas pasan a vector, conservando su aspecto.
+- **Pegar paths SVG:** pegar un `<svg>` o un atributo `d` crea vectores. El parser de paths es propio (comandos M, L, H, V, C, S, Q, T, A, Z), sin dependencias.
+- **Geometría en `@oblik/vector`:** cajas exactas de curvas, hit-testing de segmentos, partir una curva en un punto (De Casteljau) y redes vectoriales con más de dos segmentos por vértice en el modelo (la edición de regiones de red completa es de la Fase 2).
+- **Calidad:** tests de geometría (bounds, hit-testing de curvas, partir curvas, parser SVG con casos de los navegadores), snapshots de vectores, E2E de la pluma y de la edición de puntos, ADR 0025.
 
 ## Forma de trabajo
 

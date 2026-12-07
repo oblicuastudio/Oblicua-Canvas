@@ -26,6 +26,7 @@ import {
   DEFAULT_SIZES,
   nextName,
 } from '../nodes';
+import type { EditPlacement } from '../text/editor';
 import type { ToolId } from '../tools';
 import { type DragNodesArgs, dragNodes } from './commands';
 import {
@@ -82,6 +83,13 @@ export interface InteractionHost {
   overRuler?(point: Vec2): boolean;
   /** Marco de primer nivel cuyo nombre (sobre el lienzo) está bajo el punto. */
   titleAt?(point: Vec2): NodeId | undefined;
+  /**
+   * Empieza a editar un texto en el lienzo. Sin esto (en las pruebas), los textos nuevos se
+   * crean con el texto por defecto y el doble clic solo entra un nivel.
+   */
+  editText?(id: NodeId, placement: EditPlacement): void;
+  /** Texto que se está editando (mientras tanto no hay manijas). */
+  textEditing?(): NodeId | undefined;
 }
 
 /** Ayudas que la interacción quiere dibujar, en coordenadas de la página. */
@@ -360,14 +368,35 @@ export class Interaction {
     this.host.changed();
   }
 
-  /** Doble clic: entra un nivel (selección profunda). */
+  /**
+   * Doble clic: entra un nivel (selección profunda). Sobre un texto (el que ya está elegido,
+   * o al que se llega bajando un nivel), empieza a editarlo con el cursor en ese punto.
+   */
   doubleClick(pointer: PointerInfo): void {
     if (this.host.tool() !== 'move') return;
     const hit = this.hitAt(pointer.page)[0];
     if (hit === undefined) return;
-    const target = enterTarget(this.session.doc, hit, this.session.selection);
-    if (target !== undefined) this.session.select([target]);
+    const doc = this.session.doc;
+    const selection = this.session.selection;
+    const target = enterTarget(doc, hit, selection);
+    const editable =
+      doc.typeOf(hit) === 'text' &&
+      (target === hit || (target === undefined && selection.includes(hit)));
+    if (editable && this.host.editText) {
+      this.host.editText(hit, { kind: 'point', point: pointer.page });
+    } else if (target !== undefined) {
+      this.session.select([target]);
+    }
     this.host.changed();
+  }
+
+  /** Enter con un texto elegido: editarlo con todo seleccionado (como en Figma). */
+  editSelectedText(): boolean {
+    const [only, ...rest] = this.session.selection;
+    if (only === undefined || rest.length > 0 || !this.host.editText) return false;
+    if (this.session.doc.typeOf(only) !== 'text') return false;
+    this.host.editText(only, { kind: 'all' });
+    return true;
   }
 
   /** Corta lo que esté en curso, dejando el documento como estaba (Esc). */
@@ -452,6 +481,7 @@ export class Interaction {
       this.shapeArgs(kind, parent, name, { ...corner, ...size }, false),
     );
     this.host.setTool('move');
+    if (kind === 'text') this.host.editText?.(id, { kind: 'end' });
     return id;
   }
 
@@ -462,6 +492,7 @@ export class Interaction {
     const doc = this.session.doc;
     const selection = this.session.selection;
     const showFrame =
+      this.host.textEditing?.() === undefined &&
       this.host.tool() === 'move' &&
       state.kind !== 'marquee' &&
       state.kind !== 'move' &&
@@ -796,6 +827,12 @@ export class Interaction {
   private finishCreate(state: Extract<State, { kind: 'create' }>): void {
     if (state.gesture) {
       state.gesture.commit();
+      const created = this.session.selection[0];
+      if (state.kindOf === 'text' && created !== undefined) {
+        this.host.setTool('move');
+        this.host.editText?.(created, { kind: 'end' });
+        return;
+      }
     } else {
       // Un clic sin arrastrar: la forma con su tamaño por defecto, desde ese punto.
       const size = DEFAULT_SIZES[state.kindOf];
@@ -809,6 +846,12 @@ export class Interaction {
           false,
         ),
       );
+      const created = this.session.selection[0];
+      if (state.kindOf === 'text' && created !== undefined) {
+        this.host.setTool('move');
+        this.host.editText?.(created, { kind: 'end' });
+        return;
+      }
     }
     this.host.setTool('move');
   }
@@ -821,7 +864,8 @@ export class Interaction {
     rect: Rect,
     dragged: boolean,
   ): CreateNodeArgs {
-    const base = creationArgs(kind, 0, 0, name, this.host.defaultText());
+    // Con edición en el lienzo, un texto nuevo empieza vacío y se escribe enseguida.
+    const base = creationArgs(kind, 0, 0, name, this.host.editText ? '' : this.host.defaultText());
     const toParent = invert(this.session.doc.worldTransform(parent)) ?? [1, 0, 0, 1, 0, 0];
     const transform = multiply(toParent, translation(rect.x, rect.y));
     return {

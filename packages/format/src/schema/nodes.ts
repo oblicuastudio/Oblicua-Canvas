@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Paint } from './paint';
 import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
-import { TextStyle } from './text';
+import { TextRun, TextStyle } from './text';
 import { VectorNetwork } from './vector';
 
 export const ExportSetting = z
@@ -124,6 +124,11 @@ export const TextNode = z
     ...geometry,
     characters: z.string().default(''),
     style: TextStyle.prefault({}),
+    /**
+     * Tramos con estilo propio, ordenados y sin superponerse. Lo que no cubren usa `style`.
+     * Un lector que no los conoce dibuja todo con `style`.
+     */
+    styleRuns: z.array(TextRun).default(() => []),
     autoResize: z.enum(['none', 'height', 'width-and-height']).default('width-and-height'),
   })
   .register(registry, { id: 'TextNode', description: 'Texto.' });

@@ -25,5 +25,6 @@
 | 0021 | [Selección y transformación: herramientas, hit-testing, portapapeles y atajos](0021-seleccion-y-transformacion.md) | Aceptada                                                  |
 | 0022 | [Paneles, color, alinear y guías](0022-paneles-color-y-guias.md)                                                   | Aceptada                                                  |
 | 0023 | [Texto I: render, fuentes y tamaño automático](0023-texto-render-y-fuentes.md)                                     | Aceptada                                                  |
+| 0024 | [Texto II: edición en el lienzo y estilos por tramo](0024-edicion-de-texto.md)                                     | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

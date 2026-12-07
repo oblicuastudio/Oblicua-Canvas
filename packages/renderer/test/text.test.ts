@@ -10,9 +10,12 @@ import {
   type CanvasKit,
   FontLibrary,
   loadCanvasKit,
+  paragraphAt,
   Scene,
   sceneTextOf,
   TextEngine,
+  wordAt,
+  wordBoundary,
 } from '../src/index';
 import { MANROPE, NOTO_ARABIC, testFontLibrary } from './fonts';
 
@@ -202,5 +205,92 @@ describe('biblioteca de fuentes', () => {
     expect(library.add(MANROPE)).toBe(false);
     expect(library.facesOf('Manrope')[0]?.files).toHaveLength(2);
     expect(changes).toBe(2);
+  });
+});
+
+describe('geometría para editar', () => {
+  const textOf = (
+    characters: string,
+    autoResize: 'none' | 'height' | 'width-and-height' = 'height',
+    width = 120,
+  ) => sceneTextOf({ characters, style: style(), autoResize, size: { width, height: 200 } });
+
+  it('el cursor avanza con el texto y salta de línea en los cortes', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const characters = 'Hola mundo\nchau';
+    const geometry = engine.geometry(textOf(characters), characters);
+    expect(geometry.lines).toHaveLength(2);
+    const start = geometry.caret(0);
+    const after = geometry.caret(4);
+    expect(start.x).toBeCloseTo(0, 0);
+    expect(after.x).toBeGreaterThan(start.x);
+    expect(after.top).toBe(start.top);
+    // Antes del salto, en la primera línea; después, en la segunda.
+    expect(geometry.caret(10).top).toBe(start.top);
+    expect(geometry.caret(11).top).toBeGreaterThan(start.top);
+    expect(geometry.caret(11).x).toBeCloseTo(0, 0);
+    // Un punto vuelve al índice más cercano.
+    expect(geometry.indexAt({ x: after.x + 0.5, y: start.top + 5 })).toBe(4);
+    expect(geometry.indexAt({ x: 1000, y: 1000 })).toBe(characters.length);
+    // Arriba y abajo conservan la posición horizontal.
+    expect(geometry.verticalMove(13, -1, geometry.caret(13).x)).toBeLessThanOrEqual(4);
+    expect(geometry.verticalMove(2, 1, geometry.caret(2).x)).toBeGreaterThan(10);
+    expect(geometry.verticalMove(2, -1, 0)).toBe(0);
+    geometry.dispose();
+    engine.dispose();
+  });
+
+  it('la selección cubre una línea por renglón; un texto vacío tiene cursor', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const characters = 'Una línea que se corta en varias';
+    const geometry = engine.geometry(textOf(characters, 'height', 80), characters);
+    expect(geometry.lines.length).toBeGreaterThan(1);
+    const rects = geometry.selectionRects(0, characters.length);
+    expect(new Set(rects.map((rect) => rect.y)).size).toBe(geometry.lines.length);
+    expect(geometry.selectionRects(3, 3)).toEqual([]);
+    geometry.dispose();
+
+    const empty = engine.geometry(textOf(''), '');
+    expect(empty.caret(0).bottom - empty.caret(0).top).toBeGreaterThan(10);
+    empty.dispose();
+
+    const trailing = engine.geometry(textOf('a\n'), 'a\n');
+    expect(trailing.caret(2).top).toBeGreaterThan(trailing.caret(0).top);
+    trailing.dispose();
+    engine.dispose();
+  });
+
+  it('palabras y párrafos para el doble y el triple clic', () => {
+    expect(wordAt('Hola mundo', 6)).toEqual({ start: 5, end: 10 });
+    expect(paragraphAt('uno\ndos\ntres', 5)).toEqual({ start: 4, end: 7 });
+    expect(paragraphAt('\nuno', 0)).toEqual({ start: 0, end: 0 });
+    expect(wordBoundary('Hola mundo feliz', 7, 1)).toBe(10);
+    expect(wordBoundary('Hola mundo feliz', 7, -1)).toBe(5);
+  });
+
+  it('los tramos se dibujan cada uno con su estilo y su relleno', () => {
+    const text = sceneTextOf({
+      characters: 'Hola mundo',
+      style: style(),
+      autoResize: 'width-and-height',
+      size: { width: 100, height: 20 },
+      fills: [
+        {
+          type: 'solid',
+          color: { r: 0, g: 0, b: 0, a: 1 },
+          opacity: 1,
+          visible: true,
+          blendMode: 'normal',
+        },
+      ],
+      styleRuns: [
+        { start: 0, end: 4, style: { fontWeight: 800 } },
+        { start: 5, end: 10, style: { fills: [] } },
+      ],
+    });
+    expect(text.spans.map((span) => span.text)).toEqual(['Hola', ' ', 'mundo']);
+    expect(text.spans[0]?.style.fontWeight).toBe(800);
+    expect(text.spans[2]?.fills).toEqual([]);
+    expect(applyCase('lo', 'title', 'a')).toBe('lo');
   });
 });

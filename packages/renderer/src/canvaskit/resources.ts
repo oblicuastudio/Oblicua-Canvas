@@ -99,8 +99,14 @@ export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine
 
   const paragraphs: TextLayout[] = [];
   if (item.text && text) {
-    for (const paint of fills) {
-      const layout = text.layout(item.text, paint);
+    // Una capa por relleno: en cada una, cada tramo se pinta con su relleno de ese lugar
+    // (el propio, o el del texto). Un tramo sin relleno en esa capa no se ve en ella.
+    const own = item.text.spans.map((span) =>
+      span.fills ? span.fills.map((paint) => keep(makePaint(ck, paint, alpha, blend))) : undefined,
+    );
+    const layers = Math.max(fills.length, ...own.map((list) => list?.length ?? 0));
+    for (let layer = 0; layer < layers; layer++) {
+      const layout = text.layout(item.text, (span) => (own[span] ?? fills)[layer]);
       keep(layout.paragraph);
       paragraphs.push(layout);
     }

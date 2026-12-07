@@ -691,6 +691,29 @@ export const CASES: RenderCase[] = [
     ]),
   },
   {
+    name: 'texto-tramos',
+    description: 'Tramos con su propio peso, tamaño, itálica, decoración y relleno',
+    rect: { x: 0, y: 0, width: 420, height: 120 },
+    file: file([
+      {
+        type: 'text',
+        transform: at(16, 16),
+        size: { width: 380, height: 90 },
+        autoResize: 'height',
+        fills: [INK],
+        characters: 'Un texto con negrita, grande, cursiva, rojo y subrayado en un mismo párrafo.',
+        style: { fontSize: 18 },
+        styleRuns: [
+          { start: 13, end: 20, style: { fontWeight: 800 } },
+          { start: 22, end: 28, style: { fontSize: 28 } },
+          { start: 30, end: 37, style: { fontStyle: 'italic', fontWeight: 300 } },
+          { start: 39, end: 43, style: { fills: [RED] } },
+          { start: 46, end: 55, style: { textDecoration: 'underline', fills: [BLUE] } },
+        ],
+      },
+    ]),
+  },
+  {
     name: 'densidad-2x',
     description: 'El mismo dibujo a 2 píxeles por unidad (pantallas de alta densidad)',
     rect: { x: 0, y: 0, width: 160, height: 100 },

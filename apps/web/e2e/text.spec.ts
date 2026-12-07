@@ -29,6 +29,9 @@ test.describe('texto', () => {
     // Un marco blanco (en 100, 100, de 200 × 150) con un texto adentro.
     await createWith(page, 'f', 100, 100);
     await createWith(page, 't', 130, 130);
+    // Un texto nuevo empieza vacío y en edición: se escribe y Esc termina.
+    await page.keyboard.type('Texto');
+    await page.keyboard.press('Escape');
     await expect(layer(page, 'Texto 1')).toHaveAttribute('aria-selected', 'true');
   });
 

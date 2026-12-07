@@ -86,19 +86,19 @@ Los nodos con forma propia (todos menos `group`) suman:
 
 ## Tipos de nodo
 
-| Tipo        | Propiedades propias                                                                                             |
-| ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `frame`     | `children`, `cornerRadius` (número o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`), `clipsContent` (`true`) |
-| `group`     | `children` (al menos uno)                                                                                       |
-| `rectangle` | `cornerRadius`                                                                                                  |
-| `ellipse`   | — (elipse inscrita en `size`)                                                                                   |
-| `polygon`   | `pointCount` (3 a 100, por defecto 3), `cornerRadius`                                                           |
-| `star`      | `pointCount` (por defecto 5), `innerRadius` (0 a 1, por defecto 0,382), `cornerRadius`                          |
-| `line`      | — (de `(0, 0)` a `(width, 0)`; el alto es 0)                                                                    |
-| `vector`    | `network` (red vectorial)                                                                                       |
-| `text`      | `characters`, `style`, `autoResize` (`"none"` \| `"height"` \| `"width-and-height"`)                            |
-| `page`      | `children`, `background` (color), `guides` (`[{ "axis": "x" \| "y", "offset": número }]`, por defecto `[]`)     |
-| `document`  | `children` (páginas, al menos una), `colorSpace` (`"srgb"` \| `"display-p3"`)                                   |
+| Tipo        | Propiedades propias                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| `frame`     | `children`, `cornerRadius` (número o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`), `clipsContent` (`true`)      |
+| `group`     | `children` (al menos uno)                                                                                            |
+| `rectangle` | `cornerRadius`                                                                                                       |
+| `ellipse`   | — (elipse inscrita en `size`)                                                                                        |
+| `polygon`   | `pointCount` (3 a 100, por defecto 3), `cornerRadius`                                                                |
+| `star`      | `pointCount` (por defecto 5), `innerRadius` (0 a 1, por defecto 0,382), `cornerRadius`                               |
+| `line`      | — (de `(0, 0)` a `(width, 0)`; el alto es 0)                                                                         |
+| `vector`    | `network` (red vectorial)                                                                                            |
+| `text`      | `characters`, `style`, `styleRuns` (por defecto `[]`), `autoResize` (`"none"` \| `"height"` \| `"width-and-height"`) |
+| `page`      | `children`, `background` (color), `guides` (`[{ "axis": "x" \| "y", "offset": número }]`, por defecto `[]`)          |
+| `document`  | `children` (páginas, al menos una), `colorSpace` (`"srgb"` \| `"display-p3"`)                                        |
 
 ## Color y pinturas
 
@@ -109,7 +109,7 @@ Los nodos con forma propia (todos menos `group`) suman:
 
 ## Texto
 
-`style` agrupa `fontFamily` (`"Manrope"`), `fontWeight` (400), `fontStyle` (`"normal"`), `fontSize` (16), `lineHeight` (`{ "unit": "auto" }`, o `px` / `percent` con `value`), `letterSpacing` (`{ "unit": "px", "value": 0 }`), `textAlign`, `verticalAlign`, `textDecoration` y `textCase`. Los estilos por tramo de texto llegan en H7 como un campo opcional nuevo.
+`style` agrupa `fontFamily` (`"Manrope"`), `fontWeight` (400), `fontStyle` (`"normal"`), `fontSize` (16), `lineHeight` (`{ "unit": "auto" }`, o `px` / `percent` con `value`), `letterSpacing` (`{ "unit": "px", "value": 0 }`), `textAlign`, `verticalAlign`, `textDecoration` y `textCase`. `styleRuns` da estilo propio a partes del texto: `[{ "start": 0, "end": 4, "style": { "fontWeight": 700 } }]`. Los índices son en unidades UTF-16 (`end` no se incluye) y los tramos van ordenados, sin superponerse. Cada `style` cambia solo algunos campos: `fontFamily`, `fontWeight`, `fontStyle`, `fontSize`, `lineHeight`, `letterSpacing`, `textDecoration`, `textCase` y `fills`; el resto sale de `style` y de `fills` del texto. Un lector que no los conoce dibuja todo con `style`.
 
 `autoResize` dice cómo cambia el tamaño del texto: `"width-and-height"` (ancho automático: no corta líneas por ancho), `"height"` (ancho fijo y alto automático) o `"none"` (tamaño fijo; el texto puede desbordar y `verticalAlign` lo ubica en la caja). En los modos automáticos, `size` guarda lo que el texto ocupa según el editor que lo escribió: un lector no necesita un motor de texto para saber su tamaño. El interlineado en `px` o `percent` reparte el espacio sobrante mitad arriba y mitad abajo de cada línea; `auto` usa el de la fuente. El espaciado en `percent` es relativo a `fontSize`. `textCase` transforma lo que se ve, no `characters`.
 

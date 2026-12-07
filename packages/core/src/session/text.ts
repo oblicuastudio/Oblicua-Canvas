@@ -17,7 +17,7 @@ export interface TextMeasurer {
 }
 
 /** Propiedades de un texto que cambian lo que ocupa. */
-const MEASURED_KEYS = new Set(['characters', 'style', 'autoResize']);
+const MEASURED_KEYS = new Set(['characters', 'style', 'styleRuns', 'autoResize']);
 
 /** Menor diferencia de tamaño que vale la pena guardar. */
 const EPSILON = 1e-3;

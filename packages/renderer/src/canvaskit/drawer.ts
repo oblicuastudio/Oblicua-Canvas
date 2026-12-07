@@ -125,6 +125,19 @@ export class SceneDrawer {
         line.delete();
       }
     }
+    if (overlay.textSelection && overlay.textSelection.length > 0) {
+      fill({ ...overlay.color, a: 0.3 });
+      for (const rect of overlay.textSelection) polygon(rect, true);
+    }
+    if (overlay.composition && overlay.composition.length > 0) {
+      stroke(overlay.color, px);
+      for (const segment of overlay.composition) polygon(segment, false);
+    }
+    if (overlay.caret) {
+      stroke(overlay.color, Math.max(1, 1.5 * px));
+      polygon(overlay.caret, false);
+    }
+
     if (overlay.hover) {
       stroke(overlay.color, 2 * px);
       polygon(overlay.hover, true);

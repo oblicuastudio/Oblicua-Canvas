@@ -44,13 +44,19 @@ export function CanvasView({ session }: { session: Session | undefined }) {
   const selectionBounds = selection.length > 0 ? session?.selectionBounds() : undefined;
   const kind = CREATION_TOOLS[tool];
   // Los textos se leen al usarse, así siguen al idioma actual sin recrear el lienzo.
-  const texts = useRef<{ label: (k: CreatableKind) => string; text: () => string }>({
+  const texts = useRef<{
+    label: (k: CreatableKind) => string;
+    text: () => string;
+    editing: (name: string) => string;
+  }>({
     label: (k) => k,
     text: () => '',
+    editing: (name) => name,
   });
   texts.current = {
     label: (k) => runtime._(NODE_KINDS[k]?.label ?? { id: k }),
     text: () => t`Texto`,
+    editing: (name) => t`Editar el texto «${name}»`,
   };
 
   useEffect(() => {
@@ -62,6 +68,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       setTool: (next) => useToolStore.getState().setActive(next),
       label: (k) => texts.current.label(k),
       defaultText: () => texts.current.text(),
+      textAriaLabel: (name) => texts.current.editing(name),
       onZoom: setZoom,
       selectionColor: SELECTION_COLOR,
       guideColor: GUIDE_COLOR,
@@ -72,9 +79,14 @@ export function CanvasView({ session }: { session: Session | undefined }) {
     });
     setController(controller);
     setBackend(controller.backend);
+    // Elegir otra herramienta termina la edición de texto.
+    const stopTools = useToolStore.subscribe((state, previous) => {
+      if (state.active !== previous.active) controller.editor.end();
+    });
     if (probe) probe.backend = controller.backend;
     setReady(true);
     return () => {
+      stopTools();
       controller.dispose();
       setController(undefined);
       setBackend(undefined);

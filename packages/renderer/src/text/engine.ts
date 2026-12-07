@@ -10,6 +10,7 @@ import type {
 import type { RGBA, SceneText, SceneTextStyle } from '../scene/types';
 import { sceneTextOf } from './content';
 import { type FontFace, type FontLibrary, familyKey } from './fonts';
+import { TextGeometry } from './geometry';
 
 /** Ancho "sin límite" para medir un texto de ancho automático. */
 const UNBOUNDED = 1e6;
@@ -143,7 +144,7 @@ export class TextEngine implements TextLayouter {
    * Arma y ubica el párrafo de un texto, pintado con `paint` (sin pintura: negro). Quien lo
    * pide es dueño del párrafo y lo libera con `delete`.
    */
-  layout(text: SceneText, paint?: Paint): TextLayout {
+  layout(text: SceneText, paint?: Paint | ((span: number) => Paint | undefined)): TextLayout {
     const paragraph = this.build(text, paint);
     let width = Math.max(0, text.width);
     if (text.autoResize === 'width-and-height') {
@@ -164,6 +165,14 @@ export class TextEngine implements TextLayouter {
             : 0
         : 0;
     return { paragraph, x: 0, y, width, height };
+  }
+
+  /**
+   * Consultas de posición (cursor, selección, punto → carácter) sobre un texto, para
+   * editarlo. Quien la pide la libera con `dispose`.
+   */
+  geometry(text: SceneText, characters: string): TextGeometry {
+    return new TextGeometry(this.ck, this.layout(text), characters);
   }
 
   extent(text: SceneText): Rect {
@@ -241,7 +250,10 @@ export class TextEngine implements TextLayouter {
 
   // ── Internos ─────────────────────────────────────────────────────────────────
 
-  private build(text: SceneText, paint: Paint | undefined): Paragraph {
+  private build(
+    text: SceneText,
+    paint: Paint | ((span: number) => Paint | undefined) | undefined,
+  ): Paragraph {
     this.sync();
     const ck = this.ck;
     const first = text.spans[0]?.style;
@@ -263,21 +275,23 @@ export class TextEngine implements TextLayouter {
       this.collection,
     );
     try {
-      for (const span of text.spans) {
+      this.transparent ??= (() => {
+        const clear = new ck.Paint();
+        clear.setColor(ck.TRANSPARENT);
+        return clear;
+      })();
+      const transparent = this.transparent;
+      text.spans.forEach((span, index) => {
         const style = new ck.TextStyle(this.skStyle(span.style));
         if (paint) {
-          this.transparent ??= (() => {
-            const clear = new ck.Paint();
-            clear.setColor(ck.TRANSPARENT);
-            return clear;
-          })();
-          builder.pushPaintStyle(style, paint, this.transparent);
+          const own = typeof paint === 'function' ? paint(index) : paint;
+          builder.pushPaintStyle(style, own ?? transparent, transparent);
         } else {
           builder.pushStyle({ ...style, color: ck.BLACK });
         }
         builder.addText(span.text);
         builder.pop();
-      }
+      });
       const paragraph = builder.build();
       return paragraph;
     } finally {

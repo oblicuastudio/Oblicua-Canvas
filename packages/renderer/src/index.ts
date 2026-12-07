@@ -46,3 +46,11 @@ export {
   type ResolvedFace,
   type WeightRange,
 } from './text/fonts';
+export {
+  type Caret,
+  paragraphAt,
+  TextGeometry,
+  type TextLine,
+  wordAt,
+  wordBoundary,
+} from './text/geometry';

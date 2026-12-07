@@ -9,7 +9,7 @@ import { defineCommand } from '../session/command';
 import { alignNodes, distributeNodes } from './align';
 import { pasteNodes } from './clipboard';
 import { documentOrder, sceneTargets, topLevel } from './helpers';
-import { setTextStyle } from './text';
+import { replaceText, setTextRangeStyle, setTextStyle } from './text';
 import { transformNodes } from './transform';
 
 // ── Crear ──────────────────────────────────────────────────────────────────────
@@ -355,4 +355,6 @@ export const builtinCommands = {
   alignNodes,
   distributeNodes,
   setTextStyle,
+  replaceText,
+  setTextRangeStyle,
 } as const;

@@ -1097,3 +1097,26 @@
 .font-picker__local[data-focus-visible] {
   outline: 2px solid var(--ob-focus);
 }
+
+/* Edición de texto en el lienzo: el campo que recibe el teclado no se ve, pero queda sobre
+   el cursor para que la ventana del IME aparezca al lado de lo que se escribe. */
+.text-editor__input {
+  position: absolute;
+  z-index: 0;
+  width: 2px;
+  min-height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  line-height: 1;
+  white-space: pre;
+  resize: none;
+  opacity: 0;
+  pointer-events: none;
+}

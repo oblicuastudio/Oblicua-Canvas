@@ -279,6 +279,10 @@ msgstr "Duplicate"
 msgid "Edición"
 msgstr "Editing"
 
+#: apps/web/src/canvas/CanvasView.tsx
+msgid "Editar el texto «{name}»"
+msgstr "Edit text “{name}”"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "El documento está vacío"
 msgstr "The document is empty"

@@ -406,6 +406,9 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
           return true;
         case 'enter':
           if (!onCanvas || busy || !canvas) return false;
+          if (useToolStore.getState().active === 'move' && canvas.interaction.editSelectedText()) {
+            return true;
+          }
           if (CREATION_TOOLS[useToolStore.getState().active]) {
             canvas.interaction.createAt(canvas.viewCenter);
           } else {

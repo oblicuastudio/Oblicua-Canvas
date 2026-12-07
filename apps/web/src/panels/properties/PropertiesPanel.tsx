@@ -15,6 +15,7 @@ import {
   type NodeId,
   type Session,
   scaling,
+  stylesInRange,
   transformNodes,
   translation,
   updateNodes,
@@ -40,6 +41,7 @@ import { Button, Checkbox, Dialog, DialogTrigger, Popover } from 'react-aria-com
 import { useDocumentVersion, useSelection } from '../../document';
 import { rotateEach } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
+import { useTextEditStore } from '../../text/edit-store';
 import { ColorEditor } from './ColorEditor';
 import { NumberField } from './NumberField';
 import { PaintList } from './PaintList';
@@ -54,6 +56,15 @@ function run<A>(session: Session, command: Command<A, unknown>, args: A): void {
   } catch (error) {
     if (!(error instanceof ModelError)) throw error;
   }
+}
+
+/** Relleno común de los caracteres de un rango (o "Mixto"). */
+function fillsOfRange(styles: readonly { fills: readonly Paint[] }[]): Mixed<Paint[]> {
+  const [first, ...rest] = styles;
+  if (!first) return [];
+  return rest.every((style) => JSON.stringify(style.fills) === JSON.stringify(first.fills))
+    ? [...first.fills]
+    : MIXED;
 }
 
 /** Valor para un campo numérico: `null` si es mixto o no existe. */
@@ -72,12 +83,22 @@ export function PropertiesPanel({ session }: { session: Session }) {
   const doc = session.doc;
   const ids = selection.filter((id) => doc.has(id));
 
+  const editing = useTextEditStore((state) => state.editing);
+  const applyTextStyle = useTextEditStore((state) => state.applyStyle);
+
   if (ids.length === 0) return <PageProperties session={session} />;
 
   const update = (props: Record<string, unknown>, mergeKey?: string) =>
     run(session, updateNodes, { ids, props, ...(mergeKey ? { mergeKey } : {}) });
   const value = <T,>(read: (node: NodeProps) => T | undefined) => commonValue(doc, ids, read);
-  const fills = value((node) => ('fills' in node ? node.fills : undefined));
+  // Editando un texto con algo seleccionado, el relleno es el de esos caracteres.
+  const editedNode =
+    editing && ids.length === 1 && ids[0] === editing.id ? doc.get(editing.id) : undefined;
+  const rangeFills =
+    editedNode?.type === 'text' && editing && editing.end > editing.start
+      ? fillsOfRange(stylesInRange(editedNode, editing.start, editing.end))
+      : undefined;
+  const fills = rangeFills ?? value((node) => ('fills' in node ? node.fills : undefined));
   const strokes = value((node) =>
     'strokes' in node && node.type !== 'text' ? node.strokes : undefined,
   );
@@ -129,9 +150,13 @@ export function PropertiesPanel({ session }: { session: Session }) {
         <PaintList
           title={t`Relleno`}
           paints={fills}
-          onChange={(paints: Paint[], key) =>
-            update({ fills: paints }, key ? `fills:${key}` : undefined)
-          }
+          onChange={(paints: Paint[], key) => {
+            if (rangeFills !== undefined && applyTextStyle) {
+              void applyTextStyle({ fills: paints });
+              return;
+            }
+            update({ fills: paints }, key ? `fills:${key}` : undefined);
+          }}
         />
       ) : null}
       {strokes !== undefined ? (

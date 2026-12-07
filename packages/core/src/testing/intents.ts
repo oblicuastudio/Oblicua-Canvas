@@ -15,6 +15,7 @@ import {
   ungroupNodes,
   updateNodes,
 } from '../commands/nodes';
+import { replaceText, setTextRangeStyle } from '../commands/text';
 import { transformNodes } from '../commands/transform';
 import { multiply, rotation, scaling, translation } from '../geometry/matrix';
 import { ModelError } from '../model/errors';
@@ -69,6 +70,14 @@ export const intentArbitrary = fc.oneof(
     kind: fc.constant('reorder' as const),
     picks,
     direction: fc.constantFrom('forward', 'backward', 'front', 'back' as const),
+  }),
+  fc.record({
+    kind: fc.constant('type' as const),
+    pick: ratio,
+    a: ratio,
+    b: ratio,
+    text: fc.constantFrom('', 'a', 'ñandú', 'مرحبا', 'una\nlínea'),
+    bold: fc.boolean(),
   }),
   fc.record({ kind: fc.constant('page' as const), switchTo: fc.option(ratio) }),
   fc.record({ kind: fc.constant('deletePage' as const), pick: ratio }),
@@ -188,6 +197,22 @@ export function performIntent(session: Session, step: Intent): IntentResult {
       case 'reorder':
         session.execute(reorderNodes, { ids: several(step.picks), direction: step.direction });
         break;
+      case 'type': {
+        // Escribir o dar estilo a una parte de un texto.
+        const texts = nodes.filter((id) => doc.typeOf(id) === 'text');
+        const id = choose(texts, step.pick);
+        const node = id ? doc.require(id) : undefined;
+        if (!id || node?.type !== 'text') return 'rejected';
+        const length = node.characters.length;
+        const start = Math.floor(Math.min(step.a, step.b) * (length + 1));
+        const end = Math.floor(Math.max(step.a, step.b) * (length + 1));
+        if (step.bold && end > start) {
+          session.execute(setTextRangeStyle, { id, start, end, patch: { fontWeight: 700 } });
+        } else {
+          session.execute(replaceText, { id, start, end, text: step.text });
+        }
+        break;
+      }
       case 'page':
         if (step.switchTo === null) session.execute(createPage, { name: 'Otra' });
         else session.setCurrentPage(choose(doc.pages(), step.switchTo) ?? page);

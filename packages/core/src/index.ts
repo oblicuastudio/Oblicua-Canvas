@@ -26,7 +26,15 @@ export {
 } from './commands/clipboard';
 export { documentOrder, sceneTargets, topLevel } from './commands/helpers';
 export * from './commands/nodes';
-export { type SetTextStyleArgs, setTextStyle } from './commands/text';
+export {
+  type ReplaceTextArgs,
+  replaceText,
+  type SetTextRangeStyleArgs,
+  type SetTextStyleArgs,
+  setTextRangeStyle,
+  setTextStyle,
+  TEXT_OVERRIDE_KEYS,
+} from './commands/text';
 export { type TransformNodesArgs, transformNodes } from './commands/transform';
 export * from './geometry/matrix';
 export * from './geometry/rect';
@@ -53,3 +61,17 @@ export {
   type SessionOptions,
 } from './session/session';
 export { fitTexts, type TextMeasurer } from './session/text';
+export {
+  applyRangeStyle,
+  type CharacterStyle,
+  normalizeRuns,
+  OVERRIDE_KEYS,
+  type OverrideKey,
+  overrideAt,
+  resolve as resolveCharacterStyle,
+  type StyledText,
+  spliceText,
+  styleAt,
+  stylesInRange,
+  withoutKeys,
+} from './text/runs';

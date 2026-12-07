@@ -97,6 +97,8 @@ export interface SceneTextSpan {
   /** Caracteres ya transformados (mayúsculas, minúsculas o tipo título), con el mismo largo. */
   readonly text: string;
   readonly style: SceneTextStyle;
+  /** Rellenos propios del tramo; sin ellos, los del texto. */
+  readonly fills?: readonly ScenePaint[];
 }
 
 /** Contenido y diseño de un texto, sin tipos de Skia. */

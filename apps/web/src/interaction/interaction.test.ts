@@ -164,6 +164,36 @@ describe('seleccionar', () => {
   });
 });
 
+describe('editar texto', () => {
+  it('el doble clic sobre un texto lo edita; Enter con un texto elegido, también', () => {
+    const { session, interaction, at, click } = setup();
+    const edits: [string, string][] = [];
+    const host = (interaction as unknown as { host: Record<string, unknown> }).host;
+    host.editText = (id: string, placement: { kind: string }) => edits.push([id, placement.kind]);
+    // El título del encabezado, dentro del marco: el primer doble clic entra al marco.
+    click(150, 110);
+    interaction.doubleClick(at(150, 110));
+    expect(edits).toEqual([['text00000001', 'point']]);
+    session.select(['text00000001']);
+    expect(interaction.editSelectedText()).toBe(true);
+    expect(edits.at(-1)).toEqual(['text00000001', 'all']);
+    session.select(['vector000001']);
+    expect(interaction.editSelectedText()).toBe(false);
+  });
+
+  it('con edición, la herramienta Texto crea un texto vacío y lo edita', () => {
+    const { session, interaction, useTool, click } = setup();
+    const edits: string[] = [];
+    const host = (interaction as unknown as { host: Record<string, unknown> }).host;
+    host.editText = (id: string) => edits.push(id);
+    useTool('text');
+    click(600, 600);
+    const [id] = edits;
+    const node = id ? session.doc.get(id) : undefined;
+    expect(node?.type === 'text' ? node.characters : undefined).toBe('');
+  });
+});
+
 describe('mover', () => {
   it('arrastrar mueve en un solo paso del historial, a píxeles enteros', () => {
     const { session, drag } = setup();

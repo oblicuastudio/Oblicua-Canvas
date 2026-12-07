@@ -16,6 +16,7 @@ import {
 import { Interaction, type PointerInfo } from '../interaction/interaction';
 import type { CreatableKind } from '../nodes';
 import { shouldIgnoreShortcut } from '../shortcuts';
+import { TextEditor } from '../text/editor';
 import type { ToolId } from '../tools';
 import type { RenderEngine } from './engine';
 import { startsPan, wheelAction, type ZoomAction } from './navigation';
@@ -36,7 +37,13 @@ export interface CanvasControllerOptions {
   rulers: () => boolean;
   /** La cámara o el tamaño de la vista cambiaron (las reglas se redibujan). */
   onView?: (camera: Camera, viewport: Viewport) => void;
+  /** Nombre accesible del campo de edición de un texto ("Editar el texto «Título»"). */
+  textAriaLabel: (name: string) => string;
 }
+
+/** Tiempo y distancia para contar clics seguidos (doble y triple clic al editar texto). */
+const MULTI_CLICK_MS = 500;
+const MULTI_CLICK_PX = 4;
 
 /** Nombres de los marcos sobre el lienzo: gris, y con el acento si están elegidos. */
 const TITLE_COLOR: RGBA = { r: 0.62, g: 0.6, b: 0.67, a: 1 };
@@ -66,6 +73,7 @@ const FIT_SELECTION_MAX_ZOOM = 8;
 export class CanvasController {
   readonly scene: Scene;
   readonly interaction: Interaction;
+  readonly editor: TextEditor;
   private readonly renderer: CanvasKitRenderer;
   private readonly session: Session;
   private readonly engine: RenderEngine;
@@ -83,6 +91,9 @@ export class CanvasController {
   private pan: { pointerId: number; x: number; y: number } | undefined;
   /** Puntero que está usando una herramienta (botón principal apretado). */
   private toolPointer: number | undefined;
+  /** Puntero que está eligiendo texto dentro del texto que se edita. */
+  private textPointer: number | undefined;
+  private lastClick: { time: number; x: number; y: number; count: number } | undefined;
   private disposed = false;
 
   /**
@@ -122,7 +133,19 @@ export class CanvasController {
         return screen.x < RULER_SIZE || screen.y < RULER_SIZE;
       },
       titleAt: (point) => this.titleAt(point),
+      editText: (id, placement) => this.editor.begin(id, placement),
+      textEditing: () => this.editor.active,
     });
+    this.editor = new TextEditor({
+      session,
+      scene: this.scene,
+      engine,
+      container,
+      toScreen: (point) => pageToScreen(this.camera, point),
+      ariaLabel: options.textAriaLabel,
+      changed: () => this.updateOverlay(),
+    });
+    this.cleanups.push(() => this.editor.dispose());
     const canvas = document.createElement('canvas');
     canvas.className = 'canvas__surface';
     canvas.setAttribute('aria-hidden', 'true');
@@ -282,6 +305,7 @@ export class CanvasController {
   }
 
   private switchPage(page: NodeId): void {
+    this.editor.end();
     this.interaction.cancel();
     this.page = page;
     this.renderer.setPage(page);
@@ -296,6 +320,8 @@ export class CanvasController {
       .map((id) => outlineOf(this.session.doc, id))
       .filter((outline): outline is Vec2[] => outline !== undefined);
     const view = this.interaction.view();
+    // Mientras se edita un texto, su selección y su cursor (el editor se crea después).
+    const editing = this.editor?.view();
     const page = this.session.doc.get(this.page);
     const area = visibleRect(this.camera, this.viewport);
     const pageGuides =
@@ -336,6 +362,9 @@ export class CanvasController {
       marquee: view.marquee,
       guides: view.guides,
       guideColor: this.options.guideColor,
+      textSelection: editing?.selection,
+      caret: editing?.caret,
+      composition: editing?.composition,
       labels,
       measures: view.measures.map((measure) => ({
         from: measure.from,
@@ -468,9 +497,31 @@ export class CanvasController {
     if (event.button !== 0) return;
     event.preventDefault();
     this.container.setPointerCapture(event.pointerId);
+    const clicks = this.countClicks(event);
+    if (this.editor.active !== undefined) {
+      const point = this.toPage(event.clientX, event.clientY);
+      if (this.editor.pointerDown(point, event.shiftKey, clicks)) {
+        this.textPointer = event.pointerId;
+        return;
+      }
+      // Un clic fuera del texto termina la edición y se trata como siempre.
+      this.editor.end();
+    }
     this.toolPointer = event.pointerId;
     this.interaction.pointerDown(this.pointerInfo(event));
   };
+
+  /** Clics seguidos en el mismo lugar (el `detail` de pointerdown no es igual en todos). */
+  private countClicks(event: PointerEvent): number {
+    const last = this.lastClick;
+    const near =
+      last !== undefined &&
+      event.timeStamp - last.time < MULTI_CLICK_MS &&
+      Math.hypot(event.clientX - last.x, event.clientY - last.y) < MULTI_CLICK_PX;
+    const count = near ? last.count + 1 : 1;
+    this.lastClick = { time: event.timeStamp, x: event.clientX, y: event.clientY, count };
+    return count;
+  }
 
   private readonly onPointerMove = (event: PointerEvent): void => {
     const pan = this.pan;
@@ -481,6 +532,12 @@ export class CanvasController {
       pan.x = event.clientX;
       pan.y = event.clientY;
       this.applyCamera(panBy(this.camera, dx, dy));
+      return;
+    }
+    if (this.textPointer !== undefined) {
+      if (event.pointerId === this.textPointer) {
+        this.editor.pointerMove(this.toPage(event.clientX, event.clientY));
+      }
       return;
     }
     if (this.toolPointer !== undefined && event.pointerId !== this.toolPointer) return;
@@ -494,6 +551,11 @@ export class CanvasController {
     if (this.pan && event.pointerId === this.pan.pointerId) {
       this.pan = undefined;
       delete this.container.dataset.panning;
+      return;
+    }
+    if (event.pointerId === this.textPointer) {
+      this.textPointer = undefined;
+      this.editor.pointerUp();
       return;
     }
     if (event.pointerId !== this.toolPointer) return;
@@ -515,6 +577,8 @@ export class CanvasController {
   };
 
   private readonly onDoubleClick = (event: MouseEvent): void => {
+    // Mientras se edita, el doble clic (elegir la palabra) ya lo resolvió el editor.
+    if (this.editor.active !== undefined) return;
     this.interaction.doubleClick(this.pointerInfo(event));
   };
 
