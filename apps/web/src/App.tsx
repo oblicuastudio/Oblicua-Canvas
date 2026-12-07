@@ -23,6 +23,8 @@ import {
   useSaveStatus,
   useSession,
 } from './document';
+import { FileMenu } from './files/FileMenu';
+import { openFile, useFileNotice } from './files/files';
 import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
@@ -66,7 +68,20 @@ function Editor() {
 
   return (
     <AriaI18nProvider locale={locale}>
-      <div className="editor">
+      {/* Soltar un archivo .oblik sobre el editor lo abre. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: soltar archivos es un atajo; Abrir está en el menú y en Ctrl/⌘+O. */}
+      <div
+        className="editor"
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const file = event.dataTransfer.files[0];
+          if (!file) return;
+          event.preventDefault();
+          void openFile(file);
+        }}
+      >
         <TopBar locale={locale} documentName={name} />
         <Tools />
         <Panel title={t`Capas`} className="editor__layers">
@@ -93,6 +108,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
         <img src="/oblicua-core-192.png" alt="" width={22} height={22} />
         <h1 className="topbar__name">Oblik</h1>
       </div>
+      <FileMenu />
       <p className="topbar__document">{documentName}</p>
       <div className="topbar__actions">
         <Button variant="ghost" onPress={openHelp} aria-label={t`Atajos de teclado`}>
@@ -185,6 +201,7 @@ function StatusBar({ locale }: { locale: Locale }) {
   const tool = TOOLS.find((candidate) => candidate.id === active);
   const toolName = tool ? runtime._(tool.label) : '';
   const saveStatus = useSaveStatus();
+  const notice = useFileNotice((state) => state.notice);
 
   const saveText =
     saveStatus === 'saved'
@@ -198,6 +215,9 @@ function StatusBar({ locale }: { locale: Locale }) {
   return (
     <footer className="statusbar">
       <span aria-live="polite">{t`Herramienta: ${toolName}`}</span>
+      <span className="statusbar__notice" aria-live="polite" data-kind={notice?.kind}>
+        {notice?.text ?? ''}
+      </span>
       <span className="statusbar__save" role="status" data-status={saveStatus}>
         {saveText}
       </span>

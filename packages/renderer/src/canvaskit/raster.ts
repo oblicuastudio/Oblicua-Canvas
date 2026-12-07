@@ -1,4 +1,4 @@
-import { multiply, scaling, translation } from '@oblik/core';
+import { multiply, type NodeId, scaling, translation } from '@oblik/core';
 import type { CanvasKit } from 'canvaskit-wasm';
 import type { RasterImage, RasterRequest } from '../renderer';
 import type { Scene } from '../scene/scene';
@@ -31,6 +31,49 @@ export function rasterizePage(
     );
     const matrix = multiply(scaling(scale), translation(-request.rect.x, -request.rect.y));
     drawer.drawPage(canvas, request.page, matrix, request.rect);
+    surface.flush();
+    const image = surface.makeImageSnapshot();
+    const pixels = image.readPixels(0, 0, {
+      width,
+      height,
+      colorType: ck.ColorType.RGBA_8888,
+      alphaType: ck.AlphaType.Unpremul,
+      colorSpace: ck.ColorSpace.SRGB,
+    });
+    image.delete();
+    if (!pixels) throw new Error('No se pudieron leer los píxeles de la superficie');
+    return { width, height, pixels: new Uint8Array(pixels) };
+  } finally {
+    surface.delete();
+  }
+}
+
+/**
+ * Rasteriza solo algunos nodos (con sus hijos) sobre fondo transparente: exportar capas. El
+ * recuadro es la caja de lo que dibujan, con trazos, redondeada a píxeles enteros.
+ */
+export function rasterizeNodes(
+  ck: CanvasKit,
+  drawer: SceneDrawer,
+  ids: readonly NodeId[],
+  scale = 1,
+): RasterImage | undefined {
+  const bounds = drawer.nodesBounds(ids);
+  if (!bounds) return undefined;
+  const rect = {
+    x: Math.floor(bounds.x),
+    y: Math.floor(bounds.y),
+    width: Math.ceil(bounds.x + bounds.width) - Math.floor(bounds.x),
+    height: Math.ceil(bounds.y + bounds.height) - Math.floor(bounds.y),
+  };
+  const width = Math.max(1, Math.min(MAX_RASTER_SIZE, Math.round(rect.width * scale)));
+  const height = Math.max(1, Math.min(MAX_RASTER_SIZE, Math.round(rect.height * scale)));
+  const surface = ck.MakeSurface(width, height);
+  if (!surface) throw new Error(`No se pudo crear una superficie de ${width} × ${height}`);
+  try {
+    const canvas = surface.getCanvas();
+    canvas.clear(ck.TRANSPARENT);
+    drawer.drawNodes(canvas, ids, multiply(scaling(scale), translation(-rect.x, -rect.y)));
     surface.flush();
     const image = surface.makeImageSnapshot();
     const pixels = image.readPixels(0, 0, {

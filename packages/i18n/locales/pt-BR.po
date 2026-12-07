@@ -7,6 +7,16 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
 
+#. placeholder {0}: file.name ?? ''
+#: apps/web/src/files/files.ts
+msgid "«{0}» no es un documento de Oblik válido"
+msgstr "“{0}” não é um documento Oblik válido"
+
+#. placeholder {0}: ids.length
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "{0} capas"
+msgstr "{0} camadas"
+
 #. placeholder {0}: toHex(background)
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "{0}, color de fondo de la página"
@@ -24,9 +34,21 @@ msgstr "{visible}, editar {name}"
 msgid "A la izquierda, al centro y a la derecha"
 msgstr "À esquerda, ao centro e à direita"
 
+#: apps/web/src/files/FileMenu.tsx
+msgid "abierto"
+msgstr "aberto"
+
 #: apps/web/src/App.tsx
 msgid "Abriendo documento…"
 msgstr "Abrindo documento…"
+
+#: apps/web/src/shortcuts.ts
+msgid "Abrir un archivo"
+msgstr "Abrir um arquivo"
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Abrir…"
+msgstr "Abrir…"
 
 #: apps/web/src/shortcuts.ts
 msgid "Acercar y alejar"
@@ -55,6 +77,10 @@ msgstr "Adicionar página"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Agregar parada"
 msgstr "Adicionar parada"
+
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Agregar una exportación"
+msgstr "Adicionar uma exportação"
 
 #: apps/web/src/shortcuts.ts
 msgid "Agrupar y desagrupar"
@@ -127,6 +153,11 @@ msgstr "Largura automática"
 #: apps/web/src/shortcuts.ts
 msgid "Aplanar (convertir a vector)"
 msgstr "Achatar (converter em vetor)"
+
+#: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Archivo"
+msgstr "Arquivo"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "arrastrar"
@@ -247,6 +278,10 @@ msgstr "Decoração"
 msgid "Desbloquear {name}"
 msgstr "Desbloquear {name}"
 
+#: apps/web/src/files/files.ts
+msgid "Descargado «{name}»"
+msgstr "“{name}” baixado"
+
 #: apps/web/src/shortcuts.ts
 msgid "Deshacer"
 msgstr "Desfazer"
@@ -278,6 +313,14 @@ msgstr "Distribuir na horizontal e na vertical"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Distribuir en vertical"
 msgstr "Distribuir na vertical"
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Documento nuevo"
+msgstr "Novo documento"
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Documentos recientes"
+msgstr "Documentos recentes"
 
 #: apps/web/src/shortcuts.ts
 msgid "Duplicar"
@@ -332,6 +375,10 @@ msgstr "Entrar em um grupo ou quadro"
 msgid "Equipo"
 msgstr "Computador"
 
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Escala"
+msgstr "Escala"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Espaciado entre letras"
 msgstr "Espaçamento entre letras"
@@ -352,6 +399,23 @@ msgstr "Estrela"
 msgid "Exclusión"
 msgstr "Exclusão"
 
+#: apps/web/src/files/actions.ts
+msgid "Exportados: {count}"
+msgstr "Exportados: {count}"
+
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Exportar"
+msgstr "Exportar"
+
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Exportar {name}"
+msgstr "Exportar {name}"
+
+#: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Exportar la selección"
+msgstr "Exportar a seleção"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Extremo cuadrado"
 msgstr "Extremidade quadrada"
@@ -367,6 +431,10 @@ msgstr "Extremidades do traço"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Flechas"
 msgstr "Setas"
+
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Formato"
+msgstr "Formato"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Fuente"
@@ -400,6 +468,11 @@ msgstr "Espessura do traço"
 msgid "Grupo"
 msgstr "Grupo"
 
+#. placeholder {0}: handle.name
+#: apps/web/src/files/files.ts
+msgid "Guardado en «{0}»"
+msgstr "Salvo em “{0}”"
+
 #: apps/web/src/App.tsx
 msgid "Guardado en este dispositivo"
 msgstr "Salvo neste dispositivo"
@@ -407,6 +480,19 @@ msgstr "Salvo neste dispositivo"
 #: apps/web/src/App.tsx
 msgid "Guardando…"
 msgstr "Salvando…"
+
+#: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Guardar"
+msgstr "Salvar"
+
+#: apps/web/src/shortcuts.ts
+msgid "Guardar como"
+msgstr "Salvar como"
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Guardar como…"
+msgstr "Salvar como…"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Guiones"
@@ -445,9 +531,17 @@ msgstr "Altura da linha"
 msgid "Justificar el texto"
 msgstr "Justificar o texto"
 
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "la capa"
+msgstr "a camada"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Las capas que crees aparecerán aquí."
 msgstr "As camadas que você criar aparecerão aqui."
+
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Las capas tienen exportaciones distintas."
+msgstr "As camadas têm exportações diferentes."
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Lienzo"
@@ -549,6 +643,10 @@ msgstr "Nada selecionado"
 msgid "No hay fuentes con ese nombre"
 msgstr "Nenhuma fonte com esse nome"
 
+#: apps/web/src/files/actions.ts
+msgid "No hay nada para exportar"
+msgstr "Não há nada para exportar"
+
 #: apps/web/src/App.tsx
 msgid "No se pudo abrir el documento"
 msgstr "Não foi possível abrir o documento"
@@ -556,6 +654,10 @@ msgstr "Não foi possível abrir o documento"
 #: apps/web/src/App.tsx
 msgid "No se pudo guardar"
 msgstr "Não foi possível salvar"
+
+#: apps/web/src/files/files.ts
+msgid "No se pudo guardar el archivo"
+msgstr "Não foi possível salvar o arquivo"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "No se pudo iniciar el lienzo"
@@ -672,6 +774,11 @@ msgstr "Propriedades"
 msgid "Quitar {name}"
 msgstr "Remover {name}"
 
+#. placeholder {0}: index + 1
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Quitar la exportación {0}"
+msgstr "Remover a exportação {0}"
+
 #: apps/web/src/shortcuts.ts
 msgid "Quitar la selección"
 msgstr "Limpar a seleção"
@@ -711,6 +818,10 @@ msgstr "Cantos independentes"
 #: apps/web/src/App.tsx
 msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Recarregue a página para tentar de novo."
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Recientes"
+msgstr "Recentes"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Recortar el contenido"
@@ -765,6 +876,16 @@ msgstr "Saturação"
 msgid "Saturación y brillo"
 msgstr "Saturação e brilho"
 
+#. placeholder {0}: file.name ?? ''
+#: apps/web/src/files/files.ts
+msgid "Se abrió «{0}»"
+msgstr "“{0}” aberto"
+
+#. placeholder {0}: file.name ?? ''
+#: apps/web/src/files/files.ts
+msgid "Se abrió «{0}» y se actualizó a la versión actual del formato"
+msgstr "“{0}” aberto e atualizado para a versão atual do formato"
+
 #: apps/web/src/shortcuts.ts
 msgid "Selección"
 msgstr "Seleção"
@@ -794,6 +915,8 @@ msgid "Sin extremo"
 msgstr "Sem extremidade"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/files/files.ts
 msgid "Sin título"
 msgstr "Sem título"
 
@@ -812,6 +935,10 @@ msgstr "Superexposição de cor"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Subrayado"
 msgstr "Sublinhado"
+
+#: apps/web/src/panels/properties/ExportSection.tsx
+msgid "Sufijo del archivo"
+msgstr "Sufixo do arquivo"
 
 #: apps/web/src/shortcuts.ts
 msgid "Sumar o quitar de la selección"
@@ -871,6 +998,10 @@ msgstr "Tipo de pintura"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tipo título"
 msgstr "Tipo título"
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Todavía no hay otros documentos"
+msgstr "Ainda não há outros documentos"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Tono"

@@ -23,6 +23,7 @@ import {
   zoomActionForKey,
 } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
+import { fileActions } from './files/actions';
 import { CREATION_TOOLS } from './nodes';
 import { usePanelStore } from './panels/panel-store';
 import { TOOLS, type ToolId, useToolStore } from './tools';
@@ -88,7 +89,8 @@ export type ShortcutAction =
   | { type: 'arrange'; action: ArrangeAction }
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
-  | { type: 'rulers' };
+  | { type: 'rulers' }
+  | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' };
 
 export type ArrangeAction =
   | 'group'
@@ -126,6 +128,11 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     return { type: 'help' };
   }
   if (event.key === 'F2' && !command && !event.altKey) return { type: 'arrange', action: 'rename' };
+  if (command && !event.altKey) {
+    if (event.code === 'KeyO' && !event.shiftKey) return { type: 'file', action: 'open' };
+    if (event.code === 'KeyS') return { type: 'file', action: event.shiftKey ? 'save-as' : 'save' };
+    if (event.code === 'KeyE' && event.shiftKey) return { type: 'file', action: 'export' };
+  }
   if (command && !event.altKey) {
     const key = event.key.toLowerCase();
     if (event.code === 'KeyG')
@@ -279,6 +286,15 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: msg`Archivo`,
+    entries: [
+      { label: msg`Abrir un archivo`, keys: [['mod', 'O']] },
+      { label: msg`Guardar`, keys: [['mod', 'S']] },
+      { label: msg`Guardar como`, keys: [['mod', 'shift', 'S']] },
+      { label: msg`Exportar la selección`, keys: [['mod', 'shift', 'E']] },
+    ],
+  },
+  {
     title: msg`Vectores`,
     entries: [
       { label: msg`Editar los puntos`, keys: [['enter'], ['click', 'click']] },
@@ -355,6 +371,15 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
       if (event.defaultPrevented) return;
       const action = shortcutAction(event);
       if (!action) return;
+      // Abrir, guardar y exportar funcionan desde cualquier lugar (también escribiendo).
+      if (action.type === 'file') {
+        event.preventDefault();
+        if (action.action === 'open') void fileActions.open();
+        else if (action.action === 'export') {
+          if (session) fileActions.exportNodes(session.selection);
+        } else void fileActions.save(action.action === 'save-as');
+        return;
+      }
       // En listas (páginas) los atajos se ignoran por la búsqueda por tipeo, salvo F2.
       const rename = action.type === 'arrange' && action.action === 'rename';
       const typing =

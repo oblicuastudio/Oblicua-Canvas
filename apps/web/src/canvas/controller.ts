@@ -1,4 +1,6 @@
 import type { NodeId, Patch, Session, Vec2 } from '@oblik/core';
+import { exportFileName, exportPng, exportSvg } from '@oblik/export';
+import type { ExportSetting } from '@oblik/format';
 import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
 import {
   type Camera,
@@ -288,6 +290,44 @@ export class CanvasController {
         return;
       }
     }
+  }
+
+  /**
+   * Miniatura de la página actual (PNG de hasta 480 px de lado), para el archivo `.oblik`.
+   * `undefined` si la página está vacía.
+   */
+  thumbnail(): Uint8Array | undefined {
+    const content = this.scene.contentBounds(this.page);
+    if (!content || content.width <= 0 || content.height <= 0) return undefined;
+    const scale = Math.min(1, 480 / Math.max(content.width, content.height));
+    const image = this.renderer.rasterize({ page: this.page, rect: content, scale });
+    return this.engine.module.encodePng(this.engine.ck, image);
+  }
+
+  /**
+   * Exporta capas con una configuración (formato, escala y sufijo): PNG con el mismo motor
+   * que la pantalla, o SVG semántico. El nombre del archivo es el de la primera capa.
+   */
+  exportNodes(
+    ids: readonly NodeId[],
+    setting: ExportSetting,
+  ): { name: string; bytes: Uint8Array; type: string } | undefined {
+    const doc = this.session.doc;
+    const first = ids[0];
+    if (first === undefined || !doc.has(first)) return undefined;
+    const name = exportFileName(doc.require(first).name, setting, this.options.label('frame'));
+    if (setting.format === 'svg') {
+      const svg = exportSvg(this.scene, ids, {
+        text: this.engine.text,
+        nameOf: (id) => doc.get(id)?.name,
+      });
+      return { name, bytes: new TextEncoder().encode(svg), type: 'image/svg+xml' };
+    }
+    if (setting.format === 'png') {
+      const bytes = exportPng(this.engine.ck, this.renderer, ids, setting.scale);
+      return bytes ? { name, bytes, type: 'image/png' } : undefined;
+    }
+    return undefined;
   }
 
   /** Desde una regla: empieza a arrastrar una guía nueva (`x`: vertical; `y`: horizontal). */

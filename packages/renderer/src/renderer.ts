@@ -133,6 +133,8 @@ export interface Renderer {
   /** Dibuja ya, si hay algo pendiente. Normalmente lo llama el propio bucle de cuadro. */
   frame(): FrameStats | undefined;
   rasterize(request: RasterRequest): RasterImage;
+  /** Solo esos nodos (con sus hijos), sin fondo: exportar capas. `undefined` si no dibujan nada. */
+  rasterizeNodes(ids: readonly NodeId[], scale?: number): RasterImage | undefined;
   dispose(): void;
 }
 

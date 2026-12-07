@@ -18,6 +18,9 @@ export interface TextLine {
   readonly next: number;
   readonly top: number;
   readonly bottom: number;
+  /** Línea de base y borde izquierdo (para exportar a SVG). */
+  readonly baseline: number;
+  readonly left: number;
   readonly hardBreak: boolean;
 }
 
@@ -49,6 +52,8 @@ export class TextGeometry {
         next,
         top: y + line.baseline - line.ascent,
         bottom: y + line.baseline + line.descent,
+        baseline: y + line.baseline,
+        left: line.left,
         hardBreak,
       };
     });
@@ -64,6 +69,8 @@ export class TextGeometry {
           next: characters.length,
           top: lastLine.bottom,
           bottom: lastLine.bottom + height,
+          baseline: lastLine.baseline + height,
+          left: lastLine.left,
           hardBreak: false,
         },
       ];

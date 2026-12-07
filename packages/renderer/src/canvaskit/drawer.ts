@@ -1,4 +1,12 @@
-import type { Matrix, NodeId, Rect, Vec2 } from '@oblik/core';
+import {
+  invert,
+  type Matrix,
+  multiply,
+  type NodeId,
+  type Rect,
+  unionRects,
+  type Vec2,
+} from '@oblik/core';
 import type { PathCommand } from '@oblik/vector';
 import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
 import { HANDLE_SIZE, LABEL_FONT_SIZE, type Overlay, type OverlayLabel } from '../renderer';
@@ -61,6 +69,43 @@ export class SceneDrawer {
     }
     canvas.restore();
     return hits.size;
+  }
+
+  /**
+   * Dibuja solo algunos nodos (con sus hijos), cada uno en su lugar de la página, sin lo que
+   * tienen alrededor ni el recorte de sus contenedores: es lo que hace exportar una capa.
+   */
+  drawNodes(canvas: Canvas, ids: readonly NodeId[], matrix: Matrix): void {
+    for (const id of ids) {
+      const item = this.scene.get(id);
+      if (!item) continue;
+      const all = new Set<NodeId>();
+      const collect = (current: NodeId) => {
+        all.add(current);
+        for (const child of this.scene.get(current)?.children ?? []) collect(child);
+      };
+      collect(id);
+      // La transformación del contenedor: la del nodo en la página sin la propia.
+      const own = invert(item.transform);
+      const parent = own ? multiply(item.worldTransform, own) : item.worldTransform;
+      canvas.save();
+      canvas.concat(toSkMatrix(multiply(matrix, parent)));
+      this.drawItem(canvas, id, all, all);
+      canvas.restore();
+    }
+  }
+
+  /** Caja de lo que dibujan los nodos y sus hijos (con trazos), en la página. */
+  nodesBounds(ids: readonly NodeId[]): Rect | undefined {
+    const boxes: Rect[] = [];
+    const collect = (current: NodeId) => {
+      const item = this.scene.get(current);
+      if (!item?.visible) return;
+      if (item.bounds) boxes.push(item.bounds);
+      for (const child of item.children) collect(child);
+    };
+    for (const id of ids) collect(id);
+    return unionRects(boxes);
   }
 
   /** Ayudas de edición (selección, manijas, guías) con grosor fijo en pantalla. */

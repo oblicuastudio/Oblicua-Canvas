@@ -15,7 +15,7 @@ import type { SceneChanges } from '../scene/types';
 import type { TextEngine } from '../text/engine';
 import { toSkColor } from './convert';
 import { SceneDrawer } from './drawer';
-import { rasterizePage } from './raster';
+import { rasterizeNodes, rasterizePage } from './raster';
 
 type RenderCanvas = HTMLCanvasElement | OffscreenCanvas;
 
@@ -153,6 +153,10 @@ export class CanvasKitRenderer implements Renderer {
 
   rasterize(request: RasterRequest): RasterImage {
     return rasterizePage(this.ck, this.scene, this.drawer, request);
+  }
+
+  rasterizeNodes(ids: readonly NodeId[], scale = 1): RasterImage | undefined {
+    return rasterizeNodes(this.ck, this.drawer, ids, scale);
   }
 
   dispose(): void {

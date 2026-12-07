@@ -1,8 +1,10 @@
 /**
  * @oblik/export
  *
- * Exportación PNG, SVG y PDF, representación intermedia de UI y generadores de código.
- *
- * Se implementa en el hito H9 (docs/arquitectura.md §4.9).
+ * Exportación: PNG con el mismo motor que la pantalla y SVG semántico desde el modelo (H9,
+ * ADR 0026). PDF y los generadores de código llegan en las Fases 2 y 3
+ * (docs/arquitectura.md §4.9).
  */
-export {};
+export { exportFileName } from './names';
+export { exportPng } from './png';
+export { exportSvg, type SvgExportOptions, subtreeBounds } from './svg';

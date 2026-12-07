@@ -4,19 +4,19 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Estado
 
-| Hito   | Contenido                                                           | Estado                                                         |
-| ------ | ------------------------------------------------------------------- | -------------------------------------------------------------- |
-| H0     | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                                                    |
-| H1     | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                                                    |
-| H2     | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                                    |
-| H3     | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                                    |
-| H4     | Selección y transformación                                          | ✓ `dabd524`                                                    |
-| H5     | Paneles, alineación y guías                                         | ✓ `72da8ca`                                                    |
-| H6     | Texto I: render y propiedades                                       | ✓ `d5b83a9`                                                    |
-| H7     | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`                                                    |
-| H8     | Vectores con pluma                                                  | ✓                                                              |
-| **H9** | **Archivos y exportación**                                          | **Siguiente (falta aprobar el plan)**                          |
-| H10    | Cierre de la Fase 1                                                 | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| Hito    | Contenido                                                           | Estado                                              |
+| ------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                                         |
+| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                                         |
+| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                         |
+| H3      | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                         |
+| H4      | Selección y transformación                                          | ✓ `dabd524`                                         |
+| H5      | Paneles, alineación y guías                                         | ✓ `72da8ca`                                         |
+| H6      | Texto I: render y propiedades                                       | ✓ `d5b83a9`                                         |
+| H7      | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`                                         |
+| H8      | Vectores con pluma                                                  | ✓ `3516072`                                         |
+| H9      | Archivos y exportación                                              | ✓                                                   |
+| **H10** | **Cierre de la Fase 1**                                             | **Siguiente (faltan decisiones y aprobar el plan)** |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -42,6 +42,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
+- Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
+- Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala) y SVG semántico, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
 - La interfaz está en español, portugués de Brasil e inglés.
 
 ## Requisitos
@@ -101,7 +103,7 @@ packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
 packages/renderer    Escena, cámara, render y texto (CanvasKit)  ✓ H3, H6
 packages/vector      Geometría, redes, pluma, SVG, aplanar      ✓ H3, H4, H8
-packages/export      PNG, SVG, PDF y generación de código       H9
+packages/export      PNG y SVG (PDF y código, más adelante)      ✓ H9
 packages/layout      Auto-layout con Taffy                      Fase 2
 packages/plugin-api  API y sandbox de plugins                   Fase 4
 packages/ui          Sistema de diseño de Oblicua
@@ -110,18 +112,22 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H9, archivos y exportación
+## Próximo hito: H10, cierre de la Fase 1
 
-**El plan está para aprobar.** No hay decisiones nuevas: el contenedor ZIP con `fflate` (MIT) ya está en la arquitectura (§4.3, ADR 0006).
+Qué entrega, según el plan de la arquitectura:
 
-Qué entrega, con el comportamiento de Figma donde aplica:
+- **Rendimiento:** medir 10.000 nodos en la máquina de referencia y, si no llega a 60 fps, sumar tiles y nivel de detalle (§4.5). Abrir un documento de 10.000 nodos en menos de 2 s.
+- **Auditorías:** accesibilidad (axe, teclado y lector de pantalla en todo lo nuevo de H6 a H9) e idiomas (revisión del circuito en portugués e inglés).
+- **Especificación del formato 1.0:** quitar el "alfa", congelar el esquema y publicar la especificación.
+- **Archivo de demostración** con todo lo de la Fase 1.
+- **Spike de Tauri:** el editor como app de escritorio en Windows, macOS y Linux, con un informe de rendimiento.
+- **Tag `v0.1.0`.**
 
-- **Archivos `.oblik`:** ZIP con `mimetype`, `manifest.json`, `document.json`, miniatura y `assets/`, y la variante plana `.oblik.json`. Abrir, Guardar y Guardar como, con File System Access en Chrome y Edge (se guarda sobre el mismo archivo) y descarga y subida en Firefox y Safari. Arrastrar un archivo al editor lo abre.
-- **Recientes:** lista de documentos del dispositivo y de archivos abiertos, para volver a ellos.
-- **Migraciones:** abrir un archivo de una versión anterior del formato lo actualiza; uno más nuevo se abre conservando lo que no se entiende.
-- **Exportar PNG** (1×, 2×, 3× y escala libre) con el mismo motor que la pantalla, y **SVG semántico** (`<rect>`, `<ellipse>`, `<path>`, `<text>`, gradientes, opacidad y recorte), de la selección o de un marco.
-- **Configuración de exportación por nodo** en el panel de propiedades (formato, escala y sufijo, como la sección Export de Figma), que ya existe en el formato (`exportSettings`).
-- **Calidad:** ida y vuelta de fixtures (ZIP y JSON), SVG válido, PNG idéntico al render dentro de la tolerancia, E2E de abrir, guardar y exportar en los tres navegadores, ADR 0026.
+**Antes de arrancar hacen falta decisiones de ustedes** (no las resuelve Figma):
+
+- **Spike de Tauri en macOS y Linux:** necesito esas máquinas o un CI con runners de los tres sistemas (GitHub Actions es gratis en repositorios públicos; en privados consume minutos).
+- **Publicar la especificación y el tag:** depende de las decisiones abiertas de licencia y de si el repositorio es público (§10).
+- **Máquina de referencia para los 60 fps:** la notebook con Ryzen 7 5700G definida en H3; la medición tiene que correr en ella.
 
 ## Forma de trabajo
 

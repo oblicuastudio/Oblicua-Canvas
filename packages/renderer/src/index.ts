@@ -8,7 +8,7 @@
  */
 export * from './camera';
 export { type CanvasKit, type LoadOptions, loadCanvasKit } from './canvaskit/load';
-export { decodeImage, encodePng, MAX_RASTER_SIZE } from './canvaskit/raster';
+export { decodeImage, encodePng, MAX_RASTER_SIZE, rasterizeNodes } from './canvaskit/raster';
 export { CanvasKitRenderer, type CanvasKitRendererOptions } from './canvaskit/renderer';
 export {
   EMPTY_OVERLAY,

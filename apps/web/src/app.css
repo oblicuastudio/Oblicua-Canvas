@@ -1120,3 +1120,115 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Menú Archivo */
+.file-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  margin-left: var(--ob-space-2);
+  padding: 0 var(--ob-space-2);
+  border: 0;
+  border-radius: var(--ob-radius-md);
+  background: transparent;
+  color: var(--ob-text-1);
+  font: inherit;
+  font-size: var(--ob-text-sm);
+}
+
+.file-menu__trigger[data-hovered],
+.file-menu__trigger[data-pressed] {
+  background: var(--ob-surface-3);
+}
+
+.file-menu__trigger[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+.file-menu__chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--ob-text-2);
+}
+
+.file-menu__popover {
+  min-width: 240px;
+  border-radius: var(--ob-radius-lg);
+  background: var(--ob-surface-2);
+  box-shadow: var(--ob-shadow-popover);
+}
+
+.file-menu {
+  padding: var(--ob-space-1);
+  outline: none;
+}
+
+.file-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-4);
+  padding: var(--ob-space-1) var(--ob-space-2);
+  border-radius: var(--ob-radius-sm);
+  color: var(--ob-text-1);
+  font-size: var(--ob-text-sm);
+  outline: none;
+  cursor: default;
+}
+
+.file-menu__item[data-focused] {
+  background: var(--ob-surface-3);
+}
+
+.file-menu__item[data-disabled] {
+  color: var(--ob-text-3);
+}
+
+.file-menu__keys,
+.file-menu__date {
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+}
+
+.file-menu__empty {
+  margin: 0;
+  padding: var(--ob-space-2);
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-sm);
+}
+
+.file-menu__separator {
+  height: 1px;
+  margin: var(--ob-space-1) 0;
+  background: var(--ob-border-subtle);
+}
+
+.statusbar__notice {
+  margin-left: auto;
+  margin-right: var(--ob-space-4);
+  color: var(--ob-text-2);
+}
+
+.statusbar__notice[data-kind="error"] {
+  color: var(--ob-danger);
+}
+
+.statusbar__notice + .statusbar__save {
+  margin-left: 0;
+}
+
+/* Exportar */
+.export-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: var(--ob-space-1);
+  align-items: center;
+  margin-bottom: var(--ob-space-1);
+}
+
+.export-button {
+  width: 100%;
+  margin-top: var(--ob-space-1);
+}

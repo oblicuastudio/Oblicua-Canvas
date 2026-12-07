@@ -43,6 +43,7 @@ import { rotateEach } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
 import { useTextEditStore } from '../../text/edit-store';
 import { ColorEditor } from './ColorEditor';
+import { ExportSection } from './ExportSection';
 import { NumberField } from './NumberField';
 import { PaintList } from './PaintList';
 import { TextSection } from './TextSection';
@@ -174,6 +175,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
           ) : null}
         </>
       ) : null}
+      <ExportSection session={session} ids={ids} />
     </div>
   );
 }

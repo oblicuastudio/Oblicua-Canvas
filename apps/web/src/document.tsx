@@ -1,13 +1,8 @@
 import { type NodeId, Session } from '@oblik/core';
-import type { NewDocumentNames, OpenDocument, SaveStatus } from '@oblik/sync';
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import type { OblikFile } from '@oblik/format';
+import type { DocumentRepository, NewDocumentNames, OpenDocument, SaveStatus } from '@oblik/sync';
+import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { create } from 'zustand';
 import { type BenchConfig, benchConfig } from './bench';
 
 /** Documento abierto en el editor: guardado en el dispositivo o, al medir, solo en memoria. */
@@ -22,16 +17,61 @@ export type DocumentState =
 
 const LAST_DOCUMENT_KEY = 'oblik.ultimoDocumento';
 
-let opening: Promise<EditorDocument> | undefined;
+interface DocumentStoreState {
+  state: DocumentState;
+  /** Nombres para un documento nuevo (los traduce la interfaz). */
+  names: NewDocumentNames;
+  set: (state: DocumentState) => void;
+}
+
+const useDocumentStore = create<DocumentStoreState>((set) => ({
+  state: { status: 'loading' },
+  names: { document: '', page: '' },
+  set: (state) => set({ state }),
+}));
+
+let repository: Promise<DocumentRepository> | undefined;
+/** Cambio de documento en curso: los pedidos se encadenan para no abrir dos a la vez. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Los documentos guardados en este dispositivo (IndexedDB). */
+export function documentRepository(): Promise<DocumentRepository> {
+  repository ??= import('@oblik/sync').then((sync) => sync.DocumentRepository.open());
+  return repository;
+}
+
+/** Qué abrir: el último usado, uno guardado, uno nuevo o un archivo importado. */
+export type OpenTarget =
+  | { kind: 'last' }
+  | { kind: 'stored'; id: string }
+  | { kind: 'new' }
+  | { kind: 'file'; file: OblikFile };
 
 /**
- * Abre el último documento de este dispositivo (o crea uno nuevo) una sola vez por carga de
- * página. `@oblik/sync` y el WASM de Loro se cargan en segundo plano: la interfaz ya se ve
- * mientras tanto (ADR 0015).
+ * Cierra el documento actual (guardando lo pendiente) y abre otro. `@oblik/sync` y el WASM de
+ * Loro se cargan en segundo plano: la interfaz ya se ve mientras tanto (ADR 0015).
  */
-function openCurrentDocument(names: NewDocumentNames): Promise<EditorDocument> {
-  opening ??= benchConfig ? openBenchDocument(benchConfig) : openStoredDocument(names);
-  return opening;
+export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> {
+  const run = async () => {
+    const store = useDocumentStore.getState();
+    const previous = store.state;
+    store.set({ status: 'loading' });
+    if (previous.status === 'ready') await previous.document.close().catch(() => undefined);
+    try {
+      const document = benchConfig
+        ? await openBenchDocument(benchConfig)
+        : await openStored(target);
+      useDocumentStore.getState().set({ status: 'ready', document });
+      return document;
+    } catch (error) {
+      console.error('Oblik: no se pudo abrir el documento', error);
+      useDocumentStore.getState().set({ status: 'error', error });
+      throw error;
+    }
+  };
+  const next = queue.then(run, run);
+  queue = next.catch(() => undefined);
+  return next;
 }
 
 /** Documento sintético en memoria para medir el render (ver `bench.ts`). */
@@ -46,22 +86,37 @@ async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
   };
 }
 
-function openStoredDocument(names: NewDocumentNames): Promise<OpenDocument> {
-  return (async () => {
-    const sync = await import('@oblik/sync');
-    const repository = await sync.DocumentRepository.open();
-    const documentId = readLastDocument();
-    const document = await sync.openDocument({
-      repository,
-      newDocument: names,
-      ...(documentId ? { documentId } : {}),
-    });
-    writeLastDocument(document.id);
-    window.addEventListener('pagehide', () => {
-      void document.persistence.flush();
-    });
-    return document;
-  })();
+async function openStored(target: OpenTarget): Promise<OpenDocument> {
+  const sync = await import('@oblik/sync');
+  const repo = await documentRepository();
+  let documentId: string | undefined;
+  if (target.kind === 'last') documentId = readLastDocument();
+  else if (target.kind === 'stored') documentId = target.id;
+  else if (target.kind === 'file') documentId = await importFile(repo, target.file);
+  const document = await sync.openDocument({
+    repository: repo,
+    newDocument: useDocumentStore.getState().names,
+    ...(documentId ? { documentId } : {}),
+  });
+  writeLastDocument(document.id);
+  window.addEventListener('pagehide', () => {
+    void document.persistence.flush();
+  });
+  return document;
+}
+
+/**
+ * Guarda un archivo abierto como documento del dispositivo. Abrir dos veces el mismo
+ * archivo hace dos copias, como importar en Figma.
+ */
+async function importFile(repo: DocumentRepository, file: OblikFile): Promise<string> {
+  const sync = await import('@oblik/sync');
+  const { createId } = await import('@oblik/core');
+  await sync.initLoro();
+  const id = (await repo.has(file.document.id)) ? createId() : file.document.id;
+  const doc = sync.loroFromFile(file);
+  await repo.create(id, file.document.name, doc.export({ mode: 'snapshot' }));
+  return id;
 }
 
 function readLastDocument(): string | undefined {
@@ -80,7 +135,7 @@ function writeLastDocument(id: string): void {
   }
 }
 
-const DocumentContext = createContext<DocumentState>({ status: 'loading' });
+let started = false;
 
 export function DocumentProvider({
   names,
@@ -89,30 +144,26 @@ export function DocumentProvider({
   names: NewDocumentNames;
   children: ReactNode;
 }) {
-  const [state, setState] = useState<DocumentState>({ status: 'loading' });
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: los nombres solo sirven al crear el primer documento.
+  // Los nombres se leen al crear cada documento nuevo, así siguen al idioma.
   useEffect(() => {
-    let active = true;
-    openCurrentDocument(names).then(
-      (document) => {
-        if (active) setState({ status: 'ready', document });
-      },
-      (error: unknown) => {
-        console.error('Oblik: no se pudo abrir el documento', error);
-        if (active) setState({ status: 'error', error });
-      },
-    );
-    return () => {
-      active = false;
-    };
+    useDocumentStore.setState({ names: { document: names.document, page: names.page } });
+  }, [names.document, names.page]);
+  useEffect(() => {
+    if (started) return;
+    started = true;
+    void openDocumentTarget({ kind: 'last' }).catch(() => undefined);
   }, []);
-
-  return <DocumentContext.Provider value={state}>{children}</DocumentContext.Provider>;
+  return children;
 }
 
 export function useDocument(): DocumentState {
-  return useContext(DocumentContext);
+  return useDocumentStore((store) => store.state);
+}
+
+/** El documento abierto (fuera de React: atajos, menús). */
+export function currentDocument(): EditorDocument | undefined {
+  const state = useDocumentStore.getState().state;
+  return state.status === 'ready' ? state.document : undefined;
 }
 
 /** La sesión abierta, o `undefined` mientras carga. */

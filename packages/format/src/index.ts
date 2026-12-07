@@ -9,6 +9,16 @@
  */
 export * from './catalog';
 export {
+  isZip,
+  OBLIK_MIME,
+  type OblikManifest,
+  type ReadOblikResult,
+  readOblik,
+  readOblikAny,
+  type WriteOblikOptions,
+  writeOblik,
+} from './container';
+export {
   type ParseOptions,
   type ParseResult,
   parseOblik,

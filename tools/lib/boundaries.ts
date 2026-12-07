@@ -22,14 +22,16 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
   '@oblik/web': '*',
 };
 
-/** Paquetes que tienen que funcionar sin DOM (en Node, en un Worker o en tests). */
+/**
+ * Paquetes que tienen que funcionar sin DOM (en Node, en un Worker o en tests). `export` no
+ * está: usa el renderer, que declara los tipos del `<canvas>` (aunque los dos corren en Node).
+ */
 export const DOM_FREE: readonly string[] = [
   '@oblik/format',
   '@oblik/core',
   '@oblik/sync',
   '@oblik/layout',
   '@oblik/vector',
-  '@oblik/export',
   '@oblik/plugin-api',
 ];
 

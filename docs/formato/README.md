@@ -10,10 +10,21 @@ El formato de Oblik es abierto y está documentado para que cualquiera pueda lee
 
 ## Contenedor
 
-| Variante      | Uso                                                                                                          | Estado      |
-| ------------- | ------------------------------------------------------------------------------------------------------------ | ----------- |
-| `.oblik.json` | Un único JSON. Para tests, ejemplos, diffs en git y archivos chicos.                                         | Disponible  |
-| `.oblik`      | ZIP con `mimetype`, `manifest.json`, `document.json` (este mismo JSON), `assets/` y el estado CRDT opcional. | Llega en H9 |
+| Variante      | Uso                                                                                                          | Estado     |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | ---------- |
+| `.oblik.json` | Un único JSON. Para tests, ejemplos, diffs en git y archivos chicos.                                         | Disponible |
+| `.oblik`      | ZIP con `mimetype`, `manifest.json`, `document.json` (este mismo JSON), `assets/` y el estado CRDT opcional. | Disponible |
+
+El `.oblik` es un ZIP con estas entradas:
+
+| Entrada                 | Contenido                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mimetype`              | `application/vnd.oblicua.oblik+zip`. Es la primera entrada y va sin comprimir: un programa reconoce el archivo leyendo los primeros bytes. |
+| `manifest.json`         | `formatVersion`, `generator`, `modified` (ISO 8601), `pages` (`id` y `name`), `assets` (`path`, `sha256`, `size`) y `thumbnail`.           |
+| `document.json`         | El documento, igual que un `.oblik.json`. **Es lo que manda:** si el manifiesto no coincide, se ignora el manifiesto.                      |
+| `assets/<sha256>.<ext>` | Archivos embebidos (imágenes y fuentes, desde la Fase 2), nombrados por su hash para no repetirlos.                                        |
+| `thumbnail.png`         | Miniatura opcional.                                                                                                                        |
+| `state/document.loro`   | Opcional, reservado: el estado CRDT con historial. Oblik todavía no lo escribe.                                                            |
 
 ## Estructura
 
@@ -193,3 +204,14 @@ if (!result.ok) {
 ```
 
 Los mensajes de los problemas están en español; los códigos son estables y sirven para traducirlos.
+
+Para el `.oblik` (ZIP):
+
+```ts
+import { readOblikAny, writeOblik } from '@oblik/format';
+
+const leido = readOblikAny(bytes); // .oblik o .oblik.json
+if (leido.ok) {
+  const zip = await writeOblik(leido.file, { thumbnail: miniaturaPng });
+}
+```
