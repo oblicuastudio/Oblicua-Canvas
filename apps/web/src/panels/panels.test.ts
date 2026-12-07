@@ -5,6 +5,12 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { ancestorsToExpand, dropMove, layerItems } from './layer-tree';
 import {
+  formatLetterSpacing,
+  formatLineHeight,
+  parseLetterSpacing,
+  parseLineHeight,
+} from './properties/text-values';
+import {
   addStop,
   commonValue,
   convertPaint,
@@ -168,5 +174,24 @@ describe('pinturas', () => {
     expect(four.stops).toHaveLength(4);
     expect(removeStop(three, 1).stops).toHaveLength(2);
     expect(removeStop(gradient, 0).stops).toHaveLength(2);
+  });
+});
+
+describe('interlineado y espaciado del panel de texto', () => {
+  it('lee "Auto", px y porcentajes, y los vuelve a mostrar', () => {
+    expect(parseLineHeight('Auto')).toEqual({ unit: 'auto' });
+    expect(parseLineHeight('')).toEqual({ unit: 'auto' });
+    expect(parseLineHeight('24')).toEqual({ unit: 'px', value: 24 });
+    expect(parseLineHeight('120 %')).toEqual({ unit: 'percent', value: 120 });
+    expect(parseLineHeight('1,5')).toEqual({ unit: 'px', value: 1.5 });
+    expect(parseLineHeight('-3')).toBeUndefined();
+    expect(formatLineHeight({ unit: 'percent', value: 120 })).toBe('120%');
+    expect(formatLineHeight({ unit: 'auto' })).toBe('auto');
+
+    expect(parseLetterSpacing('2')).toEqual({ unit: 'px', value: 2 });
+    expect(parseLetterSpacing('-5%')).toEqual({ unit: 'percent', value: -5 });
+    expect(parseLetterSpacing('')).toEqual({ unit: 'percent', value: 0 });
+    expect(parseLetterSpacing('hola')).toBeUndefined();
+    expect(formatLetterSpacing({ unit: 'px', value: 1.25 })).toBe('1.25 px');
   });
 });

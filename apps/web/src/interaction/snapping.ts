@@ -5,6 +5,13 @@ export const SNAP_DISTANCE = 6;
 
 export type Guide = readonly [Vec2, Vec2];
 
+/** Una distancia a mostrar: el segmento entre dos bordes y su largo. */
+export interface Measure {
+  readonly from: Vec2;
+  readonly to: Vec2;
+  readonly distance: number;
+}
+
 export interface SnapResult {
   readonly dx: number;
   readonly dy: number;
@@ -185,4 +192,65 @@ export function snapTargets(
     for (const child of doc.childrenOf(level)) consider(child);
   }
   return result;
+}
+
+/**
+ * Distancias desde lo que se mueve hasta el vecino más cercano de cada lado (izquierda,
+ * derecha, arriba y abajo), entre los que se superponen en el otro eje. Los contenedores
+ * (cajas que envuelven a lo que se mueve) no cuentan.
+ */
+export function measureGaps(moving: Rect, targets: readonly Rect[]): Measure[] {
+  const right = moving.x + moving.width;
+  const bottom = moving.y + moving.height;
+  const best: Record<'left' | 'right' | 'top' | 'bottom', Measure | undefined> = {
+    left: undefined,
+    right: undefined,
+    top: undefined,
+    bottom: undefined,
+  };
+  const keep = (side: keyof typeof best, measure: Measure) => {
+    const current = best[side];
+    if (measure.distance > 0.01 && (!current || measure.distance < current.distance)) {
+      best[side] = measure;
+    }
+  };
+  for (const target of targets) {
+    const tRight = target.x + target.width;
+    const tBottom = target.y + target.height;
+    const overlapY = [Math.max(moving.y, target.y), Math.min(bottom, tBottom)] as const;
+    const overlapX = [Math.max(moving.x, target.x), Math.min(right, tRight)] as const;
+    if (overlapY[0] < overlapY[1]) {
+      const y = (overlapY[0] + overlapY[1]) / 2;
+      if (tRight <= moving.x) {
+        keep('left', {
+          from: { x: tRight, y },
+          to: { x: moving.x, y },
+          distance: moving.x - tRight,
+        });
+      } else if (target.x >= right) {
+        keep('right', {
+          from: { x: right, y },
+          to: { x: target.x, y },
+          distance: target.x - right,
+        });
+      }
+    }
+    if (overlapX[0] < overlapX[1]) {
+      const x = (overlapX[0] + overlapX[1]) / 2;
+      if (tBottom <= moving.y) {
+        keep('top', {
+          from: { x, y: tBottom },
+          to: { x, y: moving.y },
+          distance: moving.y - tBottom,
+        });
+      } else if (target.y >= bottom) {
+        keep('bottom', {
+          from: { x, y: bottom },
+          to: { x, y: target.y },
+          distance: target.y - bottom,
+        });
+      }
+    }
+  }
+  return Object.values(best).filter((measure): measure is Measure => measure !== undefined);
 }

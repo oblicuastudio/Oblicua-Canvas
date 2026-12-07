@@ -1,8 +1,9 @@
 import type { Matrix, NodeId, Rect, Vec2 } from '@oblik/core';
 import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
-import { HANDLE_SIZE, type Overlay } from '../renderer';
+import { HANDLE_SIZE, LABEL_FONT_SIZE, type Overlay, type OverlayLabel } from '../renderer';
 import type { Scene } from '../scene/scene';
 import type { RGBA, SceneChanges, SceneItem } from '../scene/types';
+import type { TextEngine } from '../text/engine';
 import { hasRadii, toSkColor, toSkMatrix, toSkRRect } from './convert';
 import { buildResources, type ItemResources } from './resources';
 
@@ -14,12 +15,14 @@ import { buildResources, type ItemResources } from './resources';
 export class SceneDrawer {
   private readonly ck: CanvasKit;
   private readonly scene: Scene;
+  private readonly text: TextEngine | undefined;
   private readonly cache = new Map<NodeId, ItemResources>();
   private overlayPaint: Paint | undefined;
 
-  constructor(ck: CanvasKit, scene: Scene) {
+  constructor(ck: CanvasKit, scene: Scene, text?: TextEngine) {
     this.ck = ck;
     this.scene = scene;
+    this.text = text;
   }
 
   /** Libera lo que cambió o se borró; lo demás sigue en caché. */
@@ -156,6 +159,33 @@ export class SceneDrawer {
       }
     }
 
+    if (overlay.labels) {
+      for (const label of overlay.labels) this.drawLabel(canvas, label, toScreen, pixelRatio);
+    }
+
+    if (overlay.measures && overlay.measures.length > 0) {
+      const color = overlay.guideColor ?? overlay.color;
+      for (const measure of overlay.measures) {
+        stroke(color, px);
+        polygon([measure.from, measure.to], false);
+        this.drawLabel(
+          canvas,
+          {
+            at: {
+              x: (measure.from.x + measure.to.x) / 2,
+              y: (measure.from.y + measure.to.y) / 2,
+            },
+            text: measure.text,
+            color: { r: 1, g: 1, b: 1, a: 1 },
+            background: color,
+            anchor: 'center',
+          },
+          toScreen,
+          pixelRatio,
+        );
+      }
+    }
+
     if (overlay.handles && overlay.handles.length > 0) {
       const half = (HANDLE_SIZE * px) / 2;
       for (const handle of overlay.handles) {
@@ -167,6 +197,52 @@ export class SceneDrawer {
         canvas.drawRect(rect, paint);
       }
     }
+  }
+
+  /** Una etiqueta del overlay: el texto (y su fondo) a escala de la pantalla. */
+  private drawLabel(
+    canvas: Canvas,
+    label: OverlayLabel,
+    toScreen: (point: Vec2) => [number, number],
+    pixelRatio: number,
+  ): void {
+    const text = this.text;
+    if (!text) return;
+    const ratio = Math.max(1, pixelRatio);
+    const paragraph = text.label(
+      label.text,
+      { fontSize: LABEL_FONT_SIZE, color: label.color },
+      label.maxWidth,
+    );
+    const width = Math.min(
+      paragraph.getMaxIntrinsicWidth(),
+      label.maxWidth ?? Number.POSITIVE_INFINITY,
+    );
+    const height = paragraph.getHeight();
+    const [sx, sy] = toScreen(label.at);
+    const padX = label.background ? 4 : 0;
+    const padY = label.background ? 1 : 0;
+    // La etiqueta se arma en píxeles CSS: se escala a la densidad de la pantalla.
+    const x = label.anchor === 'center' ? sx / ratio - width / 2 : sx / ratio;
+    const y = label.anchor === 'center' ? sy / ratio - height / 2 : sy / ratio - height - 4;
+    canvas.save();
+    canvas.scale(ratio, ratio);
+    if (label.background) {
+      this.overlayPaint ??= new this.ck.Paint();
+      const paint = this.overlayPaint;
+      paint.setStyle(this.ck.PaintStyle.Fill);
+      paint.setColor(toSkColor(this.ck, label.background));
+      canvas.drawRRect(
+        this.ck.RRectXY(
+          this.ck.XYWHRect(x - padX, y - padY, width + padX * 2, height + padY * 2),
+          3,
+          3,
+        ),
+        paint,
+      );
+    }
+    canvas.drawParagraph(paragraph, x, y);
+    canvas.restore();
   }
 
   dispose(): void {
@@ -216,6 +292,13 @@ export class SceneDrawer {
   private drawFills(canvas: Canvas, resources: ItemResources): void {
     const geometry = resources.item.geometry;
     if (!geometry) return;
+    if (resources.item.text) {
+      for (const layout of resources.paragraphs) {
+        canvas.drawParagraph(layout.paragraph, layout.x, layout.y);
+        this.text?.reportMissing(layout.paragraph);
+      }
+      return;
+    }
     for (const paint of resources.fills) {
       switch (geometry.kind) {
         case 'rect':
@@ -283,7 +366,7 @@ export class SceneDrawer {
     const cached = this.cache.get(item.id);
     if (cached?.item === item) return cached;
     cached?.dispose();
-    const fresh = buildResources(this.ck, item);
+    const fresh = buildResources(this.ck, item, this.text);
     this.cache.set(item.id, fresh);
     return fresh;
   }

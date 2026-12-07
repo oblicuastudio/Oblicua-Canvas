@@ -12,6 +12,7 @@ import {
 } from '../renderer';
 import type { Scene } from '../scene/scene';
 import type { SceneChanges } from '../scene/types';
+import type { TextEngine } from '../text/engine';
 import { toSkColor } from './convert';
 import { SceneDrawer } from './drawer';
 import { rasterizePage } from './raster';
@@ -26,6 +27,8 @@ export interface CanvasKitRendererOptions {
   /** Usar siempre la superficie por CPU (pruebas, o si WebGL funciona mal). */
   forceCpu?: boolean;
   now?: () => number;
+  /** Motor de texto (fuentes y párrafos). Sin él, los textos no se dibujan. */
+  text?: TextEngine;
 }
 
 /**
@@ -59,7 +62,7 @@ export class CanvasKitRenderer implements Renderer {
   constructor(ck: CanvasKit, scene: Scene, options: CanvasKitRendererOptions = {}) {
     this.ck = ck;
     this.scene = scene;
-    this.drawer = new SceneDrawer(ck, scene);
+    this.drawer = new SceneDrawer(ck, scene, options.text);
     this.requestFrame =
       options.requestFrame ??
       ((callback) =>

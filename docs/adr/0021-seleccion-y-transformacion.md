@@ -25,7 +25,7 @@ En el hito H4 el lienzo dejó de ser solo de lectura: hay que elegir, mover, red
 - Formas y marcos cambian su `size`. Los hijos de un marco no se tocan: quedan anclados arriba a la izquierda hasta que existan las constraints (Fase 2).
 - Los grupos no tienen tamaño: la escala pasa a sus hijos.
 - Los vectores también escalan los vértices y las tangentes de su red.
-- Un texto que cambia de tamaño pasa a `autoResize: none`.
+- Un texto que cambia de tamaño pasa a `autoResize: none` (revisado en H6: si solo cambia el ancho, pasa a alto automático; ver ADR 0023).
 - Dar vuelta un nodo (espejo) queda en la transformación, con el tamaño siempre positivo.
 - Los tamaños y las posiciones se redondean a millonésimas, para que no queden restos como 459,99999999999994.
 
@@ -40,7 +40,7 @@ Mover, redimensionar y rotar usan el mismo comando. El arrastre de la herramient
 - Los nodos ocultos o bloqueados, y lo que un marco recorta, no se pueden tocar.
 - Las líneas y los trazos finos se toman con 4 px de tolerancia.
 
-Cuando llegue el render de texto (H6), habrá que revisar si los marcos de primer nivel se eligen por su título, como en Figma.
+Revisado en H6 ([ADR 0023](0023-texto-render-y-fuentes.md)): los marcos de primer nivel con contenido se eligen por su nombre, y su fondo funciona como el vacío.
 
 **Manijas.**
 

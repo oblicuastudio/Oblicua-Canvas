@@ -25,7 +25,8 @@
     "check:licenses": "node tools/check-licenses.ts",
     "check:size": "node tools/check-size.ts",
     "measure:wasm": "node tools/measure-wasm.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:boundaries && pnpm check:licenses"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm check:boundaries && pnpm check:licenses",
+    "fonts:catalog": "node tools/google-fonts-catalog.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

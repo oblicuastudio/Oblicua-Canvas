@@ -22,8 +22,10 @@ import {
   outlineOf,
   type RasterImage,
   Scene,
+  TextEngine,
 } from '../src/index';
 import { CASES } from './cases';
+import { testFontLibrary } from './fonts';
 
 const DIR = join(import.meta.dirname, '__snapshots__');
 const DIFF_DIR = join(DIR, '__diff__');
@@ -33,13 +35,15 @@ const CI = Boolean(process.env.CI);
 const TOLERANCE = 0.001;
 
 let ck: CanvasKit;
+let text: TextEngine;
 
 beforeAll(async () => {
   ck = await loadCanvasKit();
+  text = new TextEngine(ck, testFontLibrary());
 });
 
 function render(doc: DocumentStore, rect: Rect, scale = 1, page = doc.pages()[0] as string) {
-  const renderer = new CanvasKitRenderer(ck, Scene.fromDocument(doc));
+  const renderer = new CanvasKitRenderer(ck, Scene.fromDocument(doc, { text }), { text });
   try {
     return renderer.rasterize({ page, rect, scale });
   } finally {

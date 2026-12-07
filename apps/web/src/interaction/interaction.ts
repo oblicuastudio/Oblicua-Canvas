@@ -42,7 +42,15 @@ import {
   selectionFrame,
   visibleHandles,
 } from './frame';
-import { type Guide, SNAP_DISTANCE, snapPoint, snapRect, snapTargets } from './snapping';
+import {
+  type Guide,
+  type Measure,
+  measureGaps,
+  SNAP_DISTANCE,
+  snapPoint,
+  snapRect,
+  snapTargets,
+} from './snapping';
 import { clickTarget, enterTarget, marqueeScope } from './targets';
 
 /** Lo que el lienzo le cuenta a la interacción de cada evento del puntero. */
@@ -72,15 +80,21 @@ export interface InteractionHost {
   changed(): void;
   /** El punto (en la página) está sobre una regla: soltar ahí una guía la borra. */
   overRuler?(point: Vec2): boolean;
+  /** Marco de primer nivel cuyo nombre (sobre el lienzo) está bajo el punto. */
+  titleAt?(point: Vec2): NodeId | undefined;
 }
 
 /** Ayudas que la interacción quiere dibujar, en coordenadas de la página. */
 export interface InteractionView {
   hover: Vec2[] | undefined;
+  /** Nodo bajo el puntero (su contorno es `hover`). */
+  hoverId: NodeId | undefined;
   frame: Vec2[] | undefined;
   handles: Vec2[] | undefined;
   marquee: Rect | undefined;
   guides: readonly Guide[];
+  /** Distancias a los vecinos mientras se mueve, se redimensiona o se crea. */
+  measures: readonly Measure[];
   cursor: string;
 }
 
@@ -153,6 +167,7 @@ export class Interaction {
   private state: State = { kind: 'idle' };
   private hover: NodeId | undefined;
   private guides: readonly Guide[] = [];
+  private measures: readonly Measure[] = [];
   private cursor = 'default';
   private readonly host: InteractionHost;
 
@@ -224,7 +239,37 @@ export class Interaction {
       return;
     }
 
+    // El nombre de un marco de primer nivel lo elige (y arrastrarlo lo mueve), como en Figma.
+    const titled = this.host.titleAt?.(pointer.page);
+    if (titled !== undefined) {
+      const wasSelected = selection.includes(titled);
+      if (!pointer.shift && !wasSelected) this.session.select([titled]);
+      this.state = {
+        kind: 'press',
+        start: pointer,
+        target: titled,
+        toggle: pointer.shift,
+        wasSelected,
+      };
+      return;
+    }
+
     const hit = this.hitAt(pointer.page)[0];
+    const background =
+      hit !== undefined ? this.frameBackground(hit, selection, pointer) : undefined;
+    if (background !== undefined) {
+      // El fondo de un marco de primer nivel con contenido es como el vacío: arrastrar dibuja
+      // un rectángulo de selección entre sus hijos.
+      if (!pointer.shift) this.session.clearSelection();
+      this.state = {
+        kind: 'marquee',
+        start: pointer.page,
+        base: pointer.shift ? [...selection] : [],
+        scope: background,
+        rect: { ...pointer.page, width: 0, height: 0 },
+      };
+      return;
+    }
     if (hit !== undefined) {
       const target = clickTarget(this.session.doc, hit, selection, pointer.mod);
       const wasSelected = selection.includes(target);
@@ -281,6 +326,7 @@ export class Interaction {
     const state = this.state;
     this.state = { kind: 'idle' };
     this.guides = [];
+    this.measures = [];
     switch (state.kind) {
       case 'guide':
         this.finishGuide(state, pointer);
@@ -329,6 +375,7 @@ export class Interaction {
     const state = this.state;
     this.state = { kind: 'idle' };
     this.guides = [];
+    this.measures = [];
     if ('gesture' in state) state.gesture?.cancel();
     this.host.changed();
   }
@@ -426,6 +473,7 @@ export class Interaction {
         this.hover !== undefined && !selection.includes(this.hover)
           ? outlineOf(doc, this.hover)
           : undefined,
+      hoverId: this.hover,
       // Con un solo nodo, su contorno ya es el marco.
       frame: frame && selection.length > 1 ? frameCorners(frame) : undefined,
       handles: frame
@@ -435,6 +483,7 @@ export class Interaction {
         : undefined,
       marquee: state.kind === 'marquee' ? state.rect : undefined,
       guides: this.guides,
+      measures: this.measures,
       cursor: this.cursor,
     };
   }
@@ -541,6 +590,35 @@ export class Interaction {
     state.gesture.commit();
   }
 
+  /** Caja que envuelve a los nodos, en la página. */
+  private boundsOf(ids: readonly NodeId[]): Rect | undefined {
+    const doc = this.session.doc;
+    return unionRects(
+      ids
+        .filter((id) => doc.has(id))
+        .map((id) => doc.worldBounds(id))
+        .filter((rect) => rect !== undefined),
+    );
+  }
+
+  /**
+   * Si el punto cae en el fondo de un marco de primer nivel que tiene contenido (no en uno
+   * de sus hijos), ese marco: como en Figma, ahí se dibuja un rectángulo de selección en vez
+   * de elegirlo. Un marco ya seleccionado se sigue pudiendo arrastrar desde su fondo; con
+   * Ctrl/⌘ se elige como siempre.
+   */
+  private frameBackground(
+    hit: NodeId,
+    selection: readonly NodeId[],
+    pointer: PointerInfo | undefined,
+  ): NodeId | undefined {
+    const doc = this.session.doc;
+    if (pointer?.mod) return undefined;
+    if (doc.typeOf(hit) !== 'frame' || doc.parentOf(hit) !== this.page) return undefined;
+    if (doc.childrenOf(hit).length === 0 || selection.includes(hit)) return undefined;
+    return hit;
+  }
+
   /** Marco más profundo bajo el punto, que no sea parte de `exclude`. */
   private frameUnder(point: Vec2, exclude: readonly NodeId[]): NodeId | undefined {
     const doc = this.session.doc;
@@ -566,8 +644,12 @@ export class Interaction {
       } else if (guide) {
         cursor = guide.axis === 'x' ? 'ew-resize' : 'ns-resize';
       } else {
-        const hit = this.hitAt(point)[0];
-        if (hit !== undefined) hover = clickTarget(this.session.doc, hit, selection, false);
+        const titled = this.host.titleAt?.(point);
+        const hit = titled === undefined ? this.hitAt(point)[0] : undefined;
+        if (titled !== undefined) hover = titled;
+        else if (hit !== undefined && !this.frameBackground(hit, selection, undefined)) {
+          hover = clickTarget(this.session.doc, hit, selection, false);
+        }
       }
     } else if (CREATION_TOOLS[this.host.tool()]) {
       cursor = 'crosshair';
@@ -618,6 +700,10 @@ export class Interaction {
     dx += pointer.shift && dx === 0 ? 0 : snap.dx;
     dy += pointer.shift && dy === 0 ? 0 : snap.dy;
     this.guides = snap.guides;
+    this.measures = measureGaps(
+      { ...state.box, x: state.box.x + dx, y: state.box.y + dy },
+      state.targets,
+    );
 
     const doc = this.session.doc;
     const parentNow = doc.parentOf(state.ids[0] as NodeId);
@@ -648,6 +734,8 @@ export class Interaction {
         fromCenter: pointer.alt,
       }),
     });
+    const box = this.boundsOf(state.ids);
+    this.measures = box ? measureGaps(box, state.targets) : [];
     this.host.changed();
   }
 
@@ -701,6 +789,7 @@ export class Interaction {
         true,
       ),
     );
+    this.measures = measureGaps({ x: left, y: top, width, height }, state.targets);
     this.host.changed();
   }
 

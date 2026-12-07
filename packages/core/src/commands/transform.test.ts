@@ -108,11 +108,13 @@ describe('transformNodes', () => {
     expect(node.network.segments[0]?.tangentStart).toEqual({ x: 15, y: -80 });
   });
 
-  it('un texto redimensionado pasa a tamaño fijo; uno movido no', () => {
+  it('un texto: solo el ancho lo deja con alto automático; el alto, fijo; moverlo, igual', () => {
     const session = example();
     session.execute(transformNodes, { ids: ['text00000001'], matrix: translation(5, 5) });
     expect(session.doc.require('text00000001')).toMatchObject({ autoResize: 'width-and-height' });
-    session.execute(transformNodes, { ids: ['text00000001'], matrix: scaleAround(0, 0, 2) });
+    session.execute(transformNodes, { ids: ['text00000001'], matrix: scaleAround(0, 0, 2, 1) });
+    expect(session.doc.require('text00000001')).toMatchObject({ autoResize: 'height' });
+    session.execute(transformNodes, { ids: ['text00000001'], matrix: scaleAround(0, 0, 1, 2) });
     expect(session.doc.require('text00000001')).toMatchObject({ autoResize: 'none' });
   });
 

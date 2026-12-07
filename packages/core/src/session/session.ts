@@ -16,6 +16,7 @@ import type {
 } from './backend';
 import type { Command, CommandContext } from './command';
 import { History, type HistoryEntry } from './history';
+import { fitTexts, type TextMeasurer } from './text';
 
 export interface SessionOptions {
   /** Generador de ids (por defecto, aleatorio seguro). Los tests usan uno secuencial. */
@@ -25,6 +26,8 @@ export interface SessionOptions {
   /** Ventana para fusionar pasos con la misma `mergeKey`. */
   mergeWindowMs?: number;
   now?: () => number;
+  /** Mide los textos automáticos (ver `setTextMeasurer`). */
+  textMeasurer?: TextMeasurer;
 }
 
 export interface NewDocumentOptions extends SessionOptions {
@@ -67,6 +70,7 @@ export class Session {
   private readonly nextId: () => NodeId;
   private readonly now: () => number;
   private readonly backend: DocBackend | undefined;
+  private measurer: TextMeasurer | undefined;
   private readonly unsubscribe: (() => void) | undefined;
 
   /** Documento nuevo con una página vacía. */
@@ -100,6 +104,7 @@ export class Session {
     }
     this.page = firstPage;
     this.backend = options.backend;
+    this.measurer = options.textMeasurer;
     this.unsubscribe = options.backend?.subscribe((change) => this.applyRemoteChange(change));
   }
 
@@ -127,6 +132,14 @@ export class Session {
 
   toFile(generator?: string): OblikFile {
     return this.doc.toFile(generator);
+  }
+
+  /**
+   * Conecta el motor que mide los textos (llega después de abrir el documento, cuando
+   * termina de cargar el render). Sin él, los textos automáticos conservan su tamaño.
+   */
+  setTextMeasurer(measurer: TextMeasurer | undefined): void {
+    this.measurer = measurer;
   }
 
   // ── Selección (no forma parte del historial) ─────────────────────────────────
@@ -294,6 +307,7 @@ export class Session {
     };
     try {
       const result = command.run(ctx, args);
+      if (this.measurer) fitTexts(tx, this.measurer);
       this.finalize(tx);
       return { tx, result, selection: selectionAfter, page: pageAfter };
     } catch (error) {

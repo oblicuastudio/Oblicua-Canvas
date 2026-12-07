@@ -3,6 +3,7 @@ import type { BlendMode as OblikBlendMode } from '@oblik/format';
 import { ellipsePath } from '@oblik/vector';
 import type { CanvasKit, Paint, Path, RuntimeEffect, Shader } from 'canvaskit-wasm';
 import type { SceneItem, ScenePaint, SceneStroke } from '../scene/types';
+import type { TextEngine, TextLayout } from '../text/engine';
 import {
   isolates,
   toSkBlendMode,
@@ -32,10 +33,12 @@ export interface ItemResources {
    * afuera (en `path`, la unión de sus áreas).
    */
   readonly clip: Path | undefined;
+  /** Textos: un párrafo por relleno, ya ubicado (sin motor de texto, ninguno). */
+  readonly paragraphs: readonly TextLayout[];
   dispose(): void;
 }
 
-export function buildResources(ck: CanvasKit, item: SceneItem): ItemResources {
+export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine): ItemResources {
   const owned: { delete(): void }[] = [];
   const keep = <T extends { delete(): void }>(object: T): T => {
     owned.push(object);
@@ -94,6 +97,15 @@ export function buildResources(ck: CanvasKit, item: SceneItem): ItemResources {
     if (path) clip = keep(path);
   }
 
+  const paragraphs: TextLayout[] = [];
+  if (item.text && text) {
+    for (const paint of fills) {
+      const layout = text.layout(item.text, paint);
+      keep(layout.paragraph);
+      paragraphs.push(layout);
+    }
+  }
+
   return {
     item,
     layer,
@@ -102,6 +114,7 @@ export function buildResources(ck: CanvasKit, item: SceneItem): ItemResources {
     fillPaths,
     outline,
     clip,
+    paragraphs,
     dispose() {
       for (const object of owned) object.delete();
       owned.length = 0;

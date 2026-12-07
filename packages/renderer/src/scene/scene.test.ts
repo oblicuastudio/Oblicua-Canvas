@@ -17,7 +17,6 @@ import {
 } from '@oblik/core/testing';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { TEXT_PLACEHOLDER_OPACITY } from './build';
 import { Scene } from './scene';
 
 const EVERYTHING: Rect = { x: -1e7, y: -1e7, width: 2e7, height: 2e7 };
@@ -86,12 +85,14 @@ describe('armado de la escena', () => {
     expect(wave.y).toBeCloseTo(360 - 20 - 6);
   });
 
-  it('el texto se dibuja como bloques tenues y sin trazo', () => {
+  it('el texto lleva su contenido y estilo, y se toma por su caja', () => {
     const scene = Scene.fromDocument(sessionWithExample().doc);
     const title = scene.get('text00000001');
-    expect(title?.geometry?.kind).toBe('path');
+    expect(title?.geometry?.kind).toBe('rect');
     expect(title?.stroke).toBeUndefined();
-    expect(title?.fills[0]?.opacity).toBe(TEXT_PLACEHOLDER_OPACITY);
+    expect(title?.fills[0]?.opacity).toBe(1);
+    expect(title?.text?.spans[0]?.text.length).toBeGreaterThan(0);
+    expect(title?.text?.spans[0]?.style.fontFamily).toBeTruthy();
   });
 
   it('la línea no tiene relleno y su trazo es centrado y con guiones pares', () => {

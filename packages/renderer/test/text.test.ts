@@ -1,0 +1,206 @@
+/**
+ * Motor de texto: medición (y su caché), reemplazo de fuentes, caracteres sin fuente y la
+ * caja de lo que dibuja un texto.
+ */
+import { createNode, Session, sequentialIds, updateNodes } from '@oblik/core';
+import { TextStyle } from '@oblik/format';
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  applyCase,
+  type CanvasKit,
+  FontLibrary,
+  loadCanvasKit,
+  Scene,
+  sceneTextOf,
+  TextEngine,
+} from '../src/index';
+import { MANROPE, NOTO_ARABIC, testFontLibrary } from './fonts';
+
+let ck: CanvasKit;
+
+beforeAll(async () => {
+  ck = await loadCanvasKit();
+});
+
+const style = (input: Partial<TextStyle> = {}) => TextStyle.parse({ fontSize: 16, ...input });
+const node = (
+  characters: string,
+  autoResize: 'none' | 'height' | 'width-and-height' = 'width-and-height',
+  width = 100,
+  input: Partial<TextStyle> = {},
+) => ({ characters, style: style(input), autoResize, size: { width, height: 10 } });
+
+describe('medición de texto', () => {
+  it('ancho automático: el ancho y el alto que ocupa; alto automático: solo el alto', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const line = engine.measure(node('Texto'));
+    expect(line.width).toBeGreaterThan(30);
+    expect(line.height).toBe(22);
+    // Dos líneas con un salto: el doble de alto.
+    expect(engine.measure(node('Texto\nmás')).height).toBe(44);
+    // Un salto al final suma una línea vacía, como en Figma.
+    expect(engine.measure(node('a\n')).height).toBe(44);
+    // Un texto vacío ocupa una línea de alto y nada de ancho.
+    expect(engine.measure(node(''))).toEqual({ width: 0, height: 22 });
+
+    const wrapped = engine.measure(node('Un texto que no entra', 'height', 60));
+    expect(wrapped.width).toBe(60);
+    expect(wrapped.height).toBeGreaterThan(22);
+    // Tamaño fijo: el que tiene.
+    expect(engine.measure(node('Texto', 'none', 77))).toEqual({ width: 77, height: 10 });
+    engine.dispose();
+  });
+
+  it('el peso, el tamaño, el espaciado y el interlineado cambian la medida', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const base = engine.measure(node('Oblik'));
+    expect(engine.measure(node('Oblik', undefined, 0, { fontWeight: 800 })).width).toBeGreaterThan(
+      base.width,
+    );
+    expect(engine.measure(node('Oblik', undefined, 0, { fontSize: 32 })).width).toBeCloseTo(
+      base.width * 2,
+      0,
+    );
+    expect(
+      engine.measure(node('Oblik', undefined, 0, { letterSpacing: { unit: 'px', value: 2 } }))
+        .width,
+    ).toBeCloseTo(base.width + 10, 0);
+    expect(
+      engine.measure(node('Oblik', undefined, 0, { lineHeight: { unit: 'px', value: 40 } })).height,
+    ).toBe(40);
+    expect(
+      engine.measure(node('Oblik', undefined, 0, { lineHeight: { unit: 'percent', value: 200 } }))
+        .height,
+    ).toBe(32);
+    engine.dispose();
+  });
+
+  it('guarda las mediciones y las descarta cuando cambian las fuentes', () => {
+    const library = new FontLibrary();
+    library.add(MANROPE);
+    const engine = new TextEngine(ck, library);
+    const first = engine.measure(node('Hola'));
+    expect(engine.cachedMeasures).toBe(1);
+    expect(engine.measure(node('Hola'))).toEqual(first);
+    expect(engine.cachedMeasures).toBe(1);
+    engine.measure(node('Chau'));
+    expect(engine.cachedMeasures).toBe(2);
+
+    let changed = 0;
+    engine.onFontsChange(() => changed++);
+    library.add(NOTO_ARABIC);
+    expect(changed).toBe(1);
+    expect(engine.cachedMeasures).toBe(0);
+    engine.dispose();
+  });
+
+  it('una familia que no está se dibuja con la de reemplazo', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    expect(engine.measure(node('Texto', undefined, 0, { fontFamily: 'No Existe' }))).toEqual(
+      engine.measure(node('Texto')),
+    );
+    engine.dispose();
+  });
+
+  it('avisa los caracteres que ninguna fuente puede dibujar', () => {
+    const library = new FontLibrary();
+    library.add(MANROPE);
+    const engine = new TextEngine(ck, library);
+    const missing: number[] = [];
+    engine.onMissingCharacters((codepoints) => missing.push(...codepoints));
+    const layout = engine.layout(sceneTextOf(node('Hola مرحبا')));
+    engine.reportMissing(layout.paragraph);
+    engine.reportMissing(layout.paragraph);
+    layout.paragraph.delete();
+    expect(missing).toContain('م'.codePointAt(0));
+    // Cada carácter se avisa una sola vez.
+    expect(new Set(missing).size).toBe(missing.length);
+    engine.dispose();
+  });
+
+  it('las etiquetas del overlay miden su ancho y se cortan con "…"', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const label = { fontSize: 11, color: { r: 0, g: 0, b: 0, a: 1 } };
+    const width = engine.labelWidth('Marco 1', label);
+    expect(width).toBeGreaterThan(20);
+    expect(engine.label('Un nombre de marco muy largo', label, 40).getLongestLine()).toBeLessThan(
+      41,
+    );
+    engine.dispose();
+  });
+});
+
+describe('caja de un texto en la escena', () => {
+  it('un texto de tamaño fijo que desborda agranda su caja visual', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const session = Session.create({ idGenerator: sequentialIds('t') });
+    const id = session.execute(createNode, {
+      type: 'text',
+      props: {
+        characters: 'Uno\nDos\nTres\nCuatro',
+        size: { width: 80, height: 20 },
+        autoResize: 'none',
+        fills: [{ type: 'solid', color: { r: 0, g: 0, b: 0 } }],
+      },
+    });
+    const plain = Scene.fromDocument(session.doc).get(id);
+    const measured = Scene.fromDocument(session.doc, { text: engine }).get(id);
+    expect(plain?.bounds?.height).toBe(20);
+    expect(measured?.bounds?.height).toBeGreaterThanOrEqual(88);
+
+    // Al cambiar el texto, la escena se actualiza con lo que ocupa.
+    const scene = Scene.fromDocument(session.doc, { text: engine });
+    session.onChange((event) => scene.apply(session.doc, event.patches));
+    session.execute(updateNodes, { ids: [id], props: { characters: 'Uno' } });
+    expect(scene.get(id)?.bounds?.height).toBe(22);
+    engine.dispose();
+  });
+});
+
+describe('mayúsculas y minúsculas', () => {
+  it('transforma sin cambiar el largo del texto', () => {
+    expect(applyCase('hola mundo', 'upper')).toBe('HOLA MUNDO');
+    expect(applyCase('HOLA Mundo', 'lower')).toBe('hola mundo');
+    expect(applyCase('hola mundo-nuevo ¿qué tal?', 'title')).toBe('Hola Mundo-Nuevo ¿Qué Tal?');
+    expect(applyCase('straße', 'upper')).toHaveLength('straße'.length);
+    expect(applyCase('ñandú', 'original')).toBe('ñandú');
+  });
+});
+
+describe('biblioteca de fuentes', () => {
+  it('elige la cara más cercana al peso y al estilo pedidos', () => {
+    const library = new FontLibrary();
+    const face = (weight: number, italic = false) => ({
+      family: 'Prueba',
+      italic,
+      weight: [weight, weight] as const,
+      variable: false,
+      files: [{ key: `${weight}${italic}`, bytes: new Uint8Array() }],
+    });
+    library.add(face(300));
+    library.add(face(700));
+    library.add(face(400, true));
+    expect(library.resolve('prueba', 300, false)?.face.weight[0]).toBe(300);
+    expect(library.resolve('Prueba', 600, false)?.face.weight[0]).toBe(700);
+    expect(library.resolve('Prueba', 350, false)?.face.weight[0]).toBe(300);
+    expect(library.resolve('Prueba', 700, true)?.face.italic).toBe(true);
+    expect(library.resolve('Otra', 400, false)).toBeUndefined();
+
+    library.add(MANROPE);
+    expect(library.resolve('Otra', 400, false)).toMatchObject({ fallback: true });
+    // Una variable cubre todo su rango.
+    expect(library.resolve('Manrope', 650, false)?.face.variable).toBe(true);
+  });
+
+  it('suma archivos a una cara que ya existe y avisa solo si hay algo nuevo', () => {
+    const library = new FontLibrary();
+    let changes = 0;
+    library.onChange(() => changes++);
+    const [latin, latinExt] = MANROPE.files;
+    expect(library.add({ ...MANROPE, files: [latin as never] })).toBe(true);
+    expect(library.add({ ...MANROPE, files: [latin as never, latinExt as never] })).toBe(true);
+    expect(library.add(MANROPE)).toBe(false);
+    expect(library.facesOf('Manrope')[0]?.files).toHaveLength(2);
+    expect(changes).toBe(2);
+  });
+});

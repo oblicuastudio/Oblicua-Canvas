@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { snapPoint, snapRect } from './snapping';
+import { measureGaps, snapPoint, snapRect } from './snapping';
 
 const box = (x: number, y: number, width = 100, height = 50) => ({ x, y, width, height });
 
@@ -59,5 +59,22 @@ describe('guías de la página', () => {
       x: 50,
       y: 100,
     });
+  });
+});
+
+describe('distancias', () => {
+  it('al vecino más cercano de cada lado que se superpone en el otro eje', () => {
+    const moving = box(200, 100, 100, 50);
+    const gaps = measureGaps(moving, [
+      box(50, 110, 100, 20), // a la izquierda, a 50
+      box(120, 90, 30, 30), // a la izquierda, más cerca: a 50 también no, a 50 → 150..200
+      box(340, 0, 40, 300), // a la derecha, a 40
+      box(210, 0, 20, 60), // arriba, a 40
+      box(500, 500, 10, 10), // no se superpone: no cuenta
+      box(0, 0, 1000, 1000), // contenedor: no cuenta
+    ]);
+    expect(gaps.map((gap) => gap.distance).sort((a, b) => a - b)).toEqual([40, 40, 50]);
+    const right = gaps.find((gap) => gap.from.x === 300);
+    expect(right).toMatchObject({ to: { x: 340 }, distance: 40 });
   });
 });

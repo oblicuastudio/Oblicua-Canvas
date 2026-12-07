@@ -111,6 +111,8 @@ Los nodos con forma propia (todos menos `group`) suman:
 
 `style` agrupa `fontFamily` (`"Manrope"`), `fontWeight` (400), `fontStyle` (`"normal"`), `fontSize` (16), `lineHeight` (`{ "unit": "auto" }`, o `px` / `percent` con `value`), `letterSpacing` (`{ "unit": "px", "value": 0 }`), `textAlign`, `verticalAlign`, `textDecoration` y `textCase`. Los estilos por tramo de texto llegan en H7 como un campo opcional nuevo.
 
+`autoResize` dice cómo cambia el tamaño del texto: `"width-and-height"` (ancho automático: no corta líneas por ancho), `"height"` (ancho fijo y alto automático) o `"none"` (tamaño fijo; el texto puede desbordar y `verticalAlign` lo ubica en la caja). En los modos automáticos, `size` guarda lo que el texto ocupa según el editor que lo escribió: un lector no necesita un motor de texto para saber su tamaño. El interlineado en `px` o `percent` reparte el espacio sobrante mitad arriba y mitad abajo de cada línea; `auto` usa el de la fuente. El espaciado en `percent` es relativo a `fontSize`. `textCase` transforma lo que se ve, no `characters`.
+
 ## Redes vectoriales
 
 ```json

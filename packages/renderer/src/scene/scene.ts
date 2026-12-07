@@ -1,5 +1,6 @@
 import type { DocumentStore, NodeId, Patch, Rect } from '@oblik/core';
 import { SpatialIndex } from '../spatial/index';
+import type { TextLayouter } from '../text/engine';
 import { buildItem } from './build';
 import type { SceneChanges, SceneItem, ScenePage } from './types';
 
@@ -8,20 +9,30 @@ import type { SceneChanges, SceneItem, ScenePage } from './types';
  * espacial por página. Se arma una vez y después se actualiza solo con lo que tocan los
  * parches de cada cambio (el documento sigue siendo la única verdad).
  */
+export interface SceneOptions {
+  /** Para saber cuánto ocupa cada texto (puede salirse de su caja). Sin él, su caja. */
+  text?: TextLayouter | undefined;
+}
+
 export class Scene {
+  private readonly text: TextLayouter | undefined;
   private readonly items = new Map<NodeId, SceneItem>();
   private readonly pageEntries = new Map<NodeId, ScenePage>();
   private readonly indexes = new Map<NodeId, SpatialIndex>();
   private pageOrder: NodeId[] = [];
 
-  static fromDocument(doc: DocumentStore): Scene {
-    const scene = new Scene();
+  private constructor(options: SceneOptions) {
+    this.text = options.text;
+  }
+
+  static fromDocument(doc: DocumentStore, options: SceneOptions = {}): Scene {
+    const scene = new Scene(options);
     scene.pageOrder = [...doc.pages()];
     for (const page of scene.pageOrder) {
       scene.pageEntries.set(page, pageOf(doc, page));
       const boxes: [NodeId, Rect][] = [];
       for (const id of doc.descendants(page)) {
-        const item = buildItem(doc, id, page);
+        const item = buildItem(doc, id, page, scene.text);
         scene.items.set(id, item);
         if (item.bounds) boxes.push([id, item.bounds]);
       }
@@ -144,7 +155,7 @@ export class Scene {
         if (previous) this.removeItem(previous, removed);
         continue;
       }
-      const item = buildItem(doc, id, page);
+      const item = buildItem(doc, id, page, this.text);
       this.items.set(id, item);
       updated.add(id);
       removed.delete(id);
@@ -166,6 +177,26 @@ export class Scene {
     }
 
     return { updated, removed, pages: pageListChanged || dirtyPages.size > 0 };
+  }
+
+  /**
+   * Rehace todos los textos (cambiaron las fuentes: lo que ocupan y cómo se dibujan). El
+   * documento no cambia: los tamaños guardados se respetan.
+   */
+  refreshText(doc: DocumentStore): SceneChanges {
+    const updated = new Set<NodeId>();
+    const indexChanges = new Map<NodeId, [NodeId, Rect | undefined][]>();
+    for (const [id, previous] of this.items) {
+      if (previous.type !== 'text' || !doc.has(id)) continue;
+      const item = buildItem(doc, id, previous.page, this.text);
+      this.items.set(id, item);
+      updated.add(id);
+      const list = indexChanges.get(item.page) ?? [];
+      list.push([id, item.bounds]);
+      indexChanges.set(item.page, list);
+    }
+    for (const [page, changes] of indexChanges) this.indexOf(page).update(changes);
+    return { updated, removed: new Set(), pages: false };
   }
 
   // ── Internos ─────────────────────────────────────────────────────────────────

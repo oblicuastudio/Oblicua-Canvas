@@ -43,6 +43,7 @@ import { frameAngle, type SelectionFrame, selectionFrame } from '../../interacti
 import { ColorEditor } from './ColorEditor';
 import { NumberField } from './NumberField';
 import { PaintList } from './PaintList';
+import { TextSection } from './TextSection';
 import { commonValue, MIXED, type Mixed, toHex } from './values';
 
 /** Ejecuta un comando si no hay un gesto en curso; los errores del modelo se ignoran. */
@@ -122,6 +123,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
       </section>
 
       <RadiusSection session={session} ids={ids} />
+      <TextSection session={session} ids={ids} />
 
       {fills !== undefined ? (
         <PaintList

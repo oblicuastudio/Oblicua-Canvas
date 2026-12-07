@@ -14,15 +14,35 @@ export {
   EMPTY_OVERLAY,
   type FrameStats,
   HANDLE_SIZE,
+  LABEL_FONT_SIZE,
   type Overlay,
+  type OverlayLabel,
+  type OverlayMeasure,
   outlineOf,
   type RasterImage,
   type RasterRequest,
   type RenderBackend,
   type Renderer,
 } from './renderer';
-export { buildItem, TEXT_PLACEHOLDER_OPACITY } from './scene/build';
+export { buildItem } from './scene/build';
 export { hitsItem, hitTest, sortTopmostFirst } from './scene/hit';
-export { Scene } from './scene/scene';
+export { Scene, type SceneOptions } from './scene/scene';
 export type * from './scene/types';
 export { SpatialIndex } from './spatial/index';
+export { applyCase, lineHeightPx, sceneTextOf } from './text/content';
+export {
+  type LabelStyle,
+  type MeasurableText,
+  TextEngine,
+  type TextLayout,
+  type TextLayouter,
+} from './text/engine';
+export {
+  FALLBACK_FAMILY,
+  type FontFace,
+  type FontFile,
+  FontLibrary,
+  familyKey,
+  type ResolvedFace,
+  type WeightRange,
+} from './text/fonts';

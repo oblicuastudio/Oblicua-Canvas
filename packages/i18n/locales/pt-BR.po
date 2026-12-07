@@ -64,6 +64,14 @@ msgstr "Agrupar e desagrupar"
 msgid "Alineación del trazo"
 msgstr "Alinhamento do traço"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Alineación horizontal"
+msgstr "Alinhamento horizontal"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Alineación vertical"
+msgstr "Alinhamento vertical"
+
 #: apps/web/src/shortcuts.ts
 msgid "Alinear"
 msgstr "Alinhar"
@@ -84,6 +92,14 @@ msgstr "Alinhar embaixo"
 msgid "Alinear arriba"
 msgstr "Alinhar em cima"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Alinear el texto a la derecha"
+msgstr "Alinhar o texto à direita"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Alinear el texto a la izquierda"
+msgstr "Alinhar o texto à esquerda"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alinear y distribuir"
 msgstr "Alinhar e distribuir"
@@ -92,9 +108,17 @@ msgstr "Alinhar e distribuir"
 msgid "Alto"
 msgstr "Altura"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Alto automático"
+msgstr "Altura automática"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Ancho"
 msgstr "Largura"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Ancho automático"
+msgstr "Largura automática"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "arrastrar"
@@ -110,6 +134,10 @@ msgstr "Em cima, no meio e embaixo"
 msgid "Atajos de teclado"
 msgstr "Atalhos de teclado"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Auto"
+msgstr "Auto"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Bloquear {name}"
 msgstr "Bloquear {name}"
@@ -117,6 +145,10 @@ msgstr "Bloquear {name}"
 #: apps/web/src/shortcuts.ts
 msgid "Bloquear o desbloquear"
 msgstr "Bloquear ou desbloquear"
+
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "Buscar una fuente"
+msgstr "Buscar uma fonte"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Capa"
@@ -138,6 +170,10 @@ msgstr "Camadas da página"
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Cargando el lienzo…"
 msgstr "Carregando a tela…"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Centrar el texto"
+msgstr "Centralizar o texto"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Centrar en horizontal"
@@ -171,6 +207,10 @@ msgstr "Cor de fundo da página"
 msgid "Color en hexadecimal"
 msgstr "Cor em hexadecimal"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Como se escribió"
+msgstr "Como foi digitado"
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 msgstr "Com uma camada selecionada, as setas a deslocam e Tab passa para a seguinte. Sem seleção, as setas movem a visualização. Enter cria a forma da ferramenta ativa. Ctrl+/ mostra todos os atalhos."
@@ -190,6 +230,10 @@ msgstr "Criar a forma no centro da visualização"
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Croma OKLCH"
 msgstr "Croma OKLCH"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Decoración"
+msgstr "Decoração"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Desbloquear {name}"
@@ -268,9 +312,21 @@ msgstr "Deslocar 1 px (10 px com Shift)"
 msgid "Entrar a un grupo o marco"
 msgstr "Entrar em um grupo ou quadro"
 
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "Equipo"
+msgstr "Computador"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Espaciado entre letras"
+msgstr "Espaçamento entre letras"
+
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Espacio"
 msgstr "Espaço"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Estilo de la fuente"
+msgstr "Estilo da fonte"
 
 #: apps/web/src/nodes.ts
 msgid "Estrella"
@@ -295,6 +351,14 @@ msgstr "Extremidades do traço"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Flechas"
 msgstr "Setas"
+
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "Fuente"
+msgstr "Fonte"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Fuente no disponible: se muestra con otra."
+msgstr "Fonte indisponível: exibida com outra."
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Gradiente angular"
@@ -353,6 +417,18 @@ msgstr "Ferramentas da tela"
 msgid "Idioma"
 msgstr "Idioma"
 
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "Incluida"
+msgstr "Incluída"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Interlineado"
+msgstr "Altura da linha"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Justificar el texto"
+msgstr "Justificar o texto"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Las capas que crees aparecerán aquí."
 msgstr "As camadas que você criar aparecerão aqui."
@@ -398,7 +474,21 @@ msgstr "Matiz"
 msgid "Mayús"
 msgstr "Shift"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Mayúsculas"
+msgstr "Maiúsculas"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Mayúsculas y minúsculas"
+msgstr "Maiúsculas e minúsculas"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Minúsculas"
+msgstr "Minúsculas"
+
+#: apps/web/src/panels/properties/FontPicker.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/panels/properties/TextSection.tsx
 msgid "Mixto"
 msgstr "Misto"
 
@@ -410,6 +500,10 @@ msgstr "Modo de mesclagem"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Mostrar {name}"
 msgstr "Mostrar {name}"
+
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "Mostrar las fuentes"
+msgstr "Mostrar as fontes"
 
 #: apps/web/src/shortcuts.ts
 msgid "Mostrar u ocultar las reglas"
@@ -430,6 +524,10 @@ msgstr "Multiplicar"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Nada seleccionado"
 msgstr "Nada selecionado"
+
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "No hay fuentes con ese nombre"
+msgstr "Nenhuma fonte com esse nome"
 
 #: apps/web/src/App.tsx
 msgid "No se pudo abrir el documento"
@@ -659,6 +757,10 @@ msgstr "Selecionar os filhos"
 msgid "Seleccionar todo"
 msgstr "Selecionar tudo"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Sin decoración"
+msgstr "Sem decoração"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Sin extremo"
 msgstr "Sem extremidade"
@@ -679,6 +781,10 @@ msgstr "Sólido"
 msgid "Subexponer color"
 msgstr "Superexposição de cor"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Subrayado"
+msgstr "Sublinhado"
+
 #: apps/web/src/shortcuts.ts
 msgid "Sumar o quitar de la selección"
 msgstr "Adicionar ou remover da seleção"
@@ -691,15 +797,48 @@ msgstr "Sobrepor"
 msgid "Supr"
 msgstr "Delete"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Tachado"
+msgstr "Tachado"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Tamaño automático"
+msgstr "Redimensionamento automático"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Tamaño de la fuente"
+msgstr "Tamanho da fonte"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Tamaño fijo"
+msgstr "Tamanho fixo"
+
 #: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/TextSection.tsx
 #: apps/web/src/tools.ts
 msgid "Texto"
 msgstr "Texto"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Texto abajo"
+msgstr "Texto embaixo"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Texto arriba"
+msgstr "Texto em cima"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Texto en el medio"
+msgstr "Texto no meio"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Tipo de pintura"
 msgstr "Tipo de pintura"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Tipo título"
+msgstr "Tipo título"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Tono"
@@ -744,6 +883,10 @@ msgstr "União arredondada"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Uniones del trazo"
 msgstr "Uniões do traço"
+
+#: apps/web/src/panels/properties/FontPicker.tsx
+msgid "Usar las fuentes del equipo"
+msgstr "Usar as fontes do computador"
 
 #: apps/web/src/nodes.ts
 msgid "Vector"

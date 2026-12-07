@@ -26,6 +26,7 @@ export {
 } from './commands/clipboard';
 export { documentOrder, sceneTargets, topLevel } from './commands/helpers';
 export * from './commands/nodes';
+export { type SetTextStyleArgs, setTextStyle } from './commands/text';
 export { type TransformNodesArgs, transformNodes } from './commands/transform';
 export * from './geometry/matrix';
 export * from './geometry/rect';
@@ -51,3 +52,4 @@ export {
   Session,
   type SessionOptions,
 } from './session/session';
+export { fitTexts, type TextMeasurer } from './session/text';

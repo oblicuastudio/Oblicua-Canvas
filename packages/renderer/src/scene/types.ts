@@ -79,6 +79,37 @@ export interface SceneStroke {
   readonly miterLimit: number;
 }
 
+/** Estilo de un tramo de texto, ya resuelto (el espaciado está en px). */
+export interface SceneTextStyle {
+  readonly fontFamily: string;
+  readonly fontWeight: number;
+  readonly italic: boolean;
+  readonly fontSize: number;
+  /** Alto de línea en px, o `undefined` para el de la fuente ("Auto"). */
+  readonly lineHeight: number | undefined;
+  /** Espaciado entre letras en px. */
+  readonly letterSpacing: number;
+  readonly decoration: 'none' | 'underline' | 'strikethrough';
+}
+
+/** Un tramo de texto con un mismo estilo. */
+export interface SceneTextSpan {
+  /** Caracteres ya transformados (mayúsculas, minúsculas o tipo título), con el mismo largo. */
+  readonly text: string;
+  readonly style: SceneTextStyle;
+}
+
+/** Contenido y diseño de un texto, sin tipos de Skia. */
+export interface SceneText {
+  readonly spans: readonly SceneTextSpan[];
+  readonly align: 'left' | 'center' | 'right' | 'justify';
+  readonly verticalAlign: 'top' | 'center' | 'bottom';
+  readonly autoResize: 'none' | 'height' | 'width-and-height';
+  /** Tamaño guardado en el documento. */
+  readonly width: number;
+  readonly height: number;
+}
+
 /** Un nodo de escena listo para dibujar. */
 export interface SceneItem {
   readonly id: NodeId;
@@ -104,6 +135,8 @@ export interface SceneItem {
   readonly geometry: SceneGeometry | undefined;
   readonly fills: readonly ScenePaint[];
   readonly stroke: SceneStroke | undefined;
+  /** Solo en los textos: lo que se escribe, con sus estilos. */
+  readonly text: SceneText | undefined;
   /** Marcos que recortan a sus hijos con su propia forma. */
   readonly clipsContent: boolean;
   /**

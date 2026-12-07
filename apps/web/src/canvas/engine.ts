@@ -1,12 +1,17 @@
-import type { CanvasKit } from '@oblik/renderer';
+import type { CanvasKit, TextEngine } from '@oblik/renderer';
 import wasmUrl from 'canvaskit-wasm/bin/canvaskit.wasm?url';
 import { useEffect, useState } from 'react';
+import { FontService } from '../fonts/service';
 
 export type RendererModule = typeof import('@oblik/renderer');
 
 export interface RenderEngine {
   module: RendererModule;
   ck: CanvasKit;
+  /** Motor de texto: dibuja y mide (lo comparten el lienzo y la sesión). */
+  text: TextEngine;
+  /** Carga de fuentes: incluidas, Google Fonts y del equipo. */
+  fonts: FontService;
 }
 
 export type EngineState =
@@ -16,16 +21,28 @@ export type EngineState =
 
 let loading: Promise<RenderEngine> | undefined;
 
+/** El motor, si ya terminó de cargar (para quien no puede esperar, como el portapapeles). */
+export let loadedEngine: RenderEngine | undefined;
+
 /**
- * Carga el renderer y el WASM de CanvasKit en segundo plano, una sola vez por página.
+ * Carga el renderer, el WASM de CanvasKit y la fuente por defecto en segundo plano, una sola
+ * vez por página.
  * Arranca junto con la apertura del documento (Loro), así se descargan en paralelo y la
  * interfaz ya se ve mientras tanto (ADR 0015).
  */
 export function loadRenderEngine(): Promise<RenderEngine> {
   loading ??= (async () => {
     const module = await import('@oblik/renderer');
-    const ck = await module.loadCanvasKit({ wasmUrl });
-    return { module, ck };
+    const library = new module.FontLibrary();
+    const fonts = new FontService(library);
+    // El WASM y la fuente por defecto se descargan en paralelo.
+    const [ck] = await Promise.all([module.loadCanvasKit({ wasmUrl }), fonts.init()]);
+    const text = new module.TextEngine(ck, library);
+    text.onMissingCharacters((codepoints) => {
+      void fonts.handleMissing(codepoints);
+    });
+    loadedEngine = { module, ck, text, fonts };
+    return loadedEngine;
   })().catch((error: unknown) => {
     loading = undefined;
     throw error;

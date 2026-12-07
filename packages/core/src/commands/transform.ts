@@ -22,7 +22,8 @@ export interface TransformNodesArgs {
  *   arriba a la izquierda hasta que existan las constraints).
  * - Grupos: no tienen tamaño; la escala pasa a sus hijos.
  * - Vectores: también se escalan los vértices y las tangentes de la red.
- * - Textos: al cambiar de tamaño pasan a tamaño fijo (`autoResize: none`).
+ * - Textos, como en Figma: cambiar solo el ancho de un texto automático lo deja con alto
+ *   automático (el alto se vuelve a medir); cambiar el alto lo pasa a tamaño fijo.
  */
 export const transformNodes = defineCommand<TransformNodesArgs>({
   id: 'nodes.transform',
@@ -111,7 +112,9 @@ function resize(tx: Transaction, node: NodeProps, sx: number, sy: number): void 
     height: tidy(node.size.height * sy),
   });
   if (node.type === 'vector') tx.set(node.id, 'network', scaleNetwork(node.network, sx, sy));
-  if (node.type === 'text' && node.autoResize !== 'none') tx.set(node.id, 'autoResize', 'none');
+  if (node.type === 'text' && node.autoResize !== 'none') {
+    tx.set(node.id, 'autoResize', sy === 1 ? 'height' : 'none');
+  }
 }
 
 function scaleNetwork(network: VectorNetwork, sx: number, sy: number): VectorNetwork {

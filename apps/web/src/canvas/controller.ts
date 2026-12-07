@@ -1,5 +1,5 @@
-import type { NodeId, Session, Vec2 } from '@oblik/core';
-import type { CanvasKitRenderer, FrameStats, RGBA, Scene } from '@oblik/renderer';
+import type { NodeId, Patch, Session, Vec2 } from '@oblik/core';
+import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
 import {
   type Camera,
   DEFAULT_CAMERA,
@@ -38,6 +38,19 @@ export interface CanvasControllerOptions {
   onView?: (camera: Camera, viewport: Viewport) => void;
 }
 
+/** Nombres de los marcos sobre el lienzo: gris, y con el acento si están elegidos. */
+const TITLE_COLOR: RGBA = { r: 0.62, g: 0.6, b: 0.67, a: 1 };
+/** Alto de la zona del nombre de un marco que se puede tocar, en píxeles CSS. */
+const TITLE_HEIGHT = 18;
+
+/** "24" o "12,5": distancias de las guías, como mucho con un decimal. */
+function formatDistance(distance: number): string {
+  const rounded = Math.round(distance * 10) / 10;
+  return new Intl.NumberFormat(document.documentElement.lang || undefined, {
+    maximumFractionDigits: 1,
+  }).format(rounded);
+}
+
 /** Ancho de las reglas, en píxeles CSS. */
 export const RULER_SIZE = 20;
 
@@ -70,6 +83,7 @@ export class CanvasController {
   private pan: { pointerId: number; x: number; y: number } | undefined;
   /** Puntero que está usando una herramienta (botón principal apretado). */
   private toolPointer: number | undefined;
+  private disposed = false;
 
   /**
    * Crea su propio `<canvas>` dentro de `container` (y lo quita al terminar): así cada
@@ -85,10 +99,13 @@ export class CanvasController {
     this.session = session;
     this.container = container;
     this.options = options;
-    this.scene = engine.module.Scene.fromDocument(session.doc);
+    this.scene = engine.module.Scene.fromDocument(session.doc, { text: engine.text });
     this.renderer = new engine.module.CanvasKitRenderer(engine.ck, this.scene, {
+      text: engine.text,
       ...(options.onFrame ? { onFrame: options.onFrame } : {}),
     });
+    // La sesión mide los textos automáticos con el mismo motor que los dibuja.
+    session.setTextMeasurer(engine.text);
     this.interaction = new Interaction({
       session,
       scene: this.scene,
@@ -104,6 +121,7 @@ export class CanvasController {
         const screen = pageToScreen(this.camera, point);
         return screen.x < RULER_SIZE || screen.y < RULER_SIZE;
       },
+      titleAt: (point) => this.titleAt(point),
     });
     const canvas = document.createElement('canvas');
     canvas.className = 'canvas__surface';
@@ -115,6 +133,23 @@ export class CanvasController {
     this.renderer.setPage(this.page);
     this.applyCamera(this.initialCamera(this.page));
 
+    // Las fuentes que usa el documento se cargan en segundo plano; al llegar, los textos se
+    // vuelven a dibujar (sin volver a medirlos: el tamaño guardado se respeta).
+    void engine.fonts.ensureDocument(session.doc);
+    let refresh = false;
+    this.cleanups.push(
+      engine.text.onFontsChange(() => {
+        if (refresh) return;
+        refresh = true;
+        queueMicrotask(() => {
+          refresh = false;
+          if (this.disposed) return;
+          this.renderer.update(this.scene.refreshText(session.doc));
+          this.updateOverlay();
+        });
+      }),
+    );
+
     this.cleanups.push(
       session.onChange((event) => {
         // Un error del render no puede cortar el aviso a los demás (paneles, guardado).
@@ -124,6 +159,8 @@ export class CanvasController {
         } catch (error) {
           console.error('Oblik: no se pudo actualizar el lienzo', error);
         }
+        const texts = textsTouched(session, event.patches);
+        if (texts.length > 0) void engine.fonts.ensureDocument(session.doc, texts);
       }),
       session.onSelectionChange((_selection, page) => {
         if (page !== this.page) this.switchPage(page);
@@ -215,6 +252,7 @@ export class CanvasController {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.interaction.cancel();
     this.renderer.dispose();
     for (const cleanup of this.cleanups.splice(0).reverse()) cleanup();
@@ -274,6 +312,19 @@ export class CanvasController {
                 ],
           )
         : [];
+    const selected = new Set(this.session.selection);
+    const labels = this.frameTitles().map(
+      (title): OverlayLabel => ({
+        at: title.at,
+        text: title.text,
+        maxWidth: title.maxWidth,
+        anchor: 'bottom-left',
+        color:
+          selected.has(title.id) || view.hoverId === title.id
+            ? this.options.selectionColor
+            : TITLE_COLOR,
+      }),
+    );
     this.renderer.setOverlay({
       pageGuides,
       pageGuideColor: this.options.pageGuideColor,
@@ -285,9 +336,65 @@ export class CanvasController {
       marquee: view.marquee,
       guides: view.guides,
       guideColor: this.options.guideColor,
+      labels,
+      measures: view.measures.map((measure) => ({
+        from: measure.from,
+        to: measure.to,
+        text: formatDistance(measure.distance),
+      })),
     });
     // El cursor de la herramienta, salvo cuando la Mano o el espacio ponen el suyo (CSS).
     this.container.style.cursor = view.cursor === 'default' ? '' : view.cursor;
+  }
+
+  // ── Nombres de los marcos ────────────────────────────────────────────────────
+
+  /**
+   * Nombres de los marcos de primer nivel que se ven, como en Figma: arriba de su esquina,
+   * cortados al ancho del marco en pantalla.
+   */
+  private frameTitles(): { id: NodeId; at: Vec2; text: string; maxWidth: number }[] {
+    const doc = this.session.doc;
+    const view = visibleRect(this.camera, this.viewport);
+    const titles: { id: NodeId; at: Vec2; text: string; maxWidth: number }[] = [];
+    for (const id of doc.childrenOf(this.page)) {
+      const node = doc.get(id);
+      if (node?.type !== 'frame' || !node.visible) continue;
+      const box = doc.worldBounds(id);
+      if (!box || box.x > view.x + view.width || box.x + box.width < view.x) continue;
+      if (box.y - 20 / this.camera.zoom > view.y + view.height || box.y + box.height < view.y) {
+        continue;
+      }
+      const transform = doc.worldTransform(id);
+      titles.push({
+        id,
+        at: { x: transform[4], y: transform[5] },
+        text: node.name || this.options.label('frame'),
+        maxWidth: Math.max(0, node.size.width * this.camera.zoom),
+      });
+    }
+    return titles;
+  }
+
+  /** Marco de primer nivel cuyo nombre está bajo el punto (en la página). */
+  private titleAt(point: Vec2): NodeId | undefined {
+    const screen = pageToScreen(this.camera, point);
+    const style = { fontSize: this.engine.module.LABEL_FONT_SIZE, color: TITLE_COLOR };
+    for (const title of this.frameTitles().reverse()) {
+      const corner = pageToScreen(this.camera, title.at);
+      const width = Math.min(this.engine.text.labelWidth(title.text, style), title.maxWidth);
+      const bottom = corner.y - 2;
+      const top = bottom - TITLE_HEIGHT;
+      if (
+        screen.x >= corner.x &&
+        screen.x <= corner.x + width &&
+        screen.y >= top &&
+        screen.y <= bottom
+      ) {
+        return title.id;
+      }
+    }
+    return undefined;
   }
 
   // ── Tamaño y densidad ────────────────────────────────────────────────────────
@@ -448,4 +555,16 @@ export class CanvasController {
     target.addEventListener(type, listener as EventListener, options);
     this.cleanups.push(() => target.removeEventListener(type, listener as EventListener, options));
   }
+}
+
+/** Textos creados o con su contenido o estilo cambiado (pueden pedir otra fuente). */
+function textsTouched(session: Session, patches: readonly Patch[]): NodeId[] {
+  const ids: NodeId[] = [];
+  for (const patch of patches) {
+    if (patch.op === 'create' && patch.node.type === 'text') ids.push(patch.node.id);
+    else if (patch.op === 'set' && (patch.key === 'characters' || patch.key === 'style')) {
+      if (session.doc.get(patch.id)?.type === 'text') ids.push(patch.id);
+    }
+  }
+  return ids;
 }

@@ -19,6 +19,9 @@
     "rbush": "4.0.1"
   },
   "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource/noto-sans-arabic": "5.3.0",
+    "@fontsource/noto-sans-hebrew": "5.3.0",
     "@types/node": "26.6.11",
     "@types/rbush": "4.0.0",
     "fast-check": "4.11.0",

@@ -9,6 +9,30 @@ import {
 import type { Camera } from './camera';
 import type { RGBA, SceneChanges } from './scene/types';
 
+/** Texto del overlay (nombre de un marco, una medida), en píxeles de pantalla. */
+export interface OverlayLabel {
+  /** Punto de anclaje, en coordenadas de la página. */
+  readonly at: Vec2;
+  readonly text: string;
+  readonly color: RGBA;
+  /** Fondo redondeado detrás del texto (las medidas lo llevan). */
+  readonly background?: RGBA | undefined;
+  /** `bottom-left`: el texto queda arriba del punto, empezando en él; `center`: centrado. */
+  readonly anchor: 'bottom-left' | 'center';
+  /** Ancho máximo en pantalla; lo que no entra se corta con "…". */
+  readonly maxWidth?: number | undefined;
+}
+
+/** Medida de una distancia: una línea con su valor en el medio. */
+export interface OverlayMeasure {
+  readonly from: Vec2;
+  readonly to: Vec2;
+  readonly text: string;
+}
+
+/** Tamaño de letra de las etiquetas del overlay, en píxeles CSS. */
+export const LABEL_FONT_SIZE = 11;
+
 /**
  * Lo que se dibuja encima del documento: ayudas de edición con grosor constante en
  * pantalla. Las posiciones están en coordenadas de la página.
@@ -32,6 +56,10 @@ export interface Overlay {
   /** Guías de la página (reglas): líneas de lado a lado de la vista, sin marcas. */
   readonly pageGuides?: readonly (readonly [Vec2, Vec2])[] | undefined;
   readonly pageGuideColor?: RGBA | undefined;
+  /** Textos sueltos: los nombres de los marcos de primer nivel. */
+  readonly labels?: readonly OverlayLabel[] | undefined;
+  /** Distancias de las guías inteligentes (con el color de las guías). */
+  readonly measures?: readonly OverlayMeasure[] | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };

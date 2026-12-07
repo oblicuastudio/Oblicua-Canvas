@@ -30,6 +30,11 @@ function setup(zoom = 1) {
     changed: () => {
       changes++;
     },
+    // El nombre del marco ocupa 60 × 16 arriba de su esquina (100, 80).
+    titleAt: (point) =>
+      point.x >= 100 && point.x <= 160 && point.y >= 64 && point.y <= 78
+        ? 'frame0000001'
+        : undefined,
   };
   const interaction = new Interaction(host);
   const at = (x: number, y: number, mods: Partial<PointerInfo> = {}): PointerInfo => ({
@@ -89,9 +94,9 @@ describe('seleccionar', () => {
   it('Mayús+clic suma y quita; un clic en el vacío deselecciona', () => {
     const { session, click } = setup();
     click(200, 380); // onda
-    click(200, 200, { shift: true }); // marco
+    click(148, 224, { shift: true }); // un ícono: elige el marco que lo contiene
     expect(session.selection).toEqual(['vector000001', 'frame0000001']);
-    click(200, 200, { shift: true });
+    click(148, 224, { shift: true });
     expect(session.selection).toEqual(['vector000001']);
     click(700, 700);
     expect(session.selection).toEqual([]);
@@ -101,6 +106,34 @@ describe('seleccionar', () => {
     const { session, click } = setup();
     session.select(['vector000001', 'frame0000001']);
     click(200, 200);
+    expect(session.selection).toEqual(['frame0000001']);
+  });
+
+  it('el nombre de un marco lo elige; arrastrarlo lo mueve', () => {
+    const { session, click, drag } = setup();
+    click(120, 70);
+    expect(session.selection).toEqual(['frame0000001']);
+    click(700, 700);
+    drag([120, 70], [140, 70]);
+    expect(session.selection).toEqual(['frame0000001']);
+    expect(bounds(session, 'frame0000001')?.x).toBe(120);
+  });
+
+  it('en el fondo de un marco con contenido, un clic deselecciona y arrastrar elige a sus hijos', () => {
+    const { session, click, drag } = setup();
+    session.select(['vector000001']);
+    click(400, 280);
+    expect(session.selection).toEqual([]);
+    // Desde el fondo, un rectángulo que toca el encabezado y el grupo de íconos.
+    drag([400, 280], [110, 140]);
+    expect(session.selection).toEqual(['rect00000001', 'group0000001']);
+    expect(bounds(session, 'frame0000001')?.x).toBe(100);
+    // Ya elegido, el marco se arrastra desde su fondo; con Ctrl/⌘ se elige como siempre.
+    session.select(['frame0000001']);
+    drag([400, 280], [410, 280]);
+    expect(bounds(session, 'frame0000001')?.x).toBe(110);
+    click(700, 700);
+    click(400, 280, { mod: true });
     expect(session.selection).toEqual(['frame0000001']);
   });
 
@@ -156,6 +189,17 @@ describe('mover', () => {
     interaction.pointerUp(at(558, 380));
     expect(bounds(session, 'vector000001')?.x).toBe(460);
     expect(interaction.view().guides).toEqual([]);
+  });
+
+  it('muestra la distancia al vecino más cercano de cada lado', () => {
+    const { interaction, at } = setup();
+    // La onda (100..300 × 330..390, aprox.) se lleva abajo del marco (que termina en y = 320).
+    interaction.pointerDown(at(200, 380));
+    interaction.pointerMove(at(205, 385));
+    const measures = interaction.view().measures;
+    expect(measures.some((m) => m.from.y === 320 && m.distance > 0)).toBe(true);
+    interaction.pointerUp(at(205, 385));
+    expect(interaction.view().measures).toEqual([]);
   });
 
   it('con Mayús solo en un eje; con Alt, una copia', () => {

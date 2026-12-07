@@ -5,18 +5,10 @@ import {
   type Rect,
   scaling,
   transformRect,
+  unionRects,
 } from '@oblik/core';
-import type {
-  Color,
-  CornerRadius,
-  NodeProps,
-  NodePropsOf,
-  Paint,
-  SceneNodeType,
-  TextStyle,
-} from '@oblik/format';
+import type { Color, CornerRadius, NodeProps, Paint, SceneNodeType } from '@oblik/format';
 import {
-  closedPolyline,
   networkOutline,
   networkRegions,
   type PathCommand,
@@ -25,18 +17,23 @@ import {
   roundedPolyline,
   starPoints,
 } from '@oblik/vector';
+import { sceneTextOf } from '../text/content';
+import type { TextLayouter } from '../text/engine';
 import type { RGBA, SceneGeometry, SceneItem, ScenePaint, SceneStroke } from './types';
-
-/** Hasta que llegue el texto real (H6), los textos se ven como bloques tenues. */
-export const TEXT_PLACEHOLDER_OPACITY = 0.4;
 
 type ShapeProps = Extract<NodeProps, { size: unknown }>;
 
 /**
  * Arma el `SceneItem` de un nodo de escena a partir del documento. Usa las transformaciones
- * globales que ya cachea `core`.
+ * globales que ya cachea `core`. Con `text`, la caja de un texto incluye lo que se sale de
+ * ella (un texto de tamaño fijo puede desbordar); sin él, es su tamaño.
  */
-export function buildItem(doc: DocumentStore, id: NodeId, page: NodeId): SceneItem {
+export function buildItem(
+  doc: DocumentStore,
+  id: NodeId,
+  page: NodeId,
+  text?: TextLayouter,
+): SceneItem {
   const node = doc.require(id) as Extract<NodeProps, { type: SceneNodeType }>;
   const parent = doc.parentOf(id) ?? page;
   const children = doc.childrenOf(id);
@@ -58,6 +55,7 @@ export function buildItem(doc: DocumentStore, id: NodeId, page: NodeId): SceneIt
       geometry: undefined,
       fills: [],
       stroke: undefined,
+      text: undefined,
       clipsContent: false,
       bounds: undefined,
     };
@@ -66,13 +64,13 @@ export function buildItem(doc: DocumentStore, id: NodeId, page: NodeId): SceneIt
   const geometry = geometryOf(node);
   const closed = geometry.kind !== 'path' || geometry.fill.length > 0;
   const { width, height } = node.size;
-  const fills =
-    node.type === 'line'
-      ? []
-      : paintsOf(node.fills, width, height, node.type === 'text' ? TEXT_PLACEHOLDER_OPACITY : 1);
+  const fills = node.type === 'line' ? [] : paintsOf(node.fills, width, height);
+  // Los trazos de texto llegan más adelante: por ahora un texto solo se rellena.
   const stroke = node.type === 'text' ? undefined : strokeOf(node, closed);
+  const content = node.type === 'text' ? sceneTextOf(node) : undefined;
 
-  const local = localBoundsOf(geometry);
+  const own = localBoundsOf(geometry);
+  const local = content && text && own ? (unionRects([own, text.extent(content)]) ?? own) : own;
   const outset = stroke ? strokeOutset(stroke, geometry) : 0;
   const bounds = local
     ? transformRect(doc.worldTransform(id), {
@@ -99,6 +97,7 @@ export function buildItem(doc: DocumentStore, id: NodeId, page: NodeId): SceneIt
     geometry,
     fills,
     stroke,
+    text: content,
     clipsContent: node.type === 'frame' && node.clipsContent,
     bounds,
   };
@@ -144,11 +143,8 @@ export function geometryOf(node: ShapeProps): SceneGeometry {
         outline: networkOutline(node.network),
       };
     case 'text':
-      return {
-        kind: 'path',
-        fill: [{ commands: textPlaceholder(node), fillRule: 'nonzero' }],
-        outline: [],
-      };
+      // La caja del texto: se toma por toda ella. Lo que se dibuja es el párrafo.
+      return { kind: 'rect', width, height, radii: [0, 0, 0, 0] };
   }
 }
 
@@ -178,51 +174,6 @@ function strokeOutset(stroke: SceneStroke, geometry: SceneGeometry): number {
         ? Math.SQRT2
         : Math.max(stroke.miterLimit, Math.SQRT2);
   return stroke.weight * side * corners;
-}
-
-/**
- * Bloques que ocupan el lugar de cada línea del texto, hasta que llegue SkParagraph (H6).
- * El ancho se estima con medio cuerpo por carácter.
- */
-function textPlaceholder(node: NodePropsOf<'text'>): PathCommand[] {
-  const { width } = node.size;
-  const fontSize = node.style.fontSize;
-  const lineHeight = lineHeightOf(node.style);
-  const barHeight = fontSize * 0.6;
-  const commands: PathCommand[] = [];
-  node.characters.split('\n').forEach((line, i) => {
-    const length = line.trimEnd().length;
-    if (length === 0) return;
-    const estimated = length * fontSize * 0.55;
-    const barWidth = width > 0 ? Math.min(width, estimated) : estimated;
-    const x =
-      node.style.textAlign === 'center'
-        ? (width - barWidth) / 2
-        : node.style.textAlign === 'right'
-          ? width - barWidth
-          : 0;
-    const y = i * lineHeight + (lineHeight - barHeight) / 2;
-    commands.push(
-      ...closedPolyline([
-        { x, y },
-        { x: x + barWidth, y },
-        { x: x + barWidth, y: y + barHeight },
-        { x, y: y + barHeight },
-      ]),
-    );
-  });
-  return commands;
-}
-
-function lineHeightOf(style: TextStyle): number {
-  switch (style.lineHeight.unit) {
-    case 'px':
-      return style.lineHeight.value;
-    case 'percent':
-      return (style.fontSize * style.lineHeight.value) / 100;
-    case 'auto':
-      return style.fontSize * 1.2;
-  }
 }
 
 // ── Pinturas ───────────────────────────────────────────────────────────────────

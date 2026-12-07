@@ -12,16 +12,21 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H3     | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                                    |
 | H4     | Selección y transformación                                          | ✓ `dabd524`                                                    |
 | H5     | Paneles, alineación y guías                                         | ✓ `72da8ca`                                                    |
-| **H6** | **Texto I: render y propiedades**                                   | **Siguiente**                                                  |
-| H7–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| H6     | Texto I: render y propiedades                                       | ✓                                                              |
+| **H7** | **Texto II: edición en el lienzo**                                  | **Siguiente**                                                  |
+| H8–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
 **Qué se puede hacer hoy en el editor:**
 
 - El documento se abre solo: el último usado en este dispositivo, o uno nuevo.
-- El lienzo dibuja el documento con CanvasKit sobre WebGL2 (o por CPU si no hay WebGL): marcos, rectángulos, elipses, polígonos, estrellas, líneas y vectores, con rellenos sólidos y gradientes, trazos, radios, opacidad, modos de fusión y recorte. Los textos se ven como bloques hasta H6.
+- El lienzo dibuja el documento con CanvasKit sobre WebGL2 (o por CPU si no hay WebGL): marcos, rectángulos, elipses, polígonos, estrellas, líneas y vectores, con rellenos sólidos y gradientes, trazos, radios, opacidad, modos de fusión y recorte.
+- Los textos se dibujan con SkParagraph: acentos, ñ, texto bidireccional (árabe, hebreo), pesos de fuentes variables, interlineado, espaciado, alineación horizontal y vertical, subrayado y tachado, mayúsculas, minúsculas o tipo título, y gradientes.
+- Fuentes: las incluidas (Manrope, Montserrat y JetBrains Mono), el catálogo de Google Fonts (se descarga al usarla y queda guardada para usar sin conexión) y las del equipo en Chrome y Edge. Si falta una, el texto se ve con otra y el panel avisa. Los alfabetos que no tiene ninguna fuente cargada (japonés, devanagari…) traen su Noto de Google.
+- Panel de texto: fuente con buscador, estilo, tamaño, interlineado, espaciado, alineación, decoración, mayúsculas y tamaño automático (ancho y alto, solo alto o fijo). El tamaño de los textos automáticos se guarda en el documento, en el mismo paso del historial.
 - Con Marco (F), Rectángulo (R), Elipse (O) o Texto (T) se crea arrastrando (Mayús: cuadrado; Alt: desde el centro) o con un clic (tamaño por defecto). La forma queda dentro del marco que está debajo.
+- Los marcos de primer nivel muestran su nombre sobre el lienzo: un clic en el nombre los elige. En el fondo de un marco con contenido, un clic deselecciona y arrastrar elige a sus hijos (como en Figma).
 - Con Mover (V): un clic elige, Mayús+clic suma o quita, Ctrl/⌘+clic elige dentro de grupos y marcos, el doble clic entra un nivel y arrastrar en el vacío dibuja un rectángulo de selección. Arrastrar mueve (Mayús: un solo eje; Alt: una copia) y soltar sobre un marco lo mete adentro.
-- La selección tiene manijas para redimensionar (Mayús: en proporción; Alt: desde el centro) y se rota desde afuera de una esquina (Mayús: de a 15°). Mover, redimensionar y crear se ajustan a los bordes y centros de los objetos cercanos, con guías.
+- La selección tiene manijas para redimensionar (Mayús: en proporción; Alt: desde el centro) y se rota desde afuera de una esquina (Mayús: de a 15°). Mover, redimensionar y crear se ajustan a los bordes y centros de los objetos cercanos, con guías y la distancia a los vecinos.
 - Las flechas empujan la selección (10 px con Mayús); Ctrl/⌘+D duplica; Ctrl/⌘+C, X y V copian, cortan y pegan, también entre pestañas y documentos. Con el lienzo enfocado: Tab recorre las capas, Enter entra a los hijos (o crea la forma de la herramienta activa en el centro) y Mayús+Enter sube al contenedor. Ctrl/⌘+/ muestra todos los atajos.
 - Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
 - Panel de capas: árbol accesible y virtualizado que se despliega hasta la selección, reordenar arrastrando (o con Ctrl/⌘+[ y ]), renombrar (doble clic o F2), ocultar y bloquear. Páginas: agregar, elegir, renombrar, eliminar y reordenar.
@@ -58,6 +63,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | `pnpm check:size`        | Controla el peso del build contra el presupuesto de carga (requiere `pnpm build`)                                         |
 | `pnpm i18n:extract`      | Extrae los textos nuevos a los catálogos                                                                                  |
 | `pnpm measure:wasm`      | Mide el peso de los módulos WASM                                                                                          |
+| `pnpm fonts:catalog`     | Regenera el catálogo de Google Fonts que trae el editor (hace un pedido a fonts.google.com)                               |
 
 Prueba de estrés de la sincronización (5.000 escenarios de tres pares, unos minutos):
 
@@ -86,7 +92,7 @@ apps/web             Editor (React + Vite)                     en uso desde H0
 packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
-packages/renderer    Escena, cámara y render con CanvasKit      ✓ H3
+packages/renderer    Escena, cámara, render y texto (CanvasKit)  ✓ H3, H6
 packages/vector      Geometría de formas, redes y hit-testing   H3, H4 (edición en H8)
 packages/export      PNG, SVG, PDF y generación de código       H9
 packages/layout      Auto-layout con Taffy                      Fase 2
@@ -97,49 +103,17 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H6, texto I: render y propiedades
+## Próximo hito: H7, texto II: edición en el lienzo
 
-El plan de H6 ya está armado. **Falta una sola decisión** antes de escribir código: de dónde se descargan las fuentes de Google (ver abajo).
+Qué entrega, con el comportamiento de Figma:
 
-Qué entrega, todo con el comportamiento de Figma:
-
-- **Texto real en el lienzo** con SkParagraph de CanvasKit (HarfBuzz e ICU), en lugar de los bloques actuales.
-  - Formas de letras y cortes de línea correctos, también en texto bidireccional (árabe, hebreo).
-  - Acentos y ñ.
-  - Alineación horizontal y vertical, subrayado y tachado, y mayúsculas, minúsculas o tipo título.
-  - Los gradientes también se aplican al texto.
-- **Fuentes**, con un selector con buscador:
-  - Las que ya trae la interfaz (Manrope, Montserrat y JetBrains Mono), sin sumar peso a la carga.
-  - El catálogo de Google Fonts, que se descarga bajo demanda y queda guardado para usar sin conexión.
-  - Las fuentes instaladas en el equipo, en Chrome y Edge (Local Font Access, con permiso del navegador).
-  - Si falta una fuente, el texto se dibuja con una de reemplazo y el panel avisa "Fuente no disponible".
-- **Panel de texto:** familia, peso (también de fuentes variables), tamaño, interlineado, espaciado entre letras, alineación, decoración, mayúsculas y minúsculas, y tamaño automático (ancho y alto, solo alto, o fijo).
-- **El tamaño de los textos automáticos se guarda en el documento**, en el mismo paso del historial que el cambio: así el archivo se puede leer sin un motor de texto (principio 3 de la arquitectura). Para eso, `core` recibe un puerto de medición de texto que implementa el renderer. Solo se vuelve a medir cuando se edita ese texto.
-- **Ajustes a Figma que dependían del texto:**
-  - Números de distancia en las guías inteligentes.
-  - Nombre de los marcos de primer nivel sobre el lienzo, que se eligen haciendo clic en el nombre. Arrastrar en el fondo de un marco con contenido dibuja un rectángulo de selección. Esto revisa la regla de clic del ADR 0021.
-- **Calidad:** snapshots de texto (acentos, ñ, bidireccional, alineaciones, tamaño automático), medición en caché con sus tests, E2E y ADR 0023.
-
-Fuera de H6: escribir y editar el texto en el lienzo (cursor, IME, estilos por tramo) es H7.
-
-**Decisión pendiente: de dónde se descargan las fuentes de Google.** Implica pedidos a terceros: el servidor ve la IP de la persona.
-
-- **a) Fontsource por jsDelivr (recomendado).** Es el mismo proyecto de las fuentes que ya usa la interfaz. Los archivos son WOFF2 con licencia OFL. El catálogo va incluido en la app como un JSON chico, así que buscar no hace pedidos; solo se descarga la fuente que se usa.
-- **b) La API de Google Fonts.** Es la fuente oficial, pero entrega la IP a Google y hay que interpretar su CSS para encontrar los archivos.
-- **c) Sin Google Fonts en H6.** Solo fuentes incluidas y del equipo; el catálogo se suma más adelante.
-
-Ya verificado:
-
-- CanvasKit dibuja párrafos con fuentes **WOFF2**, incluidas las variables (eje `wght`). No hace falta convertirlas a TTF: se pueden usar los mismos archivos que descarga la interfaz.
-- El build por defecto de CanvasKit incluye `ParagraphBuilder`, `TypefaceFontProvider` y `FontCollection`.
-- Las fuentes de Fontsource vienen divididas por alfabeto (latin, latin-ext, cyrillic…). Para no dejar caracteres sin dibujar, hay que registrar cada parte como una familia propia y pasarlas juntas en `fontFamilies`.
-
-Puntos de partida en el código:
-
-- Los textos hoy se dibujan como bloques (`textPlaceholder` en `packages/renderer/src/scene/build.ts`). La escena y el backend CanvasKit (`packages/renderer/src/canvaskit/`) son donde entra el párrafo.
-- `TextStyle` del formato ya tiene todos los campos (`packages/format/src/schema/text.ts`).
-- El panel de propiedades (`apps/web/src/panels/properties/`) suma una sección de texto con los mismos campos numéricos y selects.
-- El overlay del renderer (`Renderer.setOverlay`) es donde van los números de las guías y los nombres de los marcos.
+- **Escribir en el lienzo:** doble clic en un texto (o Enter con un texto elegido) entra a editarlo; la herramienta Texto crea uno y empieza a escribir. Esc sale.
+- **Cursor y selección** dibujados con las posiciones de SkParagraph: flechas, Inicio y Fin, Ctrl/⌘ por palabra, Mayús para seleccionar, clic, doble clic (palabra), triple clic (párrafo) y arrastrar.
+- **IME y portapapeles:** un `<textarea>` oculto recibe el teclado, la composición (acentos muertos, japonés, chino) y copiar, cortar y pegar, en los tres navegadores.
+- **Estilos por tramo:** el panel de texto aplica a lo seleccionado; con tramos distintos muestra "Mixto". Es un campo opcional nuevo del formato (`styleRuns`).
+- **Historial:** escribir se agrupa en pasos (como en Figma), y el tamaño automático se vuelve a medir mientras se escribe.
+- **Accesibilidad:** el campo oculto tiene nombre y anuncia lo que se edita.
+- **Calidad:** E2E de escritura, IME y deshacer en Chromium, Firefox y WebKit; ADR 0024.
 
 ## Forma de trabajo
 
