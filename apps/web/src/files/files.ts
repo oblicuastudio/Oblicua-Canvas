@@ -4,6 +4,15 @@ import { type OblikFile, readOblikAny, serializeOblikJson, writeOblik } from '@o
 import { i18n } from '@oblik/i18n';
 import { create } from 'zustand';
 import { currentDocument, openDocumentTarget } from '../document';
+import {
+  assetStore,
+  extensionOf,
+  fromBase64,
+  imageKeysOfFile,
+  mimeOfExtension,
+  sniffImageType,
+  toBase64,
+} from '../images/assets';
 
 /**
  * Archivos `.oblik` (ADR 0026). El documento vive en el dispositivo (IndexedDB, ADR 0019);
@@ -35,6 +44,9 @@ export const useFileNotice = create<{ notice: FileNotice | undefined }>(() => ({
 function notify(kind: FileNotice['kind'], text: string): void {
   useFileNotice.setState({ notice: { kind, text } });
 }
+
+/** Aviso en la barra de estado (abrir, guardar, colocar imágenes). */
+export const notifyFile = notify;
 
 // ── Tipos de File System Access que TypeScript todavía no trae ─────────────────
 
@@ -117,9 +129,43 @@ export async function documentBytes(
   fileName: string,
   thumbnail?: Uint8Array,
 ): Promise<Uint8Array> {
-  if (fileName.toLowerCase().endsWith('.json'))
-    return new TextEncoder().encode(serializeOblikJson(file));
-  return writeOblik(file, { ...(thumbnail ? { thumbnail } : {}) });
+  const assets: { key: string; mime: string; bytes: Uint8Array }[] = [];
+  for (const key of imageKeysOfFile(file)) {
+    const asset = await assetStore.get(key);
+    if (asset) assets.push({ key, ...asset });
+  }
+  if (fileName.toLowerCase().endsWith('.json')) {
+    // La variante JSON lleva las imágenes en base64, en `assets`.
+    const inline = Object.fromEntries(
+      assets.map((asset) => [asset.key, { mime: asset.mime, data: toBase64(asset.bytes) }]),
+    );
+    const withAssets = assets.length > 0 ? { ...file, assets: inline } : file;
+    return new TextEncoder().encode(serializeOblikJson(withAssets));
+  }
+  return writeOblik(file, {
+    ...(thumbnail ? { thumbnail } : {}),
+    assets: assets.map((asset) => ({ bytes: asset.bytes, extension: extensionOf(asset.mime) })),
+  });
+}
+
+/**
+ * Copia al almacén del dispositivo las imágenes que trae un archivo (en `assets/` del ZIP o
+ * en `assets` del JSON) y devuelve el archivo sin ellas.
+ */
+export async function importAssets(
+  file: OblikFile,
+  zipped: ReadonlyMap<string, Uint8Array> | undefined,
+): Promise<OblikFile> {
+  for (const [path, bytes] of zipped ?? []) {
+    const extension = path.split('.').pop() ?? '';
+    await assetStore.put(bytes, sniffImageType(bytes) ?? mimeOfExtension(extension));
+  }
+  const { assets, ...rest } = file;
+  for (const asset of Object.values(assets ?? {})) {
+    const bytes = fromBase64(asset.data);
+    await assetStore.put(bytes, asset.mime);
+  }
+  return rest;
 }
 
 /**
@@ -227,7 +273,10 @@ export async function openFile(file: Blob & { name?: string }, handle?: Handle):
     notify('error', i18n._(msg`«${file.name ?? ''}» no es un documento de Oblik válido`));
     return false;
   }
-  const opened = await openDocumentTarget({ kind: 'file', file: result.file });
+  const opened = await openDocumentTarget({
+    kind: 'file',
+    file: await importAssets(result.file, result.assets),
+  });
   if (handle) await rememberHandle(opened.id, handle);
   notify(
     'info',

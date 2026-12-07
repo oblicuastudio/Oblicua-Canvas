@@ -1,14 +1,19 @@
 import { type Matrix, type NodeId, type Rect, unionRects } from '@oblik/core';
 import type { BlendMode } from '@oblik/format';
 import type {
-  RGBA,
-  Scene,
   SceneGeometry,
   SceneItem,
   ScenePaint,
   SceneStroke,
   SceneText,
   TextEngine,
+} from '@oblik/renderer';
+import {
+  effectBounds,
+  type RGBA,
+  type Scene,
+  type SceneEffect,
+  type SceneImagePaint,
 } from '@oblik/renderer';
 import { type PathCommand, pathToSvg, roundedRectPath } from '@oblik/vector';
 
@@ -25,6 +30,17 @@ export interface SvgExportOptions {
   text?: TextEngine | undefined;
   /** Nombre de cada capa: es el `id` de su elemento (como Figma). Sin él, el id del nodo. */
   nameOf?: ((id: NodeId) => string | undefined) | undefined;
+  /**
+   * Bytes de cada imagen (por su clave), para incrustarlas en base64. Sin ellos, o si falta
+   * una, ese relleno queda vacío.
+   */
+  assetOf?: ((key: string) => SvgAsset | undefined) | undefined;
+}
+
+export interface SvgAsset {
+  readonly mime: string;
+  /** Los bytes en base64. */
+  readonly base64: string;
 }
 
 /** Exporta nodos (con sus hijos) como un documento SVG, en el recuadro de lo que dibujan. */
@@ -91,6 +107,7 @@ class SvgWriter {
       isIdentity(transform) ? '' : `transform="matrix(${transform.map(n).join(' ')})"`,
       item.opacity < 1 ? `opacity="${n(item.opacity)}"` : '',
       blend(item.blendMode),
+      this.filter(item),
     ]
       .filter(Boolean)
       .join(' ');
@@ -190,11 +207,111 @@ class SvgWriter {
       const alpha = paint.color.a * paint.opacity;
       return `${kind}="${hex(paint.color)}"${alpha < 1 ? ` ${kind}-opacity="${n(alpha)}"` : ''}${mode}`;
     }
-    const id = this.gradient(paint);
+    const id = paint.kind === 'image' ? this.image(paint) : this.gradient(paint);
+    if (!id) return `${kind}="none"`;
     return `${kind}="url(#${id})"${paint.opacity < 1 ? ` ${kind}-opacity="${n(paint.opacity)}"` : ''}${mode}`;
   }
 
-  private gradient(paint: Exclude<ScenePaint, { kind: 'solid' }>): string {
+  /**
+   * Imagen como `<pattern>` incrustado. Fuera del mosaico, la celda del patrón es enorme, así
+   * la imagen no se repite (como el `decal` del lienzo).
+   */
+  private image(paint: SceneImagePaint): string | undefined {
+    const asset = this.options.assetOf?.(paint.asset);
+    if (!asset) return undefined;
+    const id = this.newId('imagen');
+    const { width, height } = paint.imageSize;
+    const cell = paint.tile === 'repeat' ? 1 : 1000;
+    let filter = '';
+    if (paint.colorMatrix) {
+      const filterId = this.newId('ajustes');
+      this.definitions.push(
+        `<filter id="${filterId}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${paint.colorMatrix.map(n).join(' ')}"/></filter>`,
+      );
+      filter = ` filter="url(#${filterId})"`;
+    }
+    this.definitions.push(
+      `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${n(width * cell)}" height="${n(height * cell)}" patternTransform="matrix(${paint.matrix.map(n).join(' ')})"><image width="${n(width)}" height="${n(height)}" preserveAspectRatio="none" href="data:${asset.mime};base64,${asset.base64}"${filter}/></pattern>`,
+    );
+    return id;
+  }
+
+  /**
+   * Sombras y desenfoque de la capa como `<filter>` (como los exporta Figma). El desenfoque de
+   * fondo no tiene equivalente en SVG: se omite.
+   */
+  private filter(item: SceneItem): string {
+    const effects = item.effects.filter((effect) => effect.kind !== 'background-blur');
+    if (effects.length === 0) return '';
+    const id = this.newId('efectos');
+    const parts: string[] = [];
+    const shadows: string[] = [];
+    const inner: string[] = [];
+    let step = 0;
+    for (const effect of effects) {
+      if (effect.kind !== 'drop-shadow' && effect.kind !== 'inner-shadow') continue;
+      step++;
+      const flood = `<feFlood flood-color="${hex(effect.color)}" flood-opacity="${n(effect.color.a)}" result="color${step}"/>`;
+      if (effect.kind === 'drop-shadow') {
+        let source = 'SourceAlpha';
+        if (effect.spread !== 0) {
+          const operator = effect.spread > 0 ? 'dilate' : 'erode';
+          parts.push(
+            `<feMorphology in="SourceAlpha" operator="${operator}" radius="${n(Math.abs(effect.spread))}" result="spread${step}"/>`,
+          );
+          source = `spread${step}`;
+        }
+        parts.push(
+          `<feOffset in="${source}" dx="${n(effect.offset.x)}" dy="${n(effect.offset.y)}" result="offset${step}"/>`,
+          `<feGaussianBlur in="offset${step}" stdDeviation="${n(effect.sigma)}" result="blur${step}"/>`,
+          flood,
+          `<feComposite in="color${step}" in2="blur${step}" operator="in" result="shadow${step}"/>`,
+        );
+        shadows.push(`shadow${step}`);
+      } else {
+        parts.push(
+          `<feComponentTransfer in="SourceAlpha" result="outside${step}"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>`,
+        );
+        let source = `outside${step}`;
+        if (effect.spread > 0) {
+          parts.push(
+            `<feMorphology in="${source}" operator="dilate" radius="${n(effect.spread)}" result="spread${step}"/>`,
+          );
+          source = `spread${step}`;
+        }
+        parts.push(
+          `<feOffset in="${source}" dx="${n(effect.offset.x)}" dy="${n(effect.offset.y)}" result="offset${step}"/>`,
+          `<feGaussianBlur in="offset${step}" stdDeviation="${n(effect.sigma)}" result="blur${step}"/>`,
+          flood,
+          `<feComposite in="color${step}" in2="blur${step}" operator="in" result="tinted${step}"/>`,
+          `<feComposite in="tinted${step}" in2="SourceAlpha" operator="in" result="inner${step}"/>`,
+        );
+        inner.push(`inner${step}`);
+      }
+    }
+    const merged = [...shadows, 'SourceGraphic', ...inner];
+    let last = 'SourceGraphic';
+    if (merged.length > 1) {
+      parts.push(
+        `<feMerge result="merged">${merged.map((name) => `<feMergeNode in="${name}"/>`).join('')}</feMerge>`,
+      );
+      last = 'merged';
+    }
+    for (const effect of effects) {
+      if (effect.kind !== 'layer-blur') continue;
+      step++;
+      parts.push(
+        `<feGaussianBlur in="${last}" stdDeviation="${n(effect.sigma)}" result="blur${step}"/>`,
+      );
+      last = `blur${step}`;
+    }
+    this.definitions.push(
+      `<filter id="${id}" ${filterRegion(item, effects)} color-interpolation-filters="sRGB">${parts.join('')}</filter>`,
+    );
+    return `filter="url(#${id})"`;
+  }
+
+  private gradient(paint: Exclude<ScenePaint, { kind: 'solid' | 'image' }>): string {
     const id = this.newId('gradiente');
     const stops = paint.stops
       .map(
@@ -314,6 +431,13 @@ function fontAttrs(style: SceneText['spans'][number]['style']): string {
   ]
     .filter(Boolean)
     .join(' ');
+}
+
+/** Región del filtro: la caja del nodo agrandada por sus efectos (los grupos, por si acaso, el doble). */
+function filterRegion(item: SceneItem, effects: readonly SceneEffect[]): string {
+  if (!item.box) return 'x="-50%" y="-50%" width="200%" height="200%"';
+  const box = effectBounds(item.box, effects);
+  return `filterUnits="userSpaceOnUse" x="${n(box.x)}" y="${n(box.y)}" width="${n(box.width)}" height="${n(box.height)}"`;
 }
 
 /** Número corto: hasta tres decimales, sin ceros de más. */

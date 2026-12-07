@@ -14,6 +14,7 @@ import type { Scene } from '../scene/scene';
 import type { RGBA, SceneChanges, SceneItem } from '../scene/types';
 import type { TextEngine } from '../text/engine';
 import { hasRadii, toSkColor, toSkMatrix, toSkRRect } from './convert';
+import type { ImageLibrary } from './images';
 import { buildResources, type ItemResources } from './resources';
 
 /** Alto (en píxeles de pantalla) por debajo del cual el texto se dibuja como bloques. */
@@ -28,6 +29,7 @@ export class SceneDrawer {
   private readonly ck: CanvasKit;
   private readonly scene: Scene;
   private readonly text: TextEngine | undefined;
+  private readonly images: ImageLibrary | undefined;
   private readonly cache = new Map<NodeId, ItemResources>();
   private overlayPaint: Paint | undefined;
   /**
@@ -36,10 +38,11 @@ export class SceneDrawer {
    */
   private greekScale: number | undefined;
 
-  constructor(ck: CanvasKit, scene: Scene, text?: TextEngine) {
+  constructor(ck: CanvasKit, scene: Scene, text?: TextEngine, images?: ImageLibrary) {
     this.ck = ck;
     this.scene = scene;
     this.text = text;
+    this.images = images;
   }
 
   /** Libera lo que cambió o se borró; lo demás sigue en caché. */
@@ -423,9 +426,25 @@ export class SceneDrawer {
 
     canvas.save();
     canvas.concat(toSkMatrix(item.transform));
+    // El desenfoque de fondo va antes de la capa del nodo: tiene que ver lo que hay detrás.
+    if (own && resources.backgroundBlur) {
+      canvas.save();
+      this.clip(canvas, resources, this.ck.ClipOp.Intersect);
+      canvas.saveLayer(undefined, null, resources.backgroundBlur);
+      canvas.restore();
+      canvas.restore();
+    }
     if (resources.layer) canvas.saveLayer(resources.layer);
 
-    if (own) this.drawFills(canvas, resources);
+    if (own) {
+      this.drawFills(canvas, resources);
+      if (resources.innerShadows.length > 0) {
+        canvas.save();
+        this.clip(canvas, resources, this.ck.ClipOp.Intersect);
+        for (const shadow of resources.innerShadows) canvas.drawPath(shadow.path, shadow.paint);
+        canvas.restore();
+      }
+    }
     if (drawsChildren) {
       if (item.clipsContent) {
         canvas.save();
@@ -537,7 +556,7 @@ export class SceneDrawer {
     const cached = this.cache.get(item.id);
     if (cached?.item === item) return cached;
     cached?.dispose();
-    const fresh = buildResources(this.ck, item, this.text);
+    const fresh = buildResources(this.ck, item, this.text, this.images);
     this.cache.set(item.id, fresh);
     return fresh;
   }

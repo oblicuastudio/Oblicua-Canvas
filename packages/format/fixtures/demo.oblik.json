@@ -1,5 +1,5 @@
 {
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "generator": "Oblik 0.1.0 (demostración)",
   "document": {
     "id": "demo-documento",
@@ -47,6 +47,7 @@
               0
             ],
             "exportSettings": [],
+            "effects": [],
             "pluginData": {},
             "size": {
               "width": 960,
@@ -115,6 +116,7 @@
                   -180
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 560,
@@ -181,6 +183,7 @@
                   72
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 600,
@@ -276,6 +279,7 @@
                   232
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 560,
@@ -369,6 +373,7 @@
                   400
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 120,
@@ -447,6 +452,7 @@
                   410
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 110,
@@ -493,6 +499,7 @@
                   400
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 140,
@@ -565,6 +572,7 @@
                   420
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 280,
@@ -683,6 +691,7 @@
                   540
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 832,
@@ -747,6 +756,25 @@
               0
             ],
             "exportSettings": [],
+            "effects": [
+              {
+                "type": "drop-shadow",
+                "color": {
+                  "r": 0.1,
+                  "g": 0.08,
+                  "b": 0.2,
+                  "a": 0.12
+                },
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "radius": 24,
+                "spread": 0,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
             "pluginData": {},
             "size": {
               "width": 300,
@@ -806,6 +834,7 @@
                   24
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 40,
@@ -851,6 +880,7 @@
                   84
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 252,
@@ -915,6 +945,7 @@
                   120
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 252,
@@ -982,6 +1013,25 @@
               0
             ],
             "exportSettings": [],
+            "effects": [
+              {
+                "type": "drop-shadow",
+                "color": {
+                  "r": 0.1,
+                  "g": 0.08,
+                  "b": 0.2,
+                  "a": 0.12
+                },
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "radius": 24,
+                "spread": 0,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
             "pluginData": {},
             "size": {
               "width": 300,
@@ -1041,6 +1091,7 @@
                   24
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 40,
@@ -1086,6 +1137,7 @@
                   84
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 252,
@@ -1150,6 +1202,7 @@
                   120
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 252,
@@ -1217,6 +1270,25 @@
               0
             ],
             "exportSettings": [],
+            "effects": [
+              {
+                "type": "drop-shadow",
+                "color": {
+                  "r": 0.1,
+                  "g": 0.08,
+                  "b": 0.2,
+                  "a": 0.12
+                },
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "radius": 24,
+                "spread": 0,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
             "pluginData": {},
             "size": {
               "width": 300,
@@ -1276,6 +1348,7 @@
                   24
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 40,
@@ -1321,6 +1394,7 @@
                   84
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 252,
@@ -1385,6 +1459,7 @@
                   120
                 ],
                 "exportSettings": [],
+                "effects": [],
                 "pluginData": {},
                 "size": {
                   "width": 252,

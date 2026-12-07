@@ -186,6 +186,15 @@ function tarjeta(x: number, y: number, title: string, body: string, accent: stri
     strokes: [solid('#e4e1ea')],
     strokeWeight: 1,
     strokeAlign: 'inside',
+    // Sombra suave de tarjeta (formato 1.1).
+    effects: [
+      {
+        type: 'drop-shadow',
+        color: { r: 0.1, g: 0.08, b: 0.2, a: 0.12 },
+        offset: { x: 0, y: 8 },
+        radius: 24,
+      },
+    ],
     children: [
       {
         id: id('forma'),

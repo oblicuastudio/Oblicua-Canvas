@@ -1,5 +1,6 @@
 import {
   type DocumentStore,
+  type Matrix,
   multiply,
   type NodeId,
   type Rect,
@@ -7,7 +8,16 @@ import {
   transformRect,
   unionRects,
 } from '@oblik/core';
-import type { Color, CornerRadius, NodeProps, Paint, SceneNodeType } from '@oblik/format';
+import type {
+  Color,
+  CornerRadius,
+  Effect,
+  ImageFilters,
+  ImagePaint,
+  NodeProps,
+  Paint,
+  SceneNodeType,
+} from '@oblik/format';
 import {
   networkOutline,
   networkRegions,
@@ -19,7 +29,7 @@ import {
 } from '@oblik/vector';
 import { sceneTextOf } from '../text/content';
 import type { TextLayouter } from '../text/engine';
-import type { RGBA, SceneGeometry, SceneItem, ScenePaint, SceneStroke } from './types';
+import type { RGBA, SceneEffect, SceneGeometry, SceneItem, ScenePaint, SceneStroke } from './types';
 
 type ShapeProps = Extract<NodeProps, { size: unknown }>;
 
@@ -56,6 +66,7 @@ export function buildItem(
       fills: [],
       stroke: undefined,
       text: undefined,
+      effects: effectsOf(node.effects),
       clipsContent: false,
       bounds: undefined,
     };
@@ -72,13 +83,20 @@ export function buildItem(
   const own = localBoundsOf(geometry);
   const local = content && text && own ? (unionRects([own, text.extent(content)]) ?? own) : own;
   const outset = stroke ? strokeOutset(stroke, geometry) : 0;
+  const effects = effectsOf(node.effects);
   const bounds = local
-    ? transformRect(doc.worldTransform(id), {
-        x: local.x - outset,
-        y: local.y - outset,
-        width: local.width + outset * 2,
-        height: local.height + outset * 2,
-      })
+    ? transformRect(
+        doc.worldTransform(id),
+        effectBounds(
+          {
+            x: local.x - outset,
+            y: local.y - outset,
+            width: local.width + outset * 2,
+            height: local.height + outset * 2,
+          },
+          effects,
+        ),
+      )
     : undefined;
 
   return {
@@ -98,6 +116,7 @@ export function buildItem(
     fills,
     stroke,
     text: content,
+    effects,
     clipsContent: node.type === 'frame' && node.clipsContent,
     bounds,
   };
@@ -193,6 +212,19 @@ export function paintsOf(
       result.push({ kind: 'solid', color: rgba(paint.color), opacity, blendMode: paint.blendMode });
       continue;
     }
+    if (paint.type === 'image') {
+      result.push({
+        kind: 'image',
+        asset: paint.asset,
+        imageSize: paint.imageSize,
+        matrix: imageMatrix(paint, width, height),
+        tile: paint.scaleMode === 'tile' ? 'repeat' : 'decal',
+        colorMatrix: imageColorMatrix(paint.filters),
+        opacity,
+        blendMode: paint.blendMode,
+      });
+      continue;
+    }
     result.push({
       kind: GRADIENT_KINDS[paint.type],
       // Skia necesita las paradas en orden; con posiciones iguales se respeta el orden original.
@@ -203,6 +235,108 @@ export function paintsOf(
       opacity,
       blendMode: paint.blendMode,
     });
+  }
+  return result;
+}
+
+/**
+ * De los píxeles de la imagen al espacio local de un nodo de `width` × `height`, según el
+ * modo de escala (como Figma): `fill` cubre y recorta, `fit` entra entera y centrada,
+ * `crop` usa la transformación guardada (en el espacio normalizado del nodo) y `tile` repite
+ * la imagen desde la esquina a su escala.
+ */
+export function imageMatrix(
+  paint: Pick<ImagePaint, 'scaleMode' | 'imageSize' | 'transform' | 'scale'>,
+  width: number,
+  height: number,
+): Matrix {
+  const { width: iw, height: ih } = paint.imageSize;
+  switch (paint.scaleMode) {
+    case 'fill':
+    case 'fit': {
+      const pick = paint.scaleMode === 'fill' ? Math.max : Math.min;
+      const s = pick(width / iw, height / ih);
+      return [s, 0, 0, s, (width - iw * s) / 2, (height - ih * s) / 2];
+    }
+    case 'crop':
+      return multiply(scaling(width, height), multiply(paint.transform, scaling(1 / iw, 1 / ih)));
+    case 'tile':
+      return scaling(paint.scale);
+  }
+}
+
+const LUMA = [0.2126, 0.7152, 0.0722] as const;
+
+/**
+ * Matriz de color (4×5 por filas, la traslación de 0 a 1 como en Skia) para los ajustes de
+ * una imagen: primero la saturación, después la exposición (×2^e) y el contraste (alrededor
+ * del gris medio). Sin ajustes, `undefined`.
+ */
+export function imageColorMatrix(filters: ImageFilters): number[] | undefined {
+  const { exposure, contrast, saturation } = filters;
+  if (exposure === 0 && contrast === 0 && saturation === 0) return undefined;
+  const s = 1 + saturation;
+  const gain = 2 ** exposure * (1 + contrast);
+  const offset = -0.5 * contrast;
+  const rows: number[] = [];
+  for (let row = 0; row < 3; row++) {
+    for (let column = 0; column < 3; column++) {
+      const sat = (LUMA[column] ?? 0) * (1 - s) + (row === column ? s : 0);
+      rows.push(sat * gain);
+    }
+    rows.push(0, offset);
+  }
+  rows.push(0, 0, 0, 1, 0);
+  return rows;
+}
+
+// ── Efectos ────────────────────────────────────────────────────────────────────
+
+/** Efectos visibles. El radio de desenfoque de Figma equivale a dos sigmas de Skia. */
+export function effectsOf(effects: readonly Effect[]): SceneEffect[] {
+  const result: SceneEffect[] = [];
+  for (const effect of effects) {
+    if (!effect.visible) continue;
+    if (effect.type === 'drop-shadow' || effect.type === 'inner-shadow') {
+      if (effect.color.a <= 0) continue;
+      result.push({
+        kind: effect.type,
+        color: rgba(effect.color),
+        offset: effect.offset,
+        sigma: effect.radius / 2,
+        spread: effect.spread,
+      });
+    } else if (effect.radius > 0) {
+      result.push({ kind: effect.type, sigma: effect.radius / 2 });
+    }
+  }
+  return result;
+}
+
+/** La caja de lo que dibuja un nodo, agrandada por sus sombras y su desenfoque. */
+export function effectBounds(rect: Rect, effects: readonly SceneEffect[]): Rect {
+  const boxes = [rect];
+  for (const effect of effects) {
+    if (effect.kind === 'drop-shadow') {
+      const grow = effect.sigma * 3 + Math.max(0, effect.spread);
+      boxes.push({
+        x: rect.x + effect.offset.x - grow,
+        y: rect.y + effect.offset.y - grow,
+        width: rect.width + grow * 2,
+        height: rect.height + grow * 2,
+      });
+    }
+  }
+  let result = unionRects(boxes) ?? rect;
+  for (const effect of effects) {
+    if (effect.kind !== 'layer-blur') continue;
+    const grow = effect.sigma * 3;
+    result = {
+      x: result.x - grow,
+      y: result.y - grow,
+      width: result.width + grow * 2,
+      height: result.height + grow * 2,
+    };
   }
   return result;
 }

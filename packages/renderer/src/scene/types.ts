@@ -1,4 +1,4 @@
-import type { Matrix, NodeId, Rect } from '@oblik/core';
+import type { Matrix, NodeId, Rect, Vec2 } from '@oblik/core';
 import type { BlendMode, SceneNodeType } from '@oblik/format';
 import type { PathCommand, PathData } from '@oblik/vector';
 
@@ -45,7 +45,40 @@ export type ScenePaint =
       readonly matrix: Matrix;
       readonly opacity: number;
       readonly blendMode: BlendMode;
-    };
+    }
+  | SceneImagePaint;
+
+/** Imagen como relleno, ya ubicada en el nodo. */
+export interface SceneImagePaint {
+  readonly kind: 'image';
+  /** SHA-256 de los bytes (la clave del asset). */
+  readonly asset: string;
+  readonly imageSize: { readonly width: number; readonly height: number };
+  /** De los píxeles de la imagen al espacio local del nodo. */
+  readonly matrix: Matrix;
+  /** `repeat` en mosaico; `decal` deja transparente lo que queda fuera de la imagen. */
+  readonly tile: 'decal' | 'repeat';
+  /** Matriz de color 4×5 por filas (exposición, contraste, saturación), si cambia algo. */
+  readonly colorMatrix: readonly number[] | undefined;
+  readonly opacity: number;
+  readonly blendMode: BlendMode;
+}
+
+/** Efecto visible de un nodo, con el desenfoque como sigma de Skia (radio de Figma / 2). */
+export type SceneEffect = SceneShadow | SceneBlur;
+
+export interface SceneShadow {
+  readonly kind: 'drop-shadow' | 'inner-shadow';
+  readonly color: RGBA;
+  readonly offset: Vec2;
+  readonly sigma: number;
+  readonly spread: number;
+}
+
+export interface SceneBlur {
+  readonly kind: 'layer-blur' | 'background-blur';
+  readonly sigma: number;
+}
 
 /** Geometría propia del nodo, en coordenadas locales. */
 export type SceneGeometry =
@@ -139,6 +172,8 @@ export interface SceneItem {
   readonly stroke: SceneStroke | undefined;
   /** Solo en los textos: lo que se escribe, con sus estilos. */
   readonly text: SceneText | undefined;
+  /** Efectos visibles, en orden. */
+  readonly effects: readonly SceneEffect[];
   /** Marcos que recortan a sus hijos con su propia forma. */
   readonly clipsContent: boolean;
   /**

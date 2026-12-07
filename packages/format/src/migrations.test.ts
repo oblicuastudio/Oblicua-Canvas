@@ -14,6 +14,17 @@ const chain: Migration[] = [
   { from: '0.8', to: '0.9', migrate: (file) => ({ ...file, formatVersion: '0.9', paso1: true }) },
   { from: '0.9', to: '1.0', migrate: (file) => ({ ...file, formatVersion: '1.0', paso2: true }) },
 ];
+const toCurrent: Migration[] = [
+  ...chain,
+  { from: '1.0', to: '1.1', migrate: (file) => ({ ...file, formatVersion: '1.1' }) },
+];
+
+describe('migraciones reales', () => {
+  it('un archivo 1.0 se abre como 1.1 sin cambios en el contenido', () => {
+    const result = parseOblik({ ...minimo, formatVersion: '1.0' });
+    expect(result.ok && result.migrations).toEqual(['1.0→1.1']);
+  });
+});
 
 describe('ejemplo de la especificación', () => {
   it('la red vectorial de docs/formato es válida', () => {
@@ -91,8 +102,8 @@ describe('migrate', () => {
 
   it('parseOblik migra archivos viejos e informa los pasos', () => {
     const old: JsonObject = { ...minimo, formatVersion: '0.8' };
-    const result = parseOblik(old, { migrations: chain });
-    expect(result.ok && result.migrations).toEqual(['0.8→0.9', '0.9→1.0']);
+    const result = parseOblik(old, { migrations: toCurrent });
+    expect(result.ok && result.migrations).toEqual(['0.8→0.9', '0.9→1.0', '1.0→1.1']);
   });
 
   it('parseOblik informa una migración imposible sin lanzar', () => {

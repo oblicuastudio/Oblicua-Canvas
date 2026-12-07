@@ -3,6 +3,7 @@
  */
 import { DocumentStore } from '@oblik/core';
 import { exampleFile } from '@oblik/core/testing';
+import { FORMAT_VERSION, OblikFile } from '@oblik/format';
 import {
   type CanvasKit,
   CanvasKitRenderer,
@@ -103,6 +104,67 @@ describe('SVG', () => {
     const svg = exportSvg(scene, ['text00000001']);
     expect(parse(svg).getElementsByTagName('parsererror')).toHaveLength(0);
     expect(svg).toContain('<tspan x="0"');
+  });
+
+  it('imágenes como patrones incrustados y efectos como filtros', () => {
+    const key = 'd'.repeat(64);
+    const file = OblikFile.parse({
+      formatVersion: FORMAT_VERSION,
+      document: {
+        id: 'doc',
+        type: 'document',
+        children: [
+          {
+            id: 'page',
+            type: 'page',
+            children: [
+              {
+                id: 'foto',
+                type: 'rectangle',
+                name: 'Foto',
+                size: { width: 100, height: 50 },
+                fills: [
+                  {
+                    type: 'image',
+                    asset: key,
+                    imageSize: { width: 20, height: 10 },
+                    filters: { saturation: -1 },
+                  },
+                ],
+                effects: [
+                  { type: 'drop-shadow', offset: { x: 0, y: 4 }, radius: 8, spread: 2 },
+                  { type: 'inner-shadow' },
+                  { type: 'layer-blur', radius: 2 },
+                  { type: 'background-blur' },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const scene = Scene.fromDocument(DocumentStore.fromFile(file));
+    const svg = exportSvg(scene, ['foto'], {
+      assetOf: (asked) => (asked === key ? { mime: 'image/png', base64: 'AAAA' } : undefined),
+    });
+    const xml = parse(svg);
+    expect(xml.getElementsByTagName('parsererror')).toHaveLength(0);
+    expect(svg).toContain('<pattern');
+    expect(svg).toContain('href="data:image/png;base64,AAAA"');
+    expect(svg).toContain('<feColorMatrix type="matrix"');
+    // Rellenar: 100 × 50 con una imagen de 20 × 10 es escala 5.
+    expect(svg).toContain('patternTransform="matrix(5 0 0 5 0 0)"');
+    expect(svg).toContain('filter="url(#efectos-');
+    expect(svg).toContain('<feMorphology in="SourceAlpha" operator="dilate" radius="2"');
+    expect(svg).toContain('<feFuncA type="table" tableValues="1 0"/>');
+    expect(xml.getElementsByTagName('feGaussianBlur')).toHaveLength(3);
+    // La caja del SVG incluye la sombra (desenfoque 8 = sigma 4, tres sigmas más el spread).
+    const viewBox = xml.documentElement.getAttribute('viewBox')?.split(' ').map(Number) ?? [];
+    expect(viewBox[0]).toBeLessThan(-14);
+    // Sin los bytes, el relleno queda vacío.
+    const empty = exportSvg(scene, ['foto']);
+    expect(empty).not.toContain('<pattern');
+    expect(empty).toContain('fill="none"');
   });
 
   it('nombres de archivo como Figma', () => {

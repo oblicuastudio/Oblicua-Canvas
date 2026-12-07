@@ -55,6 +55,7 @@ export function FileMenu() {
             if (key === 'new') void fileActions.create();
             else if (key === 'open') void fileActions.open();
             else if (key === 'demo') void fileActions.openDemo();
+            else if (key === 'place-image') void fileActions.placeImage();
             else if (key === 'save') void fileActions.save();
             else if (key === 'save-as') void fileActions.save(true);
             else if (key === 'export' && session) fileActions.exportNodes(session.selection);
@@ -100,6 +101,10 @@ export function FileMenu() {
               </Menu>
             </Popover>
           </SubmenuTrigger>
+          <MenuItem id="place-image" className="file-menu__item" isDisabled={!session}>
+            {t`Colocar una imagen…`}
+            <Keyboard className="file-menu__keys">{`${mod}${shift}K`}</Keyboard>
+          </MenuItem>
           <Separator className="file-menu__separator" />
           <MenuSection>
             <Header className="visually-hidden">{t`Guardar`}</Header>

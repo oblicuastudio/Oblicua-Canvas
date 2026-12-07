@@ -90,7 +90,7 @@ export type ShortcutAction =
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
   | { type: 'rulers' }
-  | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' };
+  | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' };
 
 export type ArrangeAction =
   | 'group'
@@ -132,6 +132,7 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyO' && !event.shiftKey) return { type: 'file', action: 'open' };
     if (event.code === 'KeyS') return { type: 'file', action: event.shiftKey ? 'save-as' : 'save' };
     if (event.code === 'KeyE' && event.shiftKey) return { type: 'file', action: 'export' };
+    if (event.code === 'KeyK' && event.shiftKey) return { type: 'file', action: 'place-image' };
   }
   if (command && !event.altKey) {
     const key = event.key.toLowerCase();
@@ -292,6 +293,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Guardar`, keys: [['mod', 'S']] },
       { label: msg`Guardar como`, keys: [['mod', 'shift', 'S']] },
       { label: msg`Exportar la selección`, keys: [['mod', 'shift', 'E']] },
+      { label: msg`Colocar una imagen`, keys: [['mod', 'shift', 'K']] },
     ],
   },
   {
@@ -377,7 +379,8 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
         if (action.action === 'open') void fileActions.open();
         else if (action.action === 'export') {
           if (session) fileActions.exportNodes(session.selection);
-        } else void fileActions.save(action.action === 'save-as');
+        } else if (action.action === 'place-image') void fileActions.placeImage();
+        else void fileActions.save(action.action === 'save-as');
         return;
       }
       // En listas (páginas) los atajos se ignoran por la búsqueda por tipeo, salvo F2.

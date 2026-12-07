@@ -3,7 +3,7 @@ import { DocumentNode } from './nodes';
 import { registry } from './primitives';
 
 /** Versión del formato que escribe esta versión del SDK (`mayor.menor`). */
-export const FORMAT_VERSION = '1.0';
+export const FORMAT_VERSION = '1.1';
 
 export const OblikFile = z
   .object({
@@ -11,6 +11,11 @@ export const OblikFile = z
     /** Programa que escribió el archivo, por ejemplo "Oblik 0.1.0". */
     generator: z.string().optional(),
     document: DocumentNode,
+    /**
+     * Assets en línea (variante `.oblik.json`): por clave (SHA-256), su tipo y sus bytes en
+     * base64. En el `.oblik` (ZIP) van como archivos en `assets/` y este campo no se usa.
+     */
+    assets: z.record(z.string(), z.object({ mime: z.string(), data: z.string() })).optional(),
   })
   .register(registry, {
     id: 'OblikFile',

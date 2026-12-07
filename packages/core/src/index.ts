@@ -25,6 +25,14 @@ export {
   pasteNodes,
 } from './commands/clipboard';
 export { documentOrder, sceneTargets, topLevel } from './commands/helpers';
+export {
+  imageFill,
+  MAX_PLACED_IMAGE,
+  type PlacedImage,
+  type PlaceImagesArgs,
+  placedSize,
+  placeImages,
+} from './commands/images';
 export * from './commands/nodes';
 export {
   type ReplaceTextArgs,

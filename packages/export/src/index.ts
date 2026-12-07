@@ -7,4 +7,4 @@
  */
 export { exportFileName } from './names';
 export { exportPng } from './png';
-export { exportSvg, type SvgExportOptions, subtreeBounds } from './svg';
+export { exportSvg, type SvgAsset, type SvgExportOptions, subtreeBounds } from './svg';

@@ -738,4 +738,145 @@ export const CASES: RenderCase[] = [
       },
     ]),
   },
+  {
+    name: 'efectos',
+    description: 'Sombras exteriores e interiores (con propagación), desenfoque de capa y de fondo',
+    rect: box,
+    file: file([
+      {
+        type: 'rectangle',
+        transform: at(20, 20),
+        size: { width: 120, height: 80 },
+        cornerRadius: 12,
+        fills: [solid(1, 1, 1)],
+        effects: [{ type: 'drop-shadow', offset: { x: 0, y: 6 }, radius: 12 }],
+      },
+      {
+        type: 'ellipse',
+        transform: at(180, 20),
+        size: { width: 100, height: 80 },
+        fills: [YELLOW],
+        effects: [
+          {
+            type: 'drop-shadow',
+            color: { r: 1, g: 0.1, b: 0.29, a: 0.8 },
+            offset: { x: 8, y: 8 },
+            radius: 0,
+            spread: 4,
+          },
+        ],
+      },
+      {
+        type: 'rectangle',
+        transform: at(320, 20),
+        size: { width: 120, height: 80 },
+        fills: [BLUE],
+        effects: [
+          {
+            type: 'inner-shadow',
+            color: { r: 0, g: 0, b: 0, a: 0.6 },
+            offset: { x: 4, y: 4 },
+            radius: 8,
+          },
+          {
+            type: 'inner-shadow',
+            color: { r: 1, g: 0.9, b: 0, a: 1 },
+            offset: { x: -2, y: -2 },
+            radius: 2,
+            spread: 3,
+          },
+        ],
+      },
+      {
+        type: 'star',
+        transform: at(20, 150),
+        size: { width: 120, height: 120 },
+        fills: [VIOLET],
+        effects: [{ type: 'layer-blur', radius: 8 }],
+      },
+      {
+        type: 'rectangle',
+        transform: at(190, 150),
+        size: { width: 40, height: 140 },
+        fills: [RED],
+      },
+      {
+        type: 'rectangle',
+        transform: at(250, 150),
+        size: { width: 40, height: 140 },
+        fills: [GREEN],
+      },
+      {
+        type: 'rectangle',
+        transform: at(170, 190),
+        size: { width: 140, height: 60 },
+        cornerRadius: 8,
+        fills: [solid(1, 1, 1, 0.3)],
+        effects: [{ type: 'background-blur', radius: 10 }],
+      },
+      {
+        type: 'frame',
+        transform: at(340, 150),
+        size: { width: 100, height: 100 },
+        fills: [],
+        effects: [
+          {
+            type: 'drop-shadow',
+            offset: { x: 0, y: 4 },
+            radius: 4,
+            color: { r: 0, g: 0, b: 0, a: 0.5 },
+          },
+        ],
+        children: [
+          { type: 'ellipse', transform: at(10, 10), size: { width: 40, height: 40 }, fills: [RED] },
+          {
+            type: 'rectangle',
+            transform: at(50, 50),
+            size: { width: 40, height: 40 },
+            fills: [BLUE],
+          },
+        ],
+      },
+    ]),
+  },
 ];
+
+export const IMAGE_KEY = 'c'.repeat(64);
+
+const image = (scaleMode: string, extra: Record<string, unknown> = {}) => ({
+  type: 'image' as const,
+  asset: IMAGE_KEY,
+  imageSize: { width: 40, height: 20 },
+  scaleMode,
+  ...extra,
+});
+
+/** Rellenos de imagen (necesita la imagen de prueba cargada en una `ImageLibrary`). */
+export function imagesCase(): RenderCase {
+  const frame = (x: number, y: number, fill: unknown, extra: Record<string, unknown> = {}) => ({
+    type: 'rectangle' as const,
+    transform: at(x, y),
+    size: { width: 100, height: 100 },
+    fills: [solid(0.9, 0.9, 0.9), fill],
+    strokes: [INK],
+    strokeWeight: 1,
+    ...extra,
+  });
+  return {
+    name: 'imagenes',
+    description: 'Rellenos de imagen con sus modos de escala y ajustes',
+    rect: { x: 0, y: 0, width: 480, height: 260 },
+    file: file([
+      frame(10, 10, image('fill')),
+      frame(130, 10, image('fit')),
+      frame(250, 10, image('crop', { transform: [0.5, 0, 0, 0.5, 0.25, 0.25] })),
+      frame(370, 10, image('tile', { scale: 0.5 })),
+      frame(10, 140, image('fill', { filters: { saturation: -1 } })),
+      frame(130, 140, image('fill', { filters: { exposure: 0.6 } })),
+      frame(250, 140, image('fill', { filters: { contrast: -0.6 } }), { cornerRadius: 50 }),
+      frame(370, 140, image('fit', { opacity: 0.5 }), {
+        effects: [{ type: 'drop-shadow', offset: { x: 0, y: 4 }, radius: 6 }],
+      }),
+    ]),
+  };
+}

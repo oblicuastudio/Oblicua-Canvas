@@ -21,6 +21,7 @@ import type { SceneChanges } from '../scene/types';
 import type { TextEngine } from '../text/engine';
 import { toSkColor, toSkMatrix } from './convert';
 import { SceneDrawer } from './drawer';
+import type { ImageLibrary } from './images';
 import { rasterizeNodes, rasterizePage } from './raster';
 
 type RenderCanvas = HTMLCanvasElement | OffscreenCanvas;
@@ -53,6 +54,8 @@ export interface CanvasKitRendererOptions {
   now?: () => number;
   /** Motor de texto (fuentes y párrafos). Sin él, los textos no se dibujan. */
   text?: TextEngine;
+  /** Imágenes decodificadas. Sin ellas, los rellenos de imagen se ven como un lugar vacío. */
+  images?: ImageLibrary;
 }
 
 /**
@@ -93,7 +96,7 @@ export class CanvasKitRenderer implements Renderer {
   constructor(ck: CanvasKit, scene: Scene, options: CanvasKitRendererOptions = {}) {
     this.ck = ck;
     this.scene = scene;
-    this.drawer = new SceneDrawer(ck, scene, options.text);
+    this.drawer = new SceneDrawer(ck, scene, options.text, options.images);
     this.requestFrame =
       options.requestFrame ??
       ((callback) =>

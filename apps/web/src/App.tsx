@@ -25,6 +25,7 @@ import {
 } from './document';
 import { FileMenu } from './files/FileMenu';
 import { openFile, useFileNotice } from './files/files';
+import { isPlaceableImage, placeImageFiles } from './images/place';
 import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
@@ -76,9 +77,17 @@ function Editor() {
           if (event.dataTransfer.types.includes('Files')) event.preventDefault();
         }}
         onDrop={(event) => {
-          const file = event.dataTransfer.files[0];
+          const files = [...event.dataTransfer.files];
+          const file = files[0];
           if (!file) return;
           event.preventDefault();
+          // Imágenes: se colocan donde se soltaron. Otro archivo: se abre como documento.
+          const images = files.filter(isPlaceableImage);
+          const controller = currentController();
+          if (images.length > 0 && session && controller) {
+            void placeImageFiles(session, images, controller.toPage(event.clientX, event.clientY));
+            return;
+          }
           void openFile(file);
         }}
       >

@@ -17,7 +17,10 @@ export interface Migration {
  * Migraciones del formato, en orden. Vacía mientras el formato sea 1.0.
  * Cada cambio de versión mayor agrega una entrada.
  */
-export const MIGRATIONS: readonly Migration[] = [];
+export const MIGRATIONS: readonly Migration[] = [
+  // 1.1 solo agrega campos opcionales (imágenes, efectos, assets en línea).
+  { from: '1.0', to: '1.1', migrate: (file) => ({ ...file, formatVersion: '1.1' }) },
+];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {
   if (typeof value !== 'string') return undefined;

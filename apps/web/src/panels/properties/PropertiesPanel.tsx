@@ -20,7 +20,7 @@ import {
   translation,
   updateNodes,
 } from '@oblik/core';
-import type { BlendMode, CornerRadius, NodeProps, Paint } from '@oblik/format';
+import type { BlendMode, CornerRadius, Effect, NodeProps, Paint } from '@oblik/format';
 import { EmptyState, Select } from '@oblik/ui';
 import {
   AlignCenterHorizontal,
@@ -43,6 +43,7 @@ import { rotateEach } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
 import { useTextEditStore } from '../../text/edit-store';
 import { ColorEditor } from './ColorEditor';
+import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
 import { NumberField } from './NumberField';
 import { PaintList } from './PaintList';
@@ -103,6 +104,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
   const strokes = value((node) =>
     'strokes' in node && node.type !== 'text' ? node.strokes : undefined,
   );
+  const effects = value((node) => ('effects' in node ? node.effects : undefined));
   const opacity = value((node) => ('opacity' in node ? Math.round(node.opacity * 100) : undefined));
   const blend = value((node) => ('blendMode' in node ? node.blendMode : undefined));
   const types = new Set(ids.map((id) => doc.typeOf(id)));
@@ -174,6 +176,14 @@ export function PropertiesPanel({ session }: { session: Session }) {
             <StrokeSection session={session} ids={ids} />
           ) : null}
         </>
+      ) : null}
+      {effects !== undefined ? (
+        <EffectsSection
+          effects={effects}
+          onChange={(next: Effect[], key) =>
+            update({ effects: next }, key ? `effects:${key}` : undefined)
+          }
+        />
       ) : null}
       <ExportSection session={session} ids={ids} />
     </div>

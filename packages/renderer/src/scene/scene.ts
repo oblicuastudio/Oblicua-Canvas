@@ -2,7 +2,7 @@ import type { DocumentStore, NodeId, Patch, Rect } from '@oblik/core';
 import { SpatialIndex } from '../spatial/index';
 import type { TextLayouter } from '../text/engine';
 import { buildItem } from './build';
-import type { SceneChanges, SceneItem, ScenePage } from './types';
+import type { SceneChanges, SceneItem, ScenePage, ScenePaint } from './types';
 
 /**
  * Escena derivada del documento: un `SceneItem` por nodo de escena, las páginas y un índice
@@ -197,6 +197,40 @@ export class Scene {
     }
     for (const [page, changes] of indexChanges) this.indexOf(page).update(changes);
     return { updated, removed: new Set(), pages: false };
+  }
+
+  /**
+   * Rehace los nodos que pintan con alguna de estas imágenes (por ejemplo, cuando terminan de
+   * cargarse): sus recursos de Skia se arman de nuevo con la imagen.
+   */
+  refreshImages(doc: DocumentStore, assets: ReadonlySet<string>): SceneChanges {
+    const updated = new Set<NodeId>();
+    const uses = (paints: readonly ScenePaint[] | undefined) =>
+      paints?.some((paint) => paint.kind === 'image' && assets.has(paint.asset)) ?? false;
+    for (const [id, previous] of this.items) {
+      const touched =
+        uses(previous.fills) ||
+        uses(previous.stroke?.paints) ||
+        (previous.text?.spans.some((span) => uses(span.fills)) ?? false);
+      if (!touched || !doc.has(id)) continue;
+      this.items.set(id, buildItem(doc, id, previous.page, this.text));
+      updated.add(id);
+    }
+    return { updated, removed: new Set(), pages: false };
+  }
+
+  /** Claves de todas las imágenes que usa la escena. */
+  imageAssets(): Set<string> {
+    const keys = new Set<string>();
+    const add = (paints: readonly ScenePaint[] | undefined) => {
+      for (const paint of paints ?? []) if (paint.kind === 'image') keys.add(paint.asset);
+    };
+    for (const item of this.items.values()) {
+      add(item.fills);
+      add(item.stroke?.paints);
+      for (const span of item.text?.spans ?? []) add(span.fills);
+    }
+    return keys;
   }
 
   // ── Internos ─────────────────────────────────────────────────────────────────

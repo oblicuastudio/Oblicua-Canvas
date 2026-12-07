@@ -5,6 +5,7 @@ import demoUrl from '@oblik/format/fixtures/demo.oblik.json?url';
 import { i18n } from '@oblik/i18n';
 import { useViewStore } from '../canvas/view-store';
 import { currentDocument, openDocumentTarget } from '../document';
+import { pickImages, placeImageFiles } from '../images/place';
 import { download, openFile, pickAndOpen, saveDocument, useFileNotice } from './files';
 
 /** Exportación por defecto de una capa sin configuración (como Figma): PNG a 1×. */
@@ -28,6 +29,15 @@ export const fileActions = {
     const response = await fetch(demoUrl);
     const blob = await response.blob();
     await openFile(Object.assign(blob, { name: 'demo.oblik.json' }));
+  },
+
+  /** Elige imágenes del equipo y las coloca en el centro de la vista (Ctrl/⌘+Mayús+K). */
+  async placeImage(): Promise<void> {
+    const document = currentDocument();
+    const canvas = controller();
+    if (!document || !canvas) return;
+    const files = await pickImages();
+    if (files.length > 0) await placeImageFiles(document.session, files, canvas.viewCenter);
   },
 
   async openStored(id: string): Promise<void> {

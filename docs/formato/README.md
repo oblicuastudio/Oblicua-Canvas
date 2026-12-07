@@ -1,10 +1,12 @@
-# Formato `.oblik` 1.0
+# Formato `.oblik` 1.1
 
 > **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
+>
+> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. Un archivo 1.0 se abre sin cambios (la migración 1.0→1.1 solo sube la versión).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.0.schema.json`](../../packages/format/schema/oblik-1.0.schema.json) (JSON Schema draft 2020-12). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **Esquema validable:** [`packages/format/schema/oblik-1.1.schema.json`](../../packages/format/schema/oblik-1.1.schema.json) (JSON Schema draft 2020-12; el de 1.0 sigue publicado al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
 - **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
@@ -30,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.0",
+  "formatVersion": "1.1",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -45,6 +47,7 @@ El `.oblik` es un ZIP con estas entradas:
 - `formatVersion` (obligatorio): `"mayor.menor"`.
 - `generator` (opcional): programa que escribió el archivo.
 - `document`: la raíz. Contiene una o más páginas, y cada página contiene nodos de escena.
+- `assets` (opcional, solo en `.oblik.json`): `{ "<sha256>": { "mime": "image/png", "data": "<base64>" } }`. En el `.oblik` los assets van como archivos en `assets/` y este campo no se usa.
 
 ## Árbol y orden
 
@@ -79,6 +82,7 @@ document → page → frame | group | rectangle | ellipse | polygon | star | lin
 | `blendMode`      | modo de fusión                                                | `"normal"`    |
 | `transform`      | matriz                                                        | identidad     |
 | `exportSettings` | lista de `{ format: "png" \| "svg" \| "pdf", scale, suffix }` | `[]`          |
+| `effects`        | lista de efectos (desde 1.1, ver [Efectos](#efectos))         | `[]`          |
 | `pluginData`     | `{ [idDelPlugin]: { [clave]: texto } }`                       | `{}`          |
 
 Los nodos con forma propia (todos menos `group`) suman:
@@ -116,7 +120,19 @@ Los nodos con forma propia (todos menos `group`) suman:
 - Un color es `{ r, g, b, a }` con canales de 0 a 1 (`a` es 1 por defecto), en el espacio de color del documento.
 - Pintura sólida: `{ "type": "solid", "color": … }`.
 - Gradiente: `{ "type": "linear-gradient" | "radial-gradient" | "angular-gradient" | "diamond-gradient", "stops": [{ "position": 0..1, "color": … }, …], "transform": … }`. El `transform` lo ubica en el espacio normalizado del nodo (0..1); la posición de cada tipo está en [Cómo se dibuja](#cómo-se-dibuja).
+- Imagen (desde 1.1): `{ "type": "image", "asset": "<sha256>", "imageSize": { "width", "height" }, "scaleMode": "fill" | "fit" | "crop" | "tile", "transform": …, "scale": 1, "filters": { "exposure", "contrast", "saturation" } }`. `asset` es el SHA-256 (hexadecimal) de los bytes, que están en los assets del archivo. `imageSize` es el tamaño en píxeles: alcanza para ubicar la imagen sin decodificarla. Los ajustes van de -1 a 1 (0 = sin cambios).
 - Toda pintura admite `opacity`, `visible` y `blendMode`.
+
+## Efectos
+
+Desde 1.1, cada nodo de escena tiene `effects`, en orden:
+
+| Efecto            | Propiedades (por defecto, como Figma)                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `drop-shadow`     | `color` (negro al 25 %), `offset` (`{ x: 0, y: 4 }`), `radius` (4), `spread` (0), `visible` (`true`), `blendMode` (`normal`) |
+| `inner-shadow`    | Las mismas que `drop-shadow`.                                                                                                |
+| `layer-blur`      | `radius` (4), `visible`                                                                                                      |
+| `background-blur` | `radius` (4), `visible`                                                                                                      |
 
 ## Texto
 
@@ -171,6 +187,16 @@ Las paradas se ordenan por `position` (a igual posición se respeta el orden de 
 **Vectores.** Se rellenan solo las regiones (cada una con su `windingRule`); los segmentos forman el contorno que se traza.
 
 **Opacidad y fusión.** La `opacity` de un nodo se aplica al nodo entero: su relleno y su trazo no se transparentan entre sí, ni los hijos de un grupo o marco. Un `blendMode` distinto de `normal` fusiona el resultado del nodo con lo que está debajo. En un contenedor, `pass-through` no aísla: cada hijo se fusiona directamente con lo de abajo.
+
+**Imágenes.** La imagen ocupa el nodo según `scaleMode`: `fill` la escala para cubrir la caja y la centra (lo que sobra se recorta); `fit` la escala para que entre entera y la centra (el resto queda transparente); `crop` usa `transform`, que lleva del cuadrado unidad de la imagen al espacio normalizado del nodo (0..1); `tile` la repite desde la esquina, cada copia de `imageSize × scale`. Los ajustes son una matriz de color: primero la saturación (con los pesos de luminancia de Rec. 709), después la exposición (× 2^exposure) y el contraste alrededor del gris medio (× (1 + contrast)). Mientras la imagen no está disponible, se dibuja un gris tenue.
+
+**Efectos.** El radio de desenfoque equivale a dos sigmas de un desenfoque gaussiano (sigma = radius / 2).
+
+- Las sombras exteriores se dibujan debajo del nodo entero (rellenos, hijos y trazos), a partir de su silueta: `spread` la agranda (o la achica, si es negativo) antes de desenfocarla.
+- Las sombras interiores se dibujan sobre los rellenos y debajo de los hijos, recortadas a la forma: son lo que queda afuera de la forma, corrido por `offset`, con `spread` hacia adentro.
+- `layer-blur` desenfoca el nodo entero, sombras incluidas.
+- `background-blur` desenfoca lo que está detrás del nodo, dentro de su forma; se nota cuando los rellenos son transparentes.
+- La opacidad del nodo también se aplica a sus sombras.
 
 **Texto.** Se dibuja con SkParagraph (HarfBuzz e ICU): cortes de línea y texto bidireccional como en un navegador. Los rellenos pintan el texto en el espacio de su caja; los de un tramo reemplazan a los del texto en ese tramo. Una familia que el lector no tiene se dibuja con una de reemplazo, sin cambiar el documento.
 

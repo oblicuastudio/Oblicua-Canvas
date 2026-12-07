@@ -1,8 +1,8 @@
 import { invert } from '@oblik/core';
 import type { BlendMode as OblikBlendMode } from '@oblik/format';
 import { ellipsePath } from '@oblik/vector';
-import type { CanvasKit, Paint, Path, RuntimeEffect, Shader } from 'canvaskit-wasm';
-import type { SceneItem, ScenePaint, SceneStroke } from '../scene/types';
+import type { CanvasKit, ImageFilter, Paint, Path, RuntimeEffect, Shader } from 'canvaskit-wasm';
+import type { SceneEffect, SceneItem, ScenePaint, SceneShadow, SceneStroke } from '../scene/types';
 import type { TextEngine, TextLayout } from '../text/engine';
 import {
   isolates,
@@ -12,7 +12,9 @@ import {
   toSkJoin,
   toSkMatrix,
   toSkPath,
+  toSkRRect,
 } from './convert';
+import type { ImageLibrary } from './images';
 
 /**
  * Objetos de Skia de un nodo, armados una vez por versión del `SceneItem`.
@@ -35,10 +37,19 @@ export interface ItemResources {
   readonly clip: Path | undefined;
   /** Textos: un párrafo por relleno, ya ubicado (sin motor de texto, ninguno). */
   readonly paragraphs: readonly TextLayout[];
+  /** Sombras interiores: lo que queda fuera de la forma, corrido y desenfocado. */
+  readonly innerShadows: readonly { readonly path: Path; readonly paint: Paint }[];
+  /** Desenfoque de fondo: el filtro para el `backdrop` de una capa recortada a la forma. */
+  readonly backgroundBlur: ImageFilter | undefined;
   dispose(): void;
 }
 
-export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine): ItemResources {
+export function buildResources(
+  ck: CanvasKit,
+  item: SceneItem,
+  text?: TextEngine,
+  images?: ImageLibrary,
+): ItemResources {
   const owned: { delete(): void }[] = [];
   const keep = <T extends { delete(): void }>(object: T): T => {
     owned.push(object);
@@ -49,14 +60,17 @@ export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine
   const paintCount = item.fills.length + strokePaints.length;
   const hasChildren = item.children.length > 0;
   const needsEffect = item.opacity < 1 || isolates(item.blendMode);
+  const filter = layerFilter(ck, item.effects, keep);
 
   // Con una sola pintura y sin hijos, la opacidad y la fusión del nodo se aplican a la
-  // pintura misma: ahorra una capa, que es lo más caro de dibujar.
+  // pintura misma: ahorra una capa, que es lo más caro de dibujar. Las sombras y el
+  // desenfoque de la capa siempre necesitan una.
   let alpha = 1;
   let blend: OblikBlendMode | undefined;
   let layer: Paint | undefined;
-  if (needsEffect && (paintCount > 0 || hasChildren)) {
-    const only = !hasChildren && paintCount === 1 ? (item.fills[0] ?? strokePaints[0]) : undefined;
+  if (filter || (needsEffect && (paintCount > 0 || hasChildren))) {
+    const only =
+      !filter && !hasChildren && paintCount === 1 ? (item.fills[0] ?? strokePaints[0]) : undefined;
     if (only && (!isolates(item.blendMode) || !isolates(only.blendMode))) {
       alpha = item.opacity;
       blend = isolates(item.blendMode) ? item.blendMode : undefined;
@@ -64,15 +78,19 @@ export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine
       layer = keep(new ck.Paint());
       layer.setAlphaf(item.opacity);
       layer.setBlendMode(toSkBlendMode(ck, item.blendMode));
+      if (filter) layer.setImageFilter(filter);
     }
   }
 
-  const fills = item.fills.map((paint) => keep(makePaint(ck, paint, alpha, blend)));
+  const fills = item.fills.map((paint) => keep(makePaint(ck, paint, alpha, blend, images)));
   const strokes = item.stroke
     ? strokePaints.map((paint) =>
-        keep(makeStrokePaint(ck, paint, item.stroke as SceneStroke, alpha, blend)),
+        keep(makeStrokePaint(ck, paint, item.stroke as SceneStroke, alpha, blend, images)),
       )
     : [];
+  // La forma como path hace falta para recortar: trazos de adentro o de afuera, sombras
+  // interiores y desenfoque de fondo (los textos todavía no tienen estos dos efectos).
+  const shaped = !item.text && item.effects.some((effect) => isShapeEffect(effect));
 
   const fillPaths: Path[] = [];
   let outline: Path | undefined;
@@ -86,15 +104,37 @@ export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine
     if (strokes.length > 0) {
       const path = toSkPath(ck, geometry.outline);
       if (path) outline = keep(path);
-      if (item.stroke?.align !== 'center') clip = unionOf(ck, fillPaths, keep);
+    }
+    if ((strokes.length > 0 && item.stroke?.align !== 'center') || shaped) {
+      clip = unionOf(ck, fillPaths, keep);
     }
   } else if (
     geometry?.kind === 'ellipse' &&
-    strokes.length > 0 &&
-    item.stroke?.align !== 'center'
+    ((strokes.length > 0 && item.stroke?.align !== 'center') || shaped)
   ) {
     const path = toSkPath(ck, ellipsePath(geometry.width, geometry.height));
     if (path) clip = keep(path);
+  }
+
+  const innerShadows: { path: Path; paint: Paint }[] = [];
+  let backgroundBlur: ImageFilter | undefined;
+  if (shaped && geometry) {
+    let shape = clip;
+    if (geometry.kind === 'rect') {
+      const builder = new ck.PathBuilder();
+      builder.addRRect(toSkRRect(geometry));
+      shape = keep(builder.detachAndDelete());
+    }
+    for (const effect of item.effects) {
+      if (effect.kind === 'background-blur') {
+        backgroundBlur ??= keep(
+          ck.ImageFilter.MakeBlur(effect.sigma, effect.sigma, ck.TileMode.Clamp, null),
+        );
+      } else if (effect.kind === 'inner-shadow' && shape) {
+        const shadow = innerShadow(ck, shape, effect, alpha, keep);
+        if (shadow) innerShadows.push(shadow);
+      }
+    }
   }
 
   const paragraphs: TextLayout[] = [];
@@ -121,6 +161,8 @@ export function buildResources(ck: CanvasKit, item: SceneItem, text?: TextEngine
     outline,
     clip,
     paragraphs,
+    innerShadows,
+    backgroundBlur,
     dispose() {
       for (const object of owned) object.delete();
       owned.length = 0;
@@ -143,19 +185,156 @@ function unionOf(
   return result;
 }
 
+// ── Efectos ────────────────────────────────────────────────────────────────────
+
+function isShapeEffect(effect: SceneEffect): boolean {
+  return effect.kind === 'inner-shadow' || effect.kind === 'background-blur';
+}
+
+/**
+ * Filtro de la capa del nodo: sus sombras (debajo del contenido, en orden) y, si tiene, el
+ * desenfoque de la capa sobre todo. El `spread` agranda (o achica) la silueta antes de
+ * desenfocarla. Sin sombras ni desenfoque, `undefined`.
+ */
+function layerFilter(
+  ck: CanvasKit,
+  effects: readonly SceneEffect[],
+  keep: <T extends { delete(): void }>(object: T) => T,
+): ImageFilter | undefined {
+  let shadows: ImageFilter | undefined;
+  for (const effect of effects) {
+    if (effect.kind !== 'drop-shadow') continue;
+    const spread =
+      effect.spread > 0
+        ? keep(ck.ImageFilter.MakeDilate(effect.spread, effect.spread, null))
+        : effect.spread < 0
+          ? keep(ck.ImageFilter.MakeErode(-effect.spread, -effect.spread, null))
+          : null;
+    const shadow = keep(
+      ck.ImageFilter.MakeDropShadowOnly(
+        effect.offset.x,
+        effect.offset.y,
+        effect.sigma,
+        effect.sigma,
+        toSkColor(ck, effect.color),
+        spread,
+      ),
+    );
+    shadows = shadows
+      ? keep(ck.ImageFilter.MakeBlend(ck.BlendMode.SrcOver, shadows, shadow))
+      : shadow;
+  }
+  // `null` es el contenido mismo de la capa: va arriba de las sombras.
+  let result = shadows
+    ? keep(ck.ImageFilter.MakeBlend(ck.BlendMode.SrcOver, shadows, null))
+    : undefined;
+  for (const effect of effects) {
+    if (effect.kind !== 'layer-blur') continue;
+    result = keep(
+      ck.ImageFilter.MakeBlur(effect.sigma, effect.sigma, ck.TileMode.Decal, result ?? null),
+    );
+  }
+  return result;
+}
+
+/**
+ * Sombra interior: lo que queda fuera de la forma (un rectángulo grande con la forma como
+ * agujero), corrido y desenfocado; se dibuja recortado a la forma. Con `spread`, el borde
+ * de la forma se engorda hacia adentro con un trazo del doble de ancho.
+ */
+function innerShadow(
+  ck: CanvasKit,
+  shape: Path,
+  effect: SceneShadow,
+  alpha: number,
+  keep: <T extends { delete(): void }>(object: T) => T,
+): { path: Path; paint: Paint } | undefined {
+  const [left = 0, top = 0, right = 0, bottom = 0] = shape.getBounds();
+  const margin =
+    Math.abs(effect.offset.x) +
+    Math.abs(effect.offset.y) +
+    effect.sigma * 4 +
+    Math.abs(effect.spread) +
+    1;
+  const builder = new ck.PathBuilder();
+  builder.addRect(ck.LTRBRect(left - margin, top - margin, right + margin, bottom + margin));
+  const frame = builder.detachAndDelete();
+  let outside = ck.Path.MakeFromOp(frame, shape, ck.PathOp.Difference);
+  frame.delete();
+  if (!outside) return undefined;
+  if (effect.spread > 0) {
+    const ring = shape.makeStroked({ width: effect.spread * 2 });
+    if (ring) {
+      const grown = ck.Path.MakeFromOp(outside, ring, ck.PathOp.Union);
+      ring.delete();
+      if (grown) {
+        outside.delete();
+        outside = grown;
+      }
+    }
+  }
+  const moved = new ck.PathBuilder(outside);
+  moved.offset(effect.offset.x, effect.offset.y);
+  const path = keep(moved.detachAndDelete());
+  // Copiar con el builder vuelve a la regla por defecto: el agujero tiene que seguir vacío.
+  path.setFillType(outside.getFillType());
+  outside.delete();
+  return { path, paint: keep(shadowPaint(ck, effect, alpha)) };
+}
+
+function shadowPaint(ck: CanvasKit, effect: SceneShadow, alpha: number): Paint {
+  const paint = new ck.Paint();
+  paint.setAntiAlias(true);
+  paint.setColor(toSkColor(ck, effect.color, alpha));
+  if (effect.sigma > 0) {
+    const blur = ck.MaskFilter.MakeBlur(ck.BlurStyle.Normal, effect.sigma, true);
+    paint.setMaskFilter(blur);
+    blur.delete();
+  }
+  return paint;
+}
+
 // ── Pinturas ───────────────────────────────────────────────────────────────────
+
+/** Lugar vacío mientras la imagen no llegó: un gris muy suave, como en Figma. */
+const IMAGE_PLACEHOLDER = { r: 0.5, g: 0.5, b: 0.5, a: 0.15 };
 
 function makePaint(
   ck: CanvasKit,
   paint: ScenePaint,
   alpha: number,
   blend: OblikBlendMode | undefined,
+  images?: ImageLibrary,
 ): Paint {
   const result = new ck.Paint();
   result.setAntiAlias(true);
   result.setBlendMode(toSkBlendMode(ck, blend ?? paint.blendMode));
   if (paint.kind === 'solid') {
     result.setColor(toSkColor(ck, paint.color, paint.opacity * alpha));
+    return result;
+  }
+  if (paint.kind === 'image') {
+    const image = images?.get(paint.asset);
+    if (!image) {
+      result.setColor(toSkColor(ck, IMAGE_PLACEHOLDER, paint.opacity * alpha));
+      return result;
+    }
+    const tile = paint.tile === 'repeat' ? ck.TileMode.Repeat : ck.TileMode.Decal;
+    const shader = image.makeShaderOptions(
+      tile,
+      tile,
+      ck.FilterMode.Linear,
+      ck.MipmapMode.Linear,
+      toSkMatrix(paint.matrix),
+    );
+    result.setShader(shader);
+    shader.delete();
+    if (paint.colorMatrix) {
+      const colorFilter = ck.ColorFilter.MakeMatrix([...paint.colorMatrix]);
+      result.setColorFilter(colorFilter);
+      colorFilter.delete();
+    }
+    result.setAlphaf(paint.opacity * alpha);
     return result;
   }
   const shader = gradientShader(ck, paint);
@@ -179,8 +358,9 @@ function makeStrokePaint(
   stroke: SceneStroke,
   alpha: number,
   blend: OblikBlendMode | undefined,
+  images?: ImageLibrary,
 ): Paint {
-  const result = makePaint(ck, paint, alpha, blend);
+  const result = makePaint(ck, paint, alpha, blend, images);
   result.setStyle(ck.PaintStyle.Stroke);
   result.setStrokeWidth(stroke.align === 'center' ? stroke.weight : stroke.weight * 2);
   result.setStrokeCap(toSkCap(ck, stroke.cap));
@@ -215,7 +395,7 @@ function diamondEffect(ck: CanvasKit): RuntimeEffect | undefined {
 /** Shader del gradiente, o `undefined` si no se puede ubicar (por ejemplo, un nodo de tamaño 0). */
 function gradientShader(
   ck: CanvasKit,
-  paint: Exclude<ScenePaint, { kind: 'solid' }>,
+  paint: Exclude<ScenePaint, { kind: 'solid' | 'image' }>,
 ): Shader | undefined {
   if (!invert(paint.matrix)) return undefined;
   const colors = paint.stops.map((stop) => toSkColor(ck, stop.color));

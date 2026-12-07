@@ -82,6 +82,10 @@ msgstr "Add page"
 msgid "Agregar parada"
 msgstr "Add stop"
 
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Agregar un efecto"
+msgstr "Add effect"
+
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Agregar una exportación"
 msgstr "Add an export"
@@ -89,6 +93,14 @@ msgstr "Add an export"
 #: apps/web/src/shortcuts.ts
 msgid "Agrupar y desagrupar"
 msgstr "Group and ungroup"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Ajustar"
+msgstr "Fit"
+
+#: apps/web/src/images/place.ts
+msgid "Algunas imágenes no se pudieron abrir"
+msgstr "Some images could not be opened"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alineación del trazo"
@@ -193,6 +205,10 @@ msgstr "Lock or unlock"
 msgid "Buscar una fuente"
 msgstr "Search fonts"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Cambiar la imagen"
+msgstr "Change image"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Capa"
 msgstr "Layer"
@@ -238,6 +254,14 @@ msgstr "Close"
 msgid "clic"
 msgstr "click"
 
+#: apps/web/src/shortcuts.ts
+msgid "Colocar una imagen"
+msgstr "Place image"
+
+#: apps/web/src/files/FileMenu.tsx
+msgid "Colocar una imagen…"
+msgstr "Place image…"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Color"
 msgstr "Color"
@@ -261,6 +285,10 @@ msgstr "With a layer selected, arrow keys nudge it and Tab moves to the next one
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Continuo"
 msgstr "Solid"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Contraste"
+msgstr "Contrast"
 
 #: apps/web/src/shortcuts.ts
 msgid "Copiar, cortar y pegar"
@@ -286,9 +314,29 @@ msgstr "Unlock {name}"
 msgid "Descargado «{name}»"
 msgstr "Downloaded “{name}”"
 
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Desenfoque"
+msgstr "Blur"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Desenfoque de capa"
+msgstr "Layer blur"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Desenfoque de fondo"
+msgstr "Background blur"
+
 #: apps/web/src/shortcuts.ts
 msgid "Deshacer"
 msgstr "Undo"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Desplazamiento X"
+msgstr "X offset"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Desplazamiento Y"
+msgstr "Y offset"
 
 #: apps/web/src/shortcuts.ts
 msgid "Desplazar la vista"
@@ -302,6 +350,7 @@ msgstr "Expand"
 msgid "Diferencia"
 msgstr "Difference"
 
+#: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Distintos en cada capa. Agrega uno para reemplazarlos."
 msgstr "Different on each layer. Add one to replace them."
@@ -334,6 +383,10 @@ msgstr "Duplicate"
 msgid "Edición"
 msgstr "Editing"
 
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Editar {name}"
+msgstr "Edit {name}"
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Editar el texto «{name}»"
 msgstr "Edit text “{name}”"
@@ -341,6 +394,15 @@ msgstr "Edit text “{name}”"
 #: apps/web/src/shortcuts.ts
 msgid "Editar los puntos"
 msgstr "Edit points"
+
+#. placeholder {0}: index + 1
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Efecto {0}"
+msgstr "Effect {0}"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Efectos"
+msgstr "Effects"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "El documento está vacío"
@@ -383,6 +445,10 @@ msgstr "Computer"
 msgid "Escala"
 msgstr "Scale"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Escala del mosaico"
+msgstr "Tile scale"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Espaciado entre letras"
 msgstr "Letter spacing"
@@ -419,6 +485,10 @@ msgstr "Export {name}"
 #: apps/web/src/shortcuts.ts
 msgid "Exportar la selección"
 msgstr "Export selection"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Exposición"
+msgstr "Exposure"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Extremo cuadrado"
@@ -523,6 +593,11 @@ msgstr "Canvas tools"
 msgid "Idioma"
 msgstr "Language"
 
+#: apps/web/src/images/place.ts
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Imagen"
+msgstr "Image"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Incluida"
 msgstr "Built-in"
@@ -610,7 +685,16 @@ msgstr "Mixed"
 msgid "Modo de fusión"
 msgstr "Blend mode"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Modo de la imagen"
+msgstr "Image mode"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Mosaico"
+msgstr "Tile"
+
 #: apps/web/src/panels/LayersPanel.tsx
+#: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Mostrar {name}"
 msgstr "Show {name}"
@@ -684,6 +768,7 @@ msgid "o"
 msgstr "or"
 
 #: apps/web/src/panels/LayersPanel.tsx
+#: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Ocultar {name}"
 msgstr "Hide {name}"
@@ -770,10 +855,15 @@ msgstr "X position"
 msgid "Posición Y"
 msgstr "Y position"
 
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Propagación"
+msgstr "Spread"
+
 #: apps/web/src/App.tsx
 msgid "Propiedades"
 msgstr "Properties"
 
+#: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Quitar {name}"
 msgstr "Remove {name}"
@@ -827,6 +917,10 @@ msgstr "Reload the page to try again."
 msgid "Recientes"
 msgstr "Recent"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Recortar"
+msgstr "Crop"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Recortar el contenido"
 msgstr "Clip content"
@@ -856,6 +950,10 @@ msgstr "Vertical ruler"
 msgid "Rehacer"
 msgstr "Redo"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Rellenar"
+msgstr "Fill"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Relleno"
 msgstr "Fill"
@@ -872,6 +970,7 @@ msgstr "Rotation"
 msgid "rueda"
 msgstr "wheel"
 
+#: apps/web/src/panels/properties/PaintList.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Saturación"
 msgstr "Saturation"
@@ -931,6 +1030,14 @@ msgstr "Color dodge"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Sólido"
 msgstr "Solid"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Sombra exterior"
+msgstr "Drop shadow"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Sombra interior"
+msgstr "Inner shadow"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Subexponer color"
@@ -994,6 +1101,10 @@ msgstr "Align text top"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Texto en el medio"
 msgstr "Align text middle"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Tipo de {name}"
+msgstr "{name} type"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Tipo de pintura"

@@ -157,7 +157,7 @@ describe('pinturas', () => {
       opacity: 0.8,
       blendMode: 'multiply',
     });
-    if (gradient.type === 'solid') throw new Error('se esperaba un gradiente');
+    if (!('stops' in gradient)) throw new Error('se esperaba un gradiente');
     expect(gradient.stops.map((stop) => stop.color.a)).toEqual([1, 0]);
     expect(convertPaint(gradient, 'linear-gradient')).toMatchObject({ stops: gradient.stops });
     expect(convertPaint(gradient, 'solid')).toMatchObject({ type: 'solid', color: { r: 1, a: 1 } });
@@ -166,7 +166,7 @@ describe('pinturas', () => {
 
   it('agrega paradas en el tramo más largo y nunca deja menos de dos', () => {
     const gradient = convertPaint(solid, 'linear-gradient');
-    if (gradient.type === 'solid') throw new Error('se esperaba un gradiente');
+    if (!('stops' in gradient)) throw new Error('se esperaba un gradiente');
     const three = addStop(gradient);
     expect(three.stops.map((stop) => stop.position)).toEqual([0, 0.5, 1]);
     expect(three.stops[1]?.color.a).toBeCloseTo(0.5);

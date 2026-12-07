@@ -2,11 +2,14 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import type { Paint } from '@oblik/format';
-import { Select } from '@oblik/ui';
-import { Eye, EyeOff, Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import type { ImagePaint, Paint } from '@oblik/format';
+import { Select, Button as UiButton } from '@oblik/ui';
+import { Contrast, Droplets, Eye, EyeOff, Minus, Plus, Sun } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
+import { loadRenderEngine } from '../../canvas/engine';
+import { pickImages } from '../../images/place';
+import { useAssetUrl } from '../../images/react';
 import { ColorEditor } from './ColorEditor';
 import { NumberField } from './NumberField';
 import {
@@ -20,6 +23,7 @@ import {
   paintColor,
   removeStop,
   toHex,
+  toImagePaint,
 } from './values';
 
 const KIND_LABELS: Record<PaintKind, MessageDescriptor> = {
@@ -28,7 +32,25 @@ const KIND_LABELS: Record<PaintKind, MessageDescriptor> = {
   'radial-gradient': msg`Gradiente radial`,
   'angular-gradient': msg`Gradiente angular`,
   'diamond-gradient': msg`Gradiente diamante`,
+  image: msg`Imagen`,
 };
+
+const SCALE_MODES: Record<ImagePaint['scaleMode'], MessageDescriptor> = {
+  fill: msg`Rellenar`,
+  fit: msg`Ajustar`,
+  crop: msg`Recortar`,
+  tile: msg`Mosaico`,
+};
+
+/** Elige una imagen del equipo y la guarda; `undefined` si se canceló o no se pudo abrir. */
+async function chooseImage(): Promise<
+  { asset: string; width: number; height: number } | undefined
+> {
+  const [file] = await pickImages();
+  if (!file) return undefined;
+  const engine = await loadRenderEngine();
+  return engine.images.importImage(file);
+}
 
 export interface PaintListProps {
   /** "Relleno" o "Trazo": nombra la sección y cada pintura. */
@@ -100,16 +122,21 @@ function PaintRow({
   const name = `${title} ${index + 1}`;
   const key = `${title}:${index}`;
   const visible = paint.type === 'solid' ? toHex(color) : i18n._(KIND_LABELS[paint.type]);
+  const imageUrl = useAssetUrl(paint.type === 'image' ? paint.asset : undefined);
   const swatch =
-    paint.type === 'solid'
-      ? `rgb(${color.r * 255} ${color.g * 255} ${color.b * 255} / ${color.a})`
-      : `linear-gradient(90deg, ${[...paint.stops]
-          .sort((a, b) => a.position - b.position)
-          .map(
-            (s) =>
-              `rgb(${s.color.r * 255} ${s.color.g * 255} ${s.color.b * 255} / ${s.color.a}) ${s.position * 100}%`,
-          )
-          .join(', ')})`;
+    paint.type === 'image'
+      ? imageUrl
+        ? `center / cover no-repeat url("${imageUrl}")`
+        : 'var(--color-surface-sunken, #ddd)'
+      : paint.type === 'solid'
+        ? `rgb(${color.r * 255} ${color.g * 255} ${color.b * 255} / ${color.a})`
+        : `linear-gradient(90deg, ${[...paint.stops]
+            .sort((a, b) => a.position - b.position)
+            .map(
+              (s) =>
+                `rgb(${s.color.r * 255} ${s.color.g * 255} ${s.color.b * 255} / ${s.color.a}) ${s.position * 100}%`,
+            )
+            .join(', ')})`;
 
   return (
     <li className="paint-row" data-hidden={paint.visible ? undefined : ''}>
@@ -161,9 +188,20 @@ function PaintEditor({ paint, onChange }: { paint: Paint; onChange: (paint: Pain
         hideLabel
         options={kinds}
         value={paint.type}
-        onChange={(kind) => onChange(convertPaint(paint, kind))}
+        onChange={(kind) => {
+          if (kind !== 'image') {
+            onChange(convertPaint(paint, kind));
+            return;
+          }
+          if (paint.type === 'image') return;
+          void chooseImage().then((image) => {
+            if (image) onChange(toImagePaint(paint, image));
+          });
+        }}
       />
-      {paint.type === 'solid' ? (
+      {paint.type === 'image' ? (
+        <ImageEditor paint={paint} onChange={onChange} />
+      ) : paint.type === 'solid' ? (
         <ColorEditor
           value={paintColor(paint)}
           onChange={(color) => onChange({ ...paint, color })}
@@ -235,6 +273,65 @@ function PaintEditor({ paint, onChange }: { paint: Paint; onChange: (paint: Pain
           ) : null}
         </>
       )}
+    </div>
+  );
+}
+
+/** Imagen: cambiarla, el modo de escala, la escala del mosaico y los ajustes de color. */
+function ImageEditor({ paint, onChange }: { paint: ImagePaint; onChange: (paint: Paint) => void }) {
+  const { t } = useLingui();
+  const { i18n } = useLinguiRuntime();
+  const url = useAssetUrl(paint.asset);
+  const modes = (Object.keys(SCALE_MODES) as ImagePaint['scaleMode'][]).map((id) => ({
+    id,
+    label: i18n._(SCALE_MODES[id]),
+  }));
+  const filter = (key: keyof ImagePaint['filters'], label: string, icon: ReactNode) => (
+    <NumberField
+      label={label}
+      prefix={icon}
+      value={Math.round(paint.filters[key] * 100)}
+      mixedLabel=""
+      minValue={-100}
+      maxValue={100}
+      onChange={(next) => onChange({ ...paint, filters: { ...paint.filters, [key]: next / 100 } })}
+    />
+  );
+
+  return (
+    <div className="image-editor">
+      <Select
+        label={t`Modo de la imagen`}
+        options={modes}
+        value={paint.scaleMode}
+        onChange={(scaleMode) => onChange({ ...paint, scaleMode })}
+      />
+      <div className="image-editor__preview">
+        {url ? <img src={url} alt="" /> : null}
+        <UiButton
+          className="export-button"
+          onPress={() => {
+            void chooseImage().then((image) => {
+              if (image) onChange(toImagePaint(paint, image));
+            });
+          }}
+        >
+          {t`Cambiar la imagen`}
+        </UiButton>
+      </div>
+      {paint.scaleMode === 'tile' ? (
+        <NumberField
+          label={t`Escala del mosaico`}
+          prefix="%"
+          value={Math.round(paint.scale * 100)}
+          mixedLabel=""
+          minValue={1}
+          onChange={(next) => onChange({ ...paint, scale: Math.max(0.01, next / 100) })}
+        />
+      ) : null}
+      {filter('exposure', t`Exposición`, <Sun aria-hidden="true" />)}
+      {filter('contrast', t`Contraste`, <Contrast aria-hidden="true" />)}
+      {filter('saturation', t`Saturación`, <Droplets aria-hidden="true" />)}
     </div>
   );
 }

@@ -4,20 +4,21 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Estado
 
-| Hito    | Contenido                                                           | Estado                                |
-| ------- | ------------------------------------------------------------------- | ------------------------------------- |
-| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                           |
-| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                           |
-| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                           |
-| H3      | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                           |
-| H4      | Selección y transformación                                          | ✓ `dabd524`                           |
-| H5      | Paneles, alineación y guías                                         | ✓ `72da8ca`                           |
-| H6      | Texto I: render y propiedades                                       | ✓ `d5b83a9`                           |
-| H7      | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`                           |
-| H8      | Vectores con pluma                                                  | ✓ `3516072`                           |
-| H9      | Archivos y exportación                                              | ✓ `c6db6b6`                           |
-| H10     | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local)                |
-| **H11** | **Fase 2: imágenes y efectos**                                      | **Siguiente (falta aprobar el plan)** |
+| Hito    | Contenido                                                           | Estado                 |
+| ------- | ------------------------------------------------------------------- | ---------------------- |
+| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`            |
+| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`            |
+| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`            |
+| H3      | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`            |
+| H4      | Selección y transformación                                          | ✓ `dabd524`            |
+| H5      | Paneles, alineación y guías                                         | ✓ `72da8ca`            |
+| H6      | Texto I: render y propiedades                                       | ✓ `d5b83a9`            |
+| H7      | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`            |
+| H8      | Vectores con pluma                                                  | ✓ `3516072`            |
+| H9      | Archivos y exportación                                              | ✓ `c6db6b6`            |
+| H10     | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local) |
+| H11     | Imágenes y efectos (formato 1.1)                                    | ✓                      |
+| **H12** | **Máscaras, booleanas vivas y redes vectoriales completas**         | **Siguiente**          |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -38,7 +39,9 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Las flechas empujan la selección (10 px con Mayús); Ctrl/⌘+D duplica; Ctrl/⌘+C, X y V copian, cortan y pegan, también entre pestañas y documentos. Con el lienzo enfocado: Tab recorre las capas, Enter entra a los hijos (o crea la forma de la herramienta activa en el centro) y Mayús+Enter sube al contenedor. Ctrl/⌘+/ muestra todos los atajos.
 - Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
 - Panel de capas: árbol accesible y virtualizado que se despliega hasta la selección, reordenar arrastrando (o con Ctrl/⌘+[ y ]), renombrar (doble clic o F2), ocultar y bloquear. Páginas: agregar, elegir, renombrar, eliminar y reordenar.
-- Panel de propiedades: alinear y distribuir, posición, tamaño y rotación, opacidad, modo de fusión, recorte, radios (también por esquina), rellenos y trazos con gradientes, y valores "Mixto" con varias capas. Los campos aceptan flechas y arrastrar su etiqueta.
+- Panel de propiedades: alinear y distribuir, posición, tamaño y rotación, opacidad, modo de fusión, recorte, radios (también por esquina), rellenos y trazos con gradientes e imágenes, efectos, y valores "Mixto" con varias capas. Los campos aceptan flechas y arrastrar su etiqueta.
+- Imágenes: pegarlas o soltarlas sobre el editor (o Archivo → "Colocar una imagen…", Ctrl/⌘+Mayús+K) crea un rectángulo con la imagen a su tamaño. Como relleno, con los modos rellenar, ajustar, recortar y mosaico, y exposición, contraste y saturación. Quedan en el dispositivo y viajan dentro del `.oblik`.
+- Efectos: sombra exterior e interior (con desplazamiento, desenfoque, propagación y color), desenfoque de capa y de fondo; también en PNG y en SVG (como filtros).
 - Selector de color con área, matiz y opacidad, y campos HEX y OKLCH.
 - Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
@@ -104,9 +107,9 @@ apps/web             Editor (React + Vite)                     en uso desde H0
 packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
-packages/renderer    Escena, cámara, render y texto (CanvasKit)  ✓ H3, H6
+packages/renderer    Escena, cámara, render, texto, imágenes     ✓ H3, H6, H11
 packages/vector      Geometría, redes, pluma, SVG, aplanar      ✓ H3, H4, H8
-packages/export      PNG y SVG (PDF y código, más adelante)      ✓ H9
+packages/export      PNG y SVG (PDF y código, más adelante)      ✓ H9, H11
 packages/layout      Auto-layout con Taffy                      Fase 2
 packages/plugin-api  API y sandbox de plugins                   Fase 4
 packages/ui          Sistema de diseño de Oblicua
@@ -125,20 +128,15 @@ Pendientes del cierre:
 - Push: el repositorio todavía no tiene remoto.
 - Publicar la especificación del formato 1.0 y el tag, cuando se decida la licencia.
 
-## Próximo hito: H11, imágenes y efectos (Fase 2)
+## Fase 2 en curso
 
-**El plan está para aprobar.** Qué entrega, según la arquitectura (§9.2) y con el comportamiento de Figma:
-
-- **Imágenes como relleno** de cualquier forma: arrastrar o pegar una imagen crea un rectángulo con ella; modos de escala (rellenar, ajustar, recortar, mosaico) y ajustes básicos (exposición, contraste, saturación).
-- **Almacén de assets** por hash (SHA-256) en el dispositivo y dentro del `.oblik` (`assets/`, ya previsto en el contenedor); la variante `.oblik.json` los lleva en línea.
-- **Efectos:** sombra exterior e interior, desenfoque de capa y de fondo, con su sección en el panel; también en PNG y SVG (con filtros SVG donde se pueda).
-- **Formato 1.1:** los campos nuevos son agregados compatibles (sube la versión menor).
-- **Calidad:** snapshots de imágenes y efectos, ida y vuelta de assets en el ZIP, E2E de pegar y arrastrar imágenes, ADR 0028.
+- **H11, imágenes y efectos** ([ADR 0028](docs/adr/0028-imagenes-y-efectos.md)): formato 1.1 con rellenos de imagen, efectos y assets por SHA-256 (en el dispositivo, en `assets/` del `.oblik` y en base64 en el `.oblik.json`).
+- **Próximo, H12:** máscaras, operaciones booleanas vivas (unión, resta, intersección y exclusión con PathOps) y redes vectoriales completas (ramificación y regiones), con el comportamiento de Figma.
 
 ## Forma de trabajo
 
 - Un hito a la vez, con tests en verde, un resumen corto y **un commit por hito**.
-- Antes de cada hito se presenta el plan y se espera la aprobación.
+- Desde H11 los hitos se encadenan sin esperar aprobación (pedido del equipo, 2026-12-07); lo que necesita recursos externos queda anotado como pendiente.
 - **El comportamiento del editor sigue a Figma.** Solo se consultan las decisiones que Figma no resuelve: licencias, privacidad y red, cambios al formato, presupuestos.
 - Cada decisión importante se registra como ADR en `docs/adr/`.
 - Los textos se escriben en español (fuente) y se traducen con `pnpm i18n:extract`.

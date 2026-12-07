@@ -2,6 +2,7 @@ import type { CanvasKit, TextEngine } from '@oblik/renderer';
 import wasmUrl from 'canvaskit-wasm/bin/canvaskit.wasm?url';
 import { useEffect, useState } from 'react';
 import { FontService } from '../fonts/service';
+import { ImageService } from '../images/service';
 
 export type RendererModule = typeof import('@oblik/renderer');
 
@@ -12,6 +13,8 @@ export interface RenderEngine {
   text: TextEngine;
   /** Carga de fuentes: incluidas, Google Fonts y del equipo. */
   fonts: FontService;
+  /** Imágenes: el almacén del dispositivo y las ya decodificadas. */
+  images: ImageService;
 }
 
 export type EngineState =
@@ -41,7 +44,8 @@ export function loadRenderEngine(): Promise<RenderEngine> {
     text.onMissingCharacters((codepoints) => {
       void fonts.handleMissing(codepoints);
     });
-    loadedEngine = { module, ck, text, fonts };
+    const images = new ImageService(new module.ImageLibrary(ck));
+    loadedEngine = { module, ck, text, fonts, images };
     return loadedEngine;
   })().catch((error: unknown) => {
     loading = undefined;

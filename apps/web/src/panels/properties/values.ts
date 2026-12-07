@@ -107,10 +107,20 @@ export const PAINT_KINDS: readonly PaintKind[] = [
   'radial-gradient',
   'angular-gradient',
   'diamond-gradient',
+  'image',
 ];
 
-/** Color representativo de una pintura (el de un sólido; la primera parada de un gradiente). */
+export type GradientPaintValue = Extract<Paint, { stops: unknown }>;
+
+/** Gris de una imagen cuando se la convierte a color (como Figma). */
+const IMAGE_GRAY: RGBA = { r: 0.851, g: 0.851, b: 0.851, a: 1 };
+
+/**
+ * Color representativo de una pintura (el de un sólido; la primera parada de un gradiente;
+ * un gris para una imagen).
+ */
 export function paintColor(paint: Paint): RGBA {
+  if (paint.type === 'image') return { ...IMAGE_GRAY };
   const color =
     paint.type === 'solid' ? paint.color : (paint.stops[0]?.color ?? paint.stops[1]?.color);
   return { r: color?.r ?? 0, g: color?.g ?? 0, b: color?.b ?? 0, a: color?.a ?? 1 };
@@ -122,17 +132,38 @@ export function paintColor(paint: Paint): RGBA {
  */
 export function convertPaint(paint: Paint, kind: PaintKind): Paint {
   const common = { opacity: paint.opacity, visible: paint.visible, blendMode: paint.blendMode };
-  if (kind === paint.type) return paint;
+  // A imagen se pasa eligiendo una (ver `toImagePaint`): sin ella no hay qué mostrar.
+  if (kind === paint.type || kind === 'image') return paint;
   if (kind === 'solid') return { type: 'solid', color: paintColor(paint), ...common };
+  const color = paintColor(paint);
   const stops =
-    paint.type === 'solid'
+    paint.type === 'solid' || paint.type === 'image'
       ? [
-          { position: 0, color: { ...paint.color } },
-          { position: 1, color: { ...paint.color, a: 0 } },
+          { position: 0, color: { ...color } },
+          { position: 1, color: { ...color, a: 0 } },
         ]
       : paint.stops;
   const transform = paint.type === 'solid' ? ([1, 0, 0, 1, 0, 0] as const) : paint.transform;
   return { type: kind, stops, transform: [...transform], ...common };
+}
+
+/** Pasa una pintura a imagen (o cambia su imagen), conservando opacidad, fusión y ajustes. */
+export function toImagePaint(
+  paint: Paint,
+  image: { asset: string; width: number; height: number },
+): Paint {
+  return {
+    type: 'image',
+    asset: image.asset,
+    imageSize: { width: image.width, height: image.height },
+    scaleMode: paint.type === 'image' ? paint.scaleMode : 'fill',
+    transform: paint.type === 'image' ? paint.transform : [1, 0, 0, 1, 0, 0],
+    scale: paint.type === 'image' ? paint.scale : 1,
+    filters: paint.type === 'image' ? paint.filters : { exposure: 0, contrast: 0, saturation: 0 },
+    opacity: paint.opacity,
+    visible: paint.visible,
+    blendMode: paint.blendMode,
+  };
 }
 
 /** Pintura sólida nueva, como la que agrega el botón "+". */
@@ -141,7 +172,7 @@ export function defaultPaint(color: RGBA = { r: 0.851, g: 0.851, b: 0.851, a: 1 
 }
 
 /** Agrega una parada al gradiente, en el medio del tramo más largo. */
-export function addStop(paint: Extract<Paint, { stops: unknown }>): typeof paint {
+export function addStop(paint: GradientPaintValue): typeof paint {
   const stops = [...paint.stops].sort((a, b) => a.position - b.position);
   let best = 0;
   for (let i = 1; i < stops.length - 1; i++) {
@@ -167,7 +198,7 @@ export function addStop(paint: Extract<Paint, { stops: unknown }>): typeof paint
 }
 
 /** Quita una parada (un gradiente necesita al menos dos). */
-export function removeStop(paint: Extract<Paint, { stops: unknown }>, index: number): typeof paint {
+export function removeStop(paint: GradientPaintValue, index: number): typeof paint {
   if (paint.stops.length <= 2) return paint;
   return { ...paint, stops: paint.stops.filter((_, i) => i !== index) };
 }

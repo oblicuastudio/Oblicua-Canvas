@@ -14,6 +14,7 @@ import { i18n } from '@oblik/i18n';
 import { parseSvg, pasteSvg } from '@oblik/vector';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
+import { isPlaceableImage, placeImageFiles } from './images/place';
 import { NODE_KINDS } from './nodes';
 import { shouldIgnoreShortcut } from './shortcuts';
 
@@ -127,6 +128,18 @@ export function useClipboard(
         return;
       }
       const data = event.clipboardData;
+      // Imágenes copiadas de otra aplicación o del explorador de archivos.
+      const images = [...(data?.files ?? [])].filter(isPlaceableImage);
+      const view = controller()?.view;
+      if (images.length > 0 && !data?.getData(CLIPBOARD_MIME) && view && !busy()) {
+        event.preventDefault();
+        pending = undefined;
+        void placeImageFiles(session as Session, images, {
+          x: view.x + view.width / 2,
+          y: view.y + view.height / 2,
+        });
+        return;
+      }
       const text = data?.getData(CLIPBOARD_MIME) || data?.getData('text/plain') || '';
       // Un evento sin datos (algunos navegadores automatizados) deja actuar al respaldo;
       // si trae otra cosa que no es de Oblik, se ignora.

@@ -7,6 +7,7 @@
  * Arquitectura: docs/arquitectura.md §4.5 y ADR 0007 / 0020.
  */
 export * from './camera';
+export { ImageLibrary } from './canvaskit/images';
 export { type CanvasKit, type LoadOptions, loadCanvasKit } from './canvaskit/load';
 export { decodeImage, encodePng, MAX_RASTER_SIZE, rasterizeNodes } from './canvaskit/raster';
 export { CanvasKitRenderer, type CanvasKitRendererOptions } from './canvaskit/renderer';
@@ -25,7 +26,13 @@ export {
   type RenderBackend,
   type Renderer,
 } from './renderer';
-export { buildItem } from './scene/build';
+export {
+  buildItem,
+  effectBounds,
+  effectsOf,
+  imageColorMatrix,
+  imageMatrix,
+} from './scene/build';
 export { hitsItem, hitTest, sortTopmostFirst } from './scene/hit';
 export { Scene, type SceneOptions } from './scene/scene';
 export type * from './scene/types';

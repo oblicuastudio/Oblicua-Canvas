@@ -18,13 +18,14 @@ import {
   CanvasKitRenderer,
   decodeImage,
   encodePng,
+  ImageLibrary,
   loadCanvasKit,
   outlineOf,
   type RasterImage,
   Scene,
   TextEngine,
 } from '../src/index';
-import { CASES } from './cases';
+import { CASES, IMAGE_KEY, imagesCase } from './cases';
 import { testFontLibrary } from './fonts';
 
 const DIR = join(import.meta.dirname, '__snapshots__');
@@ -42,8 +43,17 @@ beforeAll(async () => {
   text = new TextEngine(ck, testFontLibrary());
 });
 
-function render(doc: DocumentStore, rect: Rect, scale = 1, page = doc.pages()[0] as string) {
-  const renderer = new CanvasKitRenderer(ck, Scene.fromDocument(doc, { text }), { text });
+function render(
+  doc: DocumentStore,
+  rect: Rect,
+  scale = 1,
+  page = doc.pages()[0] as string,
+  images?: ImageLibrary,
+) {
+  const renderer = new CanvasKitRenderer(ck, Scene.fromDocument(doc, { text }), {
+    text,
+    ...(images ? { images } : {}),
+  });
   try {
     return renderer.rasterize({ page, rect, scale });
   } finally {
@@ -111,6 +121,50 @@ describe('snapshots de render', () => {
   it('ejemplo: el documento de ejemplo del formato', () => {
     const doc = DocumentStore.fromFile(exampleFile());
     expectSnapshot('ejemplo', render(doc, { x: 60, y: 40, width: 480, height: 400 }));
+  });
+});
+
+describe('imágenes', () => {
+  /** Imagen de prueba de 40 × 20: mitad roja, mitad azul, con un cuadrado blanco arriba a la izquierda. */
+  function testImage(): Uint8Array {
+    const width = 40;
+    const height = 20;
+    const pixels = new Uint8Array(width * height * 4);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        const white = x < 6 && y < 6;
+        const left = x < width / 2;
+        pixels.set(
+          white ? [255, 255, 255, 255] : left ? [230, 30, 70, 255] : [60, 100, 255, 255],
+          i,
+        );
+      }
+    }
+    return encodePng(ck, { width, height, pixels });
+  }
+
+  it('imagenes: rellenar, ajustar, recortar, mosaico y ajustes de color', () => {
+    const images = new ImageLibrary(ck);
+    expect(images.add(IMAGE_KEY, testImage())).toBe(true);
+    expect(images.sizeOf(IMAGE_KEY)).toEqual({ width: 40, height: 20 });
+    const testCase = imagesCase();
+    const doc = DocumentStore.fromFile(testCase.file);
+    expectSnapshot('imagenes', render(doc, testCase.rect, 1, undefined, images));
+    images.dispose();
+  });
+
+  it('sin la imagen cargada se dibuja un lugar vacío, no falla', () => {
+    const testCase = imagesCase();
+    const doc = DocumentStore.fromFile(testCase.file);
+    const image = render(doc, testCase.rect);
+    expect(image.width).toBe(testCase.rect.width);
+  });
+
+  it('una imagen rota no se agrega', () => {
+    const images = new ImageLibrary(ck);
+    expect(images.add('b'.repeat(64), new Uint8Array([1, 2, 3]))).toBe(false);
+    expect(images.hasFailed('b'.repeat(64))).toBe(true);
   });
 });
 

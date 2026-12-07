@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Effect } from './effect';
 import { Paint } from './paint';
 import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
 import { TextRun, TextStyle } from './text';
@@ -39,6 +40,8 @@ const sceneBase = {
   blendMode: BlendMode.default('normal'),
   transform: Transform.default(identity),
   exportSettings: z.array(ExportSetting).default(() => []),
+  /** Sombras y desenfoques, en orden de aplicación (desde 1.1). */
+  effects: z.array(Effect).default(() => []),
   pluginData: PluginData.default(() => ({})),
 };
 

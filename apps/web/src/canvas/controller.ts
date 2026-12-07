@@ -15,6 +15,7 @@ import {
   zoomBy,
   zoomStep,
 } from '@oblik/renderer/camera';
+import { assetStore, toBase64 } from '../images/assets';
 import { Interaction, type PointerInfo } from '../interaction/interaction';
 import { PenTool } from '../interaction/pen';
 import { VectorEditor } from '../interaction/vector-edit';
@@ -123,6 +124,7 @@ export class CanvasController {
     this.scene = engine.module.Scene.fromDocument(session.doc, { text: engine.text });
     this.renderer = new engine.module.CanvasKitRenderer(engine.ck, this.scene, {
       text: engine.text,
+      images: engine.images.library,
       ...(options.onFrame ? { onFrame: options.onFrame } : {}),
     });
     // La sesión mide los textos automáticos con el mismo motor que los dibuja.
@@ -206,6 +208,15 @@ export class CanvasController {
       }),
     );
 
+    // Lo mismo con las imágenes: al llegar, se rehacen los nodos que las usan.
+    void engine.images.ensureDocument(session.doc);
+    this.cleanups.push(
+      engine.images.library.onChange((keys) => {
+        if (this.disposed) return;
+        this.renderer.update(this.scene.refreshImages(session.doc, keys));
+      }),
+    );
+
     this.cleanups.push(
       session.onChange((event) => {
         // Un error del render no puede cortar el aviso a los demás (paneles, guardado).
@@ -217,6 +228,8 @@ export class CanvasController {
         }
         const texts = textsTouched(session, event.patches);
         if (texts.length > 0) void engine.fonts.ensureDocument(session.doc, texts);
+        const painted = paintsTouched(event.patches);
+        if (painted.length > 0) void engine.images.ensureDocument(session.doc, painted);
       }),
       session.onSelectionChange((selection, page) => {
         if (page !== this.page) this.switchPage(page);
@@ -320,6 +333,10 @@ export class CanvasController {
       const svg = exportSvg(this.scene, ids, {
         text: this.engine.text,
         nameOf: (id) => doc.get(id)?.name,
+        assetOf: (key) => {
+          const asset = assetStore.peek(key);
+          return asset ? { mime: asset.mime, base64: toBase64(asset.bytes) } : undefined;
+        },
       });
       return { name, bytes: new TextEncoder().encode(svg), type: 'image/svg+xml' };
     }
@@ -790,6 +807,18 @@ export class CanvasController {
 }
 
 /** Textos creados o con su contenido o estilo cambiado (pueden pedir otra fuente). */
+/** Nodos creados o con pinturas nuevas: pueden traer imágenes que todavía no se cargaron. */
+function paintsTouched(patches: readonly Patch[]): NodeId[] {
+  const ids: NodeId[] = [];
+  for (const patch of patches) {
+    if (patch.op === 'create') ids.push(patch.node.id);
+    else if (patch.op === 'set' && (patch.key === 'fills' || patch.key === 'strokes')) {
+      ids.push(patch.id);
+    }
+  }
+  return ids;
+}
+
 function textsTouched(session: Session, patches: readonly Patch[]): NodeId[] {
   const ids: NodeId[] = [];
   for (const patch of patches) {
