@@ -1,4 +1,5 @@
 import type { DocumentStore, NodeId, Patch, Rect } from '@oblik/core';
+import type { PathBoolean } from '@oblik/vector';
 import { SpatialIndex } from '../spatial/index';
 import type { TextLayouter } from '../text/engine';
 import { buildItem } from './build';
@@ -12,10 +13,16 @@ import type { SceneChanges, SceneItem, ScenePage, ScenePaint } from './types';
 export interface SceneOptions {
   /** Para saber cuánto ocupa cada texto (puede salirse de su caja). Sin él, su caja. */
   text?: TextLayouter | undefined;
+  /**
+   * Operaciones booleanas (PathOps), para la forma de los nodos booleanos. Sin ellas se
+   * aproximan con la unión de sus hijos.
+   */
+  pathOps?: PathBoolean | undefined;
 }
 
 export class Scene {
   private readonly text: TextLayouter | undefined;
+  private readonly pathOps: PathBoolean | undefined;
   private readonly items = new Map<NodeId, SceneItem>();
   private readonly pageEntries = new Map<NodeId, ScenePage>();
   private readonly indexes = new Map<NodeId, SpatialIndex>();
@@ -23,6 +30,7 @@ export class Scene {
 
   private constructor(options: SceneOptions) {
     this.text = options.text;
+    this.pathOps = options.pathOps;
   }
 
   static fromDocument(doc: DocumentStore, options: SceneOptions = {}): Scene {
@@ -32,7 +40,7 @@ export class Scene {
       scene.pageEntries.set(page, pageOf(doc, page));
       const boxes: [NodeId, Rect][] = [];
       for (const id of doc.descendants(page)) {
-        const item = buildItem(doc, id, page, scene.text);
+        const item = buildItem(doc, id, page, scene.text, scene.pathOps);
         scene.items.set(id, item);
         if (item.bounds) boxes.push([id, item.bounds]);
       }
@@ -141,6 +149,17 @@ export class Scene {
       if (doc.has(id)) for (const descendant of doc.descendants(id)) rebuild.add(descendant);
     }
 
+    // 2b. Una operación booleana depende de la forma de todos sus descendientes.
+    for (const id of [...rebuild]) {
+      for (
+        let current = doc.has(id) ? doc.parentOf(id) : undefined;
+        current !== undefined;
+        current = doc.parentOf(current)
+      ) {
+        if (doc.typeOf(current) === 'boolean') rebuild.add(current);
+      }
+    }
+
     // 3. Reconstruir lo tocado.
     const indexChanges = new Map<NodeId, [NodeId, Rect | undefined][]>();
     const queue = (page: NodeId, id: NodeId, rect: Rect | undefined) => {
@@ -155,7 +174,7 @@ export class Scene {
         if (previous) this.removeItem(previous, removed);
         continue;
       }
-      const item = buildItem(doc, id, page, this.text);
+      const item = buildItem(doc, id, page, this.text, this.pathOps);
       this.items.set(id, item);
       updated.add(id);
       removed.delete(id);
@@ -188,7 +207,7 @@ export class Scene {
     const indexChanges = new Map<NodeId, [NodeId, Rect | undefined][]>();
     for (const [id, previous] of this.items) {
       if (previous.type !== 'text' || !doc.has(id)) continue;
-      const item = buildItem(doc, id, previous.page, this.text);
+      const item = buildItem(doc, id, previous.page, this.text, this.pathOps);
       this.items.set(id, item);
       updated.add(id);
       const list = indexChanges.get(item.page) ?? [];
@@ -213,7 +232,7 @@ export class Scene {
         uses(previous.stroke?.paints) ||
         (previous.text?.spans.some((span) => uses(span.fills)) ?? false);
       if (!touched || !doc.has(id)) continue;
-      this.items.set(id, buildItem(doc, id, previous.page, this.text));
+      this.items.set(id, buildItem(doc, id, previous.page, this.text, this.pathOps));
       updated.add(id);
     }
     return { updated, removed: new Set(), pages: false };

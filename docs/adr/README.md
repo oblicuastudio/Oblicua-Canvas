@@ -30,5 +30,6 @@
 | 0026 | [Archivos `.oblik` y exportación PNG y SVG](0026-archivos-y-exportacion.md)                                        | Aceptada                                                  |
 | 0027 | [Cierre de la Fase 1: rendimiento, auditorías, formato estable y spike de escritorio](0027-cierre-de-la-fase-1.md) | Aceptada                                                  |
 | 0028 | [Imágenes, assets y efectos (formato 1.1)](0028-imagenes-y-efectos.md)                                             | Aceptada                                                  |
+| 0029 | [Máscaras, operaciones booleanas vivas y redes vectoriales completas (formato 1.2)](0029-mascaras-booleanas-y-redes.md) | Aceptada |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

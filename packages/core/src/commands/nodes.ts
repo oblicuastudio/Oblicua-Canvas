@@ -1,11 +1,16 @@
-import type { SceneNodeType } from '@oblik/format';
+import {
+  type BooleanOperation,
+  isGroupLike,
+  type NodeInputOf,
+  type SceneNodeType,
+} from '@oblik/format';
 import { applyToVector, invert, type Matrix, multiply, translation } from '../geometry/matrix';
 import { type Rect, transformRect, unionRects } from '../geometry/rect';
 import { ModelError } from '../model/errors';
 import type { NodeId } from '../model/patch';
 import { type DocumentStore, transformOf } from '../model/store';
 import type { CreateInput, Transaction } from '../model/transaction';
-import { defineCommand } from '../session/command';
+import { type CommandContext, defineCommand } from '../session/command';
 import { alignNodes, distributeNodes } from './align';
 import { pasteNodes } from './clipboard';
 import { documentOrder, sceneTargets, topLevel } from './helpers';
@@ -253,8 +258,26 @@ export interface GroupNodesArgs {
 export const groupNodes = defineCommand<GroupNodesArgs | undefined, NodeId>({
   id: 'nodes.group',
   run(ctx, args) {
+    return wrapNodes(ctx, sceneTargets(ctx.doc, args?.ids ?? ctx.selection), {
+      type: 'group',
+      name: args?.name ?? '',
+    });
+  },
+});
+
+/**
+ * Mete nodos del mismo contenedor en un grupo o en una operación booleana nueva, en el
+ * lugar del de más arriba y sin moverlos visualmente.
+ */
+function wrapNodes(
+  ctx: CommandContext,
+  ids: readonly NodeId[],
+  wrapper:
+    | { type: 'group'; name: string }
+    | { type: 'boolean'; name: string; props: Partial<NodeInputOf<'boolean'>> },
+): NodeId {
+  {
     const { doc, tx } = ctx;
-    const ids = sceneTargets(doc, args?.ids ?? ctx.selection);
     const first = ids[0];
     if (first === undefined) throw new ModelError('invalid-operation', 'No hay nada para agrupar');
     const parent = doc.parentOf(first) as NodeId;
@@ -270,12 +293,23 @@ export const groupNodes = defineCommand<GroupNodesArgs | undefined, NodeId>({
       .filter((box): box is Rect => box !== undefined);
     const bounds = unionRects(boxes) ?? { x: 0, y: 0, width: 0, height: 0 };
     const topIndex = Math.max(...ids.map((id) => doc.indexOf(id)));
-    const groupId = tx.create(
-      'group',
-      { name: args?.name ?? '', transform: [1, 0, 0, 1, bounds.x, bounds.y] },
-      parent,
-      topIndex + 1,
-    );
+    const transform: [number, number, number, number, number, number] = [
+      1,
+      0,
+      0,
+      1,
+      bounds.x,
+      bounds.y,
+    ];
+    const groupId =
+      wrapper.type === 'group'
+        ? tx.create('group', { name: wrapper.name, transform }, parent, topIndex + 1)
+        : tx.create(
+            'boolean',
+            { ...wrapper.props, name: wrapper.name, transform },
+            parent,
+            topIndex + 1,
+          );
     const shift = translation(-bounds.x, -bounds.y);
     ids.forEach((id, i) => {
       const transform = transformOf(doc.require(id)) as Matrix;
@@ -284,6 +318,85 @@ export const groupNodes = defineCommand<GroupNodesArgs | undefined, NodeId>({
     });
     ctx.select([groupId]);
     return groupId;
+  }
+}
+
+export interface BooleanNodesArgs {
+  ids?: readonly NodeId[];
+  operation: BooleanOperation;
+  /** Nombre de la capa nueva ("Unión", "Resta"…). */
+  name: string;
+}
+
+/**
+ * Operación booleana viva (como en Figma): con una operación booleana elegida, le cambia la
+ * operación; con varias capas del mismo contenedor, las mete en una nueva, que toma los
+ * rellenos y trazos de la de más abajo. Devuelve la operación booleana.
+ */
+export const booleanNodes = defineCommand<BooleanNodesArgs, NodeId>({
+  id: 'nodes.boolean',
+  run(ctx, args) {
+    const { doc, tx } = ctx;
+    const ids = sceneTargets(doc, args.ids ?? ctx.selection);
+    const [only] = ids;
+    if (ids.length === 1 && only !== undefined && doc.typeOf(only) === 'boolean') {
+      tx.set(only, 'booleanOperation', args.operation);
+      ctx.select([only]);
+      return only;
+    }
+    if (ids.length < 2) {
+      throw new ModelError('invalid-operation', 'Hacen falta al menos dos capas');
+    }
+    const bottom = [...ids].sort((a, b) => doc.indexOf(a) - doc.indexOf(b))[0] as NodeId;
+    const base = doc.require(bottom);
+    const style: Partial<NodeInputOf<'boolean'>> =
+      'fills' in base && 'strokes' in base
+        ? {
+            fills: base.fills,
+            strokes: base.strokes,
+            strokeWeight: base.strokeWeight,
+            strokeAlign: base.strokeAlign,
+            strokeDashes: base.strokeDashes,
+            strokeCap: base.strokeCap,
+            strokeJoin: base.strokeJoin,
+            strokeMiterLimit: base.strokeMiterLimit,
+          }
+        : {};
+    return wrapNodes(ctx, ids, {
+      type: 'boolean',
+      name: args.name,
+      props: { ...style, booleanOperation: args.operation },
+    });
+  },
+});
+
+export interface UseAsMaskArgs {
+  ids?: readonly NodeId[];
+  /** Nombre del grupo que se crea con varias capas ("Grupo de máscara"). */
+  groupName: string;
+}
+
+/**
+ * Usar como máscara (Ctrl/⌘+Alt+M, como Figma). Con una capa, la vuelve máscara (o deja de
+ * serlo). Con varias del mismo contenedor, las agrupa y la de más abajo pasa a ser la
+ * máscara de las demás. Devuelve lo que queda elegido.
+ */
+export const useAsMask = defineCommand<UseAsMaskArgs, NodeId[]>({
+  id: 'nodes.useAsMask',
+  run(ctx, args) {
+    const { doc, tx } = ctx;
+    const ids = sceneTargets(doc, args.ids ?? ctx.selection);
+    const [only] = ids;
+    if (only === undefined) throw new ModelError('invalid-operation', 'No hay nada elegido');
+    if (ids.length === 1) {
+      const node = doc.require(only);
+      tx.set(only, 'isMask', !('isMask' in node && node.isMask));
+      return [only];
+    }
+    const bottom = [...ids].sort((a, b) => doc.indexOf(a) - doc.indexOf(b))[0] as NodeId;
+    const group = wrapNodes(ctx, ids, { type: 'group', name: args.groupName });
+    tx.set(bottom, 'isMask', true);
+    return [group];
   },
 });
 
@@ -305,7 +418,7 @@ export const ungroupNodes = defineCommand<UngroupNodesArgs | undefined, NodeId[]
     const { doc, tx } = ctx;
     const released: NodeId[] = [];
     for (const groupId of sceneTargets(doc, args?.ids ?? ctx.selection)) {
-      if (doc.typeOf(groupId) !== 'group') continue;
+      if (!isGroupLike(doc.typeOf(groupId))) continue;
       const parent = doc.parentOf(groupId) as NodeId;
       const index = doc.indexOf(groupId);
       const groupTransform = transformOf(doc.require(groupId)) as Matrix;
@@ -349,6 +462,8 @@ export const builtinCommands = {
   duplicateNodes,
   groupNodes,
   ungroupNodes,
+  booleanNodes,
+  useAsMask,
   createPage,
   transformNodes,
   pasteNodes,

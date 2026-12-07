@@ -1,4 +1,4 @@
-import { canContain, isContainerType } from '@oblik/format';
+import { canContain, isContainerType, isGroupLike } from '@oblik/format';
 import { matricesClose } from '../geometry/matrix';
 import { rectsClose } from '../geometry/rect';
 import type { NodeId } from '../model/patch';
@@ -28,7 +28,9 @@ export function checkInvariants(doc: DocumentStore): string[] {
     if (!isContainerType(node.type) && children.length > 0) {
       problems.push(`${id} (${node.type}) tiene hijos`);
     }
-    if (node.type === 'group' && children.length === 0) problems.push(`El grupo ${id} está vacío`);
+    if (isGroupLike(node.type) && children.length === 0) {
+      problems.push(`El grupo ${id} está vacío`);
+    }
     for (const child of children) {
       if (doc.parentOf(child) !== id) problems.push(`${child} no apunta a su padre ${id}`);
       const childNode = doc.get(child);

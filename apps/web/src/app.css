@@ -805,6 +805,16 @@
   outline-offset: 1px;
 }
 
+/* Operaciones booleanas */
+.boolean-bar {
+  display: flex;
+  gap: var(--ob-space-1);
+}
+
+.boolean-bar .icon-button[aria-pressed="true"] {
+  color: var(--ob-accent-text);
+}
+
 /* Imagen y efectos */
 .image-editor,
 .effect-editor {

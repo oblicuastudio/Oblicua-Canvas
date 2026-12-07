@@ -14,15 +14,18 @@ import type { VectorNetwork } from '@oblik/format';
 import type { OverlayVectorEdit } from '@oblik/renderer';
 import {
   deleteVertices,
+  faceAt,
   insertVertex,
   moveVertices,
   nearestSegment,
   networkOutline,
+  type PathCommand,
   type SetVectorNetworkArgs,
   segmentsAt,
   setTangent,
   setVectorNetwork,
   tangentAt,
+  toggleFaceFill,
   toggleVertexCurve,
   transformPath,
 } from '@oblik/vector';
@@ -62,12 +65,17 @@ type Drag =
  * - Las manijas de los puntos elegidos se arrastran: la opuesta se refleja (Alt la suelta).
  * - Doble clic en un punto alterna recto y curvo; en un segmento, agrega un punto.
  * - Supr borra los puntos (los caminos se curan); las flechas los empujan.
+ * - Con el balde (B; V vuelve a los puntos), un clic rellena o vacía la zona cerrada de abajo.
  */
 export class VectorEditor {
   private readonly host: VectorEditHost;
   private id: NodeId | undefined;
   private selected = new Set<number>();
   private drag: Drag | undefined;
+  /** Balde: los clics rellenan o vacían caras en vez de elegir puntos. */
+  private bucket = false;
+  /** La cara bajo el puntero con el balde, en la página (se resalta). */
+  private hoverFace: PathCommand[] | undefined;
 
   constructor(host: VectorEditHost) {
     this.host = host;
@@ -95,6 +103,34 @@ export class VectorEditor {
     this.cancelDrag();
     this.id = undefined;
     this.selected = new Set();
+    this.bucket = false;
+    this.hoverFace = undefined;
+    this.host.changed();
+  }
+
+  get bucketMode(): boolean {
+    return this.bucket;
+  }
+
+  /** B activa el balde; V vuelve a editar puntos (como en Figma). */
+  setBucket(on: boolean): void {
+    if (this.id === undefined) return;
+    this.bucket = on;
+    this.hoverFace = undefined;
+    this.host.changed();
+  }
+
+  /** Puntero sin apretar: con el balde, resalta la cara de abajo. */
+  hover(page: Vec2): void {
+    if (!this.bucket || this.drag) return;
+    const node = this.vector();
+    const toLocal = this.toLocal();
+    if (!node || !toLocal) return;
+    const face = faceAt(node.network, applyToPoint(toLocal, page));
+    const world = this.host.session.doc.worldTransform(node.id);
+    const next = face ? transformPath(world, face.commands) : undefined;
+    if (next === undefined && this.hoverFace === undefined) return;
+    this.hoverFace = next;
     this.host.changed();
   }
 
@@ -110,6 +146,19 @@ export class VectorEditor {
     const reach = this.reach(toLocal);
     const session = this.host.session;
     const id = node.id;
+
+    // 0. El balde rellena o vacía la cara de abajo.
+    if (this.bucket) {
+      const next = toggleFaceFill(network, local);
+      if (next !== network) {
+        session.execute(setVectorNetwork, { id, network: next });
+        this.hoverFace = undefined;
+        this.hover(page);
+        this.host.changed();
+        return true;
+      }
+      return this.nearBox(page, id);
+    }
 
     // 1. Una manija de un punto elegido.
     const handle = this.handleAt(network, local, reach);
@@ -308,7 +357,21 @@ export class VectorEditor {
         selected: this.selected.has(i),
       })),
       handles: this.handles(network).map((h) => ({ from: toPage(h.from), to: toPage(h.to) })),
+      ...(this.hoverFace ? { preview: this.hoverFace } : {}),
     };
+  }
+
+  /** ¿El punto cae cerca de la caja del vector? (lejos, un clic sale de la edición). */
+  private nearBox(page: Vec2, id: NodeId): boolean {
+    const box = this.host.session.doc.worldBounds(id);
+    const margin = (REACH * 4) / this.host.zoom();
+    return (
+      box !== undefined &&
+      page.x >= box.x - margin &&
+      page.x <= box.x + box.width + margin &&
+      page.y >= box.y - margin &&
+      page.y <= box.y + box.height + margin
+    );
   }
 
   // ── Internos ─────────────────────────────────────────────────────────────────

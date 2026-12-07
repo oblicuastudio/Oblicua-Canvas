@@ -71,6 +71,8 @@ interface Drag {
  * - Con Mayús, el segmento queda a múltiplos de 45°.
  * - Un clic en el primer punto cierra la forma y la rellena.
  * - Enter o Esc terminan una forma abierta. Un vector de un solo punto se borra.
+ * - Con un vector elegido, un clic en uno de sus puntos sigue dibujando desde ahí (una rama,
+ *   si el punto ya tenía dos segmentos), y un clic en otro de sus puntos une y termina.
  *
  * Cada punto es un paso del historial: deshacer saca el último.
  */
@@ -93,7 +95,9 @@ export class PenTool {
     const drawing = this.valid();
     let point = this.host.snap(page);
     if (!drawing) {
-      this.start(point);
+      const from = this.vertexOfSelection(page);
+      if (from) this.startFrom(from.id, from.vertex, point);
+      else this.start(point);
       return;
     }
     const node = this.vector(drawing.id);
@@ -123,6 +127,22 @@ export class PenTool {
       return;
     }
     if (lastPoint && distance(applyToPoint(world, lastPoint), page) <= reach) return;
+
+    // Unir a otro punto del mismo vector: el camino termina ahí (como en Figma).
+    const target = node.network.vertices.findIndex(
+      (vertex, i) =>
+        i !== drawing.last &&
+        i !== drawing.first &&
+        distance(applyToPoint(world, vertex), page) <= reach,
+    );
+    if (target >= 0) {
+      const { network } = addSegment(node.network, drawing.last, target, drawing.outTangent, ZERO);
+      session.execute(setVectorNetwork, { id: drawing.id, network });
+      this.drawing = undefined;
+      this.host.setTool('move');
+      this.host.changed();
+      return;
+    }
 
     // Un punto nuevo unido al anterior.
     const added = addVertex(node.network, applyToPoint(toLocal, point));
@@ -277,6 +297,42 @@ export class PenTool {
       gesture: undefined,
     };
     this.host.changed();
+  }
+
+  /** Sigue un vector que ya existe desde uno de sus puntos. */
+  private startFrom(id: NodeId, vertex: number, point: Vec2): void {
+    const node = this.vector(id);
+    if (!node) return;
+    this.drawing = {
+      id,
+      first: vertex,
+      last: vertex,
+      firstSegment: node.network.segments.length,
+      outTangent: ZERO,
+    };
+    this.drag = {
+      start: point,
+      vertex,
+      incoming: undefined,
+      base: node.network,
+      gesture: undefined,
+    };
+    this.host.changed();
+  }
+
+  /** Un punto del vector elegido bajo el puntero (para seguir dibujando desde él). */
+  private vertexOfSelection(page: Vec2): { id: NodeId; vertex: number } | undefined {
+    const session = this.host.session;
+    const [only, ...rest] = session.selection;
+    if (only === undefined || rest.length > 0) return undefined;
+    const node = this.vector(only);
+    if (!node) return undefined;
+    const world = session.doc.worldTransform(only);
+    const reach = POINT_REACH / this.host.zoom();
+    const vertex = node.network.vertices.findIndex(
+      (v) => distance(applyToPoint(world, v), page) <= reach,
+    );
+    return vertex >= 0 ? { id: only, vertex } : undefined;
   }
 
   /** El camino en curso, si su vector sigue existiendo (deshacer puede haberlo borrado). */

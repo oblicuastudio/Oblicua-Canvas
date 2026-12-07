@@ -20,6 +20,8 @@ export interface Migration {
 export const MIGRATIONS: readonly Migration[] = [
   // 1.1 solo agrega campos opcionales (imágenes, efectos, assets en línea).
   { from: '1.0', to: '1.1', migrate: (file) => ({ ...file, formatVersion: '1.1' }) },
+  // 1.2 suma las máscaras y el nodo booleano: también son agregados.
+  { from: '1.1', to: '1.2', migrate: (file) => ({ ...file, formatVersion: '1.2' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

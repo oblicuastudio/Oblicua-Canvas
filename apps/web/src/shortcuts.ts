@@ -3,6 +3,7 @@ import { msg } from '@lingui/core/macro';
 import {
   type AlignEdge,
   alignNodes,
+  booleanNodes,
   deleteNodes,
   distributeNodes,
   duplicateNodes,
@@ -12,10 +13,14 @@ import {
   type Session,
   ungroupNodes,
   updateNodes,
+  useAsMask,
 } from '@oblik/core';
+import type { BooleanOperation } from '@oblik/format';
+import { i18n } from '@oblik/i18n';
 import { flattenNodes } from '@oblik/vector';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
+import { loadedEngine } from './canvas/engine';
 import {
   ARROW_STEP,
   ARROW_STEP_LARGE,
@@ -102,7 +107,25 @@ export type ArrangeAction =
   | 'toggle-visible'
   | 'toggle-locked'
   | 'rename'
-  | 'flatten';
+  | 'flatten'
+  | 'mask'
+  | BooleanOperation;
+
+/** Alt + Mayús + letra: operaciones booleanas, como en Figma. */
+const BOOLEAN_KEYS: Record<string, BooleanOperation> = {
+  KeyU: 'union',
+  KeyS: 'subtract',
+  KeyI: 'intersect',
+  KeyE: 'exclude',
+};
+
+/** Nombre de la capa que crea cada operación booleana (como Figma: "Union", "Subtract"…). */
+export const BOOLEAN_LABELS: Record<BooleanOperation, MessageDescriptor> = {
+  union: msg`Unión`,
+  subtract: msg`Resta`,
+  intersect: msg`Intersección`,
+  exclude: msg`Exclusión`,
+};
 
 /** Alt + letra (por tecla física: en Mac, Alt cambia el carácter). Como en Figma. */
 const ALIGN_KEYS: Record<string, AlignEdge> = {
@@ -134,6 +157,9 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyE' && event.shiftKey) return { type: 'file', action: 'export' };
     if (event.code === 'KeyK' && event.shiftKey) return { type: 'file', action: 'place-image' };
   }
+  if (command && event.altKey && !event.shiftKey && event.code === 'KeyM') {
+    return { type: 'arrange', action: 'mask' };
+  }
   if (command && !event.altKey) {
     const key = event.key.toLowerCase();
     if (event.code === 'KeyG')
@@ -153,6 +179,8 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   if (event.altKey && !command) {
     if (event.shiftKey && event.code === 'KeyH') return { type: 'distribute', axis: 'x' };
     if (event.shiftKey && event.code === 'KeyV') return { type: 'distribute', axis: 'y' };
+    const operation = event.shiftKey ? BOOLEAN_KEYS[event.code] : undefined;
+    if (operation) return { type: 'arrange', action: operation };
     const edge = event.shiftKey ? undefined : ALIGN_KEYS[event.code];
     if (edge) return { type: 'align', edge };
   }
@@ -284,6 +312,11 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Bloquear o desbloquear`, keys: [['mod', 'shift', 'L']] },
       { label: msg`Renombrar`, keys: [['F2']] },
       { label: msg`Aplanar (convertir a vector)`, keys: [['mod', 'E']] },
+      { label: msg`Usar como máscara`, keys: [['mod', 'alt', 'M']] },
+      { label: msg`Unión`, keys: [['alt', 'shift', 'U']] },
+      { label: msg`Resta`, keys: [['alt', 'shift', 'S']] },
+      { label: msg`Intersección`, keys: [['alt', 'shift', 'I']] },
+      { label: msg`Exclusión`, keys: [['alt', 'shift', 'E']] },
     ],
   },
   {
@@ -372,7 +405,13 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
       const action = shortcutAction(event);
-      if (!action) return;
+      if (!action) {
+        // Teclas propias de la pluma y de la edición de puntos (como B, el balde).
+        if (!shouldIgnoreShortcut(event.target) && controller()?.handleToolKey(event)) {
+          event.preventDefault();
+        }
+        return;
+      }
       // Abrir, guardar y exportar funcionan desde cualquier lugar (también escribiendo).
       if (action.type === 'file') {
         event.preventDefault();
@@ -514,7 +553,19 @@ function arrange(session: Session, action: ArrangeAction, event: KeyboardEvent):
         session.execute(ungroupNodes, undefined);
         break;
       case 'flatten':
-        session.execute(flattenNodes, undefined);
+        session.execute(flattenNodes, loadedEngine ? { pathOps: loadedEngine.pathOps } : undefined);
+        break;
+      case 'mask':
+        session.execute(useAsMask, { groupName: i18n._(msg`Grupo de máscara`) });
+        break;
+      case 'union':
+      case 'subtract':
+      case 'intersect':
+      case 'exclude':
+        session.execute(booleanNodes, {
+          operation: action,
+          name: i18n._(BOOLEAN_LABELS[action]),
+        });
         break;
       case 'forward':
       case 'backward':

@@ -167,6 +167,75 @@ describe('SVG', () => {
     expect(empty).toContain('fill="none"');
   });
 
+  it('máscaras como <mask> o <clipPath>; las booleanas, como un path con su forma', () => {
+    const file = OblikFile.parse({
+      formatVersion: FORMAT_VERSION,
+      document: {
+        id: 'doc',
+        type: 'document',
+        children: [
+          {
+            id: 'page',
+            type: 'page',
+            children: [
+              {
+                id: 'grupo',
+                type: 'group',
+                children: [
+                  { id: 'base', type: 'rectangle', size: { width: 10, height: 10 } },
+                  {
+                    id: 'mascara',
+                    type: 'ellipse',
+                    size: { width: 100, height: 100 },
+                    isMask: true,
+                  },
+                  { id: 'tapado', type: 'rectangle', size: { width: 100, height: 100 } },
+                ],
+              },
+              {
+                id: 'forma',
+                type: 'group',
+                children: [
+                  {
+                    id: 'recorte',
+                    type: 'star',
+                    size: { width: 100, height: 100 },
+                    isMask: true,
+                    maskType: 'vector',
+                  },
+                  { id: 'dentro', type: 'rectangle', size: { width: 100, height: 100 } },
+                ],
+              },
+              {
+                id: 'bool',
+                type: 'boolean',
+                name: 'Unión',
+                fills: [{ type: 'solid', color: { r: 1, g: 0, b: 0 } }],
+                children: [
+                  { id: 'b1', type: 'rectangle', size: { width: 10, height: 10 } },
+                  { id: 'b2', type: 'ellipse', size: { width: 10, height: 10 } },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const scene = Scene.fromDocument(DocumentStore.fromFile(file));
+    const svg = exportSvg(scene, ['grupo', 'forma', 'bool']);
+    const xml = parse(svg);
+    expect(xml.getElementsByTagName('parsererror')).toHaveLength(0);
+    expect(svg).toContain('style="mask-type:alpha"');
+    expect(svg).toContain('mask="url(#mascara-');
+    expect(xml.getElementsByTagName('clipPath')).toHaveLength(1);
+    // Lo que está debajo de la máscara no se recorta.
+    expect(xml.getElementById('base')?.closest('g[mask]')).toBeNull();
+    expect(xml.getElementById('tapado')?.closest('g[mask]')).not.toBeNull();
+    // Los hijos de la booleana no se exportan aparte.
+    expect(xml.getElementById('b1')).toBeNull();
+    expect(xml.getElementById('Union') ?? xml.getElementById('bool')).not.toBeNull();
+  });
+
   it('nombres de archivo como Figma', () => {
     expect(exportFileName('Botón', { format: 'png', scale: 2, suffix: '' })).toBe('Botón@2x.png');
     expect(exportFileName('a/b', { format: 'svg', scale: 1, suffix: '-oscuro' })).toBe(

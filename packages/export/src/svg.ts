@@ -111,12 +111,8 @@ class SvgWriter {
     ]
       .filter(Boolean)
       .join(' ');
-    const children = item.children
-      .map((child) => {
-        const childItem = this.scene.get(child);
-        return childItem ? this.item(childItem, childItem.transform) : '';
-      })
-      .join('');
+    // Los hijos de una operación booleana dan forma al resultado: no se exportan aparte.
+    const children = item.type === 'boolean' ? '' : this.children(item.children);
     if (!item.geometry) return `<g ${attrs}>${children}</g>`;
 
     const own = item.text ? this.text(item, item.text) : this.fills(item, item.geometry);
@@ -128,6 +124,44 @@ class SvgWriter {
     }
     const strokes = item.stroke ? this.strokes(item.geometry, item.stroke) : '';
     return `<g ${attrs}>${own}${inner}${strokes}</g>`;
+  }
+
+  /**
+   * Hijos en orden. Una máscara no se exporta como tal: recorta a los hermanos de encima con
+   * `<mask>` (alfa o luminancia) o `<clipPath>` (de forma).
+   */
+  private children(ids: readonly NodeId[]): string {
+    const parts: string[] = [];
+    for (let i = 0; i < ids.length; i++) {
+      const child = this.scene.get(ids[i] as NodeId);
+      if (!child) continue;
+      if (!child.isMask || !child.visible) {
+        parts.push(this.item(child, child.transform));
+        continue;
+      }
+      const rest = this.children(ids.slice(i + 1));
+      if (!rest) break;
+      if (child.maskType === 'vector' && child.geometry) {
+        const id = this.newId('recorte');
+        const transform = isIdentity(child.transform)
+          ? ''
+          : ` transform="matrix(${child.transform.map(n).join(' ')})"`;
+        this.definitions.push(
+          `<clipPath id="${id}"><g${transform}>${this.shape(child.geometry, '')}</g></clipPath>`,
+        );
+        parts.push(`<g clip-path="url(#${id})">${rest}</g>`);
+      } else {
+        const id = this.newId('mascara');
+        const content = this.item({ ...child, isMask: false }, child.transform);
+        const type = child.maskType === 'luminance' ? '' : ' style="mask-type:alpha"';
+        this.definitions.push(
+          `<mask id="${id}" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"${type}>${content}</mask>`,
+        );
+        parts.push(`<g mask="url(#${id})">${rest}</g>`);
+      }
+      break;
+    }
+    return parts.join('');
   }
 
   // ── Formas y pinturas ────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import type { NodeProps, VectorNetwork } from '@oblik/format';
+import { isGroupLike } from '@oblik/format';
 import { IDENTITY, invert, type Matrix, multiply, scaling } from '../geometry/matrix';
 import type { NodeId } from '../model/patch';
 import { transformOf } from '../model/store';
@@ -58,7 +59,7 @@ function applyLocal(tx: Transaction, id: NodeId, desired: Matrix): void {
   const transform = withoutScale(desired, current, sx, sy);
   tx.set(id, 'transform', transform);
 
-  if (node.type === 'group') {
+  if (isGroupLike(node.type)) {
     const pushed = scaling(sx, sy);
     for (const child of [...doc.childrenOf(id)]) {
       const childLocal = transformOf(doc.require(child));

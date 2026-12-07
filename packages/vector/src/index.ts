@@ -16,6 +16,7 @@ export {
   nearestOnCubic,
   splitCubic,
 } from './bezier';
+export { booleanResult, nodeAreas, type PathBoolean } from './boolean';
 export {
   type FlattenNodesArgs,
   flattenNodes,
@@ -44,6 +45,7 @@ export {
   tangentAt,
   toggleVertexCurve,
 } from './edit';
+export { faceAt, type NetworkFace, networkFaces, toggleFaceFill } from './faces';
 export {
   distanceToPath,
   distanceToSegment,

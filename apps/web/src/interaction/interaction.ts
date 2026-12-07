@@ -18,6 +18,7 @@ import {
   type Vec2,
 } from '@oblik/core';
 import type { Guide as PageGuide } from '@oblik/format';
+import { isGroupLike } from '@oblik/format';
 import { hitTest, outlineOf, type Scene } from '@oblik/renderer';
 import {
   CREATION_TOOLS,
@@ -767,7 +768,7 @@ export class Interaction {
 
     const doc = this.session.doc;
     const parentNow = doc.parentOf(state.ids[0] as NodeId);
-    const inGroup = parentNow !== undefined && doc.typeOf(parentNow) === 'group';
+    const inGroup = parentNow !== undefined && isGroupLike(doc.typeOf(parentNow));
     const parent = inGroup ? undefined : (this.frameUnder(pointer.page, state.ids) ?? this.page);
     state.gesture.update({ ids: state.ids, dx, dy, duplicate: pointer.alt, parent });
     this.host.changed();

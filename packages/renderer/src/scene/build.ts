@@ -6,6 +6,7 @@ import {
   type Rect,
   scaling,
   transformRect,
+  translation,
   unionRects,
 } from '@oblik/core';
 import type {
@@ -19,8 +20,10 @@ import type {
   SceneNodeType,
 } from '@oblik/format';
 import {
+  booleanResult,
   networkOutline,
   networkRegions,
+  type PathBoolean,
   type PathCommand,
   pathBounds,
   polygonPoints,
@@ -43,11 +46,13 @@ export function buildItem(
   id: NodeId,
   page: NodeId,
   text?: TextLayouter,
+  pathOps?: PathBoolean,
 ): SceneItem {
   const node = doc.require(id) as Extract<NodeProps, { type: SceneNodeType }>;
   const parent = doc.parentOf(id) ?? page;
   const children = doc.childrenOf(id);
 
+  if (node.type === 'boolean') return buildBoolean(doc, id, page, parent, children, pathOps);
   if (node.type === 'group') {
     return {
       id,
@@ -67,6 +72,8 @@ export function buildItem(
       stroke: undefined,
       text: undefined,
       effects: effectsOf(node.effects),
+      isMask: node.isMask,
+      maskType: node.maskType,
       clipsContent: false,
       bounds: undefined,
     };
@@ -117,9 +124,96 @@ export function buildItem(
     stroke,
     text: content,
     effects,
+    isMask: node.isMask,
+    maskType: node.maskType,
     clipsContent: node.type === 'frame' && node.clipsContent,
     bounds,
   };
+}
+
+/**
+ * Operación booleana: su geometría es el resultado de combinar las áreas de sus hijos (que
+ * no se dibujan), pintado con sus propios rellenos y trazos. Sin PathOps se aproxima con la
+ * unión.
+ */
+function buildBoolean(
+  doc: DocumentStore,
+  id: NodeId,
+  page: NodeId,
+  parent: NodeId,
+  children: readonly NodeId[],
+  pathOps: PathBoolean | undefined,
+): SceneItem {
+  const node = doc.require(id) as Extract<NodeProps, { type: 'boolean' }>;
+  const fill = booleanResult(doc, id, pathOps);
+  const geometry: SceneGeometry = {
+    kind: 'path',
+    fill,
+    outline: fill.flatMap((area) => area.commands),
+  };
+  const local = localBoundsOf(geometry);
+  const box = local ?? { x: 0, y: 0, width: 0, height: 0 };
+  const shift = (paints: ScenePaint[]) => paints.map((paint) => movePaint(paint, box.x, box.y));
+  const fills = shift(paintsOf(node.fills, box.width, box.height));
+  const strokePaints =
+    node.strokeWeight > 0 ? shift(paintsOf(node.strokes, box.width, box.height)) : [];
+  const stroke: SceneStroke | undefined =
+    strokePaints.length > 0
+      ? {
+          paints: strokePaints,
+          weight: node.strokeWeight,
+          align: node.strokeAlign,
+          dashes: normalizeDashes(node.strokeDashes),
+          cap: node.strokeCap,
+          join: node.strokeJoin,
+          miterLimit: node.strokeMiterLimit,
+        }
+      : undefined;
+  const effects = effectsOf(node.effects);
+  const outset = stroke ? strokeOutset(stroke, geometry) : 0;
+  const bounds = local
+    ? transformRect(
+        doc.worldTransform(id),
+        effectBounds(
+          {
+            x: local.x - outset,
+            y: local.y - outset,
+            width: local.width + outset * 2,
+            height: local.height + outset * 2,
+          },
+          effects,
+        ),
+      )
+    : undefined;
+  return {
+    id,
+    type: 'boolean',
+    page,
+    parent,
+    children: [...children],
+    visible: node.visible,
+    locked: node.locked,
+    opacity: node.opacity,
+    blendMode: node.blendMode,
+    transform: node.transform,
+    worldTransform: doc.worldTransform(id),
+    box,
+    geometry,
+    fills,
+    stroke,
+    text: undefined,
+    effects,
+    isMask: node.isMask,
+    maskType: node.maskType,
+    clipsContent: false,
+    bounds,
+  };
+}
+
+/** Corre una pintura de gradiente o imagen al origen de la caja (las booleanas no empiezan en 0, 0). */
+function movePaint(paint: ScenePaint, dx: number, dy: number): ScenePaint {
+  if (paint.kind === 'solid' || (dx === 0 && dy === 0)) return paint;
+  return { ...paint, matrix: multiply(translation(dx, dy), paint.matrix) };
 }
 
 // ── Geometría ──────────────────────────────────────────────────────────────────

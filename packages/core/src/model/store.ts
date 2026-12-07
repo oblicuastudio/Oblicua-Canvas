@@ -6,6 +6,7 @@ import {
   type DocumentNode,
   FORMAT_VERSION,
   isContainerType,
+  isGroupLike,
   jsonEqual,
   type NodeInputOf,
   type NodeProps,
@@ -224,7 +225,7 @@ export class DocumentStore {
   localBounds(id: NodeId): Rect | undefined {
     const node = this.require(id);
     if ('size' in node) return { x: 0, y: 0, width: node.size.width, height: node.size.height };
-    if (node.type !== 'group') return undefined;
+    if (!isGroupLike(node.type)) return undefined;
     const boxes: Rect[] = [];
     for (const child of this.childrenOf(id)) {
       const box = this.localBounds(child);
@@ -240,7 +241,7 @@ export class DocumentStore {
     if (cached !== undefined) return cached ?? undefined;
     const node = this.require(id);
     let bounds: Rect | undefined;
-    if (node.type === 'group') {
+    if (isGroupLike(node.type)) {
       const boxes = this.childrenOf(id)
         .map((child) => this.worldBounds(child))
         .filter((box): box is Rect => box !== undefined);

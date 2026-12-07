@@ -13,6 +13,7 @@ import {
 } from '@oblik/core';
 import type { NodeProps, Paint, VectorNetwork } from '@oblik/format';
 import { exactPathBounds } from './bezier';
+import { booleanResult, type PathBoolean } from './boolean';
 import { normalizeNetwork, pathToNetwork } from './edit';
 import type { PathCommand } from './path';
 import { ellipsePath, polygonPoints, roundedPolyline, roundedRectPath, starPoints } from './shapes';
@@ -107,6 +108,8 @@ export function shapeOutline(
 
 export interface FlattenNodesArgs {
   ids?: readonly NodeId[];
+  /** Para aplanar operaciones booleanas con su forma exacta (sin ellas, la unión). */
+  pathOps?: PathBoolean;
 }
 
 /**
@@ -121,8 +124,51 @@ export const flattenNodes = defineCommand<FlattenNodesArgs | undefined, NodeId[]
     const result: NodeId[] = [];
     for (const id of sceneTargets(doc, args?.ids ?? ctx.selection)) {
       const node = doc.require(id);
-      const outline = shapeOutline(node);
       const parent = doc.parentOf(id);
+      if (node.type === 'boolean' && parent !== undefined) {
+        // La operación booleana pasa a ser un vector con su forma actual (como Figma).
+        const areas = booleanResult(doc, id, args?.pathOps);
+        const commands = areas.flatMap((area) => area.commands);
+        if (commands.length === 0) {
+          result.push(id);
+          continue;
+        }
+        const normal = normalizeNetwork(pathToNetwork(commands, areas[0]?.fillRule ?? 'nonzero'));
+        const [a, b, c, d, e, f] = node.transform;
+        const { x, y } = normal.offset;
+        const index = doc.indexOf(id);
+        tx.delete(id);
+        result.push(
+          tx.create(
+            'vector',
+            {
+              name: node.name,
+              visible: node.visible,
+              locked: node.locked,
+              opacity: node.opacity,
+              blendMode: node.blendMode,
+              effects: node.effects,
+              transform: [a, b, c, d, tidy(e + a * x + c * y), tidy(f + b * x + d * y)],
+              size: normal.size,
+              fills: node.fills,
+              strokes: node.strokes,
+              strokeWeight: node.strokeWeight,
+              strokeAlign: node.strokeAlign,
+              strokeDashes: node.strokeDashes,
+              strokeCap: node.strokeCap,
+              strokeJoin: node.strokeJoin,
+              strokeMiterLimit: node.strokeMiterLimit,
+              exportSettings: node.exportSettings,
+              pluginData: node.pluginData,
+              network: normal.network,
+            } as CreateInput<'vector'>,
+            parent,
+            index,
+          ),
+        );
+        continue;
+      }
+      const outline = shapeOutline(node);
       if (!outline || parent === undefined || node.type === 'vector') {
         result.push(id);
         continue;

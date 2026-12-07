@@ -32,6 +32,7 @@ export class SceneDrawer {
   private readonly images: ImageLibrary | undefined;
   private readonly cache = new Map<NodeId, ItemResources>();
   private overlayPaint: Paint | undefined;
+  private maskPaint: Paint | undefined;
   /**
    * Nivel de detalle: con esta escala, el texto que quedaría más chico que `GREEK_PX` se
    * dibuja como bloques (docs/arquitectura.md §4.5, paso 4).
@@ -82,9 +83,7 @@ export class SceneDrawer {
 
     canvas.save();
     canvas.concat(toSkMatrix(matrix));
-    for (const child of entry.children) {
-      if (marked.has(child)) this.drawItem(canvas, child, hits, marked);
-    }
+    this.drawChildren(canvas, entry.children, hits, marked);
     canvas.restore();
     return hits.size;
   }
@@ -407,6 +406,8 @@ export class SceneDrawer {
     this.cache.clear();
     this.overlayPaint?.delete();
     this.overlayPaint = undefined;
+    this.maskPaint?.delete();
+    this.maskPaint = undefined;
   }
 
   // ── Internos ─────────────────────────────────────────────────────────────────
@@ -420,7 +421,9 @@ export class SceneDrawer {
     const item = this.scene.get(id);
     if (!item?.visible) return;
     const own = hits.has(id);
-    const drawsChildren = item.children.some((child) => marked.has(child));
+    // Los hijos de una operación booleana no se dibujan: dan forma al resultado.
+    const drawsChildren =
+      item.type !== 'boolean' && item.children.some((child) => marked.has(child));
     if (!own && !drawsChildren) return;
     const resources = this.resourcesOf(item);
 
@@ -450,15 +453,83 @@ export class SceneDrawer {
         canvas.save();
         this.clip(canvas, resources, this.ck.ClipOp.Intersect);
       }
-      for (const child of item.children) {
-        if (marked.has(child)) this.drawItem(canvas, child, hits, marked);
-      }
+      this.drawChildren(canvas, item.children, hits, marked);
       if (item.clipsContent) canvas.restore();
     }
     // Los trazos van arriba de todo, también de los hijos de un marco.
     if (own) this.drawStrokes(canvas, resources);
 
     if (resources.layer) canvas.restore();
+    canvas.restore();
+  }
+
+  /**
+   * Hijos de un contenedor en orden. Una máscara no se dibuja: recorta a todos los hermanos
+   * que tiene encima (y una máscara más arriba recorta, además, a los suyos).
+   */
+  private drawChildren(
+    canvas: Canvas,
+    children: readonly NodeId[],
+    hits: ReadonlySet<NodeId>,
+    marked: ReadonlySet<NodeId>,
+  ): void {
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i] as NodeId;
+      const item = this.scene.get(child);
+      if (item?.isMask && item.visible) {
+        const rest = children.slice(i + 1);
+        // Si la máscara no toca la vista, lo que recorta tampoco se ve.
+        if (marked.has(child) && rest.some((id) => marked.has(id))) {
+          this.drawMasked(canvas, item, rest, hits, marked);
+        }
+        return;
+      }
+      if (marked.has(child)) this.drawItem(canvas, child, hits, marked);
+    }
+  }
+
+  private drawMasked(
+    canvas: Canvas,
+    mask: SceneItem,
+    rest: readonly NodeId[],
+    hits: ReadonlySet<NodeId>,
+    marked: ReadonlySet<NodeId>,
+  ): void {
+    const ck = this.ck;
+    const resources = this.resourcesOf(mask);
+    // Máscara de forma: alcanza con recortar (y sale nítida a cualquier zoom).
+    if (mask.maskType === 'vector' && mask.geometry && !mask.text) {
+      canvas.save();
+      canvas.concat(toSkMatrix(mask.transform));
+      this.clip(canvas, resources, ck.ClipOp.Intersect);
+      const back = invert(mask.transform);
+      if (back) canvas.concat(toSkMatrix(back));
+      this.drawChildren(canvas, rest, hits, marked);
+      canvas.restore();
+      return;
+    }
+    // Alfa o luminancia: el contenido en una capa, y la máscara encima con DstIn.
+    canvas.saveLayer(undefined);
+    this.drawChildren(canvas, rest, hits, marked);
+    this.maskPaint ??= new ck.Paint();
+    const paint = this.maskPaint;
+    paint.setBlendMode(ck.BlendMode.DstIn);
+    if (mask.maskType === 'luminance') {
+      const luma = ck.ColorFilter.MakeLuma();
+      paint.setColorFilter(luma);
+      luma.delete();
+    } else {
+      paint.setColorFilter(null);
+    }
+    canvas.saveLayer(paint);
+    const subtree = new Set<NodeId>();
+    const collect = (id: NodeId) => {
+      subtree.add(id);
+      for (const child of this.scene.get(id)?.children ?? []) collect(child);
+    };
+    collect(mask.id);
+    this.drawItem(canvas, mask.id, subtree, subtree);
+    canvas.restore();
     canvas.restore();
   }
 

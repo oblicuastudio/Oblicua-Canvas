@@ -2,7 +2,7 @@ import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { ModelError, moveNodes, type NodeId, type Session, updateNodes } from '@oblik/core';
 import { EmptyState } from '@oblik/ui';
-import { ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen, VenetianMask } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Button,
@@ -57,7 +57,7 @@ export function LayersPanel({ session }: { session: Session }) {
       const type = session.doc.has(String(target.key))
         ? session.doc.typeOf(String(target.key))
         : undefined;
-      return type === 'frame' || type === 'group';
+      return type === 'frame' || type === 'group' || type === 'boolean';
     },
     onMove: (event) => {
       const args = dropMove(
@@ -140,7 +140,8 @@ function LayerRow({ session, id }: { session: Session; id: NodeId }) {
   const setRenaming = usePanelStore((state) => state.setRenaming);
   const node = session.doc.get(id);
   if (!node) return null;
-  const Icon = NODE_KINDS[node.type]?.Icon;
+  // Una máscara se marca con su propio ícono, como en Figma.
+  const Icon = 'isMask' in node && node.isMask ? VenetianMask : NODE_KINDS[node.type]?.Icon;
   const visible = 'visible' in node ? node.visible : true;
   const locked = 'locked' in node ? node.locked : false;
   const toggle = (props: Record<string, unknown>) => {

@@ -42,12 +42,21 @@ const sceneBase = {
   exportSettings: z.array(ExportSetting).default(() => []),
   /** Sombras y desenfoques, en orden de aplicación (desde 1.1). */
   effects: z.array(Effect).default(() => []),
+  /**
+   * Máscara (desde 1.2): el nodo no se ve y recorta a los hermanos que están encima de él,
+   * dentro del mismo contenedor (como "Use as mask" de Figma).
+   */
+  isMask: z.boolean().default(false),
+  /**
+   * Cómo recorta una máscara: por la opacidad de lo que dibuja (`alpha`), por su forma sin
+   * importar el relleno (`vector`) o por su luminancia (`luminance`).
+   */
+  maskType: z.enum(['alpha', 'vector', 'luminance']).default('alpha'),
   pluginData: PluginData.default(() => ({})),
 };
 
-/** Propiedades de los nodos con forma propia. */
-const geometry = {
-  size: Size,
+/** Pinturas y trazo (los nodos con forma propia y las operaciones booleanas). */
+const paints = {
   fills: z.array(Paint).default(() => []),
   strokes: z.array(Paint).default(() => []),
   strokeWeight: z.number().min(0).default(1),
@@ -56,6 +65,12 @@ const geometry = {
   strokeCap: z.enum(['none', 'round', 'square']).default('none'),
   strokeJoin: z.enum(['miter', 'round', 'bevel']).default('miter'),
   strokeMiterLimit: z.number().min(1).default(4),
+};
+
+/** Propiedades de los nodos con forma propia. */
+const geometry = {
+  size: Size,
+  ...paints,
 };
 
 export const RectangleNode = z
@@ -152,11 +167,29 @@ const GroupProps = z.object({
   ...sceneBase,
 });
 
+/** Operación de un nodo booleano (como en Figma). */
+export const BooleanOperation = z
+  .enum(['union', 'subtract', 'intersect', 'exclude'])
+  .register(registry, {
+    id: 'BooleanOperation',
+    description:
+      'Unión, resta (al primer hijo se le restan los demás), intersección o exclusión (par-impar).',
+  });
+
+const BooleanProps = z.object({
+  type: z.literal('boolean'),
+  ...sceneBase,
+  ...paints,
+  booleanOperation: BooleanOperation.default('union'),
+});
+
 export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
 export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
+export type BooleanNode = z.output<typeof BooleanProps> & { children: SceneNode[] };
 export type SceneNode =
   | FrameNode
   | GroupNode
+  | BooleanNode
   | RectangleNode
   | EllipseNode
   | PolygonNode
@@ -167,9 +200,11 @@ export type SceneNode =
 
 type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
 type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
+type BooleanNodeInput = z.input<typeof BooleanProps> & { children: SceneNodeInput[] };
 export type SceneNodeInput =
   | FrameNodeInput
   | GroupNodeInput
+  | BooleanNodeInput
   | z.input<typeof RectangleNode>
   | z.input<typeof EllipseNode>
   | z.input<typeof PolygonNode>
@@ -182,6 +217,7 @@ export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
   z.discriminatedUnion('type', [
     FrameNode,
     GroupNode,
+    BooleanNode,
     RectangleNode,
     EllipseNode,
     PolygonNode,
@@ -204,6 +240,14 @@ export const GroupNode = GroupProps.extend({
 }).register(registry, {
   id: 'GroupNode',
   description: 'Grupo: contenedor sin forma propia; su caja es la de sus hijos. Nunca está vacío.',
+});
+
+export const BooleanNode = BooleanProps.extend({
+  children: z.array(SceneNode).min(1),
+}).register(registry, {
+  id: 'BooleanNode',
+  description:
+    'Operación booleana viva (desde 1.2): su forma es la combinación de las de sus hijos, pintada con sus propios rellenos y trazos. Como un grupo, su caja es la de sus hijos y nunca está vacío.',
 });
 
 registry.add(SceneNode, { id: 'SceneNode', description: 'Nodo de escena.' });
@@ -247,6 +291,7 @@ export const DocumentNode = z
   });
 
 export type ExportSetting = z.output<typeof ExportSetting>;
+export type BooleanOperation = z.output<typeof BooleanOperation>;
 export type CornerRadius = z.output<typeof CornerRadius>;
 export type RectangleNode = z.output<typeof RectangleNode>;
 export type EllipseNode = z.output<typeof EllipseNode>;

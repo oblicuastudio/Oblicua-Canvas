@@ -16,6 +16,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   type CanvasKit,
   CanvasKitRenderer,
+  canvasKitPathBoolean,
   decodeImage,
   encodePng,
   ImageLibrary,
@@ -50,7 +51,8 @@ function render(
   page = doc.pages()[0] as string,
   images?: ImageLibrary,
 ) {
-  const renderer = new CanvasKitRenderer(ck, Scene.fromDocument(doc, { text }), {
+  const scene = Scene.fromDocument(doc, { text, pathOps: canvasKitPathBoolean(ck) });
+  const renderer = new CanvasKitRenderer(ck, scene, {
     text,
     ...(images ? { images } : {}),
   });

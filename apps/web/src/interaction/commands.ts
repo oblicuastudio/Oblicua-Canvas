@@ -9,6 +9,7 @@ import {
   transformNodes,
   translation,
 } from '@oblik/core';
+import { isGroupLike } from '@oblik/format';
 
 export interface DragNodesArgs {
   ids: readonly NodeId[];
@@ -44,7 +45,7 @@ export const dragNodes = defineCommand<DragNodesArgs, NodeId[]>({
         return (
           current !== parent &&
           current !== undefined &&
-          doc.typeOf(current) !== 'group' &&
+          !isGroupLike(doc.typeOf(current)) &&
           id !== parent &&
           !doc.isAncestorOf(id, parent)
         );

@@ -90,7 +90,10 @@ export function buildResources(
     : [];
   // La forma como path hace falta para recortar: trazos de adentro o de afuera, sombras
   // interiores y desenfoque de fondo (los textos todavía no tienen estos dos efectos).
-  const shaped = !item.text && item.effects.some((effect) => isShapeEffect(effect));
+  const shaped =
+    !item.text &&
+    (item.effects.some((effect) => isShapeEffect(effect)) ||
+      (item.isMask && item.maskType === 'vector'));
 
   const fillPaths: Path[] = [];
   let outline: Path | undefined;

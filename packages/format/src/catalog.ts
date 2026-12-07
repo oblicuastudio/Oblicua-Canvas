@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  BooleanNode,
   DocumentNode,
   EllipseNode,
   FrameNode,
@@ -31,6 +32,7 @@ export type EditableKey<T extends NodeType> = Exclude<keyof NodePropsOf<T>, 'id'
 export const SCENE_NODE_TYPES: readonly SceneNodeType[] = [
   'frame',
   'group',
+  'boolean',
   'rectangle',
   'ellipse',
   'polygon',
@@ -48,6 +50,7 @@ export const CHILD_TYPES: Readonly<Record<NodeType, readonly NodeType[]>> = {
   page: SCENE_NODE_TYPES,
   frame: SCENE_NODE_TYPES,
   group: SCENE_NODE_TYPES,
+  boolean: SCENE_NODE_TYPES,
   rectangle: [],
   ellipse: [],
   polygon: [],
@@ -65,6 +68,14 @@ export function isContainerType(type: NodeType): boolean {
   return CHILD_TYPES[type].length > 0;
 }
 
+/**
+ * Contenedores sin forma ni tamaño propios (grupos y operaciones booleanas): su caja es la de
+ * sus hijos, al escalarlos se escalan sus hijos y nunca quedan vacíos.
+ */
+export function isGroupLike(type: NodeType): type is 'group' | 'boolean' {
+  return type === 'group' || type === 'boolean';
+}
+
 export function canContain(parent: NodeType, child: NodeType): boolean {
   return CHILD_TYPES[parent].includes(child);
 }
@@ -75,6 +86,7 @@ const PROPS_SCHEMAS = {
   page: PageNode.omit({ children: true }),
   frame: FrameNode.omit({ children: true }),
   group: GroupNode.omit({ children: true }),
+  boolean: BooleanNode.omit({ children: true }),
   rectangle: RectangleNode,
   ellipse: EllipseNode,
   polygon: PolygonNode,

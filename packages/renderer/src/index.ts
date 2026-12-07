@@ -9,6 +9,7 @@
 export * from './camera';
 export { ImageLibrary } from './canvaskit/images';
 export { type CanvasKit, type LoadOptions, loadCanvasKit } from './canvaskit/load';
+export { canvasKitPathBoolean, fromSkPath } from './canvaskit/pathops';
 export { decodeImage, encodePng, MAX_RASTER_SIZE, rasterizeNodes } from './canvaskit/raster';
 export { CanvasKitRenderer, type CanvasKitRendererOptions } from './canvaskit/renderer';
 export {

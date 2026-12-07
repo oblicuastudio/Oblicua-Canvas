@@ -98,6 +98,10 @@ msgstr "Agrupar e desagrupar"
 msgid "Ajustar"
 msgstr "Ajustar"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alfa"
+msgstr "Alfa"
+
 #: apps/web/src/images/place.ts
 msgid "Algunas imágenes no se pudieron abrir"
 msgstr "Algumas imagens não puderam ser abertas"
@@ -466,6 +470,7 @@ msgid "Estrella"
 msgstr "Estrela"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/shortcuts.ts
 msgid "Exclusión"
 msgstr "Exclusão"
 
@@ -506,6 +511,10 @@ msgstr "Extremidades do traço"
 msgid "Flechas"
 msgstr "Setas"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Forma"
+msgstr "Forma"
+
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Formato"
 msgstr "Formato"
@@ -541,6 +550,10 @@ msgstr "Espessura do traço"
 #: apps/web/src/nodes.ts
 msgid "Grupo"
 msgstr "Grupo"
+
+#: apps/web/src/shortcuts.ts
+msgid "Grupo de máscara"
+msgstr "Grupo de máscara"
 
 #. placeholder {0}: handle.name
 #: apps/web/src/files/files.ts
@@ -606,6 +619,10 @@ msgstr "Incluída"
 msgid "Interlineado"
 msgstr "Altura da linha"
 
+#: apps/web/src/shortcuts.ts
+msgid "Intersección"
+msgstr "Interseção"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Justificar el texto"
 msgstr "Justificar o texto"
@@ -629,6 +646,10 @@ msgstr "Tela"
 #: apps/web/src/nodes.ts
 msgid "Línea"
 msgstr "Linha"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Luminancia"
+msgstr "Luminância"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Luminosidad"
@@ -788,6 +809,11 @@ msgstr "Opacidade da camada"
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Opacidad del color"
 msgstr "Opacidade da cor"
+
+#: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/BooleanSection.tsx
+msgid "Operación booleana"
+msgstr "Operação booleana"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Oscurecer"
@@ -962,6 +988,10 @@ msgstr "Preenchimento"
 msgid "Renombrar"
 msgstr "Renomear"
 
+#: apps/web/src/shortcuts.ts
+msgid "Resta"
+msgstr "Subtração"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
 msgstr "Rotação"
@@ -1106,6 +1136,10 @@ msgstr "Texto no meio"
 msgid "Tipo de {name}"
 msgstr "Tipo de {name}"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Tipo de máscara"
+msgstr "Tipo de máscara"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Tipo de pintura"
 msgstr "Tipo de pintura"
@@ -1146,6 +1180,10 @@ msgstr "Transformação"
 msgid "Trazo"
 msgstr "Traço"
 
+#: apps/web/src/shortcuts.ts
+msgid "Unión"
+msgstr "União"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Unión biselada"
 msgstr "União chanfrada"
@@ -1161,6 +1199,11 @@ msgstr "União arredondada"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Uniones del trazo"
 msgstr "Uniões do traço"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Usar como máscara"
+msgstr "Usar como máscara"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Usar las fuentes del equipo"

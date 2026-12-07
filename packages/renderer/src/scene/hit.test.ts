@@ -117,3 +117,47 @@ describe('hit-testing', () => {
     expect(hitTest(fresh, page, { x: 100, y: 0 })).toEqual([]);
   });
 });
+
+describe('máscaras y operaciones booleanas', () => {
+  /** Página vacía con dos rectángulos de 100 × 100 en (1000, 0) y uno de 20 × 20 encima. */
+  function masked() {
+    const session = Session.fromFile(exampleFile(), { idGenerator: sequentialIds('m') });
+    const scene = Scene.fromDocument(session.doc);
+    session.onChange((event) => scene.apply(session.doc, event.patches));
+    const make = (x: number, size: number) =>
+      session.execute(createNode, {
+        type: 'rectangle',
+        parent: PAGE,
+        props: {
+          transform: [1, 0, 0, 1, x, 0],
+          size: { width: size, height: size },
+          fills: [{ type: 'solid', color: { r: 1, g: 0, b: 0, a: 1 } }],
+        },
+      });
+    const mask = make(1000, 20);
+    const content = make(1000, 100);
+    return { session, scene, mask, content };
+  }
+
+  it('lo enmascarado se toca solo dentro de la máscara, y la máscara no se toca', () => {
+    const { session, scene, mask, content } = masked();
+    expect(hitTest(scene, PAGE, { x: 1050, y: 50 })).toEqual([content]);
+    session.execute(updateNodes, { ids: [mask], props: { isMask: true } });
+    expect(hitTest(scene, PAGE, { x: 1050, y: 50 })).toEqual([]);
+    expect(hitTest(scene, PAGE, { x: 1010, y: 10 })).toEqual([content]);
+  });
+
+  it('los hijos de una booleana solo se tocan donde se ve el resultado', async () => {
+    const { session, scene, mask, content } = masked();
+    const { booleanNodes } = await import('@oblik/core');
+    const id = session.execute(booleanNodes, {
+      ids: [mask, content],
+      operation: 'subtract',
+      name: 'Resta',
+    });
+    // Sin PathOps la escena aproxima con la unión: el punto del agujero cae en el resultado.
+    expect(scene.get(id)?.type).toBe('boolean');
+    expect(hitTest(scene, PAGE, { x: 1050, y: 50 })).toEqual([content, id]);
+    expect(hitTest(scene, PAGE, { x: 1200, y: 50 })).toEqual([]);
+  });
+});

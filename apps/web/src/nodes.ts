@@ -11,6 +11,7 @@ import {
   Minus,
   PenTool,
   Square,
+  SquaresUnite,
   Star,
   Type,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Ic
   {
     frame: { label: msg`Marco`, Icon: Frame },
     group: { label: msg`Grupo`, Icon: Component },
+    boolean: { label: msg`Operación booleana`, Icon: SquaresUnite },
     rectangle: { label: msg`Rectángulo`, Icon: Square },
     ellipse: { label: msg`Elipse`, Icon: Circle },
     polygon: { label: msg`Polígono`, Icon: Hexagon },

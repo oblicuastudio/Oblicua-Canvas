@@ -121,7 +121,10 @@ export class CanvasController {
     this.session = session;
     this.container = container;
     this.options = options;
-    this.scene = engine.module.Scene.fromDocument(session.doc, { text: engine.text });
+    this.scene = engine.module.Scene.fromDocument(session.doc, {
+      text: engine.text,
+      pathOps: engine.pathOps,
+    });
     this.renderer = new engine.module.CanvasKitRenderer(engine.ck, this.scene, {
       text: engine.text,
       images: engine.images.library,
@@ -641,6 +644,16 @@ export class CanvasController {
       this.vectorEdit.end();
       return true;
     }
+    // B: balde; V: volver a los puntos (las herramientas de la edición de vectores de Figma).
+    if (
+      !mod &&
+      !event.altKey &&
+      !event.shiftKey &&
+      (event.code === 'KeyB' || event.code === 'KeyV')
+    ) {
+      this.vectorEdit.setBucket(event.code === 'KeyB');
+      return true;
+    }
     if (!mod && !event.altKey && (event.key === 'Delete' || event.key === 'Backspace')) {
       this.vectorEdit.deleteSelected();
       return true;
@@ -700,6 +713,9 @@ export class CanvasController {
         this.vectorEdit.pointerMove(this.toPage(event.clientX, event.clientY), modifiers);
       }
       return;
+    }
+    if (this.vectorEdit.active !== undefined) {
+      this.vectorEdit.hover(this.toPage(event.clientX, event.clientY));
     }
     if (
       this.options.tool() === 'pen' &&

@@ -102,7 +102,8 @@ export function repairDocument(doc: LoroDoc): boolean {
 
   const removeEmptyGroups = (node: LoroTreeNode): boolean => {
     for (const child of aliveChildren(node)) removeEmptyGroups(child);
-    if (nodeType(node) === 'group' && aliveChildren(node).length === 0) {
+    const type = nodeType(node);
+    if ((type === 'group' || type === 'boolean') && aliveChildren(node).length === 0) {
       tree.delete(node.id);
       changed = true;
       return true;

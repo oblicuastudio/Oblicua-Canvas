@@ -83,14 +83,48 @@ export function hitsItem(item: SceneItem, point: Vec2, tolerance = 0): boolean {
   }
 }
 
-/** El nodo y sus ancestros se ven, no están bloqueados y ningún marco recorta el punto. */
+/**
+ * El nodo y sus ancestros se ven, no están bloqueados y nada recorta el punto: ni un marco,
+ * ni una máscara (que tampoco se toma en el lienzo, como en Figma), ni el resultado de una
+ * operación booleana (sus hijos solo se toman donde se ve la forma).
+ */
 function reachable(scene: Scene, item: SceneItem, point: Vec2): boolean {
-  if (!item.visible || item.locked) return false;
+  if (!item.visible || item.locked || item.isMask) return false;
+  if (!insideMask(scene, item, point)) return false;
   for (let parent = scene.get(item.parent); parent; parent = scene.get(parent.parent)) {
     if (!parent.visible || parent.locked) return false;
     if (parent.clipsContent && !insideClip(parent, point)) return false;
+    if (parent.type === 'boolean' && !hitsItem(parent, point)) return false;
+    if (!insideMask(scene, parent, point)) return false;
   }
   return true;
+}
+
+/** Si una máscara de abajo recorta al nodo, ¿el punto cae dentro de ella? */
+function insideMask(scene: Scene, item: SceneItem, point: Vec2): boolean {
+  const container = scene.get(item.parent);
+  const siblings = container?.children ?? scene.page(item.parent)?.children ?? [];
+  const index = siblings.indexOf(item.id);
+  for (let i = index - 1; i >= 0; i--) {
+    const sibling = scene.get(siblings[i] as NodeId);
+    if (!sibling?.isMask || !sibling.visible) continue;
+    return maskContains(scene, sibling, point);
+  }
+  return true;
+}
+
+const AREA: SceneItem['fills'] = [
+  { kind: 'solid', color: { r: 0, g: 0, b: 0, a: 1 }, opacity: 1, blendMode: 'normal' },
+];
+
+/** La forma de la máscara (o la de sus hijos, si es un grupo) contiene el punto. */
+function maskContains(scene: Scene, mask: SceneItem, point: Vec2): boolean {
+  // Se toma por toda su forma, tenga o no relleno.
+  if (mask.geometry) return hitsItem({ ...mask, fills: AREA }, point);
+  return mask.children.some((child) => {
+    const item = scene.get(child);
+    return item?.visible === true && maskContains(scene, item, point);
+  });
 }
 
 function insideClip(frame: SceneItem, point: Vec2): boolean {

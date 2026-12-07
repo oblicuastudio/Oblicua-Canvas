@@ -174,6 +174,9 @@ export interface SceneItem {
   readonly text: SceneText | undefined;
   /** Efectos visibles, en orden. */
   readonly effects: readonly SceneEffect[];
+  /** Máscara: no se ve y recorta a los hermanos que tiene encima. */
+  readonly isMask: boolean;
+  readonly maskType: 'alpha' | 'vector' | 'luminance';
   /** Marcos que recortan a sus hijos con su propia forma. */
   readonly clipsContent: boolean;
   /**

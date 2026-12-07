@@ -1,4 +1,5 @@
 import type { CanvasKit, TextEngine } from '@oblik/renderer';
+import type { PathBoolean } from '@oblik/vector';
 import wasmUrl from 'canvaskit-wasm/bin/canvaskit.wasm?url';
 import { useEffect, useState } from 'react';
 import { FontService } from '../fonts/service';
@@ -15,6 +16,8 @@ export interface RenderEngine {
   fonts: FontService;
   /** Imágenes: el almacén del dispositivo y las ya decodificadas. */
   images: ImageService;
+  /** Operaciones booleanas (PathOps de Skia), para las booleanas vivas y aplanarlas. */
+  pathOps: PathBoolean;
 }
 
 export type EngineState =
@@ -45,7 +48,8 @@ export function loadRenderEngine(): Promise<RenderEngine> {
       void fonts.handleMissing(codepoints);
     });
     const images = new ImageService(new module.ImageLibrary(ck));
-    loadedEngine = { module, ck, text, fonts, images };
+    const pathOps = module.canvasKitPathBoolean(ck);
+    loadedEngine = { module, ck, text, fonts, images, pathOps };
     return loadedEngine;
   })().catch((error: unknown) => {
     loading = undefined;

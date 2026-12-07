@@ -42,6 +42,7 @@ import { useDocumentVersion, useSelection } from '../../document';
 import { rotateEach } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
 import { useTextEditStore } from '../../text/edit-store';
+import { BooleanSection } from './BooleanSection';
 import { ColorEditor } from './ColorEditor';
 import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
@@ -129,7 +130,9 @@ export function PropertiesPanel({ session }: { session: Session }) {
           <BlendSelect
             value={blend}
             onChange={(mode) => update({ blendMode: mode })}
-            withPassThrough={[...types].every((type) => type === 'group' || type === 'frame')}
+            withPassThrough={[...types].every(
+              (type) => type === 'group' || type === 'boolean' || type === 'frame',
+            )}
           />
         </div>
         {[...types].every((type) => type === 'frame') ? (
@@ -144,7 +147,14 @@ export function PropertiesPanel({ session }: { session: Session }) {
             {t`Recortar el contenido`}
           </Checkbox>
         ) : null}
+        <MaskControls
+          isMask={value((node) => ('isMask' in node ? node.isMask : undefined))}
+          maskType={value((node) => ('maskType' in node ? node.maskType : undefined))}
+          onChange={update}
+        />
       </section>
+
+      <BooleanSection session={session} ids={ids} />
 
       <RadiusSection session={session} ids={ids} />
       <TextSection session={session} ids={ids} />
@@ -623,5 +633,52 @@ function BlendSelect({
         if (next !== 'mixed') onChange(next);
       }}
     />
+  );
+}
+
+// ── Máscara ───────────────────────────────────────────────────────────────────
+
+type MaskType = 'alpha' | 'vector' | 'luminance';
+
+/** "Usar como máscara" y, si lo es, cómo recorta (como Figma). */
+function MaskControls({
+  isMask,
+  maskType,
+  onChange,
+}: {
+  isMask: Mixed<boolean> | undefined;
+  maskType: Mixed<MaskType> | undefined;
+  onChange: (props: Record<string, unknown>) => void;
+}) {
+  const { t } = useLingui();
+  if (isMask === undefined) return null;
+  const types: { id: MaskType | 'mixed'; label: string }[] = [
+    ...(maskType === MIXED ? [{ id: 'mixed' as const, label: t`Mixto` }] : []),
+    { id: 'alpha', label: t`Alfa` },
+    { id: 'vector', label: t`Forma` },
+    { id: 'luminance', label: t`Luminancia` },
+  ];
+  return (
+    <>
+      <Checkbox
+        className="checkbox"
+        isSelected={isMask === true}
+        isIndeterminate={isMask === MIXED}
+        onChange={(next) => onChange({ isMask: next })}
+      >
+        <span className="checkbox__box" aria-hidden="true" />
+        {t`Usar como máscara`}
+      </Checkbox>
+      {isMask === true ? (
+        <Select
+          label={t`Tipo de máscara`}
+          options={types}
+          value={maskType === MIXED || maskType === undefined ? 'mixed' : maskType}
+          onChange={(next) => {
+            if (next !== 'mixed') onChange({ maskType: next });
+          }}
+        />
+      ) : null}
+    </>
   );
 }

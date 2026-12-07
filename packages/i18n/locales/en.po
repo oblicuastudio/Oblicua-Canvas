@@ -98,6 +98,10 @@ msgstr "Group and ungroup"
 msgid "Ajustar"
 msgstr "Fit"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alfa"
+msgstr "Alpha"
+
 #: apps/web/src/images/place.ts
 msgid "Algunas imágenes no se pudieron abrir"
 msgstr "Some images could not be opened"
@@ -466,6 +470,7 @@ msgid "Estrella"
 msgstr "Star"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/shortcuts.ts
 msgid "Exclusión"
 msgstr "Exclusion"
 
@@ -506,6 +511,10 @@ msgstr "Stroke caps"
 msgid "Flechas"
 msgstr "Arrows"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Forma"
+msgstr "Vector"
+
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Formato"
 msgstr "Format"
@@ -541,6 +550,10 @@ msgstr "Stroke weight"
 #: apps/web/src/nodes.ts
 msgid "Grupo"
 msgstr "Group"
+
+#: apps/web/src/shortcuts.ts
+msgid "Grupo de máscara"
+msgstr "Mask group"
 
 #. placeholder {0}: handle.name
 #: apps/web/src/files/files.ts
@@ -606,6 +619,10 @@ msgstr "Built-in"
 msgid "Interlineado"
 msgstr "Line height"
 
+#: apps/web/src/shortcuts.ts
+msgid "Intersección"
+msgstr "Intersect"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Justificar el texto"
 msgstr "Justify text"
@@ -629,6 +646,10 @@ msgstr "Canvas"
 #: apps/web/src/nodes.ts
 msgid "Línea"
 msgstr "Line"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Luminancia"
+msgstr "Luminance"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Luminosidad"
@@ -788,6 +809,11 @@ msgstr "Layer opacity"
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Opacidad del color"
 msgstr "Color opacity"
+
+#: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/BooleanSection.tsx
+msgid "Operación booleana"
+msgstr "Boolean operation"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Oscurecer"
@@ -962,6 +988,10 @@ msgstr "Fill"
 msgid "Renombrar"
 msgstr "Rename"
 
+#: apps/web/src/shortcuts.ts
+msgid "Resta"
+msgstr "Subtract"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
 msgstr "Rotation"
@@ -1106,6 +1136,10 @@ msgstr "Align text middle"
 msgid "Tipo de {name}"
 msgstr "{name} type"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Tipo de máscara"
+msgstr "Mask type"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Tipo de pintura"
 msgstr "Paint type"
@@ -1146,6 +1180,10 @@ msgstr "Transform"
 msgid "Trazo"
 msgstr "Stroke"
 
+#: apps/web/src/shortcuts.ts
+msgid "Unión"
+msgstr "Union"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Unión biselada"
 msgstr "Bevel join"
@@ -1161,6 +1199,11 @@ msgstr "Round join"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Uniones del trazo"
 msgstr "Stroke joins"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Usar como máscara"
+msgstr "Use as mask"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Usar las fuentes del equipo"

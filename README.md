@@ -17,8 +17,9 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H8      | Vectores con pluma                                                  | ✓ `3516072`            |
 | H9      | Archivos y exportación                                              | ✓ `c6db6b6`            |
 | H10     | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local) |
-| H11     | Imágenes y efectos (formato 1.1)                                    | ✓                      |
-| **H12** | **Máscaras, booleanas vivas y redes vectoriales completas**         | **Siguiente**          |
+| H11     | Imágenes y efectos (formato 1.1)                                    | ✓ `412b884`                      |
+| H12     | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)          | ✓                                |
+| **H13** | **Componentes e instancias**                                        | **Siguiente**                    |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -42,6 +43,9 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Panel de propiedades: alinear y distribuir, posición, tamaño y rotación, opacidad, modo de fusión, recorte, radios (también por esquina), rellenos y trazos con gradientes e imágenes, efectos, y valores "Mixto" con varias capas. Los campos aceptan flechas y arrastrar su etiqueta.
 - Imágenes: pegarlas o soltarlas sobre el editor (o Archivo → "Colocar una imagen…", Ctrl/⌘+Mayús+K) crea un rectángulo con la imagen a su tamaño. Como relleno, con los modos rellenar, ajustar, recortar y mosaico, y exposición, contraste y saturación. Quedan en el dispositivo y viajan dentro del `.oblik`.
 - Efectos: sombra exterior e interior (con desplazamiento, desenfoque, propagación y color), desenfoque de capa y de fondo; también en PNG y en SVG (como filtros).
+- Operaciones booleanas vivas: unión, resta, intersección y exclusión (Alt+Mayús+U, S, I y E, o el panel). Se recalculan al editar sus hijos y se aplanan con Ctrl/⌘+E.
+- Máscaras: Ctrl/⌘+Alt+M usa la capa de abajo como máscara de las demás (por alfa, por forma o por luminancia).
+- Redes vectoriales: la pluma sigue desde un punto de un vector elegido (ramas) y une a otro punto; en la edición de puntos, el balde (B) rellena o vacía cada zona cerrada.
 - Selector de color con área, matiz y opacidad, y campos HEX y OKLCH.
 - Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
@@ -108,7 +112,7 @@ packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
 packages/renderer    Escena, cámara, render, texto, imágenes     ✓ H3, H6, H11
-packages/vector      Geometría, redes, pluma, SVG, aplanar      ✓ H3, H4, H8
+packages/vector      Geometría, redes, pluma, SVG, booleanas    ✓ H3, H4, H8, H12
 packages/export      PNG y SVG (PDF y código, más adelante)      ✓ H9, H11
 packages/layout      Auto-layout con Taffy                      Fase 2
 packages/plugin-api  API y sandbox de plugins                   Fase 4
@@ -131,7 +135,8 @@ Pendientes del cierre:
 ## Fase 2 en curso
 
 - **H11, imágenes y efectos** ([ADR 0028](docs/adr/0028-imagenes-y-efectos.md)): formato 1.1 con rellenos de imagen, efectos y assets por SHA-256 (en el dispositivo, en `assets/` del `.oblik` y en base64 en el `.oblik.json`).
-- **Próximo, H12:** máscaras, operaciones booleanas vivas (unión, resta, intersección y exclusión con PathOps) y redes vectoriales completas (ramificación y regiones), con el comportamiento de Figma.
+- **H12, máscaras, booleanas y redes** ([ADR 0029](docs/adr/0029-mascaras-booleanas-y-redes.md)): formato 1.2 con `isMask`/`maskType` y el nodo `boolean`; la forma de las booleanas se calcula con PathOps de Skia.
+- **Próximo, H13:** componentes e instancias (overrides, intercambio, desacoplar y propagación de cambios), con el comportamiento de Figma.
 
 ## Forma de trabajo
 

@@ -1,4 +1,4 @@
-import { FORMAT_VERSION, OblikFile } from '@oblik/format';
+import { FORMAT_VERSION, isGroupLike, OblikFile } from '@oblik/format';
 import { type Rect, unionRects } from '../geometry/rect';
 import { createId } from '../ids';
 import { ModelError } from '../model/errors';
@@ -330,7 +330,7 @@ export class Session {
     while (pending.size > 0) {
       const next = new Set<NodeId>();
       for (const id of pending) {
-        if (!this.doc.has(id) || this.doc.typeOf(id) !== 'group') continue;
+        if (!this.doc.has(id) || !isGroupLike(this.doc.typeOf(id))) continue;
         if (this.doc.childrenOf(id).length > 0) continue;
         const parent = this.doc.parentOf(id);
         tx.delete(id);

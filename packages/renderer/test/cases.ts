@@ -839,6 +839,218 @@ export const CASES: RenderCase[] = [
       },
     ]),
   },
+  {
+    name: 'booleanas',
+    description: 'Unión, resta, intersección y exclusión vivas, con relleno, trazo y anidadas',
+    rect: { x: 0, y: 0, width: 480, height: 260 },
+    file: file([
+      {
+        type: 'boolean',
+        booleanOperation: 'union',
+        transform: at(20, 20),
+        fills: [VIOLET],
+        strokes: [INK],
+        strokeWeight: 2,
+        children: [
+          { type: 'rectangle', transform: at(0, 0), size: { width: 70, height: 70 }, fills: [RED] },
+          {
+            type: 'ellipse',
+            transform: at(30, 30),
+            size: { width: 70, height: 70 },
+            fills: [BLUE],
+          },
+        ],
+      },
+      {
+        type: 'boolean',
+        booleanOperation: 'subtract',
+        transform: at(135, 20),
+        fills: [VIOLET],
+        strokes: [INK],
+        strokeWeight: 2,
+        children: [
+          { type: 'rectangle', transform: at(0, 0), size: { width: 70, height: 70 }, fills: [RED] },
+          {
+            type: 'ellipse',
+            transform: at(30, 30),
+            size: { width: 70, height: 70 },
+            fills: [BLUE],
+          },
+        ],
+      },
+      {
+        type: 'boolean',
+        booleanOperation: 'intersect',
+        transform: at(250, 20),
+        fills: [VIOLET],
+        strokes: [INK],
+        strokeWeight: 2,
+        children: [
+          { type: 'rectangle', transform: at(0, 0), size: { width: 70, height: 70 }, fills: [RED] },
+          {
+            type: 'ellipse',
+            transform: at(30, 30),
+            size: { width: 70, height: 70 },
+            fills: [BLUE],
+          },
+        ],
+      },
+      {
+        type: 'boolean',
+        booleanOperation: 'exclude',
+        transform: at(365, 20),
+        fills: [VIOLET],
+        strokes: [INK],
+        strokeWeight: 2,
+        children: [
+          { type: 'rectangle', transform: at(0, 0), size: { width: 70, height: 70 }, fills: [RED] },
+          {
+            type: 'ellipse',
+            transform: at(30, 30),
+            size: { width: 70, height: 70 },
+            fills: [BLUE],
+          },
+        ],
+      },
+      {
+        type: 'boolean',
+        booleanOperation: 'subtract',
+        transform: at(20, 150),
+        fills: [{ type: 'linear-gradient', stops: STOPS }],
+        children: [
+          {
+            type: 'rectangle',
+            transform: at(0, 0),
+            size: { width: 200, height: 90 },
+            cornerRadius: 20,
+          },
+          {
+            type: 'boolean',
+            booleanOperation: 'union',
+            children: [
+              { type: 'ellipse', transform: at(20, 20), size: { width: 50, height: 50 } },
+              { type: 'star', transform: at(90, 10), size: { width: 70, height: 70 } },
+            ],
+          },
+        ],
+      },
+      {
+        type: 'boolean',
+        booleanOperation: 'union',
+        transform: at(260, 150),
+        fills: [GREEN],
+        effects: [{ type: 'drop-shadow', offset: { x: 4, y: 4 }, radius: 0 }],
+        children: [
+          { type: 'rectangle', transform: rotatedAt(40, 0, 30), size: { width: 60, height: 60 } },
+          {
+            type: 'rectangle',
+            transform: at(90, 20),
+            size: { width: 60, height: 60 },
+            visible: false,
+          },
+          { type: 'polygon', transform: at(100, 10), size: { width: 80, height: 70 } },
+        ],
+      },
+    ]),
+  },
+  {
+    name: 'mascaras',
+    description:
+      'Máscaras de alfa, de forma y de luminancia, y una máscara que no recorta a lo de abajo',
+    rect: { x: 0, y: 0, width: 480, height: 200 },
+    file: file([
+      {
+        type: 'group',
+        children: [
+          {
+            type: 'rectangle',
+            transform: at(0, 0),
+            size: { width: 160, height: 40 },
+            fills: [YELLOW],
+          },
+          {
+            type: 'ellipse',
+            transform: at(20, 20),
+            size: { width: 120, height: 120 },
+            fills: [
+              {
+                type: 'radial-gradient',
+                stops: [
+                  { position: 0, color: { r: 0, g: 0, b: 0, a: 1 } },
+                  { position: 1, color: { r: 0, g: 0, b: 0, a: 0 } },
+                ],
+              },
+            ],
+            isMask: true,
+          },
+          {
+            type: 'rectangle',
+            transform: at(0, 0),
+            size: { width: 160, height: 160 },
+            fills: [RED],
+          },
+          {
+            type: 'rectangle',
+            transform: at(80, 0),
+            size: { width: 80, height: 160 },
+            fills: [BLUE],
+          },
+        ],
+      },
+      {
+        type: 'group',
+        children: [
+          {
+            type: 'star',
+            transform: at(170, 20),
+            size: { width: 120, height: 120 },
+            fills: [solid(0, 0, 0, 0.2)],
+            isMask: true,
+            maskType: 'vector',
+          },
+          {
+            type: 'rectangle',
+            transform: at(160, 0),
+            size: { width: 140, height: 80 },
+            fills: [GREEN],
+          },
+          {
+            type: 'rectangle',
+            transform: at(160, 80),
+            size: { width: 140, height: 80 },
+            fills: [VIOLET],
+          },
+        ],
+      },
+      {
+        type: 'group',
+        children: [
+          {
+            type: 'rectangle',
+            transform: at(320, 20),
+            size: { width: 140, height: 140 },
+            fills: [
+              {
+                type: 'linear-gradient',
+                stops: [
+                  { position: 0, color: { r: 0, g: 0, b: 0 } },
+                  { position: 1, color: { r: 1, g: 1, b: 1 } },
+                ],
+              },
+            ],
+            isMask: true,
+            maskType: 'luminance',
+          },
+          {
+            type: 'rectangle',
+            transform: at(320, 20),
+            size: { width: 140, height: 140 },
+            fills: [RED],
+          },
+        ],
+      },
+    ]),
+  },
 ];
 
 export const IMAGE_KEY = 'c'.repeat(64);

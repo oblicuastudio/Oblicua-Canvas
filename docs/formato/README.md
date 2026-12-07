@@ -1,12 +1,12 @@
-# Formato `.oblik` 1.1
+# Formato `.oblik` 1.2
 
 > **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
 >
-> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. Un archivo 1.0 se abre sin cambios (la migración 1.0→1.1 solo sube la versión).
+> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.1.schema.json`](../../packages/format/schema/oblik-1.1.schema.json) (JSON Schema draft 2020-12; el de 1.0 sigue publicado al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **Esquema validable:** [`packages/format/schema/oblik-1.2.schema.json`](../../packages/format/schema/oblik-1.2.schema.json) (JSON Schema draft 2020-12; los de 1.0 y 1.1 siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
 - **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.1",
+  "formatVersion": "1.2",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -83,6 +83,8 @@ document → page → frame | group | rectangle | ellipse | polygon | star | lin
 | `transform`      | matriz                                                        | identidad     |
 | `exportSettings` | lista de `{ format: "png" \| "svg" \| "pdf", scale, suffix }` | `[]`          |
 | `effects`        | lista de efectos (desde 1.1, ver [Efectos](#efectos))         | `[]`          |
+| `isMask`         | booleano (desde 1.2, ver [Máscaras](#máscaras))                | `false`       |
+| `maskType`       | `"alpha"` \| `"vector"` \| `"luminance"`                       | `"alpha"`     |
 | `pluginData`     | `{ [idDelPlugin]: { [clave]: texto } }`                       | `{}`          |
 
 Los nodos con forma propia (todos menos `group`) suman:
@@ -105,6 +107,7 @@ Los nodos con forma propia (todos menos `group`) suman:
 | ----------- | -------------------------------------------------------------------------------------------------------------------- |
 | `frame`     | `children`, `cornerRadius` (número o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`), `clipsContent` (`true`)      |
 | `group`     | `children` (al menos uno)                                                                                            |
+| `boolean`   | `children` (al menos uno), `booleanOperation` (`"union"` \| `"subtract"` \| `"intersect"` \| `"exclude"`), `fills`, `strokes` y las propiedades del trazo; sin `size` (desde 1.2) |
 | `rectangle` | `cornerRadius`                                                                                                       |
 | `ellipse`   | — (elipse inscrita en `size`)                                                                                        |
 | `polygon`   | `pointCount` (3 a 100, por defecto 3), `cornerRadius`                                                                |
@@ -133,6 +136,14 @@ Desde 1.1, cada nodo de escena tiene `effects`, en orden:
 | `inner-shadow`    | Las mismas que `drop-shadow`.                                                                                                |
 | `layer-blur`      | `radius` (4), `visible`                                                                                                      |
 | `background-blur` | `radius` (4), `visible`                                                                                                      |
+
+## Máscaras
+
+Desde 1.2, un nodo con `isMask: true` no se ve: recorta a los hermanos que están **encima** de él en el mismo contenedor, hasta el final de la lista (como "Use as mask" de Figma). Lo que está debajo no se recorta. Una segunda máscara más arriba recorta a los suyos, que además siguen recortados por la primera.
+
+- `alpha`: recorta por la opacidad de lo que dibuja la máscara (rellenos, trazos, hijos y efectos).
+- `vector`: recorta por la forma, sin importar el relleno.
+- `luminance`: recorta por la luminancia de lo que dibuja (blanco: se ve; negro: no).
 
 ## Texto
 
@@ -197,6 +208,12 @@ Las paradas se ordenan por `position` (a igual posición se respeta el orden de 
 - `layer-blur` desenfoca el nodo entero, sombras incluidas.
 - `background-blur` desenfoca lo que está detrás del nodo, dentro de su forma; se nota cuando los rellenos son transparentes.
 - La opacidad del nodo también se aplica a sus sombras.
+
+**Operaciones booleanas.** La forma de un nodo `boolean` es la combinación de las áreas de sus hijos, cada una llevada a su espacio con la transformación del hijo. Sus hijos no se dibujan: el resultado se pinta con los rellenos y trazos del nodo `boolean`, con los gradientes y las imágenes ubicados en la caja del resultado.
+
+- Áreas de cada hijo: la forma de rectángulos, marcos, elipses, polígonos y estrellas; las regiones de un vector; la unión de los hijos de un grupo; el resultado de un `boolean` anidado. Las líneas, los textos y lo oculto no aportan área.
+- `union`: todo lo que cubre algún hijo. `subtract`: el primer hijo (el de más abajo) menos todos los demás. `intersect`: lo que cubren todos. `exclude`: lo que cubre una cantidad impar de hijos.
+- Como un grupo, su caja es la de sus hijos y nunca está vacío.
 
 **Texto.** Se dibuja con SkParagraph (HarfBuzz e ICU): cortes de línea y texto bidireccional como en un navegador. Los rellenos pintan el texto en el espacio de su caja; los de un tramo reemplazan a los del texto en ese tramo. Una familia que el lector no tiene se dibuja con una de reemplazo, sin cambiar el documento.
 
