@@ -11,7 +11,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H2     | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                                    |
 | H3     | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                                    |
 | H4     | Selección y transformación                                          | ✓ `dabd524`                                                    |
-| H5     | Paneles, alineación y guías                                         | ✓                                                              |
+| H5     | Paneles, alineación y guías                                         | ✓ `72da8ca`                                                    |
 | **H6** | **Texto I: render y propiedades**                                   | **Siguiente**                                                  |
 | H7–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
@@ -99,24 +99,53 @@ docs/                Arquitectura, ADRs, formato e identidad visual
 
 ## Próximo hito: H6, texto I: render y propiedades
 
-Según el [plan](docs/arquitectura.md#9-plan-por-hitos) y la [arquitectura](docs/arquitectura.md#46-texto):
+El plan de H6 ya está armado. **Falta una sola decisión** antes de escribir código: de dónde se descargan las fuentes de Google (ver abajo).
 
-- Texto con SkParagraph de CanvasKit, que usa HarfBuzz e ICU.
-- Carga de fuentes: incluidas, de Google Fonts y locales.
-- Familia, peso, tamaño, interlineado, espaciado, alineación y tamaño automático.
-- Snapshots de texto: acentos, ñ y texto bidireccional.
-- Medición de texto cacheada.
+Qué entrega, todo con el comportamiento de Figma:
+
+- **Texto real en el lienzo** con SkParagraph de CanvasKit (HarfBuzz e ICU), en lugar de los bloques actuales.
+  - Formas de letras y cortes de línea correctos, también en texto bidireccional (árabe, hebreo).
+  - Acentos y ñ.
+  - Alineación horizontal y vertical, subrayado y tachado, y mayúsculas, minúsculas o tipo título.
+  - Los gradientes también se aplican al texto.
+- **Fuentes**, con un selector con buscador:
+  - Las que ya trae la interfaz (Manrope, Montserrat y JetBrains Mono), sin sumar peso a la carga.
+  - El catálogo de Google Fonts, que se descarga bajo demanda y queda guardado para usar sin conexión.
+  - Las fuentes instaladas en el equipo, en Chrome y Edge (Local Font Access, con permiso del navegador).
+  - Si falta una fuente, el texto se dibuja con una de reemplazo y el panel avisa "Fuente no disponible".
+- **Panel de texto:** familia, peso (también de fuentes variables), tamaño, interlineado, espaciado entre letras, alineación, decoración, mayúsculas y minúsculas, y tamaño automático (ancho y alto, solo alto, o fijo).
+- **El tamaño de los textos automáticos se guarda en el documento**, en el mismo paso del historial que el cambio: así el archivo se puede leer sin un motor de texto (principio 3 de la arquitectura). Para eso, `core` recibe un puerto de medición de texto que implementa el renderer. Solo se vuelve a medir cuando se edita ese texto.
+- **Ajustes a Figma que dependían del texto:**
+  - Números de distancia en las guías inteligentes.
+  - Nombre de los marcos de primer nivel sobre el lienzo, que se eligen haciendo clic en el nombre. Arrastrar en el fondo de un marco con contenido dibuja un rectángulo de selección. Esto revisa la regla de clic del ADR 0021.
+- **Calidad:** snapshots de texto (acentos, ñ, bidireccional, alineaciones, tamaño automático), medición en caché con sus tests, E2E y ADR 0023.
+
+Fuera de H6: escribir y editar el texto en el lienzo (cursor, IME, estilos por tramo) es H7.
+
+**Decisión pendiente: de dónde se descargan las fuentes de Google.** Implica pedidos a terceros: el servidor ve la IP de la persona.
+
+- **a) Fontsource por jsDelivr (recomendado).** Es el mismo proyecto de las fuentes que ya usa la interfaz. Los archivos son WOFF2 con licencia OFL. El catálogo va incluido en la app como un JSON chico, así que buscar no hace pedidos; solo se descarga la fuente que se usa.
+- **b) La API de Google Fonts.** Es la fuente oficial, pero entrega la IP a Google y hay que interpretar su CSS para encontrar los archivos.
+- **c) Sin Google Fonts en H6.** Solo fuentes incluidas y del equipo; el catálogo se suma más adelante.
+
+Ya verificado:
+
+- CanvasKit dibuja párrafos con fuentes **WOFF2**, incluidas las variables (eje `wght`). No hace falta convertirlas a TTF: se pueden usar los mismos archivos que descarga la interfaz.
+- El build por defecto de CanvasKit incluye `ParagraphBuilder`, `TypefaceFontProvider` y `FontCollection`.
+- Las fuentes de Fontsource vienen divididas por alfabeto (latin, latin-ext, cyrillic…). Para no dejar caracteres sin dibujar, hay que registrar cada parte como una familia propia y pasarlas juntas en `fontFamilies`.
 
 Puntos de partida en el código:
 
-- Los textos hoy se dibujan como bloques (`textPlaceholder` en `packages/renderer/src/scene/build.ts`). La escena y el backend CanvasKit son donde entra el párrafo.
+- Los textos hoy se dibujan como bloques (`textPlaceholder` en `packages/renderer/src/scene/build.ts`). La escena y el backend CanvasKit (`packages/renderer/src/canvaskit/`) son donde entra el párrafo.
 - `TextStyle` del formato ya tiene todos los campos (`packages/format/src/schema/text.ts`).
 - El panel de propiedades (`apps/web/src/panels/properties/`) suma una sección de texto con los mismos campos numéricos y selects.
-- Con texto se pueden agregar los números de distancia de las guías inteligentes y revisar si los marcos de primer nivel se eligen por su título (ADR 0021).
+- El overlay del renderer (`Renderer.setOverlay`) es donde van los números de las guías y los nombres de los marcos.
 
 ## Forma de trabajo
 
 - Un hito a la vez, con tests en verde, un resumen corto y **un commit por hito**.
+- Antes de cada hito se presenta el plan y se espera la aprobación.
+- **El comportamiento del editor sigue a Figma.** Solo se consultan las decisiones que Figma no resuelve: licencias, privacidad y red, cambios al formato, presupuestos.
 - Cada decisión importante se registra como ADR en `docs/adr/`.
 - Los textos se escriben en español (fuente) y se traducen con `pnpm i18n:extract`.
 
