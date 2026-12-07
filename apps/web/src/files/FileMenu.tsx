@@ -54,6 +54,7 @@ export function FileMenu() {
           onAction={(key) => {
             if (key === 'new') void fileActions.create();
             else if (key === 'open') void fileActions.open();
+            else if (key === 'demo') void fileActions.openDemo();
             else if (key === 'save') void fileActions.save();
             else if (key === 'save-as') void fileActions.save(true);
             else if (key === 'export' && session) fileActions.exportNodes(session.selection);
@@ -65,6 +66,9 @@ export function FileMenu() {
           <MenuItem id="open" className="file-menu__item">
             {t`Abrir…`}
             <Keyboard className="file-menu__keys">{`${mod}O`}</Keyboard>
+          </MenuItem>
+          <MenuItem id="demo" className="file-menu__item">
+            {t`Abrir la demostración`}
           </MenuItem>
           <SubmenuTrigger>
             <MenuItem id="recent" className="file-menu__item">

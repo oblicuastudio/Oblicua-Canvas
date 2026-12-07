@@ -83,7 +83,11 @@ export function CanvasView({ session }: { session: Session | undefined }) {
     const stopTools = useToolStore.subscribe((state, previous) => {
       if (state.active !== previous.active) controller.toolChanged(previous.active);
     });
-    if (probe) probe.backend = controller.backend;
+    if (probe) {
+      probe.backend = controller.backend;
+      const heap = engine.engine.ck as unknown as { HEAPU8?: Uint8Array };
+      probe.wasmBytes = () => heap.HEAPU8?.byteLength ?? 0;
+    }
     setReady(true);
     return () => {
       stopTools();

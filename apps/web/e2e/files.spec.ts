@@ -143,6 +143,14 @@ test.describe('archivos', () => {
     expect(svg).toContain('<rect width="100" height="100"');
   });
 
+  test('la demostración se abre desde el menú Archivo', async ({ page }) => {
+    await openEditor(page);
+    await menu(page).click();
+    await page.getByRole('menuitem', { name: 'Abrir la demostración' }).click();
+    await expect(layer(page, 'Portada')).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Tarjetas' })).toBeVisible();
+  });
+
   test('soltar un archivo sobre el editor lo abre', async ({ page }) => {
     await openEditor(page);
     const json = readFileSync(EJEMPLO, 'utf8');

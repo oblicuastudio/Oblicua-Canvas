@@ -1,6 +1,6 @@
 {
-  "$comment": "Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. Ver docs/adr/0020-render-del-lienzo.md.",
-  "date": "2026-12-06",
+  "$comment": "Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. memory es el heap de JS más el de WASM de CanvasKit; open, abrir un .oblik.json de 10.000 nodos (importMs) y volver a abrirlo del dispositivo (reopenMs). Ver docs/adr/0020-render-del-lienzo.md y 0027.",
+  "date": "2026-12-07",
   "nodes": 10000,
   "framesPerScenario": 240,
   "machine": {
@@ -15,48 +15,58 @@
   "results": {
     "pan-general": {
       "frames": 240,
-      "fps": 46.7,
+      "fps": 59.8,
       "intervalMs": {
-        "p50": 16.8,
-        "p95": 33.8,
-        "max": 50.2
+        "p50": 16.7,
+        "p95": 17,
+        "max": 17.4
       },
       "drawMs": {
-        "p50": 18.6,
-        "p95": 30.2,
-        "max": 42.2
+        "p50": 6.8,
+        "p95": 9.6,
+        "max": 22.6
       },
-      "visible": 6364
+      "visible": 10000
     },
     "zoom-general": {
       "frames": 240,
-      "fps": 45.8,
+      "fps": 59.8,
       "intervalMs": {
-        "p50": 16.8,
-        "p95": 33.6,
-        "max": 50.8
+        "p50": 16.7,
+        "p95": 17.2,
+        "max": 17.6
       },
       "drawMs": {
-        "p50": 12,
-        "p95": 27.9,
-        "max": 30.4
+        "p50": 7.6,
+        "p95": 12,
+        "max": 13.9
       },
-      "visible": 4169
+      "visible": 10000
     },
     "pan-100": {
       "frames": 240,
       "fps": 59.8,
       "intervalMs": {
         "p50": 16.7,
-        "p95": 17.2,
-        "max": 17.4
+        "p95": 17,
+        "max": 17.3
       },
       "drawMs": {
-        "p50": 1.6,
-        "p95": 2.1,
-        "max": 2.9
+        "p50": 2.6,
+        "p95": 2.9,
+        "max": 3.9
       },
-      "visible": 423
+      "visible": 10000
     }
+  },
+  "memory": {
+    "jsHeapMiB": 33,
+    "canvasKitWasmMiB": 128,
+    "totalMiB": 161
+  },
+  "open": {
+    "nodes": 10000,
+    "importMs": 1690,
+    "reopenMs": 1473
   }
 }

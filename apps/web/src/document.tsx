@@ -92,31 +92,18 @@ async function openStored(target: OpenTarget): Promise<OpenDocument> {
   let documentId: string | undefined;
   if (target.kind === 'last') documentId = readLastDocument();
   else if (target.kind === 'stored') documentId = target.id;
-  else if (target.kind === 'file') documentId = await importFile(repo, target.file);
   const document = await sync.openDocument({
     repository: repo,
     newDocument: useDocumentStore.getState().names,
     ...(documentId ? { documentId } : {}),
+    // Un archivo se importa como documento nuevo del dispositivo (dos veces, dos copias).
+    ...(target.kind === 'file' ? { file: target.file } : {}),
   });
   writeLastDocument(document.id);
   window.addEventListener('pagehide', () => {
     void document.persistence.flush();
   });
   return document;
-}
-
-/**
- * Guarda un archivo abierto como documento del dispositivo. Abrir dos veces el mismo
- * archivo hace dos copias, como importar en Figma.
- */
-async function importFile(repo: DocumentRepository, file: OblikFile): Promise<string> {
-  const sync = await import('@oblik/sync');
-  const { createId } = await import('@oblik/core');
-  await sync.initLoro();
-  const id = (await repo.has(file.document.id)) ? createId() : file.document.id;
-  const doc = sync.loroFromFile(file);
-  await repo.create(id, file.document.name, doc.export({ mode: 'snapshot' }));
-  return id;
 }
 
 function readLastDocument(): string | undefined {

@@ -28,5 +28,6 @@
 | 0024 | [Texto II: edición en el lienzo y estilos por tramo](0024-edicion-de-texto.md)                                     | Aceptada                                                  |
 | 0025 | [Vectores: pluma, edición de puntos, aplanar y pegar SVG](0025-vectores-y-pluma.md)                                | Aceptada                                                  |
 | 0026 | [Archivos `.oblik` y exportación PNG y SVG](0026-archivos-y-exportacion.md)                                        | Aceptada                                                  |
+| 0027 | [Cierre de la Fase 1: rendimiento, auditorías, formato estable y spike de escritorio](0027-cierre-de-la-fase-1.md) | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

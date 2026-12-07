@@ -1,0 +1,1442 @@
+{
+  "formatVersion": "1.0",
+  "generator": "Oblik 0.1.0 (demostración)",
+  "document": {
+    "id": "demo-documento",
+    "type": "document",
+    "name": "Demostración de Oblik 0.1",
+    "colorSpace": "srgb",
+    "pluginData": {},
+    "children": [
+      {
+        "id": "demo-pagina-portada",
+        "type": "page",
+        "name": "Portada",
+        "background": {
+          "r": 0.06,
+          "g": 0.055,
+          "b": 0.08,
+          "a": 1
+        },
+        "guides": [
+          {
+            "axis": "x",
+            "offset": 64
+          },
+          {
+            "axis": "y",
+            "offset": 72
+          }
+        ],
+        "pluginData": {},
+        "children": [
+          {
+            "type": "frame",
+            "id": "demo-marco-1",
+            "name": "Portada",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "exportSettings": [],
+            "pluginData": {},
+            "size": {
+              "width": 960,
+              "height": 600
+            },
+            "fills": [
+              {
+                "type": "linear-gradient",
+                "stops": [
+                  {
+                    "position": 0,
+                    "color": {
+                      "r": 0.10196078431372549,
+                      "g": 0.09411764705882353,
+                      "b": 0.12549019607843137,
+                      "a": 1
+                    }
+                  },
+                  {
+                    "position": 1,
+                    "color": {
+                      "r": 0.16862745098039217,
+                      "g": 0.12156862745098039,
+                      "b": 0.27058823529411763,
+                      "a": 1
+                    }
+                  }
+                ],
+                "transform": [
+                  0,
+                  1,
+                  -1,
+                  0,
+                  1,
+                  0
+                ],
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "center",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 24,
+            "clipsContent": true,
+            "children": [
+              {
+                "type": "ellipse",
+                "id": "demo-forma-2",
+                "name": "Luz",
+                "visible": true,
+                "locked": false,
+                "opacity": 0.55,
+                "blendMode": "screen",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  560,
+                  -180
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 560,
+                  "height": 560
+                },
+                "fills": [
+                  {
+                    "type": "radial-gradient",
+                    "stops": [
+                      {
+                        "position": 0,
+                        "color": {
+                          "r": 0.6980392156862745,
+                          "g": 0.23921568627450981,
+                          "b": 0.9607843137254902,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 1,
+                        "color": {
+                          "r": 0.10196078431372549,
+                          "g": 0.09411764705882353,
+                          "b": 0.12549019607843137,
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-3",
+                "name": "Marca",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  64,
+                  72
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 600,
+                  "height": 157
+                },
+                "fills": [
+                  {
+                    "type": "linear-gradient",
+                    "stops": [
+                      {
+                        "position": 0,
+                        "color": {
+                          "r": 1,
+                          "g": 0.10196078431372549,
+                          "b": 0.29411764705882354,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 0.5,
+                        "color": {
+                          "r": 0.6980392156862745,
+                          "g": 0.23921568627450981,
+                          "b": 0.9607843137254902,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 1,
+                        "color": {
+                          "r": 0.06274509803921569,
+                          "g": 0.8156862745098039,
+                          "b": 1,
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Oblik",
+                "style": {
+                  "fontFamily": "Montserrat",
+                  "fontWeight": 800,
+                  "fontStyle": "normal",
+                  "fontSize": 112,
+                  "lineHeight": {
+                    "unit": "auto"
+                  },
+                  "letterSpacing": {
+                    "unit": "percent",
+                    "value": -2
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-4",
+                "name": "Bajada",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  64,
+                  232
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 560,
+                  "height": 34
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 1,
+                      "g": 1,
+                      "b": 1,
+                      "a": 1
+                    },
+                    "opacity": 0.86,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "El editor de diseño local-first, con formato abierto y render nativo.",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 400,
+                  "fontStyle": "normal",
+                  "fontSize": 24,
+                  "lineHeight": {
+                    "unit": "percent",
+                    "value": 140
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [
+                  {
+                    "start": 20,
+                    "end": 31,
+                    "style": {
+                      "fontWeight": 800
+                    }
+                  },
+                  {
+                    "start": 37,
+                    "end": 52,
+                    "style": {
+                      "fills": [
+                        {
+                          "type": "solid",
+                          "color": {
+                            "r": 0.06274509803921569,
+                            "g": 0.8156862745098039,
+                            "b": 1,
+                            "a": 1
+                          },
+                          "opacity": 1,
+                          "visible": true,
+                          "blendMode": "normal"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "autoResize": "height"
+              },
+              {
+                "type": "star",
+                "id": "demo-forma-5",
+                "name": "Estrella",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  0.9902680687415704,
+                  -0.13917310096006544,
+                  0.13917310096006544,
+                  0.9902680687415704,
+                  96,
+                  400
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 120,
+                  "height": 120
+                },
+                "fills": [
+                  {
+                    "type": "angular-gradient",
+                    "stops": [
+                      {
+                        "position": 0,
+                        "color": {
+                          "r": 1,
+                          "g": 0.9019607843137255,
+                          "b": 0,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 0.5,
+                        "color": {
+                          "r": 1,
+                          "g": 0.10196078431372549,
+                          "b": 0.29411764705882354,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 1,
+                        "color": {
+                          "r": 1,
+                          "g": 0.9019607843137255,
+                          "b": 0,
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "pointCount": 5,
+                "innerRadius": 0.382,
+                "cornerRadius": 6
+              },
+              {
+                "type": "polygon",
+                "id": "demo-forma-6",
+                "name": "Hexágono",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  260,
+                  410
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 110,
+                  "height": 110
+                },
+                "fills": [],
+                "strokes": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.06274509803921569,
+                      "g": 0.8156862745098039,
+                      "b": 1,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokeWeight": 6,
+                "strokeAlign": "inside",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "pointCount": 6,
+                "cornerRadius": 0
+              },
+              {
+                "type": "rectangle",
+                "id": "demo-forma-7",
+                "name": "Rectángulo",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  0.9781476007338057,
+                  0.20791169081775931,
+                  -0.20791169081775931,
+                  0.9781476007338057,
+                  440,
+                  400
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 140,
+                  "height": 100
+                },
+                "fills": [
+                  {
+                    "type": "diamond-gradient",
+                    "stops": [
+                      {
+                        "position": 0,
+                        "color": {
+                          "r": 0.6980392156862745,
+                          "g": 0.23921568627450981,
+                          "b": 0.9607843137254902,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 1,
+                        "color": {
+                          "r": 1,
+                          "g": 0.10196078431372549,
+                          "b": 0.29411764705882354,
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": [
+                  32,
+                  8,
+                  32,
+                  8
+                ]
+              },
+              {
+                "type": "vector",
+                "id": "demo-vector-8",
+                "name": "Onda",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  620,
+                  420
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 280,
+                  "height": 80
+                },
+                "fills": [],
+                "strokes": [
+                  {
+                    "type": "linear-gradient",
+                    "stops": [
+                      {
+                        "position": 0,
+                        "color": {
+                          "r": 1,
+                          "g": 0.10196078431372549,
+                          "b": 0.29411764705882354,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 0.5,
+                        "color": {
+                          "r": 0.6980392156862745,
+                          "g": 0.23921568627450981,
+                          "b": 0.9607843137254902,
+                          "a": 1
+                        }
+                      },
+                      {
+                        "position": 1,
+                        "color": {
+                          "r": 0.06274509803921569,
+                          "g": 0.8156862745098039,
+                          "b": 1,
+                          "a": 1
+                        }
+                      }
+                    ],
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokeWeight": 8,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "round",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "network": {
+                  "vertices": [
+                    {
+                      "x": 0,
+                      "y": 40
+                    },
+                    {
+                      "x": 140,
+                      "y": 40
+                    },
+                    {
+                      "x": 280,
+                      "y": 40
+                    }
+                  ],
+                  "segments": [
+                    {
+                      "start": 0,
+                      "end": 1,
+                      "tangentStart": {
+                        "x": 46,
+                        "y": -60
+                      },
+                      "tangentEnd": {
+                        "x": -46,
+                        "y": -60
+                      }
+                    },
+                    {
+                      "start": 1,
+                      "end": 2,
+                      "tangentStart": {
+                        "x": 46,
+                        "y": 60
+                      },
+                      "tangentEnd": {
+                        "x": -46,
+                        "y": 60
+                      }
+                    }
+                  ],
+                  "regions": []
+                }
+              },
+              {
+                "type": "line",
+                "id": "demo-forma-9",
+                "name": "Línea",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  64,
+                  540
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 832,
+                  "height": 0
+                },
+                "fills": [],
+                "strokes": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 1,
+                      "g": 1,
+                      "b": 1,
+                      "a": 1
+                    },
+                    "opacity": 0.35,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokeWeight": 2,
+                "strokeAlign": "center",
+                "strokeDashes": [
+                  8,
+                  8
+                ],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo-pagina-tarjetas",
+        "type": "page",
+        "name": "Tarjetas",
+        "background": {
+          "r": 0.10196078431372549,
+          "g": 0.09411764705882353,
+          "b": 0.12549019607843137,
+          "a": 1
+        },
+        "guides": [],
+        "pluginData": {},
+        "children": [
+          {
+            "type": "frame",
+            "id": "demo-marco-10",
+            "name": "Local-first",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "exportSettings": [],
+            "pluginData": {},
+            "size": {
+              "width": 300,
+              "height": 200
+            },
+            "fills": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 0.8941176470588236,
+                  "g": 0.8823529411764706,
+                  "b": 0.9176470588235294,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "inside",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 16,
+            "clipsContent": true,
+            "children": [
+              {
+                "type": "rectangle",
+                "id": "demo-forma-11",
+                "name": "Acento",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  24
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 40,
+                  "height": 40
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 1,
+                      "g": 0.10196078431372549,
+                      "b": 0.29411764705882354,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": 12
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-12",
+                "name": "Título",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  84
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 252,
+                  "height": 28
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.10196078431372549,
+                      "g": 0.09411764705882353,
+                      "b": 0.12549019607843137,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Local-first",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 700,
+                  "fontStyle": "normal",
+                  "fontSize": 20,
+                  "lineHeight": {
+                    "unit": "auto"
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-13",
+                "name": "Cuerpo",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  120
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 252,
+                  "height": 20
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.3607843137254902,
+                      "g": 0.34509803921568627,
+                      "b": 0.403921568627451,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Todo se guarda en el dispositivo y funciona sin conexión.",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 400,
+                  "fontStyle": "normal",
+                  "fontSize": 14,
+                  "lineHeight": {
+                    "unit": "percent",
+                    "value": 150
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "demo-marco-14",
+            "name": "Formato abierto",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              340,
+              0
+            ],
+            "exportSettings": [],
+            "pluginData": {},
+            "size": {
+              "width": 300,
+              "height": 200
+            },
+            "fills": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 0.8941176470588236,
+                  "g": 0.8823529411764706,
+                  "b": 0.9176470588235294,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "inside",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 16,
+            "clipsContent": true,
+            "children": [
+              {
+                "type": "rectangle",
+                "id": "demo-forma-15",
+                "name": "Acento",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  24
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 40,
+                  "height": 40
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.6980392156862745,
+                      "g": 0.23921568627450981,
+                      "b": 0.9607843137254902,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": 12
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-16",
+                "name": "Título",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  84
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 252,
+                  "height": 28
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.10196078431372549,
+                      "g": 0.09411764705882353,
+                      "b": 0.12549019607843137,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Formato abierto",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 700,
+                  "fontStyle": "normal",
+                  "fontSize": 20,
+                  "lineHeight": {
+                    "unit": "auto"
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-17",
+                "name": "Cuerpo",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  120
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 252,
+                  "height": 20
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.3607843137254902,
+                      "g": 0.34509803921568627,
+                      "b": 0.403921568627451,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Un .oblik es un ZIP con JSON documentado y un esquema.",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 400,
+                  "fontStyle": "normal",
+                  "fontSize": 14,
+                  "lineHeight": {
+                    "unit": "percent",
+                    "value": 150
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "demo-marco-18",
+            "name": "Render nativo",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              680,
+              0
+            ],
+            "exportSettings": [],
+            "pluginData": {},
+            "size": {
+              "width": 300,
+              "height": 200
+            },
+            "fills": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 0.8941176470588236,
+                  "g": 0.8823529411764706,
+                  "b": 0.9176470588235294,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokeWeight": 1,
+            "strokeAlign": "inside",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 16,
+            "clipsContent": true,
+            "children": [
+              {
+                "type": "rectangle",
+                "id": "demo-forma-19",
+                "name": "Acento",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  24
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 40,
+                  "height": 40
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.06274509803921569,
+                      "g": 0.8156862745098039,
+                      "b": 1,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": 12
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-20",
+                "name": "Título",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  84
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 252,
+                  "height": 28
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.10196078431372549,
+                      "g": 0.09411764705882353,
+                      "b": 0.12549019607843137,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Render nativo",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 700,
+                  "fontStyle": "normal",
+                  "fontSize": 20,
+                  "lineHeight": {
+                    "unit": "auto"
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              },
+              {
+                "type": "text",
+                "id": "demo-texto-21",
+                "name": "Cuerpo",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  120
+                ],
+                "exportSettings": [],
+                "pluginData": {},
+                "size": {
+                  "width": 252,
+                  "height": 20
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.3607843137254902,
+                      "g": 0.34509803921568627,
+                      "b": 0.403921568627451,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "CanvasKit (Skia) sobre WebGL2: lo mismo en pantalla y al exportar.",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 400,
+                  "fontStyle": "normal",
+                  "fontSize": 14,
+                  "lineHeight": {
+                    "unit": "percent",
+                    "value": 150
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "left",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

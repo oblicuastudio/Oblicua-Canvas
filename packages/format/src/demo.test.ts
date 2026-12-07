@@ -1,0 +1,277 @@
+/**
+ * Archivo de demostración de la Fase 1 (H10): muestra en un documento todo lo que hace Oblik
+ * 0.1 (marcos, formas, gradientes, trazos, fusión, textos con tramos, vectores, guías). Se
+ * genera desde acá, así siempre es válido; para regenerarlo: `pnpm test -u`.
+ */
+import { describe, expect, it } from 'vitest';
+import { parseOblik, serializeOblikJson } from './io';
+import { FORMAT_VERSION } from './schema/file';
+
+type Json = Record<string, unknown>;
+let counter = 0;
+const id = (prefix: string) => `demo-${prefix}-${++counter}`;
+const rgb = (hex: string) => ({
+  r: Number.parseInt(hex.slice(1, 3), 16) / 255,
+  g: Number.parseInt(hex.slice(3, 5), 16) / 255,
+  b: Number.parseInt(hex.slice(5, 7), 16) / 255,
+});
+const solid = (hex: string, opacity = 1) => ({ type: 'solid', color: rgb(hex), opacity });
+const at = (x: number, y: number) => [1, 0, 0, 1, x, y];
+const rotated = (x: number, y: number, degrees: number) => {
+  const r = (degrees * Math.PI) / 180;
+  return [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), x, y];
+};
+const gradient = (type: string, colors: string[]) => ({
+  type,
+  stops: colors.map((hex, i) => ({ position: i / (colors.length - 1), color: rgb(hex) })),
+});
+const BAJADA = 'El editor de diseño local-first, con formato abierto y render nativo.';
+/** Rango de una frase dentro de un texto (para los tramos). */
+const range = (text: string, phrase: string) => ({
+  start: text.indexOf(phrase),
+  end: text.indexOf(phrase) + phrase.length,
+});
+const BRAND = ['#ff1a4b', '#b23df5', '#10d0ff'];
+const INK = '#1a1820';
+const PAPER = '#ffffff';
+
+const text = (
+  name: string,
+  x: number,
+  y: number,
+  width: number,
+  characters: string,
+  style: Json,
+  extra: Json = {},
+) => ({
+  id: id('texto'),
+  type: 'text',
+  name,
+  transform: at(x, y),
+  size: { width, height: Math.ceil(((style.fontSize as number) ?? 16) * 1.4) },
+  autoResize: 'height',
+  fills: [solid(INK)],
+  characters,
+  style,
+  ...extra,
+});
+
+function portada(): Json {
+  return {
+    id: id('marco'),
+    type: 'frame',
+    name: 'Portada',
+    transform: at(0, 0),
+    size: { width: 960, height: 600 },
+    cornerRadius: 24,
+    fills: [
+      { ...gradient('linear-gradient', ['#1a1820', '#2b1f45']), transform: [0, 1, -1, 0, 1, 0] },
+    ],
+    children: [
+      {
+        id: id('forma'),
+        type: 'ellipse',
+        name: 'Luz',
+        transform: at(560, -180),
+        size: { width: 560, height: 560 },
+        opacity: 0.55,
+        blendMode: 'screen',
+        fills: [gradient('radial-gradient', ['#b23df5', '#1a1820'])],
+      },
+      text(
+        'Marca',
+        64,
+        72,
+        600,
+        'Oblik',
+        {
+          fontFamily: 'Montserrat',
+          fontWeight: 800,
+          fontSize: 112,
+          letterSpacing: { unit: 'percent', value: -2 },
+        },
+        { fills: [gradient('linear-gradient', BRAND)] },
+      ),
+      text(
+        'Bajada',
+        64,
+        232,
+        560,
+        BAJADA,
+        { fontSize: 24, lineHeight: { unit: 'percent', value: 140 } },
+        {
+          fills: [solid(PAPER, 0.86)],
+          styleRuns: [
+            { ...range(BAJADA, 'local-first'), style: { fontWeight: 800 } },
+            { ...range(BAJADA, 'formato abierto'), style: { fills: [solid('#10d0ff')] } },
+          ],
+        },
+      ),
+      {
+        id: id('forma'),
+        type: 'star',
+        name: 'Estrella',
+        transform: rotated(96, 400, -8),
+        size: { width: 120, height: 120 },
+        pointCount: 5,
+        cornerRadius: 6,
+        fills: [gradient('angular-gradient', ['#ffe600', '#ff1a4b', '#ffe600'])],
+      },
+      {
+        id: id('forma'),
+        type: 'polygon',
+        name: 'Hexágono',
+        transform: at(260, 410),
+        size: { width: 110, height: 110 },
+        pointCount: 6,
+        fills: [],
+        strokes: [solid('#10d0ff')],
+        strokeWeight: 6,
+        strokeAlign: 'inside',
+      },
+      {
+        id: id('forma'),
+        type: 'rectangle',
+        name: 'Rectángulo',
+        transform: rotated(440, 400, 12),
+        size: { width: 140, height: 100 },
+        cornerRadius: [32, 8, 32, 8],
+        fills: [gradient('diamond-gradient', ['#b23df5', '#ff1a4b'])],
+      },
+      {
+        id: id('vector'),
+        type: 'vector',
+        name: 'Onda',
+        transform: at(620, 420),
+        size: { width: 280, height: 80 },
+        fills: [],
+        strokes: [gradient('linear-gradient', BRAND)],
+        strokeWeight: 8,
+        strokeCap: 'round',
+        network: {
+          vertices: [
+            { x: 0, y: 40 },
+            { x: 140, y: 40 },
+            { x: 280, y: 40 },
+          ],
+          segments: [
+            { start: 0, end: 1, tangentStart: { x: 46, y: -60 }, tangentEnd: { x: -46, y: -60 } },
+            { start: 1, end: 2, tangentStart: { x: 46, y: 60 }, tangentEnd: { x: -46, y: 60 } },
+          ],
+        },
+      },
+      {
+        id: id('forma'),
+        type: 'line',
+        name: 'Línea',
+        transform: at(64, 540),
+        size: { width: 832, height: 0 },
+        strokes: [solid(PAPER, 0.35)],
+        strokeWeight: 2,
+        strokeDashes: [8, 8],
+      },
+    ],
+  };
+}
+
+function tarjeta(x: number, y: number, title: string, body: string, accent: string): Json {
+  return {
+    id: id('marco'),
+    type: 'frame',
+    name: title,
+    transform: at(x, y),
+    size: { width: 300, height: 200 },
+    cornerRadius: 16,
+    fills: [solid(PAPER)],
+    strokes: [solid('#e4e1ea')],
+    strokeWeight: 1,
+    strokeAlign: 'inside',
+    children: [
+      {
+        id: id('forma'),
+        type: 'rectangle',
+        name: 'Acento',
+        transform: at(24, 24),
+        size: { width: 40, height: 40 },
+        cornerRadius: 12,
+        fills: [solid(accent)],
+      },
+      text('Título', 24, 84, 252, title, { fontWeight: 700, fontSize: 20 }),
+      text(
+        'Cuerpo',
+        24,
+        120,
+        252,
+        body,
+        { fontSize: 14, lineHeight: { unit: 'percent', value: 150 } },
+        {
+          fills: [solid('#5c5867')],
+        },
+      ),
+    ],
+  };
+}
+
+function demo(): Json {
+  return {
+    formatVersion: FORMAT_VERSION,
+    generator: 'Oblik 0.1.0 (demostración)',
+    document: {
+      id: 'demo-documento',
+      type: 'document',
+      name: 'Demostración de Oblik 0.1',
+      children: [
+        {
+          id: 'demo-pagina-portada',
+          type: 'page',
+          name: 'Portada',
+          background: { r: 0.06, g: 0.055, b: 0.08 },
+          guides: [
+            { axis: 'x', offset: 64 },
+            { axis: 'y', offset: 72 },
+          ],
+          children: [portada()],
+        },
+        {
+          id: 'demo-pagina-tarjetas',
+          type: 'page',
+          name: 'Tarjetas',
+          children: [
+            tarjeta(
+              0,
+              0,
+              'Local-first',
+              'Todo se guarda en el dispositivo y funciona sin conexión.',
+              '#ff1a4b',
+            ),
+            tarjeta(
+              340,
+              0,
+              'Formato abierto',
+              'Un .oblik es un ZIP con JSON documentado y un esquema.',
+              '#b23df5',
+            ),
+            tarjeta(
+              680,
+              0,
+              'Render nativo',
+              'CanvasKit (Skia) sobre WebGL2: lo mismo en pantalla y al exportar.',
+              '#10d0ff',
+            ),
+          ],
+        },
+      ],
+    },
+  };
+}
+
+describe('archivo de demostración', () => {
+  it('es válido y está al día (regenerar con `pnpm test -u`)', async () => {
+    const result = parseOblik(demo());
+    expect(result.ok, result.ok ? '' : JSON.stringify(result.issues)).toBe(true);
+    if (!result.ok) return;
+    await expect(serializeOblikJson(result.file)).toMatchFileSnapshot(
+      '../fixtures/demo.oblik.json',
+    );
+  });
+});

@@ -33,6 +33,11 @@ export interface OpenDocumentOptions {
   repository: DocumentRepository;
   /** Documento guardado a abrir. Si no existe en el dispositivo, se crea uno nuevo. */
   documentId?: string;
+  /**
+   * Archivo a importar (Abrir…): se guarda como un documento nuevo del dispositivo y se abre.
+   * Si ya hay uno con el mismo id, la copia recibe otro.
+   */
+  file?: OblikFile;
   newDocument: NewDocumentNames;
   session?: SessionOptions;
   persistence?: Omit<PersistenceOptions, 'getName'>;
@@ -72,10 +77,17 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
   await initLoro();
   const { repository } = options;
 
-  const stored = options.documentId ? await repository.load(options.documentId) : undefined;
+  const stored =
+    options.documentId && !options.file ? await repository.load(options.documentId) : undefined;
   let doc: loro.LoroDoc;
   let id: string;
-  if (stored && options.documentId) {
+  let known: OblikFile | undefined;
+  if (options.file) {
+    known = options.file;
+    id = (await repository.has(known.document.id)) ? createId() : known.document.id;
+    doc = loroFromFile(known);
+    await repository.create(id, known.document.name, doc.export({ mode: 'snapshot' }));
+  } else if (stored && options.documentId) {
     id = options.documentId;
     doc = new loro.LoroDoc();
     doc.importBatch([stored.snapshot, ...stored.updates]);
@@ -92,7 +104,11 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
     ...options.persistence,
     getName: () => (session ? session.doc.require(session.doc.rootId).name : ''),
   });
-  const opened = openLoroSession(doc, { ...options.session, onError: options.onError });
+  const opened = openLoroSession(doc, {
+    ...options.session,
+    ...(options.onError ? { onError: options.onError } : {}),
+    ...(known ? { file: known } : {}),
+  });
   session = opened.session;
 
   const useTabs = options.tabs ?? typeof globalThis.BroadcastChannel === 'function';

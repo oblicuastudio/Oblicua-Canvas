@@ -1,10 +1,11 @@
 import { msg } from '@lingui/core/macro';
 import type { NodeId } from '@oblik/core';
 import type { ExportSetting } from '@oblik/format';
+import demoUrl from '@oblik/format/fixtures/demo.oblik.json?url';
 import { i18n } from '@oblik/i18n';
 import { useViewStore } from '../canvas/view-store';
 import { currentDocument, openDocumentTarget } from '../document';
-import { download, pickAndOpen, saveDocument, useFileNotice } from './files';
+import { download, openFile, pickAndOpen, saveDocument, useFileNotice } from './files';
 
 /** Exportación por defecto de una capa sin configuración (como Figma): PNG a 1×. */
 export const DEFAULT_EXPORT: ExportSetting = { format: 'png', scale: 1, suffix: '' };
@@ -20,6 +21,13 @@ export const fileActions = {
 
   async open(): Promise<void> {
     await pickAndOpen();
+  },
+
+  /** El archivo de demostración de Oblik 0.1 (se abre como un documento más). */
+  async openDemo(): Promise<void> {
+    const response = await fetch(demoUrl);
+    const blob = await response.blob();
+    await openFile(Object.assign(blob, { name: 'demo.oblik.json' }));
   },
 
   async openStored(id: string): Promise<void> {

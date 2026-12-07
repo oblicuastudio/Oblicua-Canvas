@@ -42,6 +42,10 @@ msgstr "aberto"
 msgid "Abriendo documento…"
 msgstr "Abrindo documento…"
 
+#: apps/web/src/files/FileMenu.tsx
+msgid "Abrir la demostración"
+msgstr "Abrir a demonstração"
+
 #: apps/web/src/shortcuts.ts
 msgid "Abrir un archivo"
 msgstr "Abrir um arquivo"

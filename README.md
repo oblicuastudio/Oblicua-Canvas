@@ -4,19 +4,20 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Estado
 
-| Hito    | Contenido                                                           | Estado                                              |
-| ------- | ------------------------------------------------------------------- | --------------------------------------------------- |
-| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                                         |
-| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                                         |
-| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                         |
-| H3      | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                         |
-| H4      | Selección y transformación                                          | ✓ `dabd524`                                         |
-| H5      | Paneles, alineación y guías                                         | ✓ `72da8ca`                                         |
-| H6      | Texto I: render y propiedades                                       | ✓ `d5b83a9`                                         |
-| H7      | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`                                         |
-| H8      | Vectores con pluma                                                  | ✓ `3516072`                                         |
-| H9      | Archivos y exportación                                              | ✓                                                   |
-| **H10** | **Cierre de la Fase 1**                                             | **Siguiente (faltan decisiones y aprobar el plan)** |
+| Hito    | Contenido                                                           | Estado                                |
+| ------- | ------------------------------------------------------------------- | ------------------------------------- |
+| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`                           |
+| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                           |
+| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                           |
+| H3      | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                           |
+| H4      | Selección y transformación                                          | ✓ `dabd524`                           |
+| H5      | Paneles, alineación y guías                                         | ✓ `72da8ca`                           |
+| H6      | Texto I: render y propiedades                                       | ✓ `d5b83a9`                           |
+| H7      | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`                           |
+| H8      | Vectores con pluma                                                  | ✓ `3516072`                           |
+| H9      | Archivos y exportación                                              | ✓ `c6db6b6`                           |
+| H10     | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local)                |
+| **H11** | **Fase 2: imágenes y efectos**                                      | **Siguiente (falta aprobar el plan)** |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -43,6 +44,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
+- Archivo → "Abrir la demostración" abre un documento con todo lo de la Fase 1 (`packages/format/fixtures/demo.oblik.json`).
+- Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala) y SVG semántico, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
 - La interfaz está en español, portugués de Brasil e inglés.
 
@@ -112,22 +115,25 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H10, cierre de la Fase 1
+## Fase 1 cerrada: Oblik 0.1.0
 
-Qué entrega, según el plan de la arquitectura:
+El tag `v0.1.0` marca el cierre de la Fase 1 (en local: publicarlo depende de la licencia y de si el repositorio es público). Lo que quedó medido y auditado está en el [ADR 0027](docs/adr/0027-cierre-de-la-fase-1.md); el editor como app de escritorio, en el [informe del spike de Tauri](docs/informes/spike-tauri.md) (solo Windows por ahora).
 
-- **Rendimiento:** medir 10.000 nodos en la máquina de referencia y, si no llega a 60 fps, sumar tiles y nivel de detalle (§4.5). Abrir un documento de 10.000 nodos en menos de 2 s.
-- **Auditorías:** accesibilidad (axe, teclado y lector de pantalla en todo lo nuevo de H6 a H9) e idiomas (revisión del circuito en portugués e inglés).
-- **Especificación del formato 1.0:** quitar el "alfa", congelar el esquema y publicar la especificación.
-- **Archivo de demostración** con todo lo de la Fase 1.
-- **Spike de Tauri:** el editor como app de escritorio en Windows, macOS y Linux, con un informe de rendimiento.
-- **Tag `v0.1.0`.**
+Pendientes del cierre:
 
-**Antes de arrancar hacen falta decisiones de ustedes** (no las resuelve Figma):
+- Spike de Tauri en macOS y Linux (hacen falta máquinas o CI con esos sistemas).
+- Push: el repositorio todavía no tiene remoto.
+- Publicar la especificación del formato 1.0 y el tag, cuando se decida la licencia.
 
-- **Spike de Tauri en macOS y Linux:** necesito esas máquinas o un CI con runners de los tres sistemas (GitHub Actions es gratis en repositorios públicos; en privados consume minutos).
-- **Publicar la especificación y el tag:** depende de las decisiones abiertas de licencia y de si el repositorio es público (§10).
-- **Máquina de referencia para los 60 fps:** la notebook con Ryzen 7 5700G definida en H3; la medición tiene que correr en ella.
+## Próximo hito: H11, imágenes y efectos (Fase 2)
+
+**El plan está para aprobar.** Qué entrega, según la arquitectura (§9.2) y con el comportamiento de Figma:
+
+- **Imágenes como relleno** de cualquier forma: arrastrar o pegar una imagen crea un rectángulo con ella; modos de escala (rellenar, ajustar, recortar, mosaico) y ajustes básicos (exposición, contraste, saturación).
+- **Almacén de assets** por hash (SHA-256) en el dispositivo y dentro del `.oblik` (`assets/`, ya previsto en el contenedor); la variante `.oblik.json` los lleva en línea.
+- **Efectos:** sombra exterior e interior, desenfoque de capa y de fondo, con su sección en el panel; también en PNG y SVG (con filtros SVG donde se pueda).
+- **Formato 1.1:** los campos nuevos son agregados compatibles (sube la versión menor).
+- **Calidad:** snapshots de imágenes y efectos, ida y vuelta de assets en el ZIP, E2E de pegar y arrastrar imágenes, ADR 0028.
 
 ## Forma de trabajo
 

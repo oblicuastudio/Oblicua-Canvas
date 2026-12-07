@@ -392,14 +392,14 @@ Tauri 2 (2.13, MIT/Apache) usa el webview del sistema:
 
 ## 5. Rendimiento: presupuestos y medición
 
-| Métrica                                                      | Presupuesto                                                                                                                | Desde                           |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Pan y zoom con 10.000 nodos visibles o parcialmente visibles | ≥ 60 fps (p95 ≤ 16,7 ms por cuadro)                                                                                        | H3 (línea base), H10 (cumplido) |
-| Aplicar una transacción de 1.000 parches                     | < 8 ms                                                                                                                     | H1                              |
-| Abrir un documento de 10.000 nodos                           | < 2 s                                                                                                                      | H9                              |
-| Sincronizar 1.000 operaciones remotas                        | < 50 ms                                                                                                                    | H2                              |
-| Memoria con 10.000 nodos                                     | < 500 MB                                                                                                                   | H10                             |
-| Primera carga, con brotli                                    | ≤ 4 MiB en total: app ≤ 600 KiB y WASM ≤ 3,4 MiB (medido: CanvasKit 2,17 MiB, Loro 0,93 MiB, Taffy 0,16 MiB; ver ADR 0015) | H0                              |
+| Métrica                                                      | Presupuesto                                                                                                                | Desde                                               |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Pan y zoom con 10.000 nodos visibles o parcialmente visibles | ≥ 60 fps (p95 ≤ 16,7 ms por cuadro)                                                                                        | H3 (línea base), H10 (cumplido: 59,8 fps, ADR 0027) |
+| Aplicar una transacción de 1.000 parches                     | < 8 ms                                                                                                                     | H1                                                  |
+| Abrir un documento de 10.000 nodos                           | < 2 s                                                                                                                      | H10 (1,6 s; importar, 1,9 s)                        |
+| Sincronizar 1.000 operaciones remotas                        | < 50 ms                                                                                                                    | H2                                                  |
+| Memoria con 10.000 nodos                                     | < 500 MB                                                                                                                   | H10 (161 MiB)                                       |
+| Primera carga, con brotli                                    | ≤ 4 MiB en total: app ≤ 600 KiB y WASM ≤ 3,4 MiB (medido: CanvasKit 2,17 MiB, Loro 0,93 MiB, Taffy 0,16 MiB; ver ADR 0015) | H0                                                  |
 
 - Los benchmarks viven en `tools/bench` (Vitest bench) con documentos sintéticos de 1k, 10k y 50k nodos en `fixtures/`.
 - Los fps se miden con Playwright en recorridos de pan y zoom automatizados (`pnpm bench:fps`); la línea base está en `tools/bench/fps-base.json` (H3, ADR 0020).

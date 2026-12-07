@@ -126,6 +126,33 @@ describe('openDocument', () => {
     expect((await repo.list()).map((doc) => doc.id)).toEqual([first.id]);
   });
 
+  it('importar un archivo lo guarda como documento nuevo; dos veces, dos copias', async () => {
+    const repo = await repository();
+    const file = exampleFile();
+    const importOnce = async () => {
+      const doc = await openDocument({
+        repository: repo,
+        newDocument: names,
+        file,
+        persistence: { debounceMs: 5 },
+        tabs: false,
+      });
+      opened.push(doc);
+      return doc;
+    };
+    const first = await importOnce();
+    expect(first.id).toBe(file.document.id);
+    expect(jsonEqual(first.session.toFile(), file)).toBe(true);
+    const second = await importOnce();
+    expect(second.id).not.toBe(first.id);
+    expect((await repo.list()).map((doc) => doc.id).sort()).toEqual([first.id, second.id].sort());
+    // Lo importado se vuelve a abrir desde el dispositivo igual.
+    await first.close();
+    opened.splice(opened.indexOf(first), 1);
+    const again = await open(repo, first.id);
+    expect(jsonEqual(again.session.toFile(), file)).toBe(true);
+  });
+
   it('si el id guardado no existe, crea uno nuevo', async () => {
     const repo = await repository();
     const doc = await open(repo, 'inexistente');

@@ -12,6 +12,8 @@ export interface BenchConfig {
 export interface BenchProbe {
   frames: FrameStats[];
   backend: RenderBackend | undefined;
+  /** Bytes del heap de WASM de CanvasKit (para medir la memoria). */
+  wasmBytes?: () => number;
 }
 
 declare global {

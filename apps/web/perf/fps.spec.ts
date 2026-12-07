@@ -9,14 +9,20 @@
  * `pnpm bench:fps` imprime los resultados; con `OBLIK_FPS_BASE=1` además los guarda en
  * `tools/bench/fps-base.json`, que es la línea base versionada.
  */
-import { writeFileSync } from 'node:fs';
-import { cpus, platform, release, totalmem } from 'node:os';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { cpus, platform, release, tmpdir, totalmem } from 'node:os';
 import { join } from 'node:path';
+import { makeSyntheticFile } from '@oblik/core/testing/synthetic';
+import { serializeOblikJson } from '@oblik/format';
 import { expect, type Page, test } from '@playwright/test';
 
 declare global {
   interface Window {
-    __oblik?: { frames: { drawMs: number; visible: number }[]; backend?: string };
+    __oblik?: {
+      frames: { drawMs: number; visible: number }[];
+      backend?: string;
+      wasmBytes?: () => number;
+    };
   }
 }
 
@@ -139,9 +145,21 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
     'zoom-general': roundAll(await run(page, 'zoom-general')),
     'pan-100': roundAll(await run(page, 'pan-100')),
   };
+  // Memoria con la escena de 10.000 nodos: el heap de JS (Chrome) más el de WASM de CanvasKit.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  await cdp.send('HeapProfiler.collectGarbage');
+  const { metrics } = await cdp.send('Performance.getMetrics');
+  const jsHeap = metrics.find((metric) => metric.name === 'JSHeapUsedSize')?.value ?? 0;
+  const wasmHeap = await page.evaluate(() => window.__oblik?.wasmBytes?.() ?? 0);
+  const memory = {
+    jsHeapMiB: round(jsHeap / 2 ** 20),
+    canvasKitWasmMiB: round(wasmHeap / 2 ** 20),
+    totalMiB: round((jsHeap + wasmHeap) / 2 ** 20),
+  };
   const report = {
     $comment:
-      'Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. Ver docs/adr/0020-render-del-lienzo.md.',
+      'Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. memory es el heap de JS más el de WASM de CanvasKit; open, abrir un .oblik.json de 10.000 nodos (importMs) y volver a abrirlo del dispositivo (reopenMs). Ver docs/adr/0020-render-del-lienzo.md y 0027.',
     date: new Date().toISOString().slice(0, 10),
     nodes: NODES,
     framesPerScenario: FRAMES,
@@ -155,6 +173,8 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
       backend: await page.evaluate(() => window.__oblik?.backend),
     },
     results,
+    memory,
+    open: await openTime(browser),
   };
   process.stdout.write(`${JSON.stringify(report, null, 2)}
 `);
@@ -163,3 +183,42 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
 
   for (const summary of Object.values(results)) expect(summary.frames).toBeGreaterThan(FRAMES / 2);
 });
+
+/**
+ * Abrir un archivo de 10.000 nodos (`.oblik.json`) con Abrir…: desde que se elige el archivo
+ * hasta que el lienzo está listo y las capas aparecen. Usa el `<input type="file">` (sin File
+ * System Access) para poder elegir el archivo desde la prueba.
+ */
+async function openTime(
+  browser: import('@playwright/test').Browser,
+): Promise<{ nodes: number; importMs: number; reopenMs: number }> {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    delete (window as unknown as Record<string, unknown>).showOpenFilePicker;
+  });
+  const file = join(mkdtempSync(join(tmpdir(), 'oblik-')), 'diez-mil.oblik.json');
+  writeFileSync(file, serializeOblikJson(makeSyntheticFile(NODES)));
+  await page.goto('/');
+  await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
+  const choosing = page.waitForEvent('filechooser');
+  await page.keyboard.press('ControlOrMeta+o');
+  const chooser = await choosing;
+  const start = Date.now();
+  await chooser.setFiles(file);
+  await expect(page.getByRole('row', { name: 'Marco 100', exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
+  const ms = Date.now() - start;
+  // Volver a abrirlo desde el dispositivo (recargar la página): el caso de todos los días.
+  const reloadStart = Date.now();
+  await page.reload();
+  await expect(page.getByRole('row', { name: 'Marco 100', exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
+  const reopenMs = Date.now() - reloadStart;
+  await context.close();
+  return { nodes: NODES, importMs: ms, reopenMs };
+}

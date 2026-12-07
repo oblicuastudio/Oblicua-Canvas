@@ -16,6 +16,9 @@ import type { TextEngine } from '../text/engine';
 import { hasRadii, toSkColor, toSkMatrix, toSkRRect } from './convert';
 import { buildResources, type ItemResources } from './resources';
 
+/** Alto (en píxeles de pantalla) por debajo del cual el texto se dibuja como bloques. */
+export const GREEK_PX = 5;
+
 /**
  * Dibuja una página de la escena en un `Canvas` de Skia. Lo comparten el lienzo en
  * pantalla y la rasterización (snapshots, exportación): la caché de paths y pinturas
@@ -27,6 +30,11 @@ export class SceneDrawer {
   private readonly text: TextEngine | undefined;
   private readonly cache = new Map<NodeId, ItemResources>();
   private overlayPaint: Paint | undefined;
+  /**
+   * Nivel de detalle: con esta escala, el texto que quedaría más chico que `GREEK_PX` se
+   * dibuja como bloques (docs/arquitectura.md §4.5, paso 4).
+   */
+  private greekScale: number | undefined;
 
   constructor(ck: CanvasKit, scene: Scene, text?: TextEngine) {
     this.ck = ck;
@@ -45,7 +53,14 @@ export class SceneDrawer {
    * que tienen algo dentro de `view` (en coordenadas de la página). Devuelve cuántos nodos
    * tocaban la vista.
    */
-  drawPage(canvas: Canvas, page: NodeId, matrix: Matrix, view: Rect): number {
+  drawPage(
+    canvas: Canvas,
+    page: NodeId,
+    matrix: Matrix,
+    view: Rect,
+    options: { greekScale?: number | undefined } = {},
+  ): number {
+    this.greekScale = options.greekScale;
     const entry = this.scene.page(page);
     if (!entry) return 0;
     const hits = new Set(this.scene.query(page, view));
@@ -432,6 +447,23 @@ export class SceneDrawer {
     const geometry = resources.item.geometry;
     if (!geometry) return;
     if (resources.item.text) {
+      const text = resources.item.text;
+      const scale = this.greekScale;
+      const largest = Math.max(...text.spans.map((span) => span.style.fontSize));
+      const first = resources.paragraphs[0];
+      const paint = resources.fills[0];
+      if (scale !== undefined && largest * scale < GREEK_PX && first && paint) {
+        // Texto diminuto: una barra por línea, del ancho de la línea (como Figma).
+        for (const line of first.paragraph.getLineMetrics()) {
+          if (line.width <= 0) continue;
+          const top = first.y + line.baseline - line.ascent * 0.75;
+          canvas.drawRect(
+            this.ck.XYWHRect(first.x + line.left, top, line.width, line.ascent * 0.7),
+            paint,
+          );
+        }
+        return;
+      }
       for (const layout of resources.paragraphs) {
         canvas.drawParagraph(layout.paragraph, layout.x, layout.y);
         this.text?.reportMissing(layout.paragraph);

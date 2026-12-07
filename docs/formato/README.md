@@ -1,6 +1,6 @@
 # Formato `.oblik` 1.0
 
-> **Estado:** alfa. Hasta la versión 0.1.0 de Oblik (hito H10), el formato 1.0 puede cambiar sin migraciones. Desde ahí, todo cambio incompatible sube la versión mayor y trae su migración.
+> **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
@@ -172,7 +172,7 @@ Las paradas se ordenan por `position` (a igual posición se respeta el orden de 
 
 **Opacidad y fusión.** La `opacity` de un nodo se aplica al nodo entero: su relleno y su trazo no se transparentan entre sí, ni los hijos de un grupo o marco. Un `blendMode` distinto de `normal` fusiona el resultado del nodo con lo que está debajo. En un contenedor, `pass-through` no aísla: cada hijo se fusiona directamente con lo de abajo.
 
-**Texto.** Hasta que exista el render de texto (hito H6), Oblik muestra cada línea como un bloque tenue del color del relleno. No es parte del formato: es un marcador del editor.
+**Texto.** Se dibuja con SkParagraph (HarfBuzz e ICU): cortes de línea y texto bidireccional como en un navegador. Los rellenos pintan el texto en el espacio de su caja; los de un tramo reemplazan a los del texto en ese tramo. Una familia que el lector no tiene se dibuja con una de reemplazo, sin cambiar el documento.
 
 ## Reglas que el JSON Schema no expresa
 

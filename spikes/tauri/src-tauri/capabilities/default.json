@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "La ventana del editor puede avisar sus mediciones al proceso.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

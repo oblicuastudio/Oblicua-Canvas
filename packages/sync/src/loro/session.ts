@@ -43,10 +43,20 @@ export function fileFromLoro(doc: LoroDoc): OblikFile {
 /** Abre una sesión de edición conectada a un documento Loro (reparándolo antes si hace falta). */
 export function openLoroSession(
   doc: LoroDoc,
-  options: SessionOptions & LoroBackendOptions = {},
+  options: SessionOptions &
+    LoroBackendOptions & {
+      /**
+       * El archivo con el que se acaba de crear `doc` (`loroFromFile`): ya está validado, así
+       * que no hace falta repararlo ni volver a leerlo de Loro.
+       */
+      file?: OblikFile;
+    } = {},
 ): LoroSession {
-  repairDocument(doc);
-  const file = fileFromLoro(doc);
+  let file = options.file;
+  if (!file) {
+    repairDocument(doc);
+    file = fileFromLoro(doc);
+  }
   const backend = new LoroBackend(doc, { onError: options.onError });
   const session = Session.fromFile(file, { ...options, backend });
   return { session, backend };
