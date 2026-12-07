@@ -1,5 +1,6 @@
 import { jsonEqual } from '@oblik/format';
 import fc from 'fast-check';
+import { alignNodes, distributeNodes } from '../commands/align';
 import { copyNodes, pasteNodes } from '../commands/clipboard';
 import {
   type CreateNodeArgs,
@@ -55,6 +56,12 @@ export const intentArbitrary = fc.oneof(
     y: coord,
   }),
   fc.record({ kind: fc.constant('paste' as const), picks, parent: ratio, dx: coord, dy: coord }),
+  fc.record({
+    kind: fc.constant('align' as const),
+    picks,
+    edge: fc.constantFrom('left', 'center', 'right', 'top', 'middle', 'bottom' as const),
+    distribute: fc.boolean(),
+  }),
   fc.record({ kind: fc.constant('duplicate' as const), picks }),
   fc.record({ kind: fc.constant('group' as const), container: ratio, picks }),
   fc.record({ kind: fc.constant('ungroup' as const), pick: ratio }),
@@ -152,6 +159,16 @@ export function performIntent(session: Session, step: Intent): IntentResult {
         });
         break;
       }
+      case 'align':
+        if (step.distribute) {
+          session.execute(distributeNodes, {
+            ids: several([...step.picks, ...step.picks.map((r) => (r + 0.37) % 1)]),
+            axis: step.edge === 'left' ? 'x' : 'y',
+          });
+        } else {
+          session.execute(alignNodes, { ids: several(step.picks), edge: step.edge });
+        }
+        break;
       case 'duplicate':
         session.execute(duplicateNodes, { ids: several(step.picks) });
         break;

@@ -23,5 +23,6 @@
 | 0019 | [Sincronización con Loro: reconciliación, ids repetidos, guardado y pestañas](0019-sincronizacion-con-loro.md)     | Aceptada                                                  |
 | 0020 | [Render del lienzo: escena neutral, descarte, navegación y snapshots](0020-render-del-lienzo.md)                   | Aceptada                                                  |
 | 0021 | [Selección y transformación: herramientas, hit-testing, portapapeles y atajos](0021-seleccion-y-transformacion.md) | Aceptada                                                  |
+| 0022 | [Paneles, color, alinear y guías](0022-paneles-color-y-guias.md)                                                   | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

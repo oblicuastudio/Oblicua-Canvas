@@ -108,6 +108,13 @@
           },
           "$ref": "#/$defs/Color"
         },
+        "guides": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Guide"
+          }
+        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -157,6 +164,26 @@
         "b"
       ],
       "description": "Color RGBA con canales de 0 a 1, en el espacio de color del documento."
+    },
+    "Guide": {
+      "type": "object",
+      "properties": {
+        "axis": {
+          "type": "string",
+          "enum": [
+            "x",
+            "y"
+          ]
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "axis",
+        "offset"
+      ],
+      "description": "Guía de la página: una línea vertical (`axis: \"x\"`) u horizontal (`axis: \"y\"`) en la coordenada `offset`."
     },
     "SceneNode": {
       "description": "Nodo de escena.",

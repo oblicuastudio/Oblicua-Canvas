@@ -63,7 +63,9 @@ export async function createWith(
 export const zoom = (page: Page) => page.getByTestId('zoom');
 
 export const layer = (page: Page, name: string) =>
-  page.getByRole('list', { name: 'Capas de la página' }).getByRole('button', { name, exact: true });
+  page
+    .getByRole('treegrid', { name: 'Capas de la página' })
+    .getByRole('row', { name, exact: true });
 
 /** Arrastra en el lienzo entre dos puntos (relativos al lienzo), en varios pasos. */
 export async function dragOnCanvas(

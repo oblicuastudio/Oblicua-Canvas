@@ -1,4 +1,5 @@
 import type { RenderBackend } from '@oblik/renderer';
+import type { Camera, Viewport } from '@oblik/renderer/camera';
 import { create } from 'zustand';
 import type { CanvasController } from './controller';
 
@@ -11,10 +12,17 @@ interface ViewState {
   controller: CanvasController | undefined;
   /** Diálogo "Atajos de teclado" abierto. */
   helpOpen: boolean;
+  /** Reglas visibles (Mayús+R). */
+  rulers: boolean;
+  /** Cámara y tamaño de la vista, para dibujar las reglas. */
+  camera: Camera;
+  viewport: Viewport;
+  setView: (camera: Camera, viewport: Viewport) => void;
   setZoom: (zoom: number) => void;
   setBackend: (backend: RenderBackend | undefined) => void;
   setController: (controller: CanvasController | undefined) => void;
   setHelpOpen: (open: boolean) => void;
+  toggleRulers: () => void;
 }
 
 /** Estado de la vista que muestra la interfaz (barra de estado). No es parte del documento. */
@@ -23,8 +31,13 @@ export const useViewStore = create<ViewState>((set) => ({
   backend: undefined,
   controller: undefined,
   helpOpen: false,
+  rulers: false,
+  camera: { x: 0, y: 0, zoom: 1 },
+  viewport: { width: 0, height: 0 },
+  setView: (camera, viewport) => set({ camera, viewport }),
   setZoom: (zoom) => set({ zoom }),
   setBackend: (backend) => set({ backend }),
   setController: (controller) => set({ controller }),
   setHelpOpen: (helpOpen) => set({ helpOpen }),
+  toggleRulers: () => set((state) => ({ rulers: !state.rulers })),
 }));

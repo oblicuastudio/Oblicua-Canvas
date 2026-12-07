@@ -26,15 +26,15 @@ test.describe('herramientas', () => {
   test('crear arrastrando, elegir con un clic y deseleccionar en el vacío', async ({ page }) => {
     await page.keyboard.press('r');
     await dragOnCanvas(page, [100, 100], [220, 160]);
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('radio', { name: 'Mover' })).toBeChecked();
     await expectPixel(page, 210, 150, SHAPE);
     await expectPixel(page, 230, 150, BACKGROUND);
 
     await canvas(page).click({ position: { x: 400, y: 400 } });
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'false');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'false');
     await canvas(page).click({ position: { x: 150, y: 130 } });
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
   });
 
   test('mover arrastrando y deshacerlo en un solo paso', async ({ page }) => {
@@ -67,8 +67,8 @@ test.describe('herramientas', () => {
     await page.keyboard.press('o');
     await dragOnCanvas(page, [250, 100], [300, 150]);
     await dragOnCanvas(page, [50, 50], [270, 120]);
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'true');
-    await expect(layer(page, 'Elipse 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
+    await expect(layer(page, 'Elipse 1')).toHaveAttribute('aria-selected', 'true');
   });
 
   test('las guías ajustan al borde de otro objeto', async ({ page }) => {
@@ -117,14 +117,14 @@ test.describe('herramientas', () => {
     // El rectángulo quedó dentro del marco.
     await canvas(page).click({ position: { x: 400, y: 400 } });
     await canvas(page).click({ position: { x: 130, y: 130 } });
-    await expect(layer(page, 'Marco 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Marco 1')).toHaveAttribute('aria-selected', 'true');
     await canvas(page).dblclick({ position: { x: 130, y: 130 } });
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
 
     await page.keyboard.press('Shift+Enter');
-    await expect(layer(page, 'Marco 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Marco 1')).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
   });
 
   test('Enter crea la forma de la herramienta activa en el centro de la vista', async ({
@@ -133,7 +133,7 @@ test.describe('herramientas', () => {
     await canvas(page).focus();
     await page.keyboard.press('o');
     await page.keyboard.press('Enter');
-    await expect(layer(page, 'Elipse 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Elipse 1')).toHaveAttribute('aria-selected', 'true');
     const box = await canvas(page).boundingBox();
     if (!box) throw new Error('El lienzo no está en pantalla');
     await expectPixel(page, Math.round(box.width / 2), Math.round(box.height / 2), SHAPE);

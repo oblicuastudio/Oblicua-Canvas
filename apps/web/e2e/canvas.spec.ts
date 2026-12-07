@@ -89,7 +89,7 @@ test.describe('lienzo', () => {
     await expectPixel(page, 105, 105, BACKGROUND);
     await expectPixel(page, 135, 145, SHAPE);
     await expect(
-      page.getByRole('list', { name: 'Capas de la página' }).getByRole('button'),
+      page.getByRole('treegrid', { name: 'Capas de la página' }).getByRole('row'),
     ).toHaveCount(1);
 
     // Con el lienzo enfocado y sin selección, las flechas también desplazan.

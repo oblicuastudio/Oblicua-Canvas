@@ -50,3 +50,14 @@ describe('snapping', () => {
     ).toEqual({ x: 100, y: 153 });
   });
 });
+
+describe('guías de la página', () => {
+  it('lo que se mueve se ajusta también a líneas sueltas', () => {
+    const result = snapRect(box(203, 10), [], { threshold: 6, lines: { x: [200], y: [] } });
+    expect(result.dx).toBe(-3);
+    expect(snapPoint({ x: 50, y: 98 }, [], { threshold: 6, lines: { y: [100] } }).point).toEqual({
+      x: 50,
+      y: 100,
+    });
+  });
+});

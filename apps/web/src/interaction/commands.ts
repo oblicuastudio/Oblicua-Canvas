@@ -1,8 +1,11 @@
 import {
+  applyToPoint,
   defineCommand,
   duplicateNodes,
   moveNodes,
+  multiply,
   type NodeId,
+  rotation,
   transformNodes,
   translation,
 } from '@oblik/core';
@@ -50,5 +53,34 @@ export const dragNodes = defineCommand<DragNodesArgs, NodeId[]>({
     }
     ctx.select(ids);
     return ids;
+  },
+});
+
+export interface RotateEachArgs {
+  ids: readonly NodeId[];
+  /** Ángulo final de cada nodo, en radianes (sentido horario en pantalla). */
+  angle: number;
+}
+
+/**
+ * Lleva cada nodo al mismo ángulo, girándolo alrededor de su propio centro. Es el campo
+ * "Rotación" del panel de propiedades; con un solo nodo equivale a rotarlo.
+ */
+export const rotateEach = defineCommand<RotateEachArgs>({
+  id: 'nodes.rotate',
+  run(ctx, args) {
+    for (const id of args.ids) {
+      if (!ctx.doc.has(id)) continue;
+      const box = ctx.doc.localBounds(id);
+      if (!box) continue;
+      const world = ctx.doc.worldTransform(id);
+      const center = applyToPoint(world, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+      const current = Math.atan2(world[1], world[0]);
+      const matrix = multiply(
+        translation(center.x, center.y),
+        multiply(rotation(args.angle - current), translation(-center.x, -center.y)),
+      );
+      transformNodes.run(ctx, { ids: [id], matrix });
+    }
   },
 });

@@ -1,6 +1,5 @@
 import { I18nProvider as LinguiProvider, useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import type { NodeId, Session } from '@oblik/core';
 import {
   activateLocale,
   i18n,
@@ -11,7 +10,7 @@ import {
   rememberLocale,
 } from '@oblik/i18n';
 import { Button, EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
-import { Keyboard, Layers, LoaderCircle, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { Keyboard, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider } from 'react-aria-components';
 import { CanvasView } from './canvas/CanvasView';
@@ -22,10 +21,11 @@ import {
   useDocument,
   useDocumentVersion,
   useSaveStatus,
-  useSelection,
   useSession,
 } from './document';
-import { NODE_KINDS } from './nodes';
+import { LayersPanel } from './panels/LayersPanel';
+import { PagesList } from './panels/PagesList';
+import { PropertiesPanel } from './panels/properties/PropertiesPanel';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { TOOLS, useToolStore } from './tools';
@@ -70,15 +70,11 @@ function Editor() {
         <TopBar locale={locale} documentName={name} />
         <Tools />
         <Panel title={t`Capas`} className="editor__layers">
-          <LayersPanel />
+          <LeftPanel />
         </Panel>
         <CanvasView session={session} />
         <Panel title={t`Propiedades`} className="editor__properties">
-          <EmptyState
-            icon={<SlidersHorizontal />}
-            title={t`Nada seleccionado`}
-            description={t`Selecciona una capa para ver y editar sus propiedades.`}
-          />
+          {session ? <PropertiesPanel session={session} /> : null}
         </Panel>
         <StatusBar locale={locale} />
         <ShortcutsDialog />
@@ -143,17 +139,14 @@ function Tools() {
   );
 }
 
-function LayersPanel() {
+/** Panel izquierdo: páginas y capas, o el estado de carga del documento. */
+function LeftPanel() {
   const { t } = useLingui();
   const state = useDocument();
-  const session = state.status === 'ready' ? state.document.session : undefined;
-  useDocumentVersion(session);
-  const selection = useSelection(session);
-
   if (state.status === 'loading') {
     return <EmptyState icon={<LoaderCircle />} title={t`Abriendo documento…`} />;
   }
-  if (state.status === 'error' || !session) {
+  if (state.status === 'error') {
     return (
       <EmptyState
         icon={<TriangleAlert />}
@@ -162,79 +155,14 @@ function LayersPanel() {
       />
     );
   }
-
-  const roots = session.doc.childrenOf(session.currentPage);
-  if (roots.length === 0) {
-    return (
-      <EmptyState
-        icon={<Layers />}
-        title={t`El documento está vacío`}
-        description={t`Las capas que crees aparecerán aquí.`}
-      />
-    );
-  }
+  const session = state.document.session;
   return (
-    <ul className="layers" aria-label={t`Capas de la página`}>
-      {[...roots].reverse().map((id) => (
-        <LayerItem key={id} session={session} id={id} depth={0} selection={selection} />
-      ))}
-    </ul>
-  );
-}
-
-function LayerItem({
-  session,
-  id,
-  depth,
-  selection,
-}: {
-  session: Session;
-  id: NodeId;
-  depth: number;
-  selection: readonly NodeId[];
-}) {
-  const { i18n: runtime } = useLinguiRuntime();
-  const node = session.doc.require(id);
-  const kind = NODE_KINDS[node.type];
-  const Icon = kind?.Icon;
-  const name = node.name || (kind ? runtime._(kind.label) : node.type);
-  const children = session.doc.childrenOf(id);
-  const selected = selection.includes(id);
-
-  return (
-    <li>
-      <button
-        type="button"
-        className="layers__item"
-        aria-pressed={selected}
-        style={{ paddingLeft: `${8 + depth * 14}px` }}
-        onClick={(event) => {
-          if (event.shiftKey) {
-            session.select(
-              selected ? selection.filter((other) => other !== id) : [...selection, id],
-            );
-          } else {
-            session.select([id]);
-          }
-        }}
-      >
-        {Icon ? <Icon aria-hidden="true" /> : null}
-        <span>{name}</span>
-      </button>
-      {children.length > 0 ? (
-        <ul>
-          {[...children].reverse().map((child) => (
-            <LayerItem
-              key={child}
-              session={session}
-              id={child}
-              depth={depth + 1}
-              selection={selection}
-            />
-          ))}
-        </ul>
-      ) : null}
-    </li>
+    <div className="left-panel">
+      <PagesList session={session} />
+      <div className="left-panel__layers">
+        <LayersPanel session={session} />
+      </div>
+    </div>
   );
 }
 

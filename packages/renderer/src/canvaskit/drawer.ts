@@ -104,6 +104,24 @@ export class SceneDrawer {
       stroke(overlay.color, px);
       polygon(corners, true);
     }
+    if (overlay.pageGuides && overlay.pageGuides.length > 0) {
+      stroke(overlay.pageGuideColor ?? overlay.color, px);
+      for (const [from, to] of overlay.pageGuides) {
+        // Una línea de un píxel se centra en el píxel: si no, queda partida en dos y tenue.
+        const [x1, y1] = toScreen(from);
+        const [x2, y2] = toScreen(to);
+        const crisp = (value: number) => Math.floor(value) + 0.5;
+        const vertical = Math.abs(x1 - x2) < 1e-6;
+        const line = ck.Path.MakeFromCmds(
+          vertical
+            ? [ck.MOVE_VERB, crisp(x1), y1, ck.LINE_VERB, crisp(x2), y2]
+            : [ck.MOVE_VERB, x1, crisp(y1), ck.LINE_VERB, x2, crisp(y2)],
+        );
+        if (!line) continue;
+        canvas.drawPath(line, paint);
+        line.delete();
+      }
+    }
     if (overlay.hover) {
       stroke(overlay.color, 2 * px);
       polygon(overlay.hover, true);

@@ -10,9 +10,10 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H1     | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`                                                    |
 | H2     | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`                                                    |
 | H3     | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`                                                    |
-| H4     | Selección y transformación                                          | ✓                                                              |
-| **H5** | **Paneles, alineación y guías**                                     | **Siguiente**                                                  |
-| H6–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
+| H4     | Selección y transformación                                          | ✓ `dabd524`                                                    |
+| H5     | Paneles, alineación y guías                                         | ✓                                                              |
+| **H6** | **Texto I: render y propiedades**                                   | **Siguiente**                                                  |
+| H7–H10 | Resto de la Fase 1                                                  | Ver el [plan por hitos](docs/arquitectura.md#9-plan-por-hitos) |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -23,6 +24,10 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - La selección tiene manijas para redimensionar (Mayús: en proporción; Alt: desde el centro) y se rota desde afuera de una esquina (Mayús: de a 15°). Mover, redimensionar y crear se ajustan a los bordes y centros de los objetos cercanos, con guías.
 - Las flechas empujan la selección (10 px con Mayús); Ctrl/⌘+D duplica; Ctrl/⌘+C, X y V copian, cortan y pegan, también entre pestañas y documentos. Con el lienzo enfocado: Tab recorre las capas, Enter entra a los hijos (o crea la forma de la herramienta activa en el centro) y Mayús+Enter sube al contenedor. Ctrl/⌘+/ muestra todos los atajos.
 - Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
+- Panel de capas: árbol accesible y virtualizado que se despliega hasta la selección, reordenar arrastrando (o con Ctrl/⌘+[ y ]), renombrar (doble clic o F2), ocultar y bloquear. Páginas: agregar, elegir, renombrar, eliminar y reordenar.
+- Panel de propiedades: alinear y distribuir, posición, tamaño y rotación, opacidad, modo de fusión, recorte, radios (también por esquina), rellenos y trazos con gradientes, y valores "Mixto" con varias capas. Los campos aceptan flechas y arrastrar su etiqueta.
+- Selector de color con área, matiz y opacidad, y campos HEX y OKLCH.
+- Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - La interfaz está en español, portugués de Brasil e inglés.
@@ -92,23 +97,22 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Próximo hito: H5, paneles, alineación y guías
+## Próximo hito: H6, texto I: render y propiedades
 
-Según el [plan](docs/arquitectura.md#9-plan-por-hitos):
+Según el [plan](docs/arquitectura.md#9-plan-por-hitos) y la [arquitectura](docs/arquitectura.md#46-texto):
 
-- Panel de capas completo: árbol accesible, reordenar arrastrando, renombrar, ocultar y bloquear.
-- Panel de propiedades: transformación, relleno, trazo y radios.
-- Selector de color (HEX y OKLCH con `culori`).
-- Alinear y distribuir.
-- Reglas y guías.
-- Páginas.
+- Texto con SkParagraph de CanvasKit, que usa HarfBuzz e ICU.
+- Carga de fuentes: incluidas, de Google Fonts y locales.
+- Familia, peso, tamaño, interlineado, espaciado, alineación y tamaño automático.
+- Snapshots de texto: acentos, ñ y texto bidireccional.
+- Medición de texto cacheada.
 
 Puntos de partida en el código:
 
-- `transformNodes` de `@oblik/core` ya aplica posición, tamaño y rotación con el criterio de Figma (cambia `size`, no la escala) y redondea los valores. El panel de propiedades puede usarlo para X, Y, ancho, alto y ángulo.
-- `updateNodes` con `mergeKey` funde en un solo paso los cambios seguidos de un control deslizante.
-- `selectionFrame` (`apps/web/src/interaction/frame.ts`) da el marco de la selección, que sirve también para alinear y distribuir.
-- El registro de atajos (`apps/web/src/shortcuts.ts`) arma el diálogo de atajos: los atajos nuevos se agregan ahí.
+- Los textos hoy se dibujan como bloques (`textPlaceholder` en `packages/renderer/src/scene/build.ts`). La escena y el backend CanvasKit son donde entra el párrafo.
+- `TextStyle` del formato ya tiene todos los campos (`packages/format/src/schema/text.ts`).
+- El panel de propiedades (`apps/web/src/panels/properties/`) suma una sección de texto con los mismos campos numéricos y selects.
+- Con texto se pueden agregar los números de distancia de las guías inteligentes y revisar si los marcos de primer nivel se eligen por su título (ADR 0021).
 
 ## Forma de trabajo
 
@@ -123,7 +127,7 @@ Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 - Licencia de Oblik.
 - Si el repositorio es público.
 - Cuántas horas por semana tiene cada integrante, para calibrar el calendario.
-- Aprobar las tres excepciones de licencia de herramientas de build (`tools/license-exceptions.json`).
+- Aprobar las tres excepciones de licencia de herramientas de build que siguen pendientes (`tools/license-exceptions.json`). La de axe, solo para pruebas, se aprobó en H5.
 - Logo de Oblicua Core en SVG (hoy es un recorte raster).
 
 ## Documentación

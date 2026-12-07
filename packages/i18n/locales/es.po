@@ -7,9 +7,22 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: es\n"
 
+#. placeholder {0}: toHex(background)
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "{0}, color de fondo de la página"
+msgstr "{0}, color de fondo de la página"
+
 #: apps/web/src/App.tsx
 msgid "{name} — Oblik"
 msgstr "{name} — Oblik"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "{visible}, editar {name}"
+msgstr "{visible}, editar {name}"
+
+#: apps/web/src/shortcuts.ts
+msgid "A la izquierda, al centro y a la derecha"
+msgstr "A la izquierda, al centro y a la derecha"
 
 #: apps/web/src/App.tsx
 msgid "Abriendo documento…"
@@ -19,9 +32,77 @@ msgstr "Abriendo documento…"
 msgid "Acercar y alejar"
 msgstr "Acercar y alejar"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Aclarar"
+msgstr "Aclarar"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Adentro"
+msgstr "Adentro"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Afuera"
+msgstr "Afuera"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Agregar {title}"
+msgstr "Agregar {title}"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Agregar página"
+msgstr "Agregar página"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Agregar parada"
+msgstr "Agregar parada"
+
+#: apps/web/src/shortcuts.ts
+msgid "Agrupar y desagrupar"
+msgstr "Agrupar y desagrupar"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alineación del trazo"
+msgstr "Alineación del trazo"
+
+#: apps/web/src/shortcuts.ts
+msgid "Alinear"
+msgstr "Alinear"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alinear a la derecha"
+msgstr "Alinear a la derecha"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alinear a la izquierda"
+msgstr "Alinear a la izquierda"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alinear abajo"
+msgstr "Alinear abajo"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alinear arriba"
+msgstr "Alinear arriba"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alinear y distribuir"
+msgstr "Alinear y distribuir"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Alto"
+msgstr "Alto"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Ancho"
+msgstr "Ancho"
+
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "arrastrar"
 msgstr "arrastrar"
+
+#: apps/web/src/shortcuts.ts
+msgid "Arriba, al medio y abajo"
+msgstr "Arriba, al medio y abajo"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/shortcuts.ts
@@ -29,21 +110,46 @@ msgstr "arrastrar"
 msgid "Atajos de teclado"
 msgstr "Atajos de teclado"
 
+#: apps/web/src/panels/LayersPanel.tsx
+msgid "Bloquear {name}"
+msgstr "Bloquear {name}"
+
+#: apps/web/src/shortcuts.ts
+msgid "Bloquear o desbloquear"
+msgstr "Bloquear o desbloquear"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Capa"
+msgstr "Capa"
+
 #: apps/web/src/shortcuts.ts
 msgid "Capa siguiente o anterior"
 msgstr "Capa siguiente o anterior"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/shortcuts.ts
 msgid "Capas"
 msgstr "Capas"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/panels/LayersPanel.tsx
 msgid "Capas de la página"
 msgstr "Capas de la página"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Cargando el lienzo…"
 msgstr "Cargando el lienzo…"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Centrar en horizontal"
+msgstr "Centrar en horizontal"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Centrar en vertical"
+msgstr "Centrar en vertical"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Centro"
+msgstr "Centro"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Cerrar"
@@ -53,9 +159,25 @@ msgstr "Cerrar"
 msgid "clic"
 msgstr "clic"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Color"
+msgstr "Color"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Color de fondo de la página"
+msgstr "Color de fondo de la página"
+
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Color en hexadecimal"
+msgstr "Color en hexadecimal"
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 msgstr "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Continuo"
+msgstr "Continuo"
 
 #: apps/web/src/shortcuts.ts
 msgid "Copiar, cortar y pegar"
@@ -65,6 +187,14 @@ msgstr "Copiar, cortar y pegar"
 msgid "Crear la forma en el centro de la vista"
 msgstr "Crear la forma en el centro de la vista"
 
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Croma OKLCH"
+msgstr "Croma OKLCH"
+
+#: apps/web/src/panels/LayersPanel.tsx
+msgid "Desbloquear {name}"
+msgstr "Desbloquear {name}"
+
 #: apps/web/src/shortcuts.ts
 msgid "Deshacer"
 msgstr "Deshacer"
@@ -72,6 +202,30 @@ msgstr "Deshacer"
 #: apps/web/src/shortcuts.ts
 msgid "Desplazar la vista"
 msgstr "Desplazar la vista"
+
+#: apps/web/src/panels/LayersPanel.tsx
+msgid "Desplegar"
+msgstr "Desplegar"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Diferencia"
+msgstr "Diferencia"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Distintos en cada capa. Agrega uno para reemplazarlos."
+msgstr "Distintos en cada capa. Agrega uno para reemplazarlos."
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Distribuir en horizontal"
+msgstr "Distribuir en horizontal"
+
+#: apps/web/src/shortcuts.ts
+msgid "Distribuir en horizontal y en vertical"
+msgstr "Distribuir en horizontal y en vertical"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Distribuir en vertical"
+msgstr "Distribuir en vertical"
 
 #: apps/web/src/shortcuts.ts
 msgid "Duplicar"
@@ -81,7 +235,7 @@ msgstr "Duplicar"
 msgid "Edición"
 msgstr "Edición"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/panels/LayersPanel.tsx
 msgid "El documento está vacío"
 msgstr "El documento está vacío"
 
@@ -96,6 +250,10 @@ msgstr "Elegir dentro de grupos y marcos"
 #: apps/web/src/shortcuts.ts
 msgid "Eliminar"
 msgstr "Eliminar"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Eliminar {name}"
+msgstr "Eliminar {name}"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
@@ -118,9 +276,45 @@ msgstr "Espacio"
 msgid "Estrella"
 msgstr "Estrella"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Exclusión"
+msgstr "Exclusión"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Extremo cuadrado"
+msgstr "Extremo cuadrado"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Extremo redondo"
+msgstr "Extremo redondo"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Extremos del trazo"
+msgstr "Extremos del trazo"
+
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Flechas"
 msgstr "Flechas"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Gradiente angular"
+msgstr "Gradiente angular"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Gradiente diamante"
+msgstr "Gradiente diamante"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Gradiente lineal"
+msgstr "Gradiente lineal"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Gradiente radial"
+msgstr "Gradiente radial"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Grosor del trazo"
+msgstr "Grosor del trazo"
 
 #: apps/web/src/nodes.ts
 msgid "Grupo"
@@ -133,6 +327,10 @@ msgstr "Guardado en este dispositivo"
 #: apps/web/src/App.tsx
 msgid "Guardando…"
 msgstr "Guardando…"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Guiones"
+msgstr "Guiones"
 
 #: apps/web/src/App.tsx
 msgid "Herramienta activa"
@@ -155,7 +353,7 @@ msgstr "Herramientas del lienzo"
 msgid "Idioma"
 msgstr "Idioma"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/panels/LayersPanel.tsx
 msgid "Las capas que crees aparecerán aquí."
 msgstr "Las capas que crees aparecerán aquí."
 
@@ -167,6 +365,22 @@ msgstr "Lienzo"
 msgid "Línea"
 msgstr "Línea"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Luminosidad"
+msgstr "Luminosidad"
+
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Luminosidad OKLCH"
+msgstr "Luminosidad OKLCH"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Luz fuerte"
+msgstr "Luz fuerte"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Luz suave"
+msgstr "Luz suave"
+
 #: apps/web/src/tools.ts
 msgid "Mano"
 msgstr "Mano"
@@ -176,9 +390,30 @@ msgstr "Mano"
 msgid "Marco"
 msgstr "Marco"
 
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Matiz"
+msgstr "Matiz"
+
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Mayús"
 msgstr "Mayús"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Mixto"
+msgstr "Mixto"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Modo de fusión"
+msgstr "Modo de fusión"
+
+#: apps/web/src/panels/LayersPanel.tsx
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Mostrar {name}"
+msgstr "Mostrar {name}"
+
+#: apps/web/src/shortcuts.ts
+msgid "Mostrar u ocultar las reglas"
+msgstr "Mostrar u ocultar las reglas"
 
 #: apps/web/src/tools.ts
 msgid "Mover"
@@ -188,7 +423,11 @@ msgstr "Mover"
 msgid "Mover en un solo eje"
 msgstr "Mover en un solo eje"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Multiplicar"
+msgstr "Multiplicar"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Nada seleccionado"
 msgstr "Nada seleccionado"
 
@@ -204,13 +443,80 @@ msgstr "No se pudo guardar"
 msgid "No se pudo iniciar el lienzo"
 msgstr "No se pudo iniciar el lienzo"
 
+#: apps/web/src/panels/LayersPanel.tsx
+msgid "Nombre de la capa"
+msgstr "Nombre de la capa"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Nombre de la página"
+msgstr "Nombre de la página"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Normal"
+msgstr "Normal"
+
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "o"
 msgstr "o"
 
+#: apps/web/src/panels/LayersPanel.tsx
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Ocultar {name}"
+msgstr "Ocultar {name}"
+
+#: apps/web/src/shortcuts.ts
+msgid "Ocultar o mostrar"
+msgstr "Ocultar o mostrar"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Opacidad de {name}"
+msgstr "Opacidad de {name}"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Opacidad de la capa"
+msgstr "Opacidad de la capa"
+
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Opacidad del color"
+msgstr "Opacidad del color"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Oscurecer"
+msgstr "Oscurecer"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Página"
+msgstr "Página"
+
+#. placeholder {0}: doc.pages().length + 1
+#: apps/web/src/panels/PagesList.tsx
+msgid "Página {0}"
+msgstr "Página {0}"
+
 #: apps/web/src/App.tsx
 msgid "Página 1"
 msgstr "Página 1"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Páginas"
+msgstr "Páginas"
+
+#. placeholder {0}: i + 1
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Parada {0}"
+msgstr "Parada {0}"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Paradas del gradiente"
+msgstr "Paradas del gradiente"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Paso directo"
+msgstr "Paso directo"
+
+#: apps/web/src/panels/LayersPanel.tsx
+msgid "Plegar"
+msgstr "Plegar"
 
 #: apps/web/src/tools.ts
 msgid "Pluma"
@@ -220,17 +526,69 @@ msgstr "Pluma"
 msgid "Polígono"
 msgstr "Polígono"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Posición de la parada"
+msgstr "Posición de la parada"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Posición X"
+msgstr "Posición X"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Posición Y"
+msgstr "Posición Y"
+
 #: apps/web/src/App.tsx
 msgid "Propiedades"
 msgstr "Propiedades"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Quitar {name}"
+msgstr "Quitar {name}"
 
 #: apps/web/src/shortcuts.ts
 msgid "Quitar la selección"
 msgstr "Quitar la selección"
 
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Quitar parada"
+msgstr "Quitar parada"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radio abajo a la derecha"
+msgstr "Radio abajo a la derecha"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radio abajo a la izquierda"
+msgstr "Radio abajo a la izquierda"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radio arriba a la derecha"
+msgstr "Radio arriba a la derecha"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radio arriba a la izquierda"
+msgstr "Radio arriba a la izquierda"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radio de las esquinas"
+msgstr "Radio de las esquinas"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radios"
+msgstr "Radios"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Radios independientes"
+msgstr "Radios independientes"
+
 #: apps/web/src/App.tsx
 msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Recarga la página para intentarlo de nuevo."
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Recortar el contenido"
+msgstr "Recortar el contenido"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
@@ -245,19 +603,47 @@ msgstr "Redimensionar en proporción"
 msgid "Redimensionar o crear desde el centro"
 msgstr "Redimensionar o crear desde el centro"
 
+#: apps/web/src/canvas/Rulers.tsx
+msgid "Regla horizontal"
+msgstr "Regla horizontal"
+
+#: apps/web/src/canvas/Rulers.tsx
+msgid "Regla vertical"
+msgstr "Regla vertical"
+
 #: apps/web/src/shortcuts.ts
 msgid "Rehacer"
 msgstr "Rehacer"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Relleno"
+msgstr "Relleno"
+
+#: apps/web/src/shortcuts.ts
+msgid "Renombrar"
+msgstr "Renombrar"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Rotación"
+msgstr "Rotación"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "rueda"
 msgstr "rueda"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Saturación"
+msgstr "Saturación"
+
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Saturación y brillo"
+msgstr "Saturación y brillo"
+
 #: apps/web/src/shortcuts.ts
 msgid "Selección"
 msgstr "Selección"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Selecciona una capa para ver y editar sus propiedades."
 msgstr "Selecciona una capa para ver y editar sus propiedades."
 
@@ -273,13 +659,33 @@ msgstr "Seleccionar los hijos"
 msgid "Seleccionar todo"
 msgstr "Seleccionar todo"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Sin extremo"
+msgstr "Sin extremo"
+
 #: apps/web/src/App.tsx
 msgid "Sin título"
 msgstr "Sin título"
 
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Sobreexponer color"
+msgstr "Sobreexponer color"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Sólido"
+msgstr "Sólido"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Subexponer color"
+msgstr "Subexponer color"
+
 #: apps/web/src/shortcuts.ts
 msgid "Sumar o quitar de la selección"
 msgstr "Sumar o quitar de la selección"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Superponer"
+msgstr "Superponer"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Supr"
@@ -290,6 +696,54 @@ msgstr "Supr"
 #: apps/web/src/tools.ts
 msgid "Texto"
 msgstr "Texto"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Tipo de pintura"
+msgstr "Tipo de pintura"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Tono"
+msgstr "Tono"
+
+#: apps/web/src/panels/properties/ColorEditor.tsx
+msgid "Tono OKLCH"
+msgstr "Tono OKLCH"
+
+#: apps/web/src/shortcuts.ts
+msgid "Traer adelante y mandar atrás"
+msgstr "Traer adelante y mandar atrás"
+
+#: apps/web/src/shortcuts.ts
+msgid "Traer al frente y mandar al fondo"
+msgstr "Traer al frente y mandar al fondo"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Trama"
+msgstr "Trama"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Transformación"
+msgstr "Transformación"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Trazo"
+msgstr "Trazo"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Unión biselada"
+msgstr "Unión biselada"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Unión en punta"
+msgstr "Unión en punta"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Unión redonda"
+msgstr "Unión redonda"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Uniones del trazo"
+msgstr "Uniones del trazo"
 
 #: apps/web/src/nodes.ts
 msgid "Vector"

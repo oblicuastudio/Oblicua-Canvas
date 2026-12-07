@@ -200,12 +200,25 @@ export const GroupNode = GroupProps.extend({
 
 registry.add(SceneNode, { id: 'SceneNode', description: 'Nodo de escena.' });
 
+export const Guide = z
+  .object({
+    /** `x`: línea vertical en `offset`; `y`: línea horizontal. */
+    axis: z.enum(['x', 'y']),
+    offset: z.number(),
+  })
+  .register(registry, {
+    id: 'Guide',
+    description:
+      'Guía de la página: una línea vertical (`axis: "x"`) u horizontal (`axis: "y"`) en la coordenada `offset`.',
+  });
+
 export const PageNode = z
   .object({
     id: Id,
     type: z.literal('page'),
     name: z.string().default(''),
     background: Color.default(() => ({ r: 26 / 255, g: 24 / 255, b: 32 / 255, a: 1 })),
+    guides: z.array(Guide).default(() => []),
     pluginData: PluginData.default(() => ({})),
     children: z.array(SceneNode).default(() => []),
   })
@@ -234,5 +247,6 @@ export type StarNode = z.output<typeof StarNode>;
 export type LineNode = z.output<typeof LineNode>;
 export type VectorNode = z.output<typeof VectorNode>;
 export type TextNode = z.output<typeof TextNode>;
+export type Guide = z.output<typeof Guide>;
 export type PageNode = z.output<typeof PageNode>;
 export type DocumentNode = z.output<typeof DocumentNode>;

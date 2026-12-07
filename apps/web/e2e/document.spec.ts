@@ -16,13 +16,15 @@ async function createWith(page: Page, shortcut: string, x: number, y: number): P
 }
 
 const layer = (page: Page, name: string) =>
-  page.getByRole('list', { name: 'Capas de la página' }).getByRole('button', { name });
+  page
+    .getByRole('treegrid', { name: 'Capas de la página' })
+    .getByRole('row', { name, exact: true });
 
 test.describe('documento local', () => {
   test('crea formas con un clic y las conserva al recargar', async ({ page }) => {
     await openEditor(page);
     await createWith(page, 'r', 120, 120);
-    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-pressed', 'true');
+    await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('radio', { name: 'Mover' })).toBeChecked();
 
     await createWith(page, 'o', 200, 160);

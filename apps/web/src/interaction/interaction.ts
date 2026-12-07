@@ -12,9 +12,12 @@ import {
   transformNodes,
   translateNodes,
   translation,
+  type UpdateNodesArgs,
   unionRects,
+  updateNodes,
   type Vec2,
 } from '@oblik/core';
+import type { Guide as PageGuide } from '@oblik/format';
 import { hitTest, outlineOf, type Scene } from '@oblik/renderer';
 import {
   CREATION_TOOLS,
@@ -67,6 +70,8 @@ export interface InteractionHost {
   defaultText(): string;
   /** Algo de lo que se dibuja encima (o el cursor) cambió. */
   changed(): void;
+  /** El punto (en la página) está sobre una regla: soltar ahí una guía la borra. */
+  overRuler?(point: Vec2): boolean;
 }
 
 /** Ayudas que la interacción quiere dibujar, en coordenadas de la página. */
@@ -89,6 +94,14 @@ const ROTATE_CURSOR =
 
 type State =
   | { kind: 'idle' }
+  | {
+      kind: 'guide';
+      axis: 'x' | 'y';
+      /** Posición de la guía en la lista de la página (las nuevas van al final). */
+      index: number;
+      before: readonly PageGuide[];
+      gesture: Gesture<UpdateNodesArgs>;
+    }
   | {
       kind: 'press';
       start: PointerInfo;
@@ -180,6 +193,12 @@ export class Interaction {
     }
     if (tool !== 'move') return;
 
+    const guide = this.guideAt(pointer.page);
+    if (guide) {
+      this.startGuide(guide.axis, guide.index, pointer);
+      return;
+    }
+
     const selection = this.session.selection;
     const frame = selection.length > 0 ? selectionFrame(this.session.doc, selection) : undefined;
     const onFrame = frame && frameTargetAt(frame, pointer.page, this.host.zoom());
@@ -230,6 +249,9 @@ export class Interaction {
       case 'idle':
         this.updateHover(pointer.page);
         return;
+      case 'guide':
+        this.updateGuide(state, pointer);
+        return;
       case 'press':
         if (this.dragged(state.start.page, pointer.page)) this.startMove(state, pointer);
         return;
@@ -260,6 +282,9 @@ export class Interaction {
     this.state = { kind: 'idle' };
     this.guides = [];
     switch (state.kind) {
+      case 'guide':
+        this.finishGuide(state, pointer);
+        break;
       case 'press': {
         const selection = this.session.selection;
         if (state.toggle) {
@@ -432,8 +457,88 @@ export class Interaction {
     return snapTargets(this.session.doc, this.page, this.host.view(), exclude);
   }
 
+  /** Guías de la página como líneas a las que se ajusta. */
+  private lines(): { x: number[]; y: number[] } {
+    const guides = this.pageGuides();
+    return {
+      x: guides.filter((g) => g.axis === 'x').map((g) => g.offset),
+      y: guides.filter((g) => g.axis === 'y').map((g) => g.offset),
+    };
+  }
+
   private snap(point: Vec2, targets: readonly Rect[]) {
-    return snapPoint(point, targets, { threshold: this.threshold() });
+    return snapPoint(point, targets, { threshold: this.threshold(), lines: this.lines() });
+  }
+
+  // ── Guías de la página ───────────────────────────────────────────────────────
+
+  private pageGuides(): readonly PageGuide[] {
+    const page = this.session.doc.get(this.page);
+    return page?.type === 'page' ? page.guides : [];
+  }
+
+  /** Guía bajo el punto (a 4 px de pantalla o menos). */
+  private guideAt(point: Vec2): { axis: 'x' | 'y'; index: number } | undefined {
+    const reach = HIT_SLOP / this.host.zoom();
+    const guides = this.pageGuides();
+    const index = guides.findIndex(
+      (g) => Math.abs((g.axis === 'x' ? point.x : point.y) - g.offset) <= reach,
+    );
+    const guide = guides[index];
+    return guide ? { axis: guide.axis, index } : undefined;
+  }
+
+  /**
+   * Empieza a arrastrar una guía: una existente (`index`) o una nueva desde una regla
+   * (`undefined`). Las guías se guardan en la página, así que es un gesto del documento.
+   */
+  startGuide(axis: 'x' | 'y', index: number | undefined, pointer: PointerInfo): void {
+    if (this.busy) this.cancel();
+    if (this.session.gestureActive) return;
+    const before = this.pageGuides();
+    this.state = {
+      kind: 'guide',
+      axis,
+      index: index ?? before.length,
+      before,
+      gesture: this.session.beginGesture(updateNodes),
+    };
+    this.updateGuide(this.state as Extract<State, { kind: 'guide' }>, pointer);
+  }
+
+  private updateGuide(state: Extract<State, { kind: 'guide' }>, pointer: PointerInfo): void {
+    // Las guías caen en píxeles enteros.
+    const offset = Math.round(state.axis === 'x' ? pointer.page.x : pointer.page.y);
+    const guides = [...state.before];
+    guides[state.index] = { axis: state.axis, offset };
+    state.gesture.update({ ids: [this.page], props: { guides } });
+    this.cursor = state.axis === 'x' ? 'ew-resize' : 'ns-resize';
+    this.host.changed();
+  }
+
+  private finishGuide(state: Extract<State, { kind: 'guide' }>, pointer: PointerInfo): void {
+    // Soltada sobre una regla (o fuera de la vista): se borra.
+    const view = this.host.view();
+    const outside =
+      this.host.overRuler?.(pointer.page) === true ||
+      pointer.page.x < view.x ||
+      pointer.page.y < view.y ||
+      pointer.page.x > view.x + view.width ||
+      pointer.page.y > view.y + view.height;
+    if (!outside) {
+      // La posición final es la del punto donde se suelta, aunque no haya llegado un movimiento.
+      this.updateGuide(state, pointer);
+      state.gesture.commit();
+      return;
+    }
+    if (state.index >= state.before.length) {
+      // Una guía nueva que vuelve a la regla: como si no se hubiera creado.
+      state.gesture.cancel();
+      return;
+    }
+    const guides = state.before.filter((_, i) => i !== state.index);
+    state.gesture.update({ ids: [this.page], props: { guides } });
+    state.gesture.commit();
   }
 
   /** Marco más profundo bajo el punto, que no sea parte de `exclude`. */
@@ -455,8 +560,11 @@ export class Interaction {
     if (this.host.tool() === 'move') {
       const frame = selection.length > 0 ? selectionFrame(this.session.doc, selection) : undefined;
       const onFrame = frame && frameTargetAt(frame, point, this.host.zoom());
+      const guide = this.guideAt(point);
       if (frame && onFrame) {
         cursor = onFrame.kind === 'resize' ? resizeCursor(frame, onFrame.handle) : ROTATE_CURSOR;
+      } else if (guide) {
+        cursor = guide.axis === 'x' ? 'ew-resize' : 'ns-resize';
       } else {
         const hit = this.hitAt(point)[0];
         if (hit !== undefined) hover = clickTarget(this.session.doc, hit, selection, false);
@@ -503,7 +611,10 @@ export class Interaction {
       else dx = 0;
     }
     const moved = { ...state.box, x: state.box.x + dx, y: state.box.y + dy };
-    const snap = snapRect(moved, state.targets, { threshold: this.threshold() });
+    const snap = snapRect(moved, state.targets, {
+      threshold: this.threshold(),
+      lines: this.lines(),
+    });
     dx += pointer.shift && dx === 0 ? 0 : snap.dx;
     dy += pointer.shift && dy === 0 ? 0 : snap.dy;
     this.guides = snap.guides;
@@ -525,6 +636,7 @@ export class Interaction {
       const snapped = snapPoint(point, state.targets, {
         threshold: this.threshold(),
         axes: { x: fx !== 0.5, y: fy !== 0.5 },
+        lines: this.lines(),
       });
       point = snapped.point;
       this.guides = snapped.guides;

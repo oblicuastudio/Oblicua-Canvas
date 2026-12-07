@@ -46,6 +46,8 @@ export interface SnapOptions {
   own?: { x?: readonly number[]; y?: readonly number[] };
   /** Si no se ajusta a nada, llevar a píxeles enteros (por defecto, sí). */
   pixels?: boolean;
+  /** Líneas sueltas a las que también se ajusta (las guías de la página). */
+  lines?: { x?: readonly number[]; y?: readonly number[] } | undefined;
 }
 
 /**
@@ -56,8 +58,14 @@ export interface SnapOptions {
 export function snapRect(moving: Rect, targets: readonly Rect[], options: SnapOptions): SnapResult {
   const ownX = options.own?.x ?? anchors(moving, 'x');
   const ownY = options.own?.y ?? anchors(moving, 'y');
-  const targetsX = targets.flatMap((target) => anchors(target, 'x'));
-  const targetsY = targets.flatMap((target) => anchors(target, 'y'));
+  const targetsX = [
+    ...targets.flatMap((target) => anchors(target, 'x')),
+    ...(options.lines?.x ?? []),
+  ];
+  const targetsY = [
+    ...targets.flatMap((target) => anchors(target, 'y')),
+    ...(options.lines?.y ?? []),
+  ];
   const snapX = bestOffset(ownX, targetsX, options.threshold);
   const snapY = bestOffset(ownY, targetsY, options.threshold);
   const pixels = options.pixels !== false;
@@ -105,6 +113,7 @@ export function snapPoint(
     threshold: options.threshold,
     own: { x: axes.x ? [point.x] : [], y: axes.y ? [point.y] : [] },
     pixels: options.pixels ?? true,
+    lines: options.lines,
   });
   return {
     point: { x: point.x + (axes.x ? result.dx : 0), y: point.y + (axes.y ? result.dy : 0) },

@@ -517,7 +517,7 @@ H26 runtime de plugins + API v1 y documentación · H27 importación de Figma (A
 4. **Plataformas objetivo:** propongo las últimas dos versiones de Chrome, Edge, Firefox y Safari en escritorio, con WebGL2 como mínimo. Tablet y móvil solo como visor después de 2028.
 5. **Idiomas:** español como fuente, después pt-BR e inglés. ¿Confirman el orden?
 6. **Scope de npm** (`@oblik` o `@oblicua`) y dominio: verificar disponibilidad y registrarlos temprano.
-7. **Excepción de licencias** para herramientas de desarrollo no distribuidas (por ejemplo, `axe-core`, MPL-2.0).
+7. ~~**Excepción de licencias** para herramientas de desarrollo no distribuidas (por ejemplo, `axe-core`, MPL-2.0).~~ Resuelta en H5: `axe-core` aprobado solo como dependencia de desarrollo (ADR 0022).
 
 ---
 

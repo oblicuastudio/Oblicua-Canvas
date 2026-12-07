@@ -97,7 +97,7 @@ Los nodos con forma propia (todos menos `group`) suman:
 | `line`      | — (de `(0, 0)` a `(width, 0)`; el alto es 0)                                                                    |
 | `vector`    | `network` (red vectorial)                                                                                       |
 | `text`      | `characters`, `style`, `autoResize` (`"none"` \| `"height"` \| `"width-and-height"`)                            |
-| `page`      | `children`, `background` (color)                                                                                |
+| `page`      | `children`, `background` (color), `guides` (`[{ "axis": "x" \| "y", "offset": número }]`, por defecto `[]`)     |
 | `document`  | `children` (páginas, al menos una), `colorSpace` (`"srgb"` \| `"display-p3"`)                                   |
 
 ## Color y pinturas

@@ -4,6 +4,7 @@ import {
   type Camera,
   DEFAULT_CAMERA,
   fitRect,
+  pageToScreen,
   panBy,
   screenToPage,
   type Viewport,
@@ -29,7 +30,16 @@ export interface CanvasControllerOptions {
   onFrame?: (stats: FrameStats) => void;
   selectionColor: RGBA;
   guideColor: RGBA;
+  /** Color de las guías de la página (las de las reglas). */
+  pageGuideColor: RGBA;
+  /** Reglas visibles: ocupan `RULER_SIZE` píxeles arriba y a la izquierda. */
+  rulers: () => boolean;
+  /** La cámara o el tamaño de la vista cambiaron (las reglas se redibujan). */
+  onView?: (camera: Camera, viewport: Viewport) => void;
 }
+
+/** Ancho de las reglas, en píxeles CSS. */
+export const RULER_SIZE = 20;
 
 /** Zoom máximo al ajustar a la selección (un ícono chico se puede ver grande). */
 const FIT_SELECTION_MAX_ZOOM = 8;
@@ -89,6 +99,11 @@ export class CanvasController {
       label: options.label,
       defaultText: options.defaultText,
       changed: () => this.updateOverlay(),
+      overRuler: (point) => {
+        if (!options.rulers()) return false;
+        const screen = pageToScreen(this.camera, point);
+        return screen.x < RULER_SIZE || screen.y < RULER_SIZE;
+      },
     });
     const canvas = document.createElement('canvas');
     canvas.className = 'canvas__surface';
@@ -180,6 +195,20 @@ export class CanvasController {
     }
   }
 
+  /** Desde una regla: empieza a arrastrar una guía nueva (`x`: vertical; `y`: horizontal). */
+  beginRulerGuide(axis: 'x' | 'y', event: PointerEvent): void {
+    this.interaction.startGuide(axis, undefined, this.pointerInfo(event));
+  }
+
+  /** Sigue el arrastre que empezó en una regla. */
+  moveRulerGuide(event: PointerEvent): void {
+    this.interaction.pointerMove(this.pointerInfo(event));
+  }
+
+  endRulerGuide(event: PointerEvent): void {
+    this.interaction.pointerUp(this.pointerInfo(event));
+  }
+
   /** Desplaza la vista: el contenido se mueve `dx`, `dy` píxeles de pantalla. */
   panBy(dx: number, dy: number): void {
     this.applyCamera(panBy(this.camera, dx, dy));
@@ -198,8 +227,9 @@ export class CanvasController {
     this.cameras.set(this.page, camera);
     this.renderer.setCamera(camera);
     this.options.onZoom(camera.zoom);
-    // Las manijas se muestran según el tamaño en pantalla.
-    if (this.session.selection.length > 0) this.updateOverlay();
+    this.options.onView?.(camera, this.viewport);
+    // Las manijas dependen del tamaño en pantalla y las guías cruzan toda la vista.
+    this.updateOverlay();
   }
 
   /** Al abrir una página: ajustada a su contenido (sin pasar del 100 %), o en el origen. */
@@ -228,7 +258,25 @@ export class CanvasController {
       .map((id) => outlineOf(this.session.doc, id))
       .filter((outline): outline is Vec2[] => outline !== undefined);
     const view = this.interaction.view();
+    const page = this.session.doc.get(this.page);
+    const area = visibleRect(this.camera, this.viewport);
+    const pageGuides =
+      page?.type === 'page'
+        ? page.guides.map((guide): [Vec2, Vec2] =>
+            guide.axis === 'x'
+              ? [
+                  { x: guide.offset, y: area.y },
+                  { x: guide.offset, y: area.y + area.height },
+                ]
+              : [
+                  { x: area.x, y: guide.offset },
+                  { x: area.x + area.width, y: guide.offset },
+                ],
+          )
+        : [];
     this.renderer.setOverlay({
+      pageGuides,
+      pageGuideColor: this.options.pageGuideColor,
       selection,
       color: this.options.selectionColor,
       hover: view.hover,
@@ -271,6 +319,8 @@ export class CanvasController {
     if (width <= 0 || height <= 0) return;
     this.viewport = { width, height };
     this.renderer.resize(width, height, window.devicePixelRatio || 1);
+    this.options.onView?.(this.camera, this.viewport);
+    this.updateOverlay();
     if (this.provisional.delete(this.page)) this.applyCamera(this.initialCamera(this.page));
   }
 

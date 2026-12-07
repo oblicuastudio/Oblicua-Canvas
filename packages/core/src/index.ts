@@ -9,6 +9,13 @@
  */
 
 export {
+  type AlignEdge,
+  type AlignNodesArgs,
+  alignNodes,
+  type DistributeNodesArgs,
+  distributeNodes,
+} from './commands/align';
+export {
   CLIPBOARD_KIND,
   type ClipboardPayload,
   clipboardBounds,

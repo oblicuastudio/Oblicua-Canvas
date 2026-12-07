@@ -29,6 +29,9 @@ export interface Overlay {
   /** Guías inteligentes: segmentos con una marca en cada extremo. */
   readonly guides?: readonly (readonly [Vec2, Vec2])[] | undefined;
   readonly guideColor?: RGBA | undefined;
+  /** Guías de la página (reglas): líneas de lado a lado de la vista, sin marcas. */
+  readonly pageGuides?: readonly (readonly [Vec2, Vec2])[] | undefined;
+  readonly pageGuideColor?: RGBA | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };

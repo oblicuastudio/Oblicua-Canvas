@@ -308,3 +308,39 @@ describe('lo que se dibuja', () => {
     expect(interaction.view().marquee).toBeUndefined();
   });
 });
+
+describe('guías de la página', () => {
+  it('se crean desde una regla, se mueven y se borran al volver a la regla', () => {
+    const { session, interaction, at, drag } = setup();
+    const guides = () => {
+      const page = session.doc.get('page00000001');
+      return page?.type === 'page' ? page.guides : [];
+    };
+    interaction.startGuide('x', undefined, at(-900, 300));
+    interaction.pointerMove(at(149.6, 300));
+    interaction.pointerUp(at(150.2, 300));
+    expect(guides()).toEqual([{ axis: 'x', offset: 150 }]);
+
+    // Se toma la guía en el lienzo y se mueve; las formas se ajustan a ella.
+    drag([150, 600], [180, 600]);
+    expect(guides()).toEqual([{ axis: 'x', offset: 180 }]);
+    drag([200, 380], [278, 380]);
+    expect(session.doc.worldBounds('vector000001')?.x).toBe(180);
+
+    // Soltada fuera de la vista: se borra. Deshacer la devuelve.
+    drag([180, 600], [-2000, 600]);
+    expect(guides()).toEqual([]);
+    session.undo();
+    expect(guides()).toEqual([{ axis: 'x', offset: 180 }]);
+  });
+
+  it('una guía nueva que vuelve a la regla no deja nada', () => {
+    const { session, interaction, at } = setup();
+    const before = session.toFile();
+    interaction.startGuide('y', undefined, at(0, -2000));
+    interaction.pointerMove(at(0, 300));
+    interaction.pointerUp(at(0, -2000));
+    expect(session.toFile()).toEqual(before);
+    expect(session.history.canUndo).toBe(false);
+  });
+});

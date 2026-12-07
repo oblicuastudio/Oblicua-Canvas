@@ -1,6 +1,18 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { deleteNodes, duplicateNodes, type Session } from '@oblik/core';
+import {
+  type AlignEdge,
+  alignNodes,
+  deleteNodes,
+  distributeNodes,
+  duplicateNodes,
+  groupNodes,
+  ModelError,
+  reorderNodes,
+  type Session,
+  ungroupNodes,
+  updateNodes,
+} from '@oblik/core';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
 import {
@@ -9,7 +21,9 @@ import {
   type ZoomAction,
   zoomActionForKey,
 } from './canvas/navigation';
+import { useViewStore } from './canvas/view-store';
 import { CREATION_TOOLS } from './nodes';
+import { usePanelStore } from './panels/panel-store';
 import { TOOLS, type ToolId, useToolStore } from './tools';
 
 /**
@@ -69,7 +83,32 @@ export type ShortcutAction =
   | { type: 'sibling'; direction: 1 | -1 }
   | { type: 'enter' }
   | { type: 'parent' }
-  | { type: 'help' };
+  | { type: 'help' }
+  | { type: 'arrange'; action: ArrangeAction }
+  | { type: 'align'; edge: AlignEdge }
+  | { type: 'distribute'; axis: 'x' | 'y' }
+  | { type: 'rulers' };
+
+export type ArrangeAction =
+  | 'group'
+  | 'ungroup'
+  | 'forward'
+  | 'backward'
+  | 'front'
+  | 'back'
+  | 'toggle-visible'
+  | 'toggle-locked'
+  | 'rename';
+
+/** Alt + letra (por tecla física: en Mac, Alt cambia el carácter). Como en Figma. */
+const ALIGN_KEYS: Record<string, AlignEdge> = {
+  KeyA: 'left',
+  KeyH: 'center',
+  KeyD: 'right',
+  KeyW: 'top',
+  KeyV: 'middle',
+  KeyS: 'bottom',
+};
 
 const ARROWS: Record<string, [-1 | 0 | 1, -1 | 0 | 1]> = {
   ArrowLeft: [-1, 0],
@@ -84,6 +123,30 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   if (command && !event.altKey && (event.code === 'Slash' || event.key === '/')) {
     return { type: 'help' };
   }
+  if (event.key === 'F2' && !command && !event.altKey) return { type: 'arrange', action: 'rename' };
+  if (command && !event.altKey) {
+    const key = event.key.toLowerCase();
+    if (event.code === 'KeyG')
+      return { type: 'arrange', action: event.shiftKey ? 'ungroup' : 'group' };
+    if (event.shiftKey && event.code === 'KeyH')
+      return { type: 'arrange', action: 'toggle-visible' };
+    if (event.shiftKey && event.code === 'KeyL')
+      return { type: 'arrange', action: 'toggle-locked' };
+    if (event.code === 'BracketRight' || key === ']') {
+      return { type: 'arrange', action: event.shiftKey ? 'front' : 'forward' };
+    }
+    if (event.code === 'BracketLeft' || key === '[') {
+      return { type: 'arrange', action: event.shiftKey ? 'back' : 'backward' };
+    }
+  }
+  if (event.altKey && !command) {
+    if (event.shiftKey && event.code === 'KeyH') return { type: 'distribute', axis: 'x' };
+    if (event.shiftKey && event.code === 'KeyV') return { type: 'distribute', axis: 'y' };
+    const edge = event.shiftKey ? undefined : ALIGN_KEYS[event.code];
+    if (edge) return { type: 'align', edge };
+  }
+  if (!command && !event.altKey && event.shiftKey && event.code === 'KeyR')
+    return { type: 'rulers' };
   const zoom = zoomActionForKey(event);
   if (zoom) return { type: 'zoom', action: zoom };
   const edit = editActionForKey(event);
@@ -183,6 +246,63 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: msg`Capas`,
+    entries: [
+      {
+        label: msg`Agrupar y desagrupar`,
+        keys: [
+          ['mod', 'G'],
+          ['mod', 'shift', 'G'],
+        ],
+      },
+      {
+        label: msg`Traer adelante y mandar atrás`,
+        keys: [
+          ['mod', ']'],
+          ['mod', '['],
+        ],
+      },
+      {
+        label: msg`Traer al frente y mandar al fondo`,
+        keys: [
+          ['mod', 'shift', ']'],
+          ['mod', 'shift', '['],
+        ],
+      },
+      { label: msg`Ocultar o mostrar`, keys: [['mod', 'shift', 'H']] },
+      { label: msg`Bloquear o desbloquear`, keys: [['mod', 'shift', 'L']] },
+      { label: msg`Renombrar`, keys: [['F2']] },
+    ],
+  },
+  {
+    title: msg`Alinear`,
+    entries: [
+      {
+        label: msg`A la izquierda, al centro y a la derecha`,
+        keys: [
+          ['alt', 'A'],
+          ['alt', 'H'],
+          ['alt', 'D'],
+        ],
+      },
+      {
+        label: msg`Arriba, al medio y abajo`,
+        keys: [
+          ['alt', 'W'],
+          ['alt', 'V'],
+          ['alt', 'S'],
+        ],
+      },
+      {
+        label: msg`Distribuir en horizontal y en vertical`,
+        keys: [
+          ['alt', 'shift', 'H'],
+          ['alt', 'shift', 'V'],
+        ],
+      },
+    ],
+  },
+  {
     title: msg`Vista`,
     entries: [
       {
@@ -197,6 +317,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Ver todo`, keys: [['shift', '1']] },
       { label: msg`Ver la selección`, keys: [['shift', '2']] },
       { label: msg`Desplazar la vista`, keys: [['space', 'drag'], ['wheel'], ['arrows']] },
+      { label: msg`Mostrar u ocultar las reglas`, keys: [['shift', 'R']] },
       { label: msg`Atajos de teclado`, keys: [['mod', '/']] },
     ],
   },
@@ -216,9 +337,14 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || shouldIgnoreShortcut(event.target)) return;
+      if (event.defaultPrevented) return;
       const action = shortcutAction(event);
       if (!action) return;
+      // En listas (páginas) los atajos se ignoran por la búsqueda por tipeo, salvo F2.
+      const rename = action.type === 'arrange' && action.action === 'rename';
+      const typing =
+        event.target instanceof Element && event.target.closest(TEXT_INPUT_SELECTOR) !== null;
+      if (rename ? typing : shouldIgnoreShortcut(event.target)) return;
       if (run(action, event)) event.preventDefault();
     }
 
@@ -290,6 +416,21 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
           if (!onCanvas || busy || !canvas) return false;
           canvas.interaction.selectParent();
           return true;
+        case 'arrange':
+          if (busy) return true;
+          arrange(session, action.action, event);
+          return true;
+        case 'align':
+          if (busy || !selected) return selected;
+          session.execute(alignNodes, { edge: action.edge });
+          return true;
+        case 'distribute':
+          if (busy || !selected) return selected;
+          session.execute(distributeNodes, { axis: action.axis });
+          return true;
+        case 'rulers':
+          useViewStore.getState().toggleRulers();
+          return true;
         default:
           return false;
       }
@@ -298,4 +439,48 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [session, controller, openHelp, setTool]);
+}
+
+/** Acciones sobre las capas seleccionadas (o, para renombrar, también la página). */
+function arrange(session: Session, action: ArrangeAction, event: KeyboardEvent): void {
+  const selection = session.selection;
+  if (action === 'rename') {
+    // En la lista de páginas, F2 renombra la página; en el resto, la primera capa elegida.
+    const inPages = event.target instanceof Element && event.target.closest('.pages') !== null;
+    const target = inPages ? session.currentPage : selection[0];
+    if (target !== undefined) usePanelStore.getState().setRenaming(target);
+    return;
+  }
+  if (selection.length === 0) return;
+  try {
+    switch (action) {
+      case 'group':
+        session.execute(groupNodes, undefined);
+        break;
+      case 'ungroup':
+        session.execute(ungroupNodes, undefined);
+        break;
+      case 'forward':
+      case 'backward':
+      case 'front':
+      case 'back':
+        session.execute(reorderNodes, { direction: action });
+        break;
+      case 'toggle-visible':
+      case 'toggle-locked': {
+        const key = action === 'toggle-visible' ? 'visible' : 'locked';
+        // Si alguno no lo tiene, se aplica a todos; si todos lo tienen, se quita.
+        const all = selection.every((id) => {
+          const node = session.doc.get(id) as Record<string, unknown> | undefined;
+          return node?.[key] === (key === 'visible' ? false : true);
+        });
+        const value = key === 'visible' ? all : !all;
+        session.execute(updateNodes, { props: { [key]: value } });
+        break;
+      }
+    }
+  } catch (error) {
+    // Agrupar capas de distintos contenedores, por ejemplo: no se hace nada.
+    if (!(error instanceof ModelError)) throw error;
+  }
 }

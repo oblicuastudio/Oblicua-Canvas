@@ -6,16 +6,20 @@ import { EmptyState } from '@oblik/ui';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';
+import { useDocumentVersion, useSelection } from '../document';
 import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
 import { CanvasController } from './controller';
 import { useRenderEngine } from './engine';
+import { Rulers } from './Rulers';
 import { useViewStore } from './view-store';
 
 /** Contorno de la selección: el acento de Oblicua (`--ob-accent`), visible sobre claro y oscuro. */
 const SELECTION_COLOR: RGBA = { r: 0x8b / 255, g: 0x2c / 255, b: 0xf5 / 255, a: 1 };
 /** Guías inteligentes: el magenta del gradiente de Oblicua Core, distinto de la selección. */
 const GUIDE_COLOR: RGBA = { r: 1, g: 0x1a / 255, b: 0xb4 / 255, a: 1 };
+/** Guías de la página: el celeste de Oblicua Core. */
+const PAGE_GUIDE_COLOR: RGBA = { r: 0x10 / 255, g: 0xd0 / 255, b: 1, a: 1 };
 
 /**
  * Lienzo infinito. Dibuja la página actual con CanvasKit; se navega con la rueda, el
@@ -33,6 +37,11 @@ export function CanvasView({ session }: { session: Session | undefined }) {
   const setBackend = useViewStore((state) => state.setBackend);
   const setController = useViewStore((state) => state.setController);
   const backend = useViewStore((state) => state.backend);
+  const rulers = useViewStore((state) => state.rulers);
+  const controller = useViewStore((state) => state.controller);
+  useDocumentVersion(session);
+  const selection = useSelection(session);
+  const selectionBounds = selection.length > 0 ? session?.selectionBounds() : undefined;
   const kind = CREATION_TOOLS[tool];
   // Los textos se leen al usarse, así siguen al idioma actual sin recrear el lienzo.
   const texts = useRef<{ label: (k: CreatableKind) => string; text: () => string }>({
@@ -56,6 +65,9 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       onZoom: setZoom,
       selectionColor: SELECTION_COLOR,
       guideColor: GUIDE_COLOR,
+      pageGuideColor: PAGE_GUIDE_COLOR,
+      rulers: () => useViewStore.getState().rulers,
+      onView: (camera, viewport) => useViewStore.getState().setView(camera, viewport),
       ...(probe ? { onFrame: (stats) => probe.frames.push(stats) } : {}),
     });
     setController(controller);
@@ -83,7 +95,16 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       data-hand={tool === 'hand' ? '' : undefined}
       data-ready={ready ? '' : undefined}
       data-backend={backend}
+      data-rulers={rulers && ready ? '' : undefined}
     >
+      {rulers && ready && controller ? (
+        <Rulers
+          selection={selectionBounds}
+          onGuideStart={(axis, event) => controller.beginRulerGuide(axis, event)}
+          onGuideMove={(event) => controller.moveRulerGuide(event)}
+          onGuideEnd={(event) => controller.endRulerGuide(event)}
+        />
+      ) : null}
       <p id="canvas-help" className="visually-hidden">
         {t`Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos.`}
       </p>

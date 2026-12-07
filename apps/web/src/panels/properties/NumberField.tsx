@@ -1,0 +1,111 @@
+import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import { NumberField as AriaNumberField, Group, Input } from 'react-aria-components';
+
+export interface NumberFieldProps {
+  /** Nombre accesible (también el texto de la etiqueta si no hay `prefix`). */
+  label: string;
+  /** Etiqueta visible corta ("X", "W", un ícono); el nombre accesible sigue siendo `label`. */
+  prefix?: ReactNode;
+  /** `null`: los nodos tienen valores distintos ("Mixto"). */
+  value: number | null;
+  mixedLabel: string;
+  minValue?: number;
+  maxValue?: number;
+  step?: number;
+  /** Cuánto cambia el valor por píxel al arrastrar la etiqueta. */
+  scrubStep?: number;
+  formatOptions?: Intl.NumberFormatOptions;
+  isDisabled?: boolean;
+  /** Valor escrito o cambiado con las flechas. */
+  onChange: (value: number) => void;
+  /** Arrastrar la etiqueta: empieza, cambia y termina (para hacerlo un solo paso del historial). */
+  onScrubStart?: () => void;
+  onScrub?: (value: number) => void;
+  onScrubEnd?: () => void;
+}
+
+/**
+ * Campo numérico del panel de propiedades. Se escribe, se cambia con las flechas (±1, ±10
+ * con Mayús, lo hace React Aria) o se arrastra la etiqueta hacia los lados.
+ */
+export function NumberField({
+  label,
+  prefix,
+  value,
+  mixedLabel,
+  minValue,
+  maxValue,
+  step = 1,
+  scrubStep = step,
+  formatOptions = { maximumFractionDigits: 2 },
+  isDisabled = false,
+  onChange,
+  onScrubStart,
+  onScrub,
+  onScrubEnd,
+}: NumberFieldProps) {
+  const scrub = useRef<{ start: number; startX: number; value: number } | undefined>(undefined);
+  const clamp = (next: number) =>
+    Math.min(
+      maxValue ?? Number.POSITIVE_INFINITY,
+      Math.max(minValue ?? Number.NEGATIVE_INFINITY, next),
+    );
+
+  return (
+    <AriaNumberField
+      className="number-field"
+      aria-label={label}
+      value={value ?? Number.NaN}
+      {...(minValue !== undefined ? { minValue } : {})}
+      {...(maxValue !== undefined ? { maxValue } : {})}
+      step={step}
+      formatOptions={formatOptions}
+      isDisabled={isDisabled}
+      onChange={(next) => {
+        if (Number.isFinite(next)) onChange(next);
+      }}
+    >
+      <Group className="number-field__group">
+        {prefix !== undefined ? (
+          // biome-ignore lint/a11y/noStaticElementInteractions: arrastrar la etiqueta es un atajo; el campo se edita con teclado.
+          <span
+            aria-hidden="true"
+            className="number-field__prefix"
+            onPointerDown={(event) => {
+              if (isDisabled || event.button !== 0 || !onScrub) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              const start = value ?? 0;
+              scrub.current = { start, startX: event.clientX, value: start };
+              onScrubStart?.();
+            }}
+            onPointerMove={(event) => {
+              const state = scrub.current;
+              if (!state) return;
+              const multiplier = event.shiftKey ? 10 : 1;
+              const next = clamp(
+                Math.round(
+                  (state.start + (event.clientX - state.startX) * scrubStep * multiplier) / step,
+                ) * step,
+              );
+              if (next === state.value) return;
+              state.value = next;
+              onScrub?.(next);
+            }}
+            onPointerUp={() => {
+              if (!scrub.current) return;
+              scrub.current = undefined;
+              onScrubEnd?.();
+            }}
+          >
+            {prefix}
+          </span>
+        ) : null}
+        <Input
+          className="number-field__input"
+          {...(value === null ? { placeholder: mixedLabel } : {})}
+        />
+      </Group>
+    </AriaNumberField>
+  );
+}

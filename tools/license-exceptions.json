@@ -16,5 +16,17 @@
     "license": "CC-BY-4.0",
     "reason": "Datos de compatibilidad de navegadores que usa Babel al compilar (llega vía la macro de Lingui). Es una licencia de contenido permisiva con atribución y no entra en el bundle.",
     "status": "pendiente"
+  },
+  {
+    "package": "axe-core",
+    "license": "MPL-2.0",
+    "reason": "Motor de auditoría de accesibilidad que usan solo las pruebas de punta a punta (devDependency de apps/web). No se incluye en lo que se distribuye. Aprobada en H5 (ADR 0022).",
+    "status": "aprobada"
+  },
+  {
+    "package": "@axe-core/playwright",
+    "license": "MPL-2.0",
+    "reason": "Motor de auditoría de accesibilidad que usan solo las pruebas de punta a punta (devDependency de apps/web). No se incluye en lo que se distribuye. Aprobada en H5 (ADR 0022).",
+    "status": "aprobada"
   }
 ]
