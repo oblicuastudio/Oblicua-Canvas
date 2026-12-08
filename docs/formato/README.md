@@ -1,12 +1,12 @@
-# Formato `.oblik` 1.3
+# Formato `.oblik` 1.4
 
 > **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
 >
-> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
+> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.3.schema.json`](../../packages/format/schema/oblik-1.3.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **Esquema validable:** [`packages/format/schema/oblik-1.4.schema.json`](../../packages/format/schema/oblik-1.4.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
 - **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.3",
+  "formatVersion": "1.4",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -85,8 +85,9 @@ document → page → frame | group | rectangle | ellipse | polygon | star | lin
 | `effects`        | lista de efectos (desde 1.1, ver [Efectos](#efectos))         | `[]`          |
 | `isMask`         | booleano (desde 1.2, ver [Máscaras](#máscaras))               | `false`       |
 | `maskType`       | `"alpha"` \| `"vector"` \| `"luminance"`                      | `"alpha"`     |
-| `componentRef`   | id (desde 1.3; solo en copias dentro de instancias)            | —             |
+| `componentRef`   | id (desde 1.3; solo en copias dentro de instancias)           | —             |
 | `overrides`      | lista de nombres de propiedades (desde 1.3)                   | —             |
+| `propertyRefs`   | `{ visible?, characters?, componentId? }` (desde 1.4)         | —             |
 | `pluginData`     | `{ [idDelPlugin]: { [clave]: texto } }`                       | `{}`          |
 
 Los nodos con forma propia (todos menos `group`) suman:
@@ -105,22 +106,23 @@ Los nodos con forma propia (todos menos `group`) suman:
 
 ## Tipos de nodo
 
-| Tipo        | Propiedades propias                                                                                                                                                               |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frame`     | `children`, `cornerRadius` (número o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`), `clipsContent` (`true`)                                                                   |
-| `component` | Como `frame`, más `description` (texto). Es un componente principal (desde 1.3) |
-| `instance`  | Como `frame`, más `componentId` (id del componente). Sus hijos son copias (desde 1.3) |
-| `group`     | `children` (al menos uno)                                                                                                                                                         |
-| `boolean`   | `children` (al menos uno), `booleanOperation` (`"union"` \| `"subtract"` \| `"intersect"` \| `"exclude"`), `fills`, `strokes` y las propiedades del trazo; sin `size` (desde 1.2) |
-| `rectangle` | `cornerRadius`                                                                                                                                                                    |
-| `ellipse`   | — (elipse inscrita en `size`)                                                                                                                                                     |
-| `polygon`   | `pointCount` (3 a 100, por defecto 3), `cornerRadius`                                                                                                                             |
-| `star`      | `pointCount` (por defecto 5), `innerRadius` (0 a 1, por defecto 0,382), `cornerRadius`                                                                                            |
-| `line`      | — (de `(0, 0)` a `(width, 0)`; el alto es 0)                                                                                                                                      |
-| `vector`    | `network` (red vectorial)                                                                                                                                                         |
-| `text`      | `characters`, `style`, `styleRuns` (por defecto `[]`), `autoResize` (`"none"` \| `"height"` \| `"width-and-height"`)                                                              |
-| `page`      | `children`, `background` (color), `guides` (`[{ "axis": "x" \| "y", "offset": número }]`, por defecto `[]`)                                                                       |
-| `document`  | `children` (páginas, al menos una), `colorSpace` (`"srgb"` \| `"display-p3"`)                                                                                                     |
+| Tipo           | Propiedades propias                                                                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`        | `children`, `cornerRadius` (número o `[arriba-izq, arriba-der, abajo-der, abajo-izq]`), `clipsContent` (`true`)                                                                   |
+| `component`    | Como `frame`, más `description` (texto) y `propertyDefinitions`. Es un componente principal (desde 1.3)                                                                           |
+| `componentSet` | Como `frame`, más `description` y `propertyDefinitions`. Sus hijos son las variantes (desde 1.4)                                                                                  |
+| `instance`     | Como `frame`, más `componentId` (id del componente) y `propertyValues` (desde 1.4). Sus hijos son copias (desde 1.3)                                                              |
+| `group`        | `children` (al menos uno)                                                                                                                                                         |
+| `boolean`      | `children` (al menos uno), `booleanOperation` (`"union"` \| `"subtract"` \| `"intersect"` \| `"exclude"`), `fills`, `strokes` y las propiedades del trazo; sin `size` (desde 1.2) |
+| `rectangle`    | `cornerRadius`                                                                                                                                                                    |
+| `ellipse`      | — (elipse inscrita en `size`)                                                                                                                                                     |
+| `polygon`      | `pointCount` (3 a 100, por defecto 3), `cornerRadius`                                                                                                                             |
+| `star`         | `pointCount` (por defecto 5), `innerRadius` (0 a 1, por defecto 0,382), `cornerRadius`                                                                                            |
+| `line`         | — (de `(0, 0)` a `(width, 0)`; el alto es 0)                                                                                                                                      |
+| `vector`       | `network` (red vectorial)                                                                                                                                                         |
+| `text`         | `characters`, `style`, `styleRuns` (por defecto `[]`), `autoResize` (`"none"` \| `"height"` \| `"width-and-height"`)                                                              |
+| `page`         | `children`, `background` (color), `guides` (`[{ "axis": "x" \| "y", "offset": número }]`, por defecto `[]`)                                                                       |
+| `document`     | `children` (páginas, al menos una), `colorSpace` (`"srgb"` \| `"display-p3"`)                                                                                                     |
 
 ## Color y pinturas
 
@@ -160,6 +162,16 @@ Desde 1.3, un `component` es un marco reutilizable y una `instance`, una copia v
 - Las capas que se agregan al componente aparecen en sus instancias, y las que se borran desaparecen. El orden es el del componente.
 - Dentro de una instancia no se agregan, borran ni mueven capas: se ocultan (`visible` pasa a ser un override).
 - Si el componente principal ya no existe, la instancia queda como está.
+
+**Variantes (desde 1.4).** Un `componentSet` agrupa componentes que son variantes de lo mismo. El nombre de cada variante dice sus valores: `"Tamaño=Grande, Estado=Activo"`. Las propiedades de variante salen de esos nombres, no se guardan aparte. Una instancia de una variante apunta a ella con `componentId`: cambiar de variante es apuntar a otra.
+
+**Propiedades de componente (desde 1.4).** `propertyDefinitions` va en el componente o, si es una variante, en su conjunto. Es un objeto por nombre, cada uno con su `type` y su `defaultValue`:
+
+- `boolean`: controla la visibilidad de las capas vinculadas;
+- `text`: controla el texto (`characters`);
+- `instance-swap`: controla el componente de una instancia anidada. Su valor es el id de un componente.
+
+Las capas del componente se vinculan con `propertyRefs`, que nombra la propiedad que controla `visible`, `characters` o `componentId`. La instancia guarda sus valores en `propertyValues`; lo que no está ahí usa el valor por defecto. Los valores de las propiedades no son overrides. Un lector que no conoce las propiedades ve las capas como quedaron guardadas.
 
 ## Texto
 

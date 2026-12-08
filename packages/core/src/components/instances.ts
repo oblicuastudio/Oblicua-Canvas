@@ -4,6 +4,7 @@ import { ModelError } from '../model/errors';
 import type { NodeId, Patch } from '../model/patch';
 import type { DocumentStore } from '../model/store';
 import type { CreateInput, Transaction } from '../model/transaction';
+import { propertyDefinitionsOf } from './variants';
 
 /**
  * Componentes e instancias (H13, ADR 0030), como en Figma:
@@ -17,11 +18,26 @@ import type { CreateInput, Transaction } from '../model/transaction';
  */
 
 /** Propiedades que nunca se copian del original. */
-const NEVER_SYNCED = new Set(['id', 'type', 'componentRef', 'overrides', 'componentId']);
+const NEVER_SYNCED = new Set([
+  'id',
+  'type',
+  'componentRef',
+  'overrides',
+  'componentId',
+  'propertyValues',
+  'propertyDefinitions',
+]);
 /** En la raíz de la instancia, además, su lugar y su relación con el componente. */
 const ROOT_ONLY = new Set(['transform', 'description']);
 /** Cambios que no cuentan como overrides. */
-const NOT_OVERRIDES = new Set(['overrides', 'componentRef', 'componentId']);
+const NOT_OVERRIDES = new Set([
+  'overrides',
+  'componentRef',
+  'componentId',
+  'propertyValues',
+  'propertyRefs',
+  'propertyDefinitions',
+]);
 
 /** ¿Es una copia dentro de una instancia? */
 export function isInstanceCopy(node: NodeProps | undefined): boolean {
@@ -36,7 +52,14 @@ function instanceArea(doc: DocumentStore, id: NodeId): boolean {
 
 /** El original de una parte de una instancia: el componente, o el nodo al que apunta. */
 function sourceOf(doc: DocumentStore, id: NodeId): NodeId | undefined {
-  const node = doc.get(id) as { type?: string; componentRef?: string; componentId?: string };
+  const node = doc.get(id) as {
+    type?: string;
+    componentRef?: string;
+    componentId?: string;
+    overrides?: string[];
+  };
+  // Una instancia anidada intercambiada sigue a su componente nuevo.
+  if (node.type === 'instance' && node.overrides?.includes('componentId')) return node.componentId;
   if (node.componentRef) return node.componentRef;
   return node.type === 'instance' ? node.componentId : undefined;
 }
@@ -76,7 +99,7 @@ export function instantiate(
   if (component?.type !== 'component') {
     throw new ModelError('invalid-operation', 'No es un componente');
   }
-  const props = withoutLink(component, ['description']);
+  const props = withoutLink(component, ['description', 'propertyDefinitions']);
   const root = tx.create(
     'instance',
     {
@@ -125,17 +148,132 @@ export function syncInstance(tx: Transaction, instanceId: NodeId): void {
   const component = doc.get(instance.componentId);
   if (component?.type !== 'component') return;
   syncNode(tx, instanceId, instance.componentId, true);
+  applyPropertyValues(tx, instanceId);
+}
+
+/**
+ * Aplica los valores de las propiedades de componente de una instancia (o, si no tiene, los
+ * valores por defecto) a las capas vinculadas: visibilidad, texto e intercambio de instancias
+ * anidadas.
+ */
+export function applyPropertyValues(tx: Transaction, instanceId: NodeId): void {
+  const doc = tx.doc;
+  const instance = doc.get(instanceId);
+  if (instance?.type !== 'instance') return;
+  const definitions = propertyDefinitionsOf(doc, instance.componentId);
+  if (Object.keys(definitions).length === 0) return;
+  const values = instance.propertyValues ?? {};
+  const visit = (parent: NodeId) => {
+    for (const child of [...doc.childrenOf(parent)]) {
+      const node = doc.get(child) as Record<string, unknown> | undefined;
+      if (!node) continue;
+      const refs = node.propertyRefs as Record<string, string | undefined> | undefined;
+      for (const key of ['visible', 'characters', 'componentId'] as const) {
+        const name = refs?.[key];
+        const definition = name ? definitions[name] : undefined;
+        if (!name || !definition) continue;
+        const value = values[name] ?? definition.defaultValue;
+        if (key === 'visible' && typeof value === 'boolean' && node.visible !== value) {
+          tx.set(child, 'visible', value);
+        } else if (
+          key === 'characters' &&
+          typeof value === 'string' &&
+          node.type === 'text' &&
+          node.characters !== value
+        ) {
+          tx.set(child, 'characters', value);
+        } else if (
+          key === 'componentId' &&
+          typeof value === 'string' &&
+          node.type === 'instance' &&
+          doc.get(value)?.type === 'component' &&
+          node.componentId !== value
+        ) {
+          swapNested(tx, child, value);
+        }
+      }
+      visit(child);
+    }
+  };
+  visit(instanceId);
+}
+
+/** Intercambia una instancia anidada (copia) por otro componente, como override. */
+function swapNested(tx: Transaction, id: NodeId, componentId: NodeId): void {
+  const doc = tx.doc;
+  const node = doc.require(id) as { componentRef?: string; overrides?: string[] };
+  const original = node.componentRef ? doc.get(node.componentRef) : undefined;
+  const back = original?.type === 'instance' && original.componentId === componentId;
+  const current = node.overrides ?? [];
+  const overrides = back
+    ? current.filter((key) => key !== 'componentId')
+    : [...new Set([...current, 'componentId'])];
+  tx.set(id, 'componentId', componentId);
+  tx.set(id, 'overrides', overrides);
+  if (node.componentRef) syncNode(tx, id, node.componentRef, false);
+}
+
+/**
+ * Cambia el componente de una instancia de primer nivel conservando lo que se cambió a mano
+ * en las capas que se llaman igual (como Figma al cambiar de variante o intercambiar).
+ */
+export function swapKeepingOverrides(tx: Transaction, id: NodeId, componentId: NodeId): void {
+  const doc = tx.doc;
+  if (doc.get(componentId)?.type !== 'component') {
+    throw new ModelError('invalid-operation', 'No es un componente');
+  }
+  const saved = new Map<string, Record<string, unknown>>();
+  const collect = (parent: NodeId, path: string) => {
+    for (const child of doc.childrenOf(parent)) {
+      const node = doc.require(child) as Record<string, unknown>;
+      const here = `${path}/${String(node.name)}`;
+      const keys = (node.overrides as string[] | undefined) ?? [];
+      if (keys.length > 0) {
+        saved.set(here, Object.fromEntries(keys.map((key) => [key, cloneJson(node[key])])));
+      }
+      collect(child, here);
+    }
+  };
+  collect(id, '');
+  tx.set(id, 'componentId', componentId);
+  for (const child of [...doc.childrenOf(id)]) tx.delete(child);
+  syncInstance(tx, id);
+  const restore = (parent: NodeId, path: string) => {
+    for (const child of doc.childrenOf(parent)) {
+      const node = doc.require(child) as Record<string, unknown>;
+      const here = `${path}/${String(node.name)}`;
+      const values = saved.get(here);
+      if (values) {
+        for (const [key, value] of Object.entries(values)) {
+          if (key in node && JSON.stringify(node[key]) !== JSON.stringify(value)) {
+            tx.set(child, key, value);
+          }
+        }
+        tx.set(child, 'overrides', Object.keys(values));
+      }
+      restore(child, here);
+    }
+  };
+  restore(id, '');
 }
 
 function syncNode(tx: Transaction, targetId: NodeId, sourceId: NodeId, root: boolean): void {
   const doc = tx.doc;
   const target = doc.require(targetId) as Record<string, unknown>;
-  const source = doc.require(sourceId) as Record<string, unknown>;
   const overrides = new Set((target.overrides as string[] | undefined) ?? []);
+  // Una instancia anidada intercambiada sigue a su componente nuevo, como una de primer nivel.
+  if (!root && target.type === 'instance' && overrides.has('componentId')) {
+    const swapped = target.componentId as string;
+    if (doc.get(swapped)?.type === 'component' && swapped !== sourceId) {
+      syncNode(tx, targetId, swapped, true);
+      return;
+    }
+  }
+  const source = doc.require(sourceId) as Record<string, unknown>;
   for (const [key, value] of Object.entries(source)) {
     if (NEVER_SYNCED.has(key) || overrides.has(key)) continue;
     if (root && ROOT_ONLY.has(key)) continue;
-    if (!(key in target)) continue;
+    if (value === undefined) continue;
     if (JSON.stringify(target[key]) === JSON.stringify(value)) continue;
     tx.set(targetId, key, cloneJson(value));
   }
@@ -193,6 +331,11 @@ export function applyComponentRules(tx: Transaction, from: number): void {
         const root = isInstanceRoot(node);
         if (!root && !isInstanceCopy(node)) break;
         if (root && ROOT_ONLY.has(patch.key)) break;
+        // Lo que maneja una propiedad de componente no es un cambio propio de la capa.
+        const refs = ('propertyRefs' in node ? node.propertyRefs : undefined) as
+          | Record<string, string | undefined>
+          | undefined;
+        if (refs?.[patch.key]) break;
         const current = ('overrides' in node ? node.overrides : undefined) ?? [];
         // Igual que en el original no es un cambio propio (y deja de serlo si lo era).
         const source = sourceOf(doc, patch.id);

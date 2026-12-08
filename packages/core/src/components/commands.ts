@@ -7,7 +7,7 @@ import type { NodeId } from '../model/patch';
 import { type DocumentStore, transformOf } from '../model/store';
 import type { CreateInput, Transaction } from '../model/transaction';
 import { defineCommand } from '../session/command';
-import { instantiate, isInstanceCopy, syncInstance } from './instances';
+import { instantiate, isInstanceCopy, swapKeepingOverrides, syncInstance } from './instances';
 
 export interface CreateComponentArgs {
   ids?: readonly NodeId[];
@@ -165,8 +165,8 @@ export interface SwapInstanceArgs {
 }
 
 /**
- * Intercambiar instancia: la instancia pasa a ser de otro componente, en su lugar y con su
- * tamaño. Sus capas se rehacen desde el componente nuevo (los cambios propios se pierden).
+ * Intercambiar instancia: la instancia pasa a ser de otro componente, en su lugar. Los cambios
+ * propios de las capas que se llaman igual se conservan (como Figma).
  */
 export const swapInstance = defineCommand<SwapInstanceArgs, NodeId[]>({
   id: 'components.swap',
@@ -179,11 +179,8 @@ export const swapInstance = defineCommand<SwapInstanceArgs, NodeId[]>({
     for (const id of sceneTargets(doc, args.ids ?? ctx.selection)) {
       const node = doc.get(id);
       if (node?.type !== 'instance' || isInstanceCopy(node)) continue;
-      const parent = doc.parentOf(id) as NodeId;
-      const index = doc.indexOf(id);
-      const transform = node.transform;
-      tx.delete(id);
-      result.push(instantiate(tx, args.componentId, parent, index, transform));
+      swapKeepingOverrides(tx, id, args.componentId);
+      result.push(id);
     }
     ctx.select(result);
     return result;

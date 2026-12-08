@@ -185,6 +185,7 @@ describe('componentes e instancias', () => {
       name: 'Ícono',
       transform: [1, 0, 0, 1, 1000, 100],
     });
-    expect(session.doc.has(instance)).toBe(false);
+    expect(swapped).toBe(instance);
+    expect(session.doc.childrenOf(instance)).toHaveLength(0);
   });
 });

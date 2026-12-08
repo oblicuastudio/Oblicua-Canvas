@@ -90,6 +90,14 @@ msgstr "Add effect"
 msgid "Agregar una exportación"
 msgstr "Add an export"
 
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Agregar una propiedad"
+msgstr "Add a property"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Agregar variante"
+msgstr "Add variant"
+
 #: apps/web/src/shortcuts.ts
 msgid "Agrupar y desagrupar"
 msgstr "Group and ungroup"
@@ -205,6 +213,10 @@ msgstr "Lock {name}"
 msgid "Bloquear o desbloquear"
 msgstr "Lock or unlock"
 
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Booleana"
+msgstr "Boolean"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Buscar una fuente"
 msgstr "Search fonts"
@@ -278,11 +290,16 @@ msgstr "Page background color"
 msgid "Color en hexadecimal"
 msgstr "Hex color"
 
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Combinar como variantes"
+msgstr "Combine as variants"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Como se escribió"
 msgstr "As typed"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/ComponentProperties.tsx
 #: apps/web/src/panels/properties/ComponentSection.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Componente"
@@ -295,6 +312,11 @@ msgstr "Main component"
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 msgstr "With a layer selected, arrow keys nudge it and Tab moves to the next one. With nothing selected, arrow keys move the view. Enter creates the shape of the active tool. Ctrl+/ shows all shortcuts."
+
+#: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Conjunto de componentes"
+msgstr "Component set"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Continuo"
@@ -650,6 +672,10 @@ msgstr "Built-in"
 msgid "Instancia"
 msgstr "Instance"
 
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Intercambio de instancia"
+msgstr "Instance swap"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Interlineado"
 msgstr "Line height"
@@ -787,6 +813,10 @@ msgstr "Multiply"
 msgid "Nada seleccionado"
 msgstr "Nothing selected"
 
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Ninguna"
+msgstr "None"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "No hay fuentes con ese nombre"
 msgstr "No fonts with that name"
@@ -818,6 +848,10 @@ msgstr "Layer name"
 #: apps/web/src/panels/PagesList.tsx
 msgid "Nombre de la página"
 msgstr "Page name"
+
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Nombre de la propiedad {name}"
+msgstr "Name of property {name}"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Normal"
@@ -924,7 +958,20 @@ msgstr "Y position"
 msgid "Propagación"
 msgstr "Spread"
 
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Propiedad {n}"
+msgstr "Property {n}"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Propiedad 1"
+msgstr "Property 1"
+
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Propiedad de componente"
+msgstr "Component property"
+
 #: apps/web/src/App.tsx
+#: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Propiedades"
 msgstr "Properties"
 
@@ -937,6 +984,10 @@ msgstr "Remove {name}"
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Quitar la exportación {0}"
 msgstr "Remove export {0}"
+
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Quitar la propiedad {name}"
+msgstr "Remove property {name}"
 
 #: apps/web/src/shortcuts.ts
 msgid "Quitar la selección"
@@ -1158,6 +1209,7 @@ msgstr "Finish the shape or exit"
 
 #: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
+#: apps/web/src/panels/properties/ComponentProperties.tsx
 #: apps/web/src/panels/properties/TextSection.tsx
 #: apps/web/src/tools.ts
 msgid "Texto"
@@ -1186,6 +1238,10 @@ msgstr "Mask type"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Tipo de pintura"
 msgstr "Paint type"
+
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Tipo de propiedad"
+msgstr "Property type"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tipo título"
@@ -1252,6 +1308,22 @@ msgstr "Use as mask"
 msgid "Usar las fuentes del equipo"
 msgstr "Use fonts on this computer"
 
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Valor por defecto"
+msgstr "Default value"
+
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Valor por defecto de {name}"
+msgstr "Default value of {name}"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Variante"
+msgstr "Variant"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Variantes"
+msgstr "Variants"
+
 #: apps/web/src/clipboard.ts
 #: apps/web/src/nodes.ts
 msgid "Vector"
@@ -1272,6 +1344,10 @@ msgstr "Show everything"
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Development build"
+
+#: apps/web/src/panels/properties/ComponentProperties.tsx
+msgid "Visibilidad"
+msgstr "Visibility"
 
 #: apps/web/src/shortcuts.ts
 msgid "Vista"

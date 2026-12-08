@@ -62,8 +62,34 @@ const sceneBase = {
    * actualizan cuando cambia el componente principal.
    */
   overrides: z.array(z.string()).optional(),
+  /**
+   * Dentro de un componente (desde 1.4): qué propiedad de componente controla cada propiedad
+   * de esta capa (`visible` con una booleana, `characters` con una de texto, `componentId`
+   * de una instancia con una de intercambio).
+   */
+  propertyRefs: z
+    .object({
+      visible: z.string().optional(),
+      characters: z.string().optional(),
+      componentId: z.string().optional(),
+    })
+    .optional(),
   pluginData: PluginData.default(() => ({})),
 };
+
+/** Propiedad de componente (desde 1.4): booleana, de texto o de intercambio de instancia. */
+export const ComponentPropertyDefinition = z
+  .discriminatedUnion('type', [
+    z.object({ type: z.literal('boolean'), defaultValue: z.boolean().default(true) }),
+    z.object({ type: z.literal('text'), defaultValue: z.string().default('') }),
+    z.object({ type: z.literal('instance-swap'), defaultValue: z.string() }),
+  ])
+  .register(registry, {
+    id: 'ComponentPropertyDefinition',
+    description: 'Propiedad de componente con su tipo y su valor por defecto.',
+  });
+
+const PropertyDefinitions = z.record(z.string(), ComponentPropertyDefinition);
 
 /** Pinturas y trazo (los nodos con forma propia y las operaciones booleanas). */
 const paints = {
@@ -180,6 +206,22 @@ const ComponentProps = z.object({
   cornerRadius: CornerRadius.default(0),
   clipsContent: z.boolean().default(true),
   description: z.string().default(''),
+  /** Propiedades del componente, por nombre (en una variante, están en su conjunto). */
+  propertyDefinitions: PropertyDefinitions.default(() => ({})),
+});
+
+/**
+ * Conjunto de variantes (desde 1.4): un marco cuyos hijos son componentes. El nombre de cada
+ * variante dice sus valores ("Tamaño=Grande, Estado=Activo").
+ */
+const ComponentSetProps = z.object({
+  type: z.literal('componentSet'),
+  ...sceneBase,
+  ...geometry,
+  cornerRadius: CornerRadius.default(0),
+  clipsContent: z.boolean().default(true),
+  description: z.string().default(''),
+  propertyDefinitions: PropertyDefinitions.default(() => ({})),
 });
 
 /**
@@ -194,6 +236,8 @@ const InstanceProps = z.object({
   cornerRadius: CornerRadius.default(0),
   clipsContent: z.boolean().default(true),
   componentId: z.string(),
+  /** Valores de las propiedades booleanas, de texto y de intercambio (desde 1.4). */
+  propertyValues: z.record(z.string(), z.union([z.boolean(), z.string()])).optional(),
 });
 
 const GroupProps = z.object({
@@ -222,8 +266,10 @@ export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
 export type BooleanNode = z.output<typeof BooleanProps> & { children: SceneNode[] };
 export type ComponentNode = z.output<typeof ComponentProps> & { children: SceneNode[] };
 export type InstanceNode = z.output<typeof InstanceProps> & { children: SceneNode[] };
+export type ComponentSetNode = z.output<typeof ComponentSetProps> & { children: SceneNode[] };
 export type SceneNode =
   | FrameNode
+  | ComponentSetNode
   | ComponentNode
   | InstanceNode
   | GroupNode
@@ -245,8 +291,12 @@ type ComponentNodeInput = z.input<typeof ComponentProps> & {
 type InstanceNodeInput = z.input<typeof InstanceProps> & {
   children?: SceneNodeInput[] | undefined;
 };
+type ComponentSetNodeInput = z.input<typeof ComponentSetProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
 export type SceneNodeInput =
   | FrameNodeInput
+  | ComponentSetNodeInput
   | ComponentNodeInput
   | InstanceNodeInput
   | GroupNodeInput
@@ -263,6 +313,7 @@ export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
   z.discriminatedUnion('type', [
     FrameNode,
     ComponentNode,
+    ComponentSetNode,
     InstanceNode,
     GroupNode,
     BooleanNode,
@@ -295,6 +346,13 @@ export const ComponentNode = ComponentProps.extend({
 }).register(registry, {
   id: 'ComponentNode',
   description: 'Componente principal: un marco que se reutiliza en instancias (desde 1.3).',
+});
+
+export const ComponentSetNode = ComponentSetProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'ComponentSetNode',
+  description: 'Conjunto de variantes: un marco con componentes como hijos (desde 1.4).',
 });
 
 export const InstanceNode = InstanceProps.extend({
@@ -355,6 +413,7 @@ export const DocumentNode = z
 
 export type ExportSetting = z.output<typeof ExportSetting>;
 export type BooleanOperation = z.output<typeof BooleanOperation>;
+export type ComponentPropertyDefinition = z.output<typeof ComponentPropertyDefinition>;
 export type CornerRadius = z.output<typeof CornerRadius>;
 export type RectangleNode = z.output<typeof RectangleNode>;
 export type EllipseNode = z.output<typeof EllipseNode>;

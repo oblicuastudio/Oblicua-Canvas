@@ -24,6 +24,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: '1.1', to: '1.2', migrate: (file) => ({ ...file, formatVersion: '1.2' }) },
   // 1.3 suma componentes e instancias.
   { from: '1.2', to: '1.3', migrate: (file) => ({ ...file, formatVersion: '1.3' }) },
+  // 1.4 suma variantes y propiedades de componente.
+  { from: '1.3', to: '1.4', migrate: (file) => ({ ...file, formatVersion: '1.4' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

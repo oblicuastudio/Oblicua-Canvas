@@ -12,6 +12,13 @@ import {
   swapInstance,
 } from '../components/commands';
 import { instantiate } from '../components/instances';
+import {
+  addVariant,
+  bindComponentProperty,
+  combineAsVariants,
+  setComponentProperty,
+  setInstanceProperty,
+} from '../components/variant-commands';
 import { applyToVector, invert, type Matrix, multiply, translation } from '../geometry/matrix';
 import { type Rect, transformRect, unionRects } from '../geometry/rect';
 import { ModelError } from '../model/errors';
@@ -482,6 +489,11 @@ export const builtinCommands = {
   detachInstance,
   resetInstance,
   swapInstance,
+  combineAsVariants,
+  addVariant,
+  setInstanceProperty,
+  setComponentProperty,
+  bindComponentProperty,
   createPage,
   transformNodes,
   pasteNodes,

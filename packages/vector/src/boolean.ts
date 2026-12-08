@@ -34,6 +34,7 @@ export function nodeAreas(doc: DocumentStore, id: NodeId, pathOps?: PathBoolean)
       return doc.childrenOf(id).flatMap((child) => childAreas(doc, child, pathOps));
     case 'frame':
     case 'component':
+    case 'componentSet':
     case 'instance':
       return [
         {

@@ -686,7 +686,9 @@ export class Interaction {
     const excluded = new Set(exclude);
     return hitTest(this.host.scene, this.page, point).find(
       (id) =>
-        (doc.typeOf(id) === 'frame' || doc.typeOf(id) === 'component') &&
+        (doc.typeOf(id) === 'frame' ||
+          doc.typeOf(id) === 'component' ||
+          doc.typeOf(id) === 'componentSet') &&
         !excluded.has(id) &&
         !doc.ancestors(id).some((ancestor) => excluded.has(ancestor)),
     );

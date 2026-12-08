@@ -32,7 +32,7 @@ export function pasteParent(session: Session): NodeId {
   const [only, ...rest] = session.selection;
   if (only !== undefined && rest.length === 0) {
     const type = session.doc.typeOf(only);
-    if (type === 'frame' || type === 'component') return only;
+    if (type === 'frame' || type === 'component' || type === 'componentSet') return only;
   }
   return session.currentPage;
 }

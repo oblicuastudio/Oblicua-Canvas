@@ -55,7 +55,34 @@ export {
   type SwapInstanceArgs,
   swapInstance,
 } from './components/commands';
-export { instantiate, isInstanceCopy, syncInstance } from './components/instances';
+export {
+  applyPropertyValues,
+  instantiate,
+  isInstanceCopy,
+  swapKeepingOverrides,
+  syncInstance,
+} from './components/instances';
+export {
+  type AddVariantArgs,
+  addVariant,
+  type BindPropertyArgs,
+  bindComponentProperty,
+  type CombineAsVariantsArgs,
+  type ComponentPropertyArgs,
+  combineAsVariants,
+  type SetInstancePropertyArgs,
+  setComponentProperty,
+  setInstanceProperty,
+} from './components/variant-commands';
+export {
+  findVariant,
+  formatVariantName,
+  parseVariantName,
+  propertyDefinitionsOf,
+  propertyOwnerOf,
+  variantProperties,
+  variantSetOf,
+} from './components/variants';
 export * from './geometry/matrix';
 export * from './geometry/rect';
 export { createId, sequentialIds } from './ids';

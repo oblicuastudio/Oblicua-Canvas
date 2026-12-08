@@ -67,6 +67,7 @@ export function dropMove(
     position === 'on' &&
     type !== 'frame' &&
     type !== 'component' &&
+    type !== 'componentSet' &&
     type !== 'group' &&
     type !== 'boolean'
   ) {

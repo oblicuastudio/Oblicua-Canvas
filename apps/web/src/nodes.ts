@@ -9,6 +9,7 @@ import {
   Frame,
   Group,
   Hexagon,
+  LayoutGrid,
   type LucideIcon,
   Minus,
   PenTool,
@@ -24,6 +25,7 @@ export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Ic
   {
     frame: { label: msg`Marco`, Icon: Frame },
     component: { label: msg`Componente`, Icon: Component },
+    componentSet: { label: msg`Conjunto de componentes`, Icon: LayoutGrid },
     instance: { label: msg`Instancia`, Icon: Diamond },
     group: { label: msg`Grupo`, Icon: Group },
     boolean: { label: msg`Operación booleana`, Icon: SquaresUnite },

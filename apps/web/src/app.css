@@ -845,6 +845,64 @@
   outline-offset: 2px;
 }
 
+.component-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-1);
+}
+
+.variant-list {
+  margin: 0 0 var(--ob-space-2);
+}
+
+.variant-list__row {
+  display: flex;
+  gap: var(--ob-space-2);
+  font-size: var(--ob-text-sm);
+}
+
+.variant-list__name {
+  color: var(--ob-text-2);
+}
+
+.variant-list__values {
+  margin: 0;
+  min-width: 0;
+  color: var(--ob-text-1);
+  overflow-wrap: anywhere;
+}
+
+.property-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ob-space-2);
+  margin-top: var(--ob-space-2);
+}
+
+.property-field {
+  margin-top: 0;
+}
+
+.property-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-1);
+  margin-top: var(--ob-space-2);
+}
+
+.property-row__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-1);
+}
+
+.property-row__type {
+  margin: 0;
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+}
+
 .layer-row[data-component] .layer-row__icon,
 .layer-row[data-component] .layer-row__name {
   color: var(--ob-component, #9747ff);

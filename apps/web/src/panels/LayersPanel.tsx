@@ -57,7 +57,13 @@ export function LayersPanel({ session }: { session: Session }) {
       const type = session.doc.has(String(target.key))
         ? session.doc.typeOf(String(target.key))
         : undefined;
-      return type === 'frame' || type === 'component' || type === 'group' || type === 'boolean';
+      return (
+        type === 'frame' ||
+        type === 'component' ||
+        type === 'componentSet' ||
+        type === 'group' ||
+        type === 'boolean'
+      );
     },
     onMove: (event) => {
       const args = dropMove(
@@ -154,7 +160,11 @@ function LayerRow({ session, id }: { session: Session; id: NodeId }) {
         <div
           className="layer-row"
           data-hidden={visible ? undefined : ''}
-          data-component={node.type === 'component' || node.type === 'instance' ? '' : undefined}
+          data-component={
+            node.type === 'component' || node.type === 'componentSet' || node.type === 'instance'
+              ? ''
+              : undefined
+          }
           style={{ paddingInlineStart: `${4 + (level - 1) * 14}px` }}
         >
           {hasChildItems ? (

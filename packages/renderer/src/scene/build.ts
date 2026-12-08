@@ -224,6 +224,7 @@ export function geometryOf(node: ShapeProps): SceneGeometry {
   switch (node.type) {
     case 'frame':
     case 'component':
+    case 'componentSet':
     case 'instance':
     case 'rectangle':
       return { kind: 'rect', width, height, radii: radiiOf(node.cornerRadius) };
