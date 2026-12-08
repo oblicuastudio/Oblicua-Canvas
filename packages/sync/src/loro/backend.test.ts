@@ -193,6 +193,30 @@ describe('LoroBackend: varias personas', () => {
     expectMirror(beto);
   });
 
+  it('quitar una propiedad opcional (por ejemplo, el auto-layout) también llega', () => {
+    const [ana, beto] = network(2);
+    if (!ana || !beto) return;
+    const layout = { mode: 'vertical', gap: 10 };
+    ana.session.execute(updateNodes, { ids: ['frame0000001'], props: { layout } });
+    deliverAll([ana, beto]);
+    expect(beto.session.doc.require('frame0000001')).toMatchObject({
+      layout: { mode: 'vertical' },
+    });
+    ana.session.execute(updateNodes, { ids: ['frame0000001'], props: { layout: undefined } });
+    expect(
+      'layout' in ana.session.doc.require('frame0000001') &&
+        (ana.session.doc.require('frame0000001') as { layout?: unknown }).layout,
+    ).toBeFalsy();
+    deliverAll([ana, beto]);
+    expect(
+      (beto.session.doc.require('frame0000001') as { layout?: unknown }).layout,
+    ).toBeUndefined();
+    expect(ana.errors).toEqual([]);
+    expect(beto.errors).toEqual([]);
+    expectMirror(ana);
+    expectMirror(beto);
+  });
+
   it('movimientos concurrentes que formarían un ciclo terminan en un árbol válido', () => {
     const [ana, beto] = network(2);
     if (!ana || !beto) return;

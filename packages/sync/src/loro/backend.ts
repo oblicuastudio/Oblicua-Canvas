@@ -89,7 +89,9 @@ export class LoroBackend implements DocBackend {
         break;
       }
       case 'set':
-        this.nodeOf(patch.id).data.set(patch.key, patch.value as Value);
+        // Quitar una propiedad opcional (`undefined`) es borrar la clave: Loro no guarda `undefined`.
+        if (patch.value === undefined) this.nodeOf(patch.id).data.delete(patch.key);
+        else this.nodeOf(patch.id).data.set(patch.key, patch.value as Value);
         break;
       case 'move':
         this.tree.move(this.treeIdOf(patch.id), this.treeIdOf(patch.parent), patch.index);
@@ -272,7 +274,10 @@ export class LoroBackend implements DocBackend {
       // Solo cuentan los datos del nodo vigente de ese id, nunca los de una copia descartada.
       if (this.treeIds.get(id) !== treeId) continue;
       for (const [key, value] of Object.entries(changed)) {
-        if (key === 'id' || key === 'type' || value === undefined) continue;
+        if (key === 'id' || key === 'type') continue;
+        // Una clave borrada llega como `undefined`: la propiedad opcional se quita.
+        if (value === undefined && (doc.get(id) as Record<string, unknown>)[key] === undefined)
+          continue;
         tx.apply({ op: 'set', id, key, value });
       }
     }
