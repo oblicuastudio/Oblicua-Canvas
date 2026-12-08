@@ -22,9 +22,23 @@ msgstr "{0} camadas"
 msgid "{0}, color de fondo de la página"
 msgstr "{0}, cor de fundo da página"
 
+#. placeholder {0}: toHex(color)
+#: apps/web/src/VariablesDialog.tsx
+msgid "{0}, editar {label}"
+msgstr "{0}, editar {label}"
+
+#: apps/web/src/panels/properties/VariablePicker.tsx
+msgid "{chip}, {label}"
+msgstr "{chip}, {label}"
+
 #: apps/web/src/App.tsx
 msgid "{name} — Oblik"
 msgstr "{name} — Oblik"
+
+#. placeholder {0}: mode.name
+#: apps/web/src/VariablesDialog.tsx
+msgid "{name} en {0}"
+msgstr "{name} em {0}"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "{visible}, editar {name}"
@@ -73,6 +87,10 @@ msgstr "Fora"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Agregar {title}"
 msgstr "Adicionar {title}"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Agregar modo"
+msgstr "Adicionar modo"
 
 #: apps/web/src/panels/PagesList.tsx
 msgid "Agregar página"
@@ -201,9 +219,17 @@ msgstr "Em cima, no meio e embaixo"
 msgid "Atajos de teclado"
 msgstr "Atalhos de teclado"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Aún no hay colecciones. Crea una para empezar a definir variables."
+msgstr "Ainda não há coleções. Crie uma para começar a definir variáveis."
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Auto"
 msgstr "Auto"
+
+#: apps/web/src/panels/properties/ModeControls.tsx
+msgid "Automático ({inheritedName})"
+msgstr "Automático ({inheritedName})"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Bloquear {name}"
@@ -216,6 +242,14 @@ msgstr "Bloquear ou desbloquear"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Booleana"
 msgstr "Booleana"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Booleano"
+msgstr "Booleano"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Booleano {n}"
+msgstr "Booleano {n}"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Buscar una fuente"
@@ -263,12 +297,21 @@ msgid "Centro"
 msgstr "Centro"
 
 #: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/VariablesDialog.tsx
 msgid "Cerrar"
 msgstr "Fechar"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "clic"
 msgstr "clique"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Colección {n}"
+msgstr "Coleção {n}"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Colecciones"
+msgstr "Coleções"
 
 #: apps/web/src/shortcuts.ts
 msgid "Colocar una imagen"
@@ -278,9 +321,15 @@ msgstr "Inserir imagem"
 msgid "Colocar una imagen…"
 msgstr "Inserir imagem…"
 
+#: apps/web/src/panels/properties/LocalStyles.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/VariablesDialog.tsx
 msgid "Color"
 msgstr "Cor"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Color {n}"
+msgstr "Cor {n}"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Color de fondo de la página"
@@ -330,9 +379,17 @@ msgstr "Contraste"
 msgid "Copiar, cortar y pegar"
 msgstr "Copiar, recortar e colar"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Crear colección"
+msgstr "Criar coleção"
+
 #: apps/web/src/shortcuts.ts
 msgid "Crear componente"
 msgstr "Criar componente"
+
+#: apps/web/src/panels/properties/StylePicker.tsx
+msgid "Crear estilo"
+msgstr "Criar estilo"
 
 #: apps/web/src/shortcuts.ts
 msgid "Crear la forma en el centro de la vista"
@@ -341,6 +398,10 @@ msgstr "Criar a forma no centro da visualização"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Crear una instancia"
 msgstr "Criar instância"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Crear variable"
+msgstr "Criar variável"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Croma OKLCH"
@@ -398,6 +459,14 @@ msgstr "Mover a visualização"
 msgid "Desplegar"
 msgstr "Expandir"
 
+#: apps/web/src/panels/properties/VariablePicker.tsx
+msgid "Desvincular"
+msgstr "Desvincular"
+
+#: apps/web/src/panels/properties/StylePicker.tsx
+msgid "Desvincular el estilo {name}"
+msgstr "Desvincular o estilo {name}"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Diferencia"
 msgstr "Diferença"
@@ -453,6 +522,7 @@ msgid "Efecto {0}"
 msgstr "Efeito {0}"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
+#: apps/web/src/panels/properties/LocalStyles.tsx
 msgid "Efectos"
 msgstr "Efeitos"
 
@@ -479,6 +549,20 @@ msgstr "Excluir"
 #: apps/web/src/panels/PagesList.tsx
 msgid "Eliminar {name}"
 msgstr "Excluir {name}"
+
+#. placeholder {0}: style.name
+#: apps/web/src/panels/properties/LocalStyles.tsx
+msgid "Eliminar el estilo {0}"
+msgstr "Excluir o estilo {0}"
+
+#. placeholder {0}: collection.name
+#: apps/web/src/VariablesDialog.tsx
+msgid "Eliminar la colección {0}"
+msgstr "Excluir a coleção {0}"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Eliminar la variable {name}"
+msgstr "Excluir a variável {name}"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
@@ -513,9 +597,33 @@ msgstr "Espaçamento entre letras"
 msgid "Espacio"
 msgstr "Espaço"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Esta colección no tiene variables."
+msgstr "Esta coleção não tem variáveis."
+
+#: apps/web/src/panels/properties/StylePicker.tsx
+msgid "Estilo {n}"
+msgstr "Estilo {n}"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Estilo de la fuente"
 msgstr "Estilo da fonte"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Estilos de {title}"
+msgstr "Estilos de {title}"
+
+#: apps/web/src/panels/properties/EffectsSection.tsx
+msgid "Estilos de efectos"
+msgstr "Estilos de efeitos"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Estilos de texto"
+msgstr "Estilos de texto"
+
+#: apps/web/src/panels/properties/LocalStyles.tsx
+msgid "Estilos locales"
+msgstr "Estilos locais"
 
 #: apps/web/src/nodes.ts
 msgid "Estrella"
@@ -558,6 +666,11 @@ msgstr "Extremidade redonda"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Extremos del trazo"
 msgstr "Extremidades do traço"
+
+#: apps/web/src/panels/properties/VariablePicker.tsx
+#: apps/web/src/VariablesDialog.tsx
+msgid "Falso"
+msgstr "Falso"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Flechas"
@@ -767,6 +880,19 @@ msgstr "Minúsculas"
 msgid "Mixto"
 msgstr "Misto"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Modo {n}"
+msgstr "Modo {n}"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Modo 1"
+msgstr "Modo 1"
+
+#. placeholder {0}: collection.name
+#: apps/web/src/panels/properties/ModeControls.tsx
+msgid "Modo de {0}"
+msgstr "Modo de {0}"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Modo de fusión"
 msgstr "Modo de mesclagem"
@@ -825,6 +951,10 @@ msgstr "Nenhuma fonte com esse nome"
 msgid "No hay nada para exportar"
 msgstr "Não há nada para exportar"
 
+#: apps/web/src/panels/properties/VariablePicker.tsx
+msgid "No hay variables de este tipo."
+msgstr "Não há variáveis deste tipo."
+
 #: apps/web/src/App.tsx
 msgid "No se pudo abrir el documento"
 msgstr "Não foi possível abrir o documento"
@@ -841,9 +971,17 @@ msgstr "Não foi possível salvar o arquivo"
 msgid "No se pudo iniciar el lienzo"
 msgstr "Não foi possível iniciar a tela"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Nombre"
+msgstr "Nome"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Nombre de la capa"
 msgstr "Nome da camada"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Nombre de la colección"
+msgstr "Nome da coleção"
 
 #: apps/web/src/panels/PagesList.tsx
 msgid "Nombre de la página"
@@ -853,9 +991,35 @@ msgstr "Nome da página"
 msgid "Nombre de la propiedad {name}"
 msgstr "Nome da propriedade {name}"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Nombre de la variable {name}"
+msgstr "Nome da variável {name}"
+
+#. placeholder {0}: style.name
+#: apps/web/src/panels/properties/LocalStyles.tsx
+msgid "Nombre del estilo {0}"
+msgstr "Nome do estilo {0}"
+
+#: apps/web/src/panels/properties/StylePicker.tsx
+msgid "Nombre del estilo nuevo"
+msgstr "Nome do novo estilo"
+
+#. placeholder {0}: mode.name
+#: apps/web/src/VariablesDialog.tsx
+msgid "Nombre del modo {0}"
+msgstr "Nome do modo {0}"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Normal"
 msgstr "Normal"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Número"
+msgstr "Número"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Número {n}"
+msgstr "Número {n}"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "o"
@@ -979,6 +1143,15 @@ msgstr "Propriedades"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Quitar {name}"
 msgstr "Remover {name}"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Quitar el alias"
+msgstr "Remover o alias"
+
+#. placeholder {0}: mode.name
+#: apps/web/src/VariablesDialog.tsx
+msgid "Quitar el modo {0}"
+msgstr "Remover o modo {0}"
 
 #. placeholder {0}: index + 1
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -1210,10 +1383,16 @@ msgstr "Terminar a forma ou sair"
 #: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentProperties.tsx
+#: apps/web/src/panels/properties/LocalStyles.tsx
 #: apps/web/src/panels/properties/TextSection.tsx
 #: apps/web/src/tools.ts
+#: apps/web/src/VariablesDialog.tsx
 msgid "Texto"
 msgstr "Texto"
+
+#: apps/web/src/VariablesDialog.tsx
+msgid "Texto {n}"
+msgstr "Texto {n}"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Texto abajo"
@@ -1243,9 +1422,17 @@ msgstr "Tipo de pintura"
 msgid "Tipo de propiedad"
 msgstr "Tipo de propriedade"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Tipo de variable"
+msgstr "Tipo de variável"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tipo título"
 msgstr "Tipo título"
+
+#: apps/web/src/panels/properties/StylePicker.tsx
+msgid "Todavía no hay estilos de este tipo."
+msgstr "Ainda não há estilos deste tipo."
 
 #: apps/web/src/files/FileMenu.tsx
 msgid "Todavía no hay otros documentos"
@@ -1308,6 +1495,10 @@ msgstr "Usar como máscara"
 msgid "Usar las fuentes del equipo"
 msgstr "Usar as fontes do computador"
 
+#: apps/web/src/VariablesDialog.tsx
+msgid "Usar otra variable como valor de {label}"
+msgstr "Usar outra variável como valor de {label}"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Valor por defecto"
 msgstr "Valor padrão"
@@ -1315,6 +1506,11 @@ msgstr "Valor padrão"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Valor por defecto de {name}"
 msgstr "Valor padrão de {name}"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/VariablesDialog.tsx
+msgid "Variables locales"
+msgstr "Variáveis locais"
 
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Variante"
@@ -1341,9 +1537,34 @@ msgstr "Ver a seleção"
 msgid "Ver todo"
 msgstr "Ver tudo"
 
+#: apps/web/src/panels/properties/VariablePicker.tsx
+#: apps/web/src/VariablesDialog.tsx
+msgid "Verdadero"
+msgstr "Verdadeiro"
+
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Versão de desenvolvimento"
+
+#: apps/web/src/panels/properties/VariablePicker.tsx
+msgid "Vincular a una variable"
+msgstr "Vincular a uma variável"
+
+#: apps/web/src/panels/properties/PaintList.tsx
+msgid "Vincular a una variable: {name}"
+msgstr "Vincular a uma variável: {name}"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Vincular a una variable: Grosor del trazo"
+msgstr "Vincular a uma variável: Espessura do traço"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Vincular a una variable: Opacidad de la capa"
+msgstr "Vincular a uma variável: Opacidade da camada"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Vincular a una variable: Radio de las esquinas"
+msgstr "Vincular a uma variável: Raio dos cantos"
 
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Visibilidad"

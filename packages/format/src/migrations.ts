@@ -28,6 +28,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: '1.3', to: '1.4', migrate: (file) => ({ ...file, formatVersion: '1.4' }) },
   // 1.5 suma variables y estilos locales.
   { from: '1.4', to: '1.5', migrate: (file) => ({ ...file, formatVersion: '1.5' }) },
+  // 1.6 suma auto-layout y constraints.
+  { from: '1.5', to: '1.6', migrate: (file) => ({ ...file, formatVersion: '1.6' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

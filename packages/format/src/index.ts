@@ -38,6 +38,7 @@ export { buildJsonSchema } from './json-schema';
 export * from './migrations';
 export * from './schema/effect';
 export * from './schema/file';
+export * from './schema/layout';
 export * from './schema/nodes';
 export * from './schema/paint';
 export {

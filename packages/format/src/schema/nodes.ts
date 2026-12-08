@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Effect } from './effect';
+import { AutoLayout, Constraints, LayoutChild } from './layout';
 import { Paint } from './paint';
 import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
 import { TextRun, TextStyle } from './text';
@@ -92,6 +93,14 @@ const sceneBase = {
     .optional(),
   /** Modo elegido para cada colección de variables, por id (desde 1.5); lo heredan los hijos. */
   variableModes: z.record(z.string(), z.string()).optional(),
+  /** Cómo se acomoda dentro de un auto-layout (desde 1.6). */
+  layoutChild: LayoutChild.optional(),
+  minWidth: z.number().min(0).optional(),
+  maxWidth: z.number().min(0).optional(),
+  minHeight: z.number().min(0).optional(),
+  maxHeight: z.number().min(0).optional(),
+  /** Cómo sigue al marco cuando este cambia de tamaño (desde 1.6; sin auto-layout). */
+  constraints: Constraints.optional(),
   pluginData: PluginData.default(() => ({})),
 };
 
@@ -214,6 +223,8 @@ const FrameProps = z.object({
   ...geometry,
   cornerRadius: CornerRadius.default(0),
   clipsContent: z.boolean().default(true),
+  /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
+  layout: AutoLayout.optional(),
 });
 
 /** Componente principal (desde 1.3): un marco que se puede reutilizar como instancias. */
@@ -223,6 +234,8 @@ const ComponentProps = z.object({
   ...geometry,
   cornerRadius: CornerRadius.default(0),
   clipsContent: z.boolean().default(true),
+  /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
+  layout: AutoLayout.optional(),
   description: z.string().default(''),
   /** Propiedades del componente, por nombre (en una variante, están en su conjunto). */
   propertyDefinitions: PropertyDefinitions.default(() => ({})),
@@ -238,6 +251,8 @@ const ComponentSetProps = z.object({
   ...geometry,
   cornerRadius: CornerRadius.default(0),
   clipsContent: z.boolean().default(true),
+  /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
+  layout: AutoLayout.optional(),
   description: z.string().default(''),
   propertyDefinitions: PropertyDefinitions.default(() => ({})),
 });
@@ -253,6 +268,8 @@ const InstanceProps = z.object({
   ...geometry,
   cornerRadius: CornerRadius.default(0),
   clipsContent: z.boolean().default(true),
+  /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
+  layout: AutoLayout.optional(),
   componentId: z.string(),
   /** Valores de las propiedades booleanas, de texto y de intercambio (desde 1.4). */
   propertyValues: z.record(z.string(), z.union([z.boolean(), z.string()])).optional(),

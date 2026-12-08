@@ -1,6 +1,7 @@
 import type { NodeProps, VectorNetwork } from '@oblik/format';
-import { isGroupLike } from '@oblik/format';
-import { IDENTITY, invert, type Matrix, multiply, scaling } from '../geometry/matrix';
+import { type Constraints, isFrameLike, isGroupLike } from '@oblik/format';
+import { IDENTITY, invert, type Matrix, multiply, scaling, translation } from '../geometry/matrix';
+import { transformRect } from '../geometry/rect';
 import type { NodeId } from '../model/patch';
 import { transformOf } from '../model/store';
 import type { Transaction } from '../model/transaction';
@@ -68,7 +69,87 @@ function applyLocal(tx: Transaction, id: NodeId, desired: Matrix): void {
     return;
   }
   if (sx === 1 && sy === 1) return;
+  if (isFrameLike(node.type) && 'size' in node) {
+    const layout = 'layout' in node ? node.layout : undefined;
+    if (layout) {
+      // Redimensionar a mano un auto-layout que se ajustaba lo deja fijo en ese eje (Figma).
+      const horizontal =
+        sx !== 1 && layout.sizing.horizontal === 'hug' ? 'fixed' : layout.sizing.horizontal;
+      const vertical =
+        sy !== 1 && layout.sizing.vertical === 'hug' ? 'fixed' : layout.sizing.vertical;
+      if (horizontal !== layout.sizing.horizontal || vertical !== layout.sizing.vertical) {
+        tx.set(id, 'layout', { ...layout, sizing: { horizontal, vertical } });
+      }
+    } else {
+      applyConstraints(tx, id, node.size, {
+        width: node.size.width * sx,
+        height: node.size.height * sy,
+      });
+    }
+  }
   resize(tx, node, sx, sy);
+}
+
+/**
+ * Hijos de un marco sin auto-layout que cambia de tamaño: cada uno sigue su constraint
+ * (izquierda, derecha, centro, ambos lados o escala), como en Figma.
+ */
+function applyConstraints(
+  tx: Transaction,
+  frame: NodeId,
+  before: { width: number; height: number },
+  after: { width: number; height: number },
+): void {
+  const doc = tx.doc;
+  for (const child of [...doc.childrenOf(frame)]) {
+    const node = doc.require(child);
+    const constraints = 'constraints' in node ? node.constraints : undefined;
+    if (!constraints || (constraints.horizontal === 'left' && constraints.vertical === 'top')) {
+      continue;
+    }
+    const transform = transformOf(node);
+    const local = doc.localBounds(child);
+    if (!transform || !local) continue;
+    const box = transformRect(transform, local);
+    const x = constrainAxis(constraints.horizontal, box.x, box.width, before.width, after.width);
+    const y = constrainAxis(constraints.vertical, box.y, box.height, before.height, after.height);
+    const rotated = Math.abs(transform[1]) > 1e-9 || Math.abs(transform[2]) > 1e-9;
+    const sx = rotated || box.width === 0 ? 1 : x.length / box.width;
+    const sy = rotated || box.height === 0 ? 1 : y.length / box.height;
+    const matrix = multiply(
+      translation(x.start, y.start),
+      multiply(scaling(sx, sy), multiply(translation(-box.x, -box.y), transform)),
+    );
+    applyLocal(tx, child, matrix);
+  }
+}
+
+/** Nueva posición y largo de un hijo en un eje, según su constraint. */
+export function constrainAxis(
+  constraint: Constraints['horizontal'] | Constraints['vertical'],
+  start: number,
+  length: number,
+  before: number,
+  after: number,
+): { start: number; length: number } {
+  const delta = after - before;
+  switch (constraint) {
+    case 'left':
+    case 'top':
+      return { start, length };
+    case 'right':
+    case 'bottom':
+      return { start: start + delta, length };
+    case 'center':
+      return { start: start + delta / 2, length };
+    case 'left-right':
+    case 'top-bottom':
+      return { start, length: Math.max(0, length + delta) };
+    case 'scale': {
+      const s = before > 0 ? after / before : 1;
+      return { start: start * s, length: length * s };
+    }
+  }
 }
 
 /** Cuánto cambia el largo de una columna (eje x: 0, eje y: 1) respecto de la transformación actual. */

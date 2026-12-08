@@ -1,12 +1,12 @@
-# Formato `.oblik` 1.5
+# Formato `.oblik` 1.6
 
 > **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
 >
-> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. **1.5** (H15) agrega las variables y los estilos locales. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
+> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. **1.5** (H15) agrega las variables y los estilos locales. **1.6** (H16) agrega el auto-layout y las constraints. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.5.schema.json`](../../packages/format/schema/oblik-1.5.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **Esquema validable:** [`packages/format/schema/oblik-1.6.schema.json`](../../packages/format/schema/oblik-1.6.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
 - **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.5",
+  "formatVersion": "1.6",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -71,27 +71,30 @@ document → page → frame | group | rectangle | ellipse | polygon | star | lin
 
 ## Propiedades comunes de los nodos de escena
 
-| Propiedad        | Tipo                                                          | Por defecto   |
-| ---------------- | ------------------------------------------------------------- | ------------- |
-| `id`             | id                                                            | (obligatorio) |
-| `type`           | tipo de nodo                                                  | (obligatorio) |
-| `name`           | texto                                                         | `""`          |
-| `visible`        | booleano                                                      | `true`        |
-| `locked`         | booleano                                                      | `false`       |
-| `opacity`        | 0 a 1                                                         | `1`           |
-| `blendMode`      | modo de fusión                                                | `"normal"`    |
-| `transform`      | matriz                                                        | identidad     |
-| `exportSettings` | lista de `{ format: "png" \| "svg" \| "pdf", scale, suffix }` | `[]`          |
-| `effects`        | lista de efectos (desde 1.1, ver [Efectos](#efectos))         | `[]`          |
-| `isMask`         | booleano (desde 1.2, ver [Máscaras](#máscaras))               | `false`       |
-| `maskType`       | `"alpha"` \| `"vector"` \| `"luminance"`                      | `"alpha"`     |
-| `componentRef`   | id (desde 1.3; solo en copias dentro de instancias)           | —             |
-| `overrides`      | lista de nombres de propiedades (desde 1.3)                   | —             |
-| `propertyRefs`   | `{ visible?, characters?, componentId? }` (desde 1.4)         | —             |
-| `boundVariables` | `{ [propiedad]: idDeVariable }` (desde 1.5)                     | —             |
-| `styleIds`       | `{ fill?, stroke?, effect?, text? }` (desde 1.5)               | —             |
-| `variableModes`  | `{ [idDeColección]: idDeModo }` (desde 1.5; también en páginas) | —             |
-| `pluginData`     | `{ [idDelPlugin]: { [clave]: texto } }`                       | `{}`          |
+| Propiedad                                        | Tipo                                                            | Por defecto   |
+| ------------------------------------------------ | --------------------------------------------------------------- | ------------- |
+| `id`                                             | id                                                              | (obligatorio) |
+| `type`                                           | tipo de nodo                                                    | (obligatorio) |
+| `name`                                           | texto                                                           | `""`          |
+| `visible`                                        | booleano                                                        | `true`        |
+| `locked`                                         | booleano                                                        | `false`       |
+| `opacity`                                        | 0 a 1                                                           | `1`           |
+| `blendMode`                                      | modo de fusión                                                  | `"normal"`    |
+| `transform`                                      | matriz                                                          | identidad     |
+| `exportSettings`                                 | lista de `{ format: "png" \| "svg" \| "pdf", scale, suffix }`   | `[]`          |
+| `effects`                                        | lista de efectos (desde 1.1, ver [Efectos](#efectos))           | `[]`          |
+| `isMask`                                         | booleano (desde 1.2, ver [Máscaras](#máscaras))                 | `false`       |
+| `maskType`                                       | `"alpha"` \| `"vector"` \| `"luminance"`                        | `"alpha"`     |
+| `componentRef`                                   | id (desde 1.3; solo en copias dentro de instancias)             | —             |
+| `overrides`                                      | lista de nombres de propiedades (desde 1.3)                     | —             |
+| `propertyRefs`                                   | `{ visible?, characters?, componentId? }` (desde 1.4)           | —             |
+| `boundVariables`                                 | `{ [propiedad]: idDeVariable }` (desde 1.5)                     | —             |
+| `styleIds`                                       | `{ fill?, stroke?, effect?, text? }` (desde 1.5)                | —             |
+| `variableModes`                                  | `{ [idDeColección]: idDeModo }` (desde 1.5; también en páginas) | —             |
+| `layoutChild`                                    | `{ horizontal, vertical, absolute }` (desde 1.6)                | —             |
+| `minWidth`, `maxWidth`, `minHeight`, `maxHeight` | números ≥ 0 (desde 1.6)                                         | —             |
+| `constraints`                                    | `{ horizontal, vertical }` (desde 1.6)                          | left, top     |
+| `pluginData`                                     | `{ [idDelPlugin]: { [clave]: texto } }`                         | `{}`          |
 
 Los nodos con forma propia (todos menos `group`) suman:
 
@@ -195,6 +198,39 @@ Desde 1.5, la raíz del documento tiene `variableCollections`, `variables` y `st
 - `variableModes` elige el modo de cada colección para un nodo y todo lo que tiene adentro. Sin él vale el del contenedor más cercano que lo elige o, si ninguno lo hace, el modo por defecto.
 
 **Lo que muestra un lector.** El valor resuelto de cada variable y de cada estilo también se guarda en la propiedad común del nodo (`fills`, `opacity`…). Un lector que no conoce las variables ve el documento como quedó. Cambiar a mano una propiedad vinculada la desvincula, como en Figma.
+
+## Auto-layout y constraints
+
+Desde 1.6, los marcos, componentes, conjuntos e instancias pueden tener `layout`, como el auto-layout de Figma:
+
+```json
+{
+  "mode": "horizontal",
+  "gap": 8,
+  "padding": { "top": 12, "right": 16, "bottom": 12, "left": 16 },
+  "primaryAlign": "start",
+  "counterAlign": "center",
+  "wrap": false,
+  "counterGap": 0,
+  "sizing": { "horizontal": "hug", "vertical": "hug" }
+}
+```
+
+- **`mode`**: `horizontal` o `vertical`, la dirección del eje principal.
+- **Alineación:** `primaryAlign` (`start`, `center`, `end` o `space-between`) va en el eje principal y `counterAlign` (`start`, `center` o `end`) en el otro.
+- **Varias filas:** con `wrap` los hijos pasan a la fila siguiente, separadas por `counterGap`.
+- **`sizing`**: el marco tiene tamaño fijo (`fixed`) o se ajusta a su contenido (`hug`), en cada eje.
+- **Cada hijo** se acomoda según su `layoutChild`:
+  - `horizontal` y `vertical` valen `fixed` (su tamaño), `hug` (si es un auto-layout, se ajusta a su contenido) o `fill` (llena el espacio que sobra en el eje principal o se estira en el otro);
+  - `absolute: true` lo saca del flujo: se queda donde está.
+- **Límites:** `minWidth`, `maxWidth`, `minHeight` y `maxHeight` acotan los tamaños.
+- **Lo oculto no ocupa lugar.**
+- **El resultado se guarda.** La posición y el tamaño de cada hijo quedan en su `transform` y su `size`: un lector que no hace layout ve el resultado. Las reglas son las de Flexbox de CSS.
+
+**Constraints.** En un marco sin auto-layout, cuando el marco cambia de tamaño cada hijo sigue su `constraints`:
+
+- en horizontal: `left`, `right`, `center`, `left-right` (se estira) o `scale`;
+- en vertical: `top`, `bottom`, `center`, `top-bottom` o `scale`.
 
 ## Texto
 

@@ -43,7 +43,7 @@ export {
   setTextStyle,
   TEXT_OVERRIDE_KEYS,
 } from './commands/text';
-export { type TransformNodesArgs, transformNodes } from './commands/transform';
+export { constrainAxis, type TransformNodesArgs, transformNodes } from './commands/transform';
 export {
   type CreateComponentArgs,
   type CreateInstanceArgs,
@@ -115,6 +115,7 @@ export {
 export * from './geometry/matrix';
 export * from './geometry/rect';
 export { createId, sequentialIds } from './ids';
+export { applyLayout, type LayoutBox, type LayoutEngine } from './layout/layout';
 export { ModelError, type ModelErrorCode } from './model/errors';
 export type { NodeId, Patch } from './model/patch';
 export { type AppliedPatch, DocumentStore, transformOf } from './model/store';

@@ -3,6 +3,7 @@ import { applyComponentRules } from '../components/instances';
 import { applyTokenRules } from '../components/tokens';
 import { type Rect, unionRects } from '../geometry/rect';
 import { createId } from '../ids';
+import { applyLayout, type LayoutEngine } from '../layout/layout';
 import { ModelError } from '../model/errors';
 import type { NodeId, Patch } from '../model/patch';
 import { DocumentStore } from '../model/store';
@@ -73,6 +74,7 @@ export class Session {
   private readonly now: () => number;
   private readonly backend: DocBackend | undefined;
   private measurer: TextMeasurer | undefined;
+  private layoutEngine: LayoutEngine | undefined;
   private readonly unsubscribe: (() => void) | undefined;
 
   /** Documento nuevo con una página vacía. */
@@ -142,6 +144,14 @@ export class Session {
    */
   setTextMeasurer(measurer: TextMeasurer | undefined): void {
     this.measurer = measurer;
+  }
+
+  /**
+   * Conecta el motor de auto-layout (Taffy, desde `@oblik/layout`). Sin él, los marcos con
+   * auto-layout conservan lo que tienen guardado.
+   */
+  setLayoutEngine(engine: LayoutEngine | undefined): void {
+    this.layoutEngine = engine;
   }
 
   // ── Selección (no forma parte del historial) ─────────────────────────────────
@@ -315,6 +325,8 @@ export class Session {
       // Estilos y variables: desvincular lo cambiado a mano y volver a resolver.
       applyTokenRules(tx, ownEnd);
       if (this.measurer) fitTexts(tx, this.measurer);
+      // Auto-layout después de medir textos: un hijo que se ajusta usa su tamaño medido.
+      if (this.layoutEngine) applyLayout(tx, this.layoutEngine);
       this.finalize(tx);
       return { tx, result, selection: selectionAfter, page: pageAfter };
     } catch (error) {

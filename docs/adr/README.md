@@ -33,6 +33,7 @@
 | 0029 | [Máscaras, operaciones booleanas vivas y redes vectoriales completas (formato 1.2)](0029-mascaras-booleanas-y-redes.md) | Aceptada                                                  |
 | 0030 | [Componentes e instancias (formato 1.3)](0030-componentes-e-instancias.md)                                              | Aceptada                                                  |
 | 0031 | [Variantes y propiedades de componente (formato 1.4)](0031-variantes-y-propiedades.md)                                  | Aceptada                                                  |
-| 0032 | [Variables y estilos locales (formato 1.5)](0032-variables-y-estilos.md) | Aceptada |
+| 0032 | [Variables y estilos locales (formato 1.5)](0032-variables-y-estilos.md)                                                | Aceptada                                                  |
+| 0033 | [Auto-layout con Taffy y constraints (formato 1.6)](0033-auto-layout-y-constraints.md)                                  | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.
