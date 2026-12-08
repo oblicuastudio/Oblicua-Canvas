@@ -1,4 +1,4 @@
-import type { NodeId, Patch, Session, Vec2 } from '@oblik/core';
+import type { NodeId, Patch, Rect, Session, Vec2 } from '@oblik/core';
 import { exportFileName, exportPdf, exportPng, exportSvg, subtreeBounds } from '@oblik/export';
 import { type ExportSetting, isFrameLike } from '@oblik/format';
 import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
@@ -397,6 +397,17 @@ export class CanvasController {
 
   endRulerGuide(event: PointerEvent): void {
     this.interaction.pointerUp(this.pointerInfo(event));
+  }
+
+  /**
+   * Muestra esa parte de la página entera y centrada, sin margen ni tope de zoom (seguir a
+   * alguien, H20: se ve lo mismo que ve esa persona).
+   */
+  showArea(area: Rect): void {
+    if (this.viewport.width === 0 || this.viewport.height === 0) return;
+    this.applyCamera(
+      fitRect(area, this.viewport, { padding: 0, maxZoom: Number.POSITIVE_INFINITY }),
+    );
   }
 
   /** Desplaza la vista: el contenido se mueve `dx`, `dy` píxeles de pantalla. */

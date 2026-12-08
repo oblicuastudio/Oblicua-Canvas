@@ -1,6 +1,8 @@
+import type { Session } from '@oblik/core';
 import type { RemoteConnection, RemoteStatus } from '@oblik/sync';
 import { create } from 'zustand';
 import { useToolStore } from '../tools';
+import { startPresence } from './presence';
 
 /**
  * URL del servidor de sync (H19). Se fija al compilar con `VITE_OBLIK_SYNC_URL`; sin ella, el
@@ -28,8 +30,11 @@ export const useCollabStore = create<CollabState>((set) => ({
 
 let stopStatus: (() => void) | undefined;
 
-/** Sigue la conexión del documento abierto (o ninguna, al cerrarlo). */
-export function trackRemote(remote: RemoteConnection | undefined): void {
+/** Sigue la conexión del documento abierto (o ninguna, al cerrarlo), con su presencia. */
+export function trackRemote(remote: RemoteConnection | undefined, session?: Session): void {
+  void startPresence(remote, session).catch((error: unknown) => {
+    console.error('Oblik: no se pudo empezar la presencia', error);
+  });
   stopStatus?.();
   stopStatus = undefined;
   const readOnly = remote?.permission === 'read';

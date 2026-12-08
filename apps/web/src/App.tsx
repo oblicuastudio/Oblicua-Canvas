@@ -16,6 +16,7 @@ import { I18nProvider as AriaI18nProvider } from 'react-aria-components';
 import { CanvasView } from './canvas/CanvasView';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
+import { Avatars } from './collab/Avatars';
 import { useCollabStore } from './collab/collab';
 import { ShareDialog, useStatusText } from './collab/ShareDialog';
 import {
@@ -135,6 +136,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
         </span>
       ) : null}
       <div className="topbar__actions">
+        <Avatars />
         <Button
           variant="primary"
           onPress={() => setShareOpen(true)}

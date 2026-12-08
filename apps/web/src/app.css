@@ -2078,3 +2078,154 @@
   color: var(--ob-text-3);
   font-size: var(--ob-text-xs);
 }
+
+/* Presencia (H20): cursores, selección ajena, avatares y seguir a alguien */
+.presence {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.presence__selections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.presence__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+.presence__arrow {
+  display: block;
+  margin: -1px 0 0 -1px;
+}
+
+.presence__name {
+  position: absolute;
+  top: 18px;
+  left: 10px;
+  padding: 1px 6px;
+  border-radius: var(--ob-radius-md);
+  background: var(--peer-color);
+  color: var(--peer-text, #fff);
+  font-size: var(--ob-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.presence__follow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 2px solid var(--peer-color);
+  pointer-events: none;
+}
+
+.presence__follow-label {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px var(--ob-space-2);
+  border-radius: 0 0 var(--ob-radius-md) var(--ob-radius-md);
+  background: var(--peer-color);
+  color: var(--peer-text, #fff);
+  font-size: var(--ob-text-xs);
+  font-weight: 600;
+}
+
+.presence__stop {
+  position: absolute;
+  top: var(--ob-space-2);
+  right: var(--ob-space-2);
+  pointer-events: auto;
+  background: var(--ob-surface-2);
+}
+
+.avatars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 var(--ob-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--ob-surface-1);
+  border-radius: 50%;
+  background: var(--peer-color, var(--ob-surface-3));
+  color: var(--peer-text, var(--ob-text-1));
+  font: inherit;
+  font-size: var(--ob-text-xs);
+  font-weight: 700;
+  cursor: default;
+}
+
+.avatar[data-following] {
+  box-shadow: 0 0 0 2px var(--peer-color);
+}
+
+.avatar[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+.avatar--more {
+  background: var(--ob-surface-3);
+  color: var(--ob-text-2);
+}
+
+.avatar--self {
+  margin-left: var(--ob-space-1);
+}
+
+.avatar__popover {
+  width: 260px;
+  background: var(--ob-surface-2);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  box-shadow: var(--ob-shadow-popover);
+}
+
+.avatar__dialog {
+  padding: var(--ob-space-3);
+  outline: none;
+}
+
+.avatar__dialog form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ob-space-2);
+}
+
+.avatar__dialog .react-aria-TextField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-1);
+  width: 100%;
+}
+
+.avatar__title {
+  margin: 0;
+  font-size: var(--ob-text-sm);
+}
+
+.avatar__label {
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-xs);
+}

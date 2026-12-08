@@ -1,0 +1,256 @@
+import { createId } from '@oblik/core';
+import type { EphemeralStore } from 'loro-crdt';
+
+/**
+ * Presencia (H20, ADR 0037): quién está en el documento, dónde tiene el puntero, qué eligió y
+ * qué parte de la página está mirando. Viaja por la sala efímera (`%EPH`) del servidor, sin
+ * historial y con vencimiento: cada pestaña tiene su clave y la renueva cada pocos segundos.
+ */
+
+export interface PresencePoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Parte visible de la página, en sus coordenadas. */
+export interface PresenceRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface PresenceState {
+  readonly name: string;
+  /** Color de su cursor y su selección (`#rrggbb`). */
+  readonly color: string;
+  /** Página que está mirando. */
+  readonly page: string | null;
+  /** Puntero sobre el lienzo, en coordenadas de esa página (`null` si está afuera). */
+  readonly cursor: PresencePoint | null;
+  readonly selection: readonly string[];
+  readonly view: PresenceRect | null;
+}
+
+export interface Peer extends PresenceState {
+  /** Clave de su pestaña. */
+  readonly id: string;
+  /** Color del texto sobre `color` (se calcula acá, no viaja). */
+  readonly textColor: string;
+}
+
+/** Colores de la presencia, distinguibles sobre el lienzo claro y el oscuro. */
+export const PRESENCE_COLORS = [
+  '#ff5a5f',
+  '#ff9f1c',
+  '#2ec4b6',
+  '#3d8bfd',
+  '#b15cff',
+  '#ff4fa3',
+  '#16c172',
+  '#f2c200',
+  '#00b8d9',
+  '#ff7a45',
+] as const;
+
+/** Color estable para una clave: la misma persona tiene el mismo color en todas las pestañas. */
+export function presenceColor(key: string): string {
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  return PRESENCE_COLORS[Math.abs(hash) % PRESENCE_COLORS.length] as string;
+}
+
+/** Luminancia relativa (WCAG) de un color `#rrggbb`. */
+function luminance(hex: string): number {
+  const channel = (offset: number) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/** Texto legible sobre ese color (nombres y avatares): blanco o casi negro, el que contraste más. */
+export function presenceTextColor(color: string): string {
+  const background = luminance(color);
+  const onWhite = 1.05 / (background + 0.05);
+  const onDark = (background + 0.05) / (luminance('#14121a') + 0.05);
+  return onWhite >= onDark ? '#ffffff' : '#14121a';
+}
+
+const MAX_NAME = 64;
+const MAX_SELECTION = 500;
+const PREFIX = 'oblik:';
+
+const finite = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+function readPoint(value: unknown): PresencePoint | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { x, y } = value as Record<string, unknown>;
+  return finite(x) && finite(y) ? { x, y } : null;
+}
+
+function readRect(value: unknown): PresenceRect | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { x, y, width, height } = value as Record<string, unknown>;
+  if (!finite(x) || !finite(y) || !finite(width) || !finite(height)) return null;
+  if (width <= 0 || height <= 0) return null;
+  return { x, y, width, height };
+}
+
+/**
+ * Lee el estado de otra pestaña. Cualquiera en la sala puede escribir en la presencia (también
+ * quien solo ve), así que se valida todo y lo que no sirve se descarta.
+ */
+export function readPeer(id: string, value: unknown): Peer | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.name !== 'string') return undefined;
+  const color =
+    typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color)
+      ? raw.color
+      : presenceColor(id);
+  const selection = Array.isArray(raw.selection)
+    ? raw.selection
+        .filter((item): item is string => typeof item === 'string')
+        .slice(0, MAX_SELECTION)
+    : [];
+  return {
+    id,
+    name: raw.name.slice(0, MAX_NAME),
+    color,
+    textColor: presenceTextColor(color),
+    page: typeof raw.page === 'string' ? raw.page : null,
+    cursor: readPoint(raw.cursor),
+    selection,
+    view: readRect(raw.view),
+  };
+}
+
+export interface PresenceOptions {
+  /** Clave de esta pestaña (por defecto, una nueva). */
+  key?: string;
+  /** Cada cuánto se renueva el estado propio para que no venza (por defecto 4 s). */
+  heartbeatMs?: number;
+  /**
+   * Separación mínima entre envíos (por defecto 40 ms): los cambios seguidos se juntan y sale el
+   * último. Además de limitar el tráfico del puntero, evita mandar dos estados en el mismo
+   * milisegundo, que del otro lado se resolverían quedándose con el primero.
+   */
+  throttleMs?: number;
+}
+
+type Listener = (peers: readonly Peer[]) => void;
+
+/** Presencia de esta pestaña y de las demás, sobre el `EphemeralStore` de una sala. */
+export class Presence {
+  readonly key: string;
+  private readonly store: EphemeralStore;
+  private state: PresenceState;
+  private peerList: readonly Peer[] = [];
+  private readonly listeners = new Set<Listener>();
+  private readonly stopStore: () => void;
+  private readonly heartbeat: ReturnType<typeof setInterval>;
+  private disposed = false;
+  private readonly throttleMs: number;
+  private lastPublish = Number.NEGATIVE_INFINITY;
+  private pending: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(
+    store: EphemeralStore,
+    initial: Pick<PresenceState, 'name'> & Partial<PresenceState>,
+    options: PresenceOptions = {},
+  ) {
+    this.store = store;
+    this.key = `${PREFIX}${options.key ?? createId()}`;
+    this.state = {
+      name: initial.name,
+      color: initial.color ?? presenceColor(this.key),
+      page: initial.page ?? null,
+      cursor: initial.cursor ?? null,
+      selection: initial.selection ?? [],
+      view: initial.view ?? null,
+    };
+    // Lo propio no cambia la lista de los demás (el puntero se mueve muchas veces por segundo).
+    this.stopStore = store.subscribe((event) => {
+      if (event.by !== 'local') this.refresh();
+    });
+    this.throttleMs = options.throttleMs ?? 40;
+    this.publish();
+    this.refresh();
+    this.heartbeat = setInterval(() => this.schedule(), options.heartbeatMs ?? 4000);
+  }
+
+  /** Estado propio. */
+  get local(): PresenceState {
+    return this.state;
+  }
+
+  /** Las demás pestañas en la sala, en orden de llegada estable (por clave). */
+  get peers(): readonly Peer[] {
+    return this.peerList;
+  }
+
+  /** Cambia parte del estado propio y lo manda. */
+  update(changes: Partial<PresenceState>): void {
+    if (this.disposed) return;
+    this.state = { ...this.state, ...changes };
+    this.schedule();
+  }
+
+  subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Se va de la sala: borra su estado (los demás lo dejan de ver enseguida). */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    clearInterval(this.heartbeat);
+    clearTimeout(this.pending);
+    this.stopStore();
+    this.store.delete(this.key);
+    this.listeners.clear();
+  }
+
+  /** Manda el estado ahora o, si se mandó hace muy poco, apenas se pueda (una sola vez). */
+  private schedule(): void {
+    if (this.disposed || this.pending !== undefined) return;
+    const wait = this.lastPublish + this.throttleMs - Date.now();
+    if (wait <= 0) {
+      this.publish();
+      return;
+    }
+    this.pending = setTimeout(() => {
+      this.pending = undefined;
+      this.publish();
+    }, wait);
+  }
+
+  private publish(): void {
+    if (this.disposed) return;
+    this.lastPublish = Date.now();
+    const { cursor, view, selection } = this.state;
+    this.store.set(this.key, {
+      name: this.state.name,
+      color: this.state.color,
+      page: this.state.page,
+      cursor: cursor ? { x: cursor.x, y: cursor.y } : null,
+      selection: [...selection],
+      view: view ? { x: view.x, y: view.y, width: view.width, height: view.height } : null,
+    });
+  }
+
+  private refresh(): void {
+    const states = this.store.getAllStates() as Record<string, unknown>;
+    const peers: Peer[] = [];
+    for (const key of Object.keys(states).sort()) {
+      if (key === this.key || !key.startsWith(PREFIX)) continue;
+      const peer = readPeer(key, states[key]);
+      if (peer) peers.push(peer);
+    }
+    this.peerList = peers;
+    for (const listener of this.listeners) listener(peers);
+  }
+}

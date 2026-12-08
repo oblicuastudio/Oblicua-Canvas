@@ -80,7 +80,7 @@ export function ShareDialog() {
     try {
       const { createRoom } = await import('@oblik/sync');
       const room = await createRoom(SYNC_URL);
-      trackRemote(document.connect(room));
+      trackRemote(document.connect(room), document.session);
     } catch (caught) {
       setError(describe(caught));
     } finally {

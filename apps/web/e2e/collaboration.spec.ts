@@ -1,5 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { canvas, collectErrors, createWith, layer, openEditor } from './helpers';
+import { canvas, collectErrors, createWith, layer, openEditor, zoom } from './helpers';
 
 /**
  * Colaboración con el servidor de sync (H19): Playwright levanta el servidor de Node junto con
@@ -24,6 +25,15 @@ async function shareLink(page: Page, permission: 'Puede ver' | 'Puede editar'): 
   const link = await input.inputValue();
   await dialog.getByRole('button', { name: 'Cerrar' }).click();
   return link;
+}
+
+/** Cambia el nombre con el que los demás ven a esta persona. */
+async function rename(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: /^Tu nombre:/ }).click();
+  const field = page.getByRole('textbox', { name: 'Tu nombre' });
+  await field.fill(name);
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('button', { name: `Tu nombre: ${name}` })).toBeVisible();
 }
 
 /** Abre el enlace en otro "equipo" (un contexto nuevo del navegador). */
@@ -102,6 +112,101 @@ test.describe('colaboración', () => {
     await expect(layer(viewer, 'Elipse 1')).toBeVisible();
     await expect(layer(page, 'Rectángulo 1')).toBeVisible();
     await viewer.context().close();
+  });
+
+  test('presencia: quién está, su puntero y su selección', async ({ page, browser }) => {
+    const errors = collectErrors(page);
+    await openEditor(page);
+    await createWith(page, 'r', 120, 120);
+    const link = await shareLink(page, 'Puede editar');
+    const guest = await openAsGuest(browser, link);
+    await rename(guest, 'Beto');
+
+    // Su avatar, para seguirla.
+    await expect(page.getByRole('button', { name: 'Seguir a Beto' })).toBeVisible();
+
+    // Su puntero, con su nombre, donde lo tiene.
+    const box = await canvas(guest).boundingBox();
+    if (!box) throw new Error('El lienzo no está en pantalla');
+    await guest.mouse.move(box.x + 300, box.y + 250);
+    await guest.mouse.move(box.x + 320, box.y + 260, { steps: 4 });
+    const cursor = page.locator('.presence__cursor[data-peer="Beto"]');
+    await expect(cursor).toBeVisible();
+
+    // Lo que elige se ve en su color.
+    await layer(guest, 'Rectángulo 1').click();
+    await expect(layer(guest, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.presence__selections polygon')).toHaveCount(1);
+
+    // Si saca el puntero del lienzo, deja de verse.
+    await guest.mouse.move(box.x - 100, box.y + 100);
+    await expect(cursor).toHaveCount(0);
+
+    // Al irse, su avatar desaparece.
+    await guest.context().close();
+    await expect(page.getByRole('button', { name: 'Seguir a Beto' })).toHaveCount(0);
+    errors.check();
+  });
+
+  test('seguir a alguien: su vista y su página, hasta mover la propia', async ({
+    page,
+    browser,
+  }) => {
+    await openEditor(page);
+    const link = await shareLink(page, 'Puede editar');
+    const guest = await openAsGuest(browser, link);
+    await rename(guest, 'Beto');
+
+    await page.getByRole('button', { name: 'Seguir a Beto' }).click();
+    await expect(page.getByTestId('siguiendo')).toContainText('Siguiendo a Beto');
+
+    // Lo que hace con su vista se ve igual.
+    await canvas(guest).focus();
+    await guest.keyboard.press('ControlOrMeta+=');
+    await expect(zoom(guest)).toHaveText('Zoom: 200 %');
+    await expect(zoom(page)).toHaveText('Zoom: 200 %');
+
+    // Y si cambia de página, también.
+    await guest.getByRole('button', { name: 'Agregar página' }).click();
+    await expect(page.getByRole('option', { name: 'Página 2', selected: true })).toBeVisible();
+
+    // Mover la vista propia deja de seguir.
+    await canvas(page).hover();
+    await page.mouse.wheel(0, 200);
+    await expect(page.getByTestId('siguiendo')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Seguir a Beto' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await guest.context().close();
+  });
+
+  test('el diálogo Compartir y los avatares no tienen fallas de accesibilidad graves', async ({
+    page,
+    browser,
+    browserName,
+  }) => {
+    // Firefox (el navegador) se cuelga cuando axe recorre la barra superior (ver ADR 0022).
+    test.skip(browserName === 'firefox', 'Firefox se cuelga con axe en la barra superior');
+    const violations = async (include: string) => {
+      const results = await new AxeBuilder({ page }).exclude('canvas').include(include).analyze();
+      return results.violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+        .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    };
+    await openEditor(page);
+    const link = await shareLink(page, 'Puede ver');
+    await page.getByRole('button', { name: 'Compartir', exact: true }).click();
+    await page.getByRole('button', { name: 'Copiar enlace' }).click();
+    await expect(page.getByRole('textbox', { name: 'Enlace', exact: true })).toBeVisible();
+    expect(await violations('[role="dialog"]')).toEqual([]);
+    await page.getByRole('button', { name: 'Cerrar' }).click();
+
+    const guest = await openAsGuest(browser, link);
+    await rename(guest, 'Beto');
+    await expect(page.getByRole('button', { name: 'Seguir a Beto' })).toBeVisible();
+    expect(await violations('.topbar')).toEqual([]);
+    await guest.context().close();
   });
 
   test('un enlace que no sirve lo explica y deja volver a los documentos propios', async ({

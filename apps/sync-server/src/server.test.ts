@@ -270,6 +270,39 @@ describe('servidor de sincronización', () => {
     await waitFor(() => c.get('cursor-a') !== undefined && c.get('cursor-b') !== undefined);
 
     expect(await storage.load(room.roomId, CrdtType.LoroEphemeralStore)).toBeNull();
+
+    // Quien solo ve también manda su presencia (su cursor se ve, como en Figma).
+    const viewer = await joinPresence(await createLink(server, room, 'read'));
+    viewer.set('cursor-v', { x: 5, y: 5 });
+    await waitFor(() => a.get('cursor-v') !== undefined);
+  });
+
+  it('quien se desconecta desaparece de la presencia de los demás enseguida', async () => {
+    const server = await start();
+    const room = await createRoom(server);
+    const join = async () => {
+      const store = new EphemeralStore(60_000);
+      const client = await connect(server);
+      await client.join({
+        roomId: room.roomId,
+        crdtAdaptor: new LoroEphemeralAdaptor(store),
+        auth: auth(room.token),
+      });
+      return { store, client };
+    };
+    const ana = await join();
+    const beto = await join();
+    beto.store.set('beto', { name: 'Beto' });
+    await waitFor(() => ana.store.get('beto') !== undefined);
+
+    // Se corta sin avisar (no borra su clave): el servidor la borra por él.
+    beto.client.destroy();
+    await waitFor(() => ana.store.get('beto') === undefined);
+
+    // Y quien llega después tampoco la ve.
+    const carla = await join();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(carla.store.get('beto')).toBeUndefined();
   });
 
   it('parte en fragmentos los documentos grandes, de ida y de vuelta', async () => {

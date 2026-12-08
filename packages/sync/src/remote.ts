@@ -32,7 +32,7 @@ export interface RemoteLink {
 }
 
 export interface RemoteOptions extends RemoteLink {
-  /** Tiempo de vida de la presencia de alguien que se fue (por defecto 30 s). */
+  /** Tiempo de vida de la presencia de alguien que se fue sin avisar (por defecto 15 s). */
   readonly presenceTimeoutMs?: number;
 }
 
@@ -91,7 +91,7 @@ export function readToken(token: string): TokenClaims | undefined {
 export function openRemote(doc: LoroDoc, options: RemoteOptions): RemoteConnection {
   const client = new LoroWebsocketClient({ url: roomUrl(options.url, options.roomId) });
   const auth = new TextEncoder().encode(options.token);
-  const presence = new EphemeralStore(options.presenceTimeoutMs ?? 30_000);
+  const presence = new EphemeralStore(options.presenceTimeoutMs ?? 15_000);
   const listeners = new Set<(status: RemoteStatus) => void>();
   let roomStatus: RoomJoinStatusValue = 'connecting';
   let closed = false;

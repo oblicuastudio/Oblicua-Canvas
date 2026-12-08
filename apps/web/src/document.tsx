@@ -69,7 +69,7 @@ export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> 
       const document = benchConfig
         ? await openBenchDocument(benchConfig)
         : await openStored(target);
-      trackRemote(document.remote);
+      trackRemote(document.remote, document.session);
       useDocumentStore.getState().set({ status: 'ready', document });
       return document;
     } catch (error) {

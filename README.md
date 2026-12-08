@@ -25,7 +25,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H16  | Auto-layout con Taffy y constraints (formato 1.6)                   | ✓ `183a5f6`, `36def9e` |
 | H17  | Grilla y exportación PDF (formato 1.7)                              | ✓ `fb4cb3f`, `36def9e` |
 | H18  | Cierre de la Fase 2                                                 | ✓ tag `v0.2.0` (local) |
-| H19  | Servidor de sync y compartir con enlaces                            | ✓ ver abajo            |
+| H19  | Servidor de sync y compartir con enlaces                            | ✓ `05f01de`, `93bf9ed` |
+| H20  | Presencia: cursores, selección ajena y seguir a alguien             | ✓ ver abajo            |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -61,6 +62,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - Compartir (botón arriba a la derecha): sube el documento al servidor de colaboración y crea enlaces para ver o para editar, con vencimiento opcional. Quien abre un enlace recibe el documento, que queda también en su dispositivo, y los cambios van y vienen en tiempo real. Sin conexión se sigue editando y, al volver, se mezcla. Con un enlace para ver, el editor queda en solo lectura. La barra de estado muestra la conexión.
+- Presencia: los avatares de quienes están en el documento, sus punteros con su nombre y lo que eligió cada uno, en su color. Un clic en un avatar sigue a esa persona (su página y lo que tiene a la vista) hasta mover la vista propia. Desde el avatar propio se elige el nombre con el que te ven.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
@@ -158,14 +160,15 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 - **Editor:** botón Compartir, enlaces `#sala=…&token=…` (el token no llega al servidor del editor), modo solo lectura, estado de la conexión y `VITE_OBLIK_SYNC_URL` (por defecto `ws://localhost:8787`).
 - **Pruebas:** unitarias en `core` y `sync`, y E2E en los tres motores con el servidor de Node levantado por Playwright.
 
+**H20, presencia** (ver el [ADR 0037](docs/adr/0037-presencia.md)): `Presence` en `@oblik/sync` (estado por pestaña, agrupado cada 40 ms, renovado cada 4 s y validado), el servidor borra la presencia de quien se desconecta y deja mandarla a quien solo ve, y en el editor hay avatares, cursores, selección ajena y seguir a alguien.
+
 **Lo que sigue:**
 
-- H20: presencia, con cursores, selección ajena y seguir a alguien. La presencia ya viaja por la sala efímera (`remote.presence`).
 - H21: comentarios.
 - H22: modo desarrollador (también la vista para inspeccionar y exportar de quien solo puede ver).
 - De H23 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
 
-**Notas para H20 y H21:**
+**Notas para H21:**
 
 - Las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que revisarlo con la colaboración: pasar a un mapa por id en Loro.
 - Lo mismo vale para los comentarios: conviene guardarlos en un contenedor de Loro propio, no en una lista de la raíz.

@@ -40,6 +40,10 @@ msgstr "{name} — Oblik"
 msgid "{name} en {0}"
 msgstr "{name} in {0}"
 
+#: apps/web/src/collab/Avatars.tsx
+msgid "{rest} personas más"
+msgstr "{rest} more people"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "{visible}, editar {name}"
 msgstr "{visible}, edit {name}"
@@ -346,6 +350,10 @@ msgstr "Page layers"
 msgid "Cargando el lienzo…"
 msgstr "Loading the canvas…"
 
+#: apps/web/src/collab/presence.ts
+msgid "Carpincho"
+msgstr "Capybara"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Centrar el texto"
 msgstr "Center text"
@@ -388,6 +396,10 @@ msgstr "Collection {n}"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Colecciones"
 msgstr "Collections"
+
+#: apps/web/src/collab/presence.ts
+msgid "Colibrí"
+msgstr "Hummingbird"
 
 #: apps/web/src/shortcuts.ts
 msgid "Colocar una imagen"
@@ -435,6 +447,10 @@ msgstr "Combine as variants"
 msgid "Como se escribió"
 msgstr "As typed"
 
+#: apps/web/src/collab/Avatars.tsx
+msgid "Cómo te ven los demás"
+msgstr "How others see you"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
 msgstr "Share this document with a link to view or edit it with other people in real time. A copy is kept on the collaboration server."
@@ -466,6 +482,10 @@ msgstr "Main component"
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 msgstr "With a layer selected, arrow keys nudge it and Tab moves to the next one. With nothing selected, arrow keys move the view. Enter creates the shape of the active tool. Ctrl+/ shows all shortcuts."
+
+#: apps/web/src/collab/presence.ts
+msgid "Cóndor"
+msgstr "Condor"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Conectado"
@@ -535,6 +555,15 @@ msgstr "Grid"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Decoración"
 msgstr "Decoration"
+
+#: apps/web/src/collab/PresenceLayer.tsx
+msgid "Dejar de seguir"
+msgstr "Stop following"
+
+#. placeholder {0}: peer.name
+#: apps/web/src/collab/Avatars.tsx
+msgid "Dejar de seguir a {0}"
+msgstr "Stop following {0}"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Derecha"
@@ -935,6 +964,7 @@ msgstr "Saved on this device"
 msgid "Guardando…"
 msgstr "Saving…"
 
+#: apps/web/src/collab/Avatars.tsx
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Guardar"
@@ -972,6 +1002,10 @@ msgstr "Canvas tools"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Horizontal"
 msgstr "Horizontal"
+
+#: apps/web/src/collab/presence.ts
+msgid "Hornero"
+msgstr "Ovenbird"
 
 #: apps/web/src/App.tsx
 msgid "Idioma"
@@ -1191,6 +1225,10 @@ msgstr "Multiply"
 msgid "Nada seleccionado"
 msgstr "Nothing selected"
 
+#: apps/web/src/collab/presence.ts
+msgid "Ñandú"
+msgstr "Rhea"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Ninguna"
 msgstr "None"
@@ -1354,6 +1392,14 @@ msgstr "Gradient stops"
 msgid "Paso directo"
 msgstr "Pass through"
 
+#: apps/web/src/collab/Avatars.tsx
+msgid "Personas en el documento"
+msgstr "People in the document"
+
+#: apps/web/src/collab/presence.ts
+msgid "Pingüino"
+msgstr "Penguin"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Plegar"
 msgstr "Collapse"
@@ -1418,6 +1464,10 @@ msgstr "Can edit"
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Puede ver"
 msgstr "Can view"
+
+#: apps/web/src/collab/presence.ts
+msgid "Puma"
+msgstr "Puma"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Quien tenga el enlace"
@@ -1591,6 +1641,11 @@ msgstr "Opened “{0}”"
 msgid "Se abrió «{0}» y se actualizó a la versión actual del formato"
 msgstr "Opened “{0}” and updated it to the current format version"
 
+#. placeholder {0}: peer.name
+#: apps/web/src/collab/Avatars.tsx
+msgid "Seguir a {0}"
+msgstr "Follow {0}"
+
 #: apps/web/src/shortcuts.ts
 msgid "Selección"
 msgstr "Selection"
@@ -1610,6 +1665,11 @@ msgstr "Select the children"
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar todo"
 msgstr "Select all"
+
+#. placeholder {0}: followed.name
+#: apps/web/src/collab/PresenceLayer.tsx
+msgid "Siguiendo a {0}"
+msgstr "Following {0}"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Sin conexión: los cambios se envían al volver"
@@ -1783,6 +1843,18 @@ msgstr "Transform"
 msgid "Trazo"
 msgstr "Stroke"
 
+#: apps/web/src/collab/Avatars.tsx
+msgid "Tu nombre"
+msgstr "Your name"
+
+#: apps/web/src/collab/Avatars.tsx
+msgid "Tu nombre: {name}"
+msgstr "Your name: {name}"
+
+#: apps/web/src/collab/presence.ts
+msgid "Tucán"
+msgstr "Toucan"
+
 #: apps/web/src/shortcuts.ts
 msgid "Unión"
 msgstr "Union"
@@ -1871,6 +1943,10 @@ msgstr "Development build"
 msgid "Vertical"
 msgstr "Vertical"
 
+#: apps/web/src/collab/presence.ts
+msgid "Vicuña"
+msgstr "Vicuña"
+
 #: apps/web/src/panels/properties/VariablePicker.tsx
 msgid "Vincular a una variable"
 msgstr "Bind to variable"
@@ -1898,6 +1974,10 @@ msgstr "Visibility"
 #: apps/web/src/shortcuts.ts
 msgid "Vista"
 msgstr "View"
+
+#: apps/web/src/collab/presence.ts
+msgid "Yaguareté"
+msgstr "Jaguar"
 
 #: apps/web/src/shortcuts.ts
 msgid "Zoom al 100 %"

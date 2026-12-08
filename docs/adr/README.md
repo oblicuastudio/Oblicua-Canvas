@@ -38,5 +38,6 @@
 | 0034 | [Grilla y exportación PDF (formato 1.7)](0034-grilla-y-pdf.md)                                                          | Aceptada                                                  |
 | 0035 | [Cierre de la Fase 2 (Oblik 0.2.0)](0035-cierre-de-la-fase-2.md)                                                        | Aceptada                                                  |
 | 0036 | [Servidor de sync y compartir con enlaces](0036-servidor-de-sync-y-compartir.md)                                        | Aceptada                                                  |
+| 0037 | [Presencia: cursores, selección ajena y seguir a alguien](0037-presencia.md)                                            | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

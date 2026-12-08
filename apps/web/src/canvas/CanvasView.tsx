@@ -6,6 +6,7 @@ import { EmptyState } from '@oblik/ui';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';
+import { PresenceLayer } from '../collab/PresenceLayer';
 import { useDocumentVersion, useSelection } from '../document';
 import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
@@ -113,6 +114,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       data-backend={backend}
       data-rulers={rulers && ready ? '' : undefined}
     >
+      {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers
           selection={selectionBounds}

@@ -104,7 +104,7 @@ v1.<payload en base64url>.<firma en base64url>
 El cliente manda el token como `auth` al unirse a una sala (`auth: new TextEncoder().encode(token)`). El servidor verifica la firma, que el `roomId` del token sea el de la sala a la que se une, y le da el permiso del token:
 
 - `write`: puede mandar cambios, que se aplican, se guardan y se relevan al resto.
-- `read`: recibe todo, pero sus cambios se rechazan con el estado `PermissionDenied` (3) y no se aplican ni se relevan. Tampoco puede mandar presencia: la sala efímera también exige `write`, igual que en el `SimpleServer`.
+- `read`: recibe todo, pero sus cambios al documento se rechazan con el estado `PermissionDenied` (3) y no se aplican ni se relevan. Sí puede mandar presencia (H20): su cursor se ve, como en Figma. La presencia no se guarda.
 
 El token se revisa al unirse. Un enlace que vence mientras la conexión sigue abierta no la corta; al reconectar ya no entra.
 
@@ -150,6 +150,7 @@ await client.join({ roomId, crdtAdaptor: new LoroEphemeralAdaptor(store), auth }
 
 - Tipos de CRDT soportados: `%LOR` (documento Loro, persistente) y `%EPH` (presencia, solo en memoria). Cualquier otro (`%YJS`, `%FLO`, `%ELO`...) recibe un `JoinError`.
 - Una sala es la pareja `roomId` + tipo de CRDT; cada una tiene su propio estado.
+- En la presencia, el servidor recuerda qué claves mandó cada miembro. Cuando se desconecta o deja la sala, las borra y avisa al resto: quien cierra la pestaña desaparece enseguida, sin esperar a que venza (H20).
 - Los documentos mayores que un mensaje (256 KiB) se mandan y reciben en fragmentos (`DocUpdateFragmentHeader`/`DocUpdateFragment`). Un lote incompleto se descarta a los 10 segundos con el estado `FragmentTimeout`. El tope de una actualización reensamblada es de 32 MiB.
 - Se guarda un snapshot (`doc.export({ mode: 'snapshot' })`) cada 15 segundos si hubo cambios y cuando se va el último miembro. Una sala sin miembros se descarga de memoria a los 30 segundos (en Workers, enseguida).
 - `FileStorage` nombra cada archivo con el SHA-256 del tipo de CRDT y el id de la sala, y escribe a un temporal que renombra, así un corte no deja un archivo a medias.

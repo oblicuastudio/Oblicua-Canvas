@@ -107,7 +107,13 @@ interface RoomBackend {
   readonly backfillWhenAlone: boolean;
   /** Versión del servidor y lo que le falta a un cliente que declara `clientVersion`. */
   join(clientVersion: Uint8Array): { version: Uint8Array; updates: Uint8Array[] };
-  apply(updates: Uint8Array[]): void;
+  /** Aplica lo que mandó `owner` (el miembro que lo mandó). */
+  apply(updates: Uint8Array[], owner: object): void;
+  /**
+   * El miembro se fue: devuelve lo que hay que mandar a los demás para que lo olviden (la
+   * presencia que había dejado). Sin este método, no hay nada que olvidar.
+   */
+  forget?(owner: object): Uint8Array[];
   snapshot(): Uint8Array;
   dispose(): void;
 }
@@ -160,14 +166,47 @@ class LoroBackend implements RoomBackend {
   }
 }
 
-/** Presencia: solo se retransmite; se recuerda lo vigente para quien llega después. */
+/**
+ * Presencia: solo se retransmite; se recuerda lo vigente para quien llega después. También se
+ * recuerda qué claves mandó cada miembro, para borrarlas cuando se va (H20): así quien cierra
+ * la pestaña o se queda sin conexión desaparece enseguida, sin esperar a que venza.
+ */
 class EphemeralBackend implements RoomBackend {
   readonly persistent = false;
   readonly backfillWhenAlone = false;
   private readonly store: EphemeralStore;
+  private readonly owners = new Map<object, Set<string>>();
+  private applying: object | undefined;
+  private readonly stop: () => void;
+  private disposed = false;
 
   constructor(timeoutMs: number) {
     this.store = new EphemeralStore(timeoutMs);
+    this.stop = this.store.subscribe((event) => {
+      for (const key of event.removed) for (const keys of this.owners.values()) keys.delete(key);
+      if (event.by !== 'import' || this.applying === undefined) return;
+      let keys = this.owners.get(this.applying);
+      if (!keys) {
+        keys = new Set();
+        this.owners.set(this.applying, keys);
+      }
+      for (const key of [...event.added, ...event.updated]) keys.add(key);
+    });
+  }
+
+  forget(owner: object): Uint8Array[] {
+    const keys = this.owners.get(owner);
+    this.owners.delete(owner);
+    // Una sala ya descargada (al apagar el servidor) no tiene a quién avisar.
+    if (this.disposed || !keys || keys.size === 0) return [];
+    const updates: Uint8Array[] = [];
+    const stopLocal = this.store.subscribeLocalUpdates((bytes) => updates.push(bytes));
+    try {
+      for (const key of keys) if (this.store.get(key) !== undefined) this.store.delete(key);
+    } finally {
+      stopLocal();
+    }
+    return updates;
   }
 
   join(): { version: Uint8Array; updates: Uint8Array[] } {
@@ -175,8 +214,13 @@ class EphemeralBackend implements RoomBackend {
     return { version: new Uint8Array(), updates };
   }
 
-  apply(updates: Uint8Array[]): void {
-    for (const update of updates) if (update.length > 0) this.store.apply(update);
+  apply(updates: Uint8Array[], owner: object): void {
+    this.applying = owner;
+    try {
+      for (const update of updates) if (update.length > 0) this.store.apply(update);
+    } finally {
+      this.applying = undefined;
+    }
   }
 
   snapshot(): Uint8Array {
@@ -184,6 +228,8 @@ class EphemeralBackend implements RoomBackend {
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.stop();
     this.store.destroy();
     this.store.inner.free();
   }
@@ -214,6 +260,14 @@ interface FragmentBatch {
 interface Membership {
   room: Room;
   permission: Permission;
+}
+
+/**
+ * Quién puede mandar cambios: al documento, solo con permiso de edición; a la presencia, también
+ * quien solo ve (H20: su cursor se ve, como en Figma). La presencia no se guarda.
+ */
+function canUpdate(membership: Membership): boolean {
+  return membership.permission === 'write' || !membership.room.backend.persistent;
 }
 
 interface Member {
@@ -461,6 +515,13 @@ export class RoomHub {
     }
     const { room } = membership;
     room.members.delete(member);
+    // Su presencia se borra para todos (no hace falta esperar a que venza).
+    const forgotten = room.backend.forget?.(member) ?? [];
+    if (forgotten.length > 0) {
+      for (const other of room.members) {
+        this.sendUpdates(other, room.crdt, room.roomId, forgotten, newBatchId());
+      }
+    }
     this.markIdleIfEmpty(room);
   }
 
@@ -501,7 +562,7 @@ export class RoomHub {
     reply: (status: UpdateStatusCode) => void,
   ): void {
     const membership = member.memberships.get(roomKeyOf(roomId, crdt));
-    if (membership === undefined || membership.permission !== 'write') {
+    if (membership === undefined || !canUpdate(membership)) {
       reply(UpdateStatusCode.PermissionDenied);
       return;
     }
@@ -509,7 +570,7 @@ export class RoomHub {
     // Una importación fallida puede haber aplicado parte del lote: se marca para guardar igual.
     if (room.backend.persistent) room.dirty = true;
     try {
-      room.backend.apply(updates);
+      room.backend.apply(updates, member);
     } catch (error) {
       this.logger.warn(`Actualización inválida en ${roomId}:`, error);
       reply(UpdateStatusCode.InvalidUpdate);
@@ -583,7 +644,7 @@ export class RoomHub {
     const roomKey = roomKeyOf(roomId, crdt);
     const reply = (status: UpdateStatusCode) => this.ack(member, crdt, roomId, batchId, status);
     const membership = member.memberships.get(roomKey);
-    if (membership === undefined || membership.permission !== 'write') {
+    if (membership === undefined || !canUpdate(membership)) {
       reply(UpdateStatusCode.PermissionDenied);
       return;
     }

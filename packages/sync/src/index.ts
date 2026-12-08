@@ -34,6 +34,18 @@ export {
   RemoteTimeoutError,
 } from './open';
 export {
+  type Peer,
+  PRESENCE_COLORS,
+  Presence,
+  type PresenceOptions,
+  type PresencePoint,
+  type PresenceRect,
+  type PresenceState,
+  presenceColor,
+  presenceTextColor,
+  readPeer,
+} from './presence';
+export {
   apiUrl,
   connectRemote,
   createRoom,
