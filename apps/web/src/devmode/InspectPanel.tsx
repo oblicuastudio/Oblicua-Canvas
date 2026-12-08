@@ -4,12 +4,13 @@ import type { NodeId, Session } from '@oblik/core';
 import { cssColor, cssNumber, cssText, nodeCss, tokensCss } from '@oblik/export/css';
 import type { DocumentNode, ExportSetting, Paint, TextStyle } from '@oblik/format';
 import { Button, EmptyState } from '@oblik/ui';
-import { Check, Copy, MousePointerClick } from 'lucide-react';
+import { Check, MousePointerClick } from 'lucide-react';
 import { useState } from 'react';
 import { useViewStore } from '../canvas/view-store';
 import { useDocumentVersion, useSelection } from '../document';
 import { download } from '../files/files';
 import { NODE_KINDS } from '../nodes';
+import { CodeSection } from './CodeSection';
 
 /** Exportaciones rápidas del panel, sin tocar la configuración de exportación de la capa. */
 const QUICK_EXPORTS: readonly { label: string; setting: ExportSetting }[] = [
@@ -201,34 +202,7 @@ export function InspectPanel({ session }: { session: Session }) {
         </section>
       ) : null}
 
-      <section className="inspect__section" aria-label="CSS">
-        <div className="inspect__title-row">
-          <h4 className="inspect__title">CSS</h4>
-          <Button
-            variant="ghost"
-            onPress={() => copy('css', root ? `${root}\n\n${css}` : css)}
-            aria-label={t`Copiar el CSS`}
-          >
-            {copied === 'css' ? (
-              <Check size={14} aria-hidden="true" />
-            ) : (
-              <Copy size={14} aria-hidden="true" />
-            )}
-            {copied === 'css' ? t`Copiado` : t`Copiar`}
-          </Button>
-        </div>
-        <pre className="inspect__code" data-testid="css">
-          <code>{css}</code>
-        </pre>
-        {root ? (
-          <>
-            <h5 className="inspect__subtitle">{t`Variables`}</h5>
-            <pre className="inspect__code" data-testid="tokens">
-              <code>{root}</code>
-            </pre>
-          </>
-        ) : null}
-      </section>
+      <CodeSection session={session} id={id} css={css} tokens={root} copied={copied} copy={copy} />
 
       <section className="inspect__section" aria-label={t`Exportar`}>
         <h4 className="inspect__title">{t`Exportar`}</h4>

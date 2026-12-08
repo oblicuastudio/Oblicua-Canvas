@@ -6,6 +6,7 @@
   "description": "Exportación PNG, SVG y PDF, y generadores de código.",
   "exports": {
     ".": "./src/index.ts",
+    "./code": "./src/code/index.ts",
     "./css": "./src/css.ts",
     "./names": "./src/names.ts",
     "./pdf": "./src/pdf.ts",
@@ -22,12 +23,13 @@
     "@oblik/format": "workspace:*",
     "@oblik/layout": "workspace:*",
     "@oblik/renderer": "workspace:*",
-    "@oblik/vector": "workspace:*"
+    "@oblik/vector": "workspace:*",
+    "fflate": "0.8.3"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
     "pixelmatch": "8.0.0",
-    "vitest": "5.1.2",
-    "fflate": "0.8.3"
+    "rolldown": "1.3.4",
+    "vitest": "5.1.2"
   }
 }

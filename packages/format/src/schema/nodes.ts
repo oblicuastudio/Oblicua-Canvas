@@ -118,6 +118,24 @@ export const ComponentPropertyDefinition = z
 
 const PropertyDefinitions = z.record(z.string(), ComponentPropertyDefinition);
 
+/**
+ * Componente de código (1.9, H23): al exportar a React, las instancias de este componente van
+ * como `<export>` importado de `package`, con sus propiedades como props.
+ */
+export const CodeBindings = z
+  .object({
+    /** Paquete del que se importa (`@acme/ui` o `./components/Button`). */
+    package: z.string().min(1).max(200),
+    /** Nombre que se importa (`Button`). */
+    export: z.string().regex(/^[A-Za-z_$][\w$]*$/, 'Tiene que ser un identificador de JavaScript'),
+    /** Nombre de cada prop por propiedad de componente o de variante (si no, en camelCase). */
+    props: z.record(z.string(), z.string().regex(/^[A-Za-z_$][\w$]*$/)).optional(),
+  })
+  .register(registry, {
+    id: 'CodeBindings',
+    description: 'Componente de código al que corresponde un componente (desde 1.9).',
+  });
+
 /** Pinturas y trazo (los nodos con forma propia y las operaciones booleanas). */
 const paints = {
   fills: z.array(Paint).default(() => []),
@@ -239,6 +257,7 @@ const ComponentProps = z.object({
   description: z.string().default(''),
   /** Propiedades del componente, por nombre (en una variante, están en su conjunto). */
   propertyDefinitions: PropertyDefinitions.default(() => ({})),
+  codeBindings: CodeBindings.optional(),
 });
 
 /**
@@ -255,6 +274,7 @@ const ComponentSetProps = z.object({
   layout: AutoLayout.optional(),
   description: z.string().default(''),
   propertyDefinitions: PropertyDefinitions.default(() => ({})),
+  codeBindings: CodeBindings.optional(),
 });
 
 /**

@@ -41,5 +41,6 @@
 | 0037 | [Presencia: cursores, selección ajena y seguir a alguien](0037-presencia.md)                                            | Aceptada                                                  |
 | 0038 | [Comentarios anclados, con hilos (formato 1.8)](0038-comentarios.md)                                                    | Aceptada                                                  |
 | 0039 | [Modo desarrollador: inspección, medidas, CSS y tokens, assets](0039-modo-desarrollador.md)                             | Aceptada                                                  |
+| 0040 | [Representación intermedia y exportación a React y HTML + CSS (formato 1.9)](0040-codigo-react-y-html.md)               | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

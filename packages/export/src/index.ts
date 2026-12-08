@@ -10,6 +10,7 @@ export {
   type CssToken,
   cssColor,
   cssNumber,
+  cssPx,
   cssText,
   cssVariableName,
   type NodeCss,

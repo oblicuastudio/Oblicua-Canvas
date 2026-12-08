@@ -413,6 +413,11 @@ msgstr "Cerrar"
 msgid "clic"
 msgstr "clic"
 
+#: apps/web/src/devmode/CodeSection.tsx
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Código"
+msgstr "Código"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Colección {n}"
 msgstr "Colección {n}"
@@ -556,17 +561,19 @@ msgid "Contraste"
 msgstr "Contraste"
 
 #: apps/web/src/collab/ShareDialog.tsx
+#: apps/web/src/devmode/CodeSection.tsx
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Copiado"
 msgstr "Copiado"
 
+#: apps/web/src/devmode/CodeSection.tsx
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Copiar"
 msgstr "Copiar"
 
-#: apps/web/src/devmode/InspectPanel.tsx
-msgid "Copiar el CSS"
-msgstr "Copiar el CSS"
+#: apps/web/src/devmode/CodeSection.tsx
+msgid "Copiar el código"
+msgstr "Copiar el código"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Copiar enlace"
@@ -652,6 +659,10 @@ msgstr "Desbloquear {name}"
 #: apps/web/src/files/files.ts
 msgid "Descargado «{name}»"
 msgstr "Descargado «{name}»"
+
+#: apps/web/src/devmode/CodeSection.tsx
+msgid "Descargar .zip"
+msgstr "Descargar .zip"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desenfoque"
@@ -929,6 +940,10 @@ msgstr "Estrella"
 msgid "Exclusión"
 msgstr "Exclusión"
 
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Export"
+msgstr "Export"
+
 #: apps/web/src/files/actions.ts
 msgid "Exportados: {count}"
 msgstr "Exportados: {count}"
@@ -1164,6 +1179,10 @@ msgstr "Las capas que crees aparecerán aquí."
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Las capas tienen exportaciones distintas."
 msgstr "Las capas tienen exportaciones distintas."
+
+#: apps/web/src/devmode/CodeSection.tsx
+msgid "Lenguaje"
+msgstr "Lenguaje"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Lienzo"
@@ -1418,6 +1437,10 @@ msgstr "Nombre de la propiedad {name}"
 msgid "Nombre de la variable {name}"
 msgstr "Nombre de la variable {name}"
 
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Nombre del componente de código"
+msgstr "Nombre del componente de código"
+
 #. placeholder {0}: style.name
 #: apps/web/src/panels/properties/LocalStyles.tsx
 msgid "Nombre del estilo {0}"
@@ -1499,6 +1522,14 @@ msgstr "Página 1"
 #: apps/web/src/panels/PagesList.tsx
 msgid "Páginas"
 msgstr "Páginas"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Paquete"
+msgstr "Paquete"
+
+#: apps/web/src/panels/properties/ComponentSection.tsx
+msgid "Paquete del componente de código"
+msgstr "Paquete del componente de código"
 
 #. placeholder {0}: i + 1
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -2049,7 +2080,7 @@ msgstr "Valor por defecto"
 msgid "Valor por defecto de {name}"
 msgstr "Valor por defecto de {name}"
 
-#: apps/web/src/devmode/InspectPanel.tsx
+#: apps/web/src/devmode/CodeSection.tsx
 msgid "Variables"
 msgstr "Variables"
 

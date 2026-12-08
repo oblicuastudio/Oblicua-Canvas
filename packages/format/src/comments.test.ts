@@ -68,3 +68,34 @@ describe('comentarios (1.8)', () => {
     ).toBe(false);
   });
 });
+
+describe('componentes de código (1.9)', () => {
+  const withBindings = (codeBindings: unknown) => {
+    const file = cloneJson(minimo) as { document: { children: { children?: unknown[] }[] } };
+    const page = file.document.children[0];
+    if (page) {
+      page.children = [
+        {
+          id: 'boton000001',
+          type: 'component',
+          name: 'Botón',
+          size: { width: 100, height: 40 },
+          codeBindings,
+        },
+      ];
+    }
+    return parseOblik(file);
+  };
+
+  it('acepta un paquete, un export y el nombre de cada prop', () => {
+    expect(
+      withBindings({ package: '@acme/ui', export: 'Button', props: { Estilo: 'variant' } }).ok,
+    ).toBe(true);
+  });
+
+  it('el export y las props tienen que ser identificadores de JavaScript', () => {
+    expect(withBindings({ package: '@acme/ui', export: 'mi botón' }).ok).toBe(false);
+    expect(withBindings({ package: '', export: 'Button' }).ok).toBe(false);
+    expect(withBindings({ package: 'x', export: 'Button', props: { a: '1b' } }).ok).toBe(false);
+  });
+});

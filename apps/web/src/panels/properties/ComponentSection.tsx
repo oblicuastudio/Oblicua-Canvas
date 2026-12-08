@@ -12,12 +12,15 @@ import {
   resetInstance,
   type Session,
   swapInstance,
+  updateNodes,
   variantProperties,
   variantSetOf,
 } from '@oblik/core';
 import { Select, Button as UiButton } from '@oblik/ui';
-import { Component, Diamond, LayoutGrid } from 'lucide-react';
+import { CodeXml, Component, Diamond, LayoutGrid } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from 'react-aria-components';
+import { CommitTextField } from './CommitTextField';
 import {
   ComponentPropertiesSection,
   componentOptions,
@@ -51,10 +54,15 @@ export function ComponentSection({ session, ids }: { session: Session; ids: read
   const id = ids[0] as NodeId;
   const node = doc.get(id);
   if (node?.type === 'component') {
+    // Una variante usa el componente de código de su conjunto.
+    const inSet = doc.get(doc.parentOf(id) ?? '')?.type === 'componentSet';
     return (
       <>
         <ComponentActions session={session} id={id} />
         <ComponentPropertiesSection session={session} id={id} />
+        {inSet ? null : (
+          <CodeBindingsSection key={bindingsKey(session, id)} session={session} id={id} />
+        )}
       </>
     );
   }
@@ -63,6 +71,7 @@ export function ComponentSection({ session, ids }: { session: Session; ids: read
       <>
         <SetSection session={session} id={id} />
         <ComponentPropertiesSection session={session} id={id} />
+        <CodeBindingsSection key={bindingsKey(session, id)} session={session} id={id} />
       </>
     );
   }
@@ -246,6 +255,72 @@ function InstanceSection({ session, id }: { session: Session; id: NodeId }) {
         <Button className="link-button" onPress={() => run(session, detachInstance, { ids: [id] })}>
           {t`Desacoplar`}
         </Button>
+      </div>
+    </section>
+  );
+}
+
+interface CodeBindings {
+  package: string;
+  export: string;
+  props?: Record<string, string>;
+}
+
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+/** Al cambiar de capa o lo guardado, la sección se vuelve a montar y el borrador empieza de cero. */
+function bindingsKey(session: Session, id: NodeId): string {
+  const bindings = (session.doc.get(id) as { codeBindings?: CodeBindings } | undefined)
+    ?.codeBindings;
+  return `${id}:${bindings?.package ?? ''}:${bindings?.export ?? ''}`;
+}
+
+/**
+ * Componente de código (H23, formato 1.9): de qué paquete se importa y con qué nombre. Al
+ * exportar a React, las instancias van como ese componente. Vacíos los dos, se quita.
+ */
+function CodeBindingsSection({ session, id }: { session: Session; id: NodeId }) {
+  const { t } = useLingui();
+  const node = session.doc.get(id) as { codeBindings?: CodeBindings } | undefined;
+  const bindings = node?.codeBindings;
+  // Borrador: el formato pide paquete y nombre juntos, así que hasta tener los dos no se guarda.
+  const [draft, setDraft] = useState<Partial<CodeBindings>>({});
+  const shown = { package: '', export: '', ...bindings, ...draft };
+  const save = (changes: Partial<CodeBindings>) => {
+    const next = { ...shown, ...changes };
+    setDraft((current) => ({ ...current, ...changes }));
+    const pkg = next.package.trim();
+    const name = next.export.trim();
+    if (!pkg && !name) {
+      run(session, updateNodes, { ids: [id], props: { codeBindings: undefined } });
+      return;
+    }
+    // Hasta tener los dos (y un nombre válido) no se guarda: el formato los pide juntos.
+    if (!pkg || !IDENTIFIER.test(name)) return;
+    run(session, updateNodes, {
+      ids: [id],
+      props: { codeBindings: { ...next, package: pkg, export: name } },
+    });
+  };
+  return (
+    <section className="prop-section" aria-label={t`Código`}>
+      <h3 className="prop-section__title component-title">
+        <CodeXml aria-hidden="true" className="component-title__icon" />
+        {t`Código`}
+      </h3>
+      <div className="code-bindings">
+        <CommitTextField
+          label={t`Paquete del componente de código`}
+          caption={t`Paquete`}
+          value={shown.package}
+          onCommit={(value) => save({ package: value })}
+        />
+        <CommitTextField
+          label={t`Nombre del componente de código`}
+          caption={t`Export`}
+          value={shown.export}
+          onCommit={(value) => save({ export: value })}
+        />
       </div>
     </section>
   );

@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.8",
+  "formatVersion": "1.9",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -177,6 +177,15 @@ Desde 1.3, un `component` es un marco reutilizable y una `instance`, una copia v
 - `boolean`: controla la visibilidad de las capas vinculadas;
 - `text`: controla el texto (`characters`);
 - `instance-swap`: controla el componente de una instancia anidada. Su valor es el id de un componente.
+
+**Componentes de código (desde 1.9).** Un `component` o un `componentSet` puede tener `codeBindings`: el componente del repositorio al que corresponde. Al exportar a React, sus instancias van como ese componente en lugar de su marcado:
+
+```json
+{ "package": "@acme/ui", "export": "Button", "props": { "Estilo": "variant" } }
+```
+
+- `package`: de dónde se importa. `export`: el nombre que se importa (un identificador de JavaScript).
+- Las props salen de las propiedades de variante (del nombre de la variante) y de las propiedades de componente de tipo `boolean` y `text` de la instancia. `props` cambia el nombre de alguna; las demás van en camelCase ("Etiqueta" → `etiqueta`).
 
 Las capas del componente se vinculan con `propertyRefs`, que nombra la propiedad que controla `visible`, `characters` o `componentId`. La instancia guarda sus valores en `propertyValues`; lo que no está ahí usa el valor por defecto. Los valores de las propiedades no son overrides. Un lector que no conoce las propiedades ve las capas como quedaron guardadas.
 
@@ -375,6 +384,7 @@ Un lector correcto también verifica:
 | 1.6     | 0.2.0 | Auto-layout, `layoutChild`, mínimos y máximos, y constraints                            |
 | 1.7     | 0.2.0 | Auto-layout en grilla                                                                   |
 | 1.8     | 0.3.0 | Comentarios (`comments`)                                                                |
+| 1.9     | 0.3.0 | Componentes de código (`codeBindings`)                                                  |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 

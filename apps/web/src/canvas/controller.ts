@@ -267,6 +267,11 @@ export class CanvasController {
     return this.renderer.backend;
   }
 
+  /** Operaciones booleanas exactas (PathOps de CanvasKit), para exportar código (H23). */
+  get pathOps() {
+    return this.engine.pathOps;
+  }
+
   get currentCamera(): Camera {
     return this.camera;
   }

@@ -211,10 +211,10 @@ importers:
         version: 8.18.2
       loro-adaptors:
         specifier: 0.6.1
-        version: 0.6.1(loro-crdt@1.19.1)
+        version: 0.6.1(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1)
       loro-websocket:
         specifier: 0.6.2
-        version: 0.6.2(loro-crdt@1.19.1)
+        version: 0.6.2(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
@@ -355,16 +355,19 @@ importers:
       '@oblik/vector':
         specifier: workspace:*
         version: link:../vector
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
     devDependencies:
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
-      fflate:
-        specifier: 0.8.3
-        version: 0.8.3
       pixelmatch:
         specifier: 8.0.0
         version: 8.0.0
+      rolldown:
+        specifier: 1.3.4
+        version: 1.3.4
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
@@ -3051,12 +3054,6 @@ snapshots:
       '@loro-dev/flock': 4.5.2
       loro-crdt: 1.19.1
 
-  loro-adaptors@0.6.1(loro-crdt@1.19.1):
-    dependencies:
-      loro-protocol: 0.3.0
-    optionalDependencies:
-      loro-crdt: 1.19.1
-
   loro-crdt@1.19.1: {}
 
   loro-protocol@0.3.0: {}
@@ -3065,19 +3062,6 @@ snapshots:
     dependencies:
       '@types/ws': 8.18.2
       loro-adaptors: 0.6.1(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1)
-      loro-crdt: 1.19.1
-      loro-protocol: 0.3.0
-      ws: 8.23.1
-    transitivePeerDependencies:
-      - '@loro-dev/flock'
-      - bufferutil
-      - utf-8-validate
-      - yjs
-
-  loro-websocket@0.6.2(loro-crdt@1.19.1):
-    dependencies:
-      '@types/ws': 8.18.2
-      loro-adaptors: 0.6.1(loro-crdt@1.19.1)
       loro-crdt: 1.19.1
       loro-protocol: 0.3.0
       ws: 8.23.1

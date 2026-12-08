@@ -34,6 +34,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: '1.6', to: '1.7', migrate: (file) => ({ ...file, formatVersion: '1.7' }) },
   // 1.8 suma los comentarios.
   { from: '1.7', to: '1.8', migrate: (file) => ({ ...file, formatVersion: '1.8' }) },
+  // 1.9 suma los componentes de código (`codeBindings`).
+  { from: '1.8', to: '1.9', migrate: (file) => ({ ...file, formatVersion: '1.9' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

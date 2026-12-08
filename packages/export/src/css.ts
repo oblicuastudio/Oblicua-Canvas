@@ -46,7 +46,9 @@ export function cssNumber(value: number): string {
   return Object.is(rounded, -0) ? '0' : String(rounded);
 }
 
-const px = (value: number) => (value === 0 ? '0' : `${cssNumber(value)}px`);
+/** Píxeles de CSS: `12px`, o `0` sin unidad. */
+export const cssPx = (value: number) => (cssNumber(value) === '0' ? '0' : `${cssNumber(value)}px`);
+const px = cssPx;
 
 const channel = (value: number) => Math.round(Math.min(1, Math.max(0, value)) * 255);
 
@@ -101,13 +103,19 @@ function gradient(paint: GradientPaint, width: number, height: number): string {
 }
 
 /** Una pintura como capa de `background`. */
-function backgroundLayer(paint: Paint, width: number, height: number, solid: string): string {
+function backgroundLayer(
+  paint: Paint,
+  width: number,
+  height: number,
+  solid: string,
+  imageUrl: (asset: string) => string,
+): string {
   if (paint.type === 'solid') return solid;
   if (paint.type === 'image') {
     const size =
       paint.scaleMode === 'fit' ? 'contain' : paint.scaleMode === 'tile' ? 'auto' : 'cover';
     const repeat = paint.scaleMode === 'tile' ? 'repeat' : 'no-repeat';
-    return `url("imagen.png") center / ${size} ${repeat}`;
+    return `url("${imageUrl(paint.asset)}") center / ${size} ${repeat}`;
   }
   return gradient(paint, width, height);
 }
@@ -165,6 +173,8 @@ function variableValue(
 export interface NodeCssOptions {
   /** Incluir la posición (`position: absolute`, `left`, `top`). Por defecto, sí. */
   position?: boolean;
+  /** Dirección de la imagen de un relleno (por su clave). Por defecto, `imagen.png`. */
+  imageUrl?: (asset: string) => string;
 }
 
 /** CSS de una capa del documento. */
@@ -292,7 +302,7 @@ export function nodeCss(doc: DocumentStore, id: NodeId, options: NodeCssOptions 
         paint.type === 'solid'
           ? withToken(`fills/${index}`, cssColor(paint.color, paint.opacity), colorOf)
           : '';
-      return backgroundLayer(paint, width, height, solid);
+      return backgroundLayer(paint, width, height, solid, options.imageUrl ?? (() => 'imagen.png'));
     });
     add('background', layers.join(', '));
   }

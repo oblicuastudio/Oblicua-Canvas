@@ -2701,3 +2701,9 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--ob-space-1);
 }
+
+/* Componente de código (H23) */
+.code-bindings {
+  display: grid;
+  gap: var(--ob-space-2);
+}
