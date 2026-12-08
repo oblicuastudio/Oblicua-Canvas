@@ -396,13 +396,73 @@ export function applyComponentRules(tx: Transaction, from: number): void {
     const components = componentsTouched(tx, changed);
     if (components.size === 0) break;
     const start = tx.patches.length;
-    for (const id of doc.ids()) {
-      const node = doc.get(id);
-      if (node?.type === 'instance' && !isInstanceCopy(node) && components.has(node.componentId)) {
-        syncInstance(tx, id);
+    if (onlyProperties(changed)) {
+      // Solo cambiaron propiedades: alcanza con copiarlas a las copias de esos nodos.
+      propagateProperties(tx, changed);
+    } else {
+      for (const id of doc.ids()) {
+        const node = doc.get(id);
+        if (
+          node?.type === 'instance' &&
+          !isInstanceCopy(node) &&
+          components.has(node.componentId)
+        ) {
+          syncInstance(tx, id);
+        }
       }
     }
     changed = tx.patches.slice(start);
+  }
+}
+
+/** Propiedades que obligan a rehacer la instancia entera (vínculos, propiedades, variante). */
+const STRUCTURAL_KEYS = new Set(['propertyRefs', 'propertyDefinitions', 'componentId']);
+
+function onlyProperties(patches: readonly Patch[]): boolean {
+  return patches.every((patch) => patch.op === 'set' && !STRUCTURAL_KEYS.has(patch.key));
+}
+
+/**
+ * Camino rápido de la propagación: cada propiedad cambiada en un nodo de un componente pasa
+ * a sus copias (y, si es la raíz, a sus instancias), salvo donde hay un override o la maneja
+ * una propiedad de componente. Con 500 instancias, de recorrer 10.000 nodos a tocar 500.
+ */
+function propagateProperties(tx: Transaction, patches: readonly Patch[]): void {
+  const doc = tx.doc;
+  const copies = new Map<string, NodeId[]>();
+  const instances = new Map<string, NodeId[]>();
+  for (const id of doc.ids()) {
+    const node = doc.get(id) as { type?: string; componentRef?: string; componentId?: string };
+    if (node.componentRef) {
+      const list = copies.get(node.componentRef) ?? [];
+      list.push(id);
+      copies.set(node.componentRef, list);
+    } else if (node.type === 'instance' && node.componentId) {
+      const list = instances.get(node.componentId) ?? [];
+      list.push(id);
+      instances.set(node.componentId, list);
+    }
+  }
+  const done = new Set<string>();
+  for (const patch of patches) {
+    if (patch.op !== 'set' || NEVER_SYNCED.has(patch.key) || !doc.has(patch.id)) continue;
+    const key = patch.key;
+    if (done.has(`${patch.id}|${key}`)) continue;
+    done.add(`${patch.id}|${key}`);
+    const value = (doc.require(patch.id) as Record<string, unknown>)[key];
+    const targets = [
+      ...(copies.get(patch.id) ?? []),
+      ...(ROOT_ONLY.has(key) ? [] : (instances.get(patch.id) ?? [])),
+    ];
+    const serialized = JSON.stringify(value);
+    for (const target of targets) {
+      const node = doc.get(target) as Record<string, unknown> | undefined;
+      if (!node) continue;
+      if (((node.overrides as string[] | undefined) ?? []).includes(key)) continue;
+      if ((node.propertyRefs as Record<string, string | undefined> | undefined)?.[key]) continue;
+      if (JSON.stringify(node[key]) === serialized) continue;
+      tx.set(target, key, value === undefined ? undefined : cloneJson(value));
+    }
   }
 }
 
