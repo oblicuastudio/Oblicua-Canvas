@@ -60,6 +60,7 @@ import { LocalStyles } from './LocalStyles';
 import { ModeControls } from './ModeControls';
 import { NumberField } from './NumberField';
 import { PaintList } from './PaintList';
+import { PrototypeSection } from './PrototypeSection';
 import { TextSection } from './TextSection';
 import { Bindable } from './VariablePicker';
 import { commonValue, MIXED, type Mixed, toHex } from './values';
@@ -230,6 +231,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
         />
       ) : null}
       <ExportSection session={session} ids={ids} />
+      <PrototypeSection session={session} ids={ids} />
     </div>
   );
 }

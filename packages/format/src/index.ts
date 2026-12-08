@@ -51,6 +51,7 @@ export {
   Size,
   Transform,
 } from './schema/primitives';
+export * from './schema/prototype';
 export * from './schema/text';
 export * from './schema/variables';
 export * from './schema/vector';

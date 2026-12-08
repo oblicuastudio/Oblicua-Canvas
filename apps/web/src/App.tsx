@@ -10,7 +10,7 @@ import {
   rememberLocale,
 } from '@oblik/i18n';
 import { Button, EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
-import { CodeXml, Eye, Keyboard, LoaderCircle, Share2, TriangleAlert } from 'lucide-react';
+import { CodeXml, Eye, Keyboard, LoaderCircle, Play, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
 import { CanvasView } from './canvas/CanvasView';
@@ -36,6 +36,7 @@ import { isPlaceableImage, placeImageFiles } from './images/place';
 import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
+import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { READ_ONLY_TOOLS, TOOLS, useToolStore } from './tools';
@@ -109,6 +110,7 @@ function Editor() {
         <StatusBar locale={locale} />
         <ShortcutsDialog />
         <ShareDialog />
+        {session ? <PrototypePlayer session={session} /> : null}
         {session ? <VariablesDialog session={session} /> : null}
       </div>
     </AriaI18nProvider>
@@ -149,6 +151,14 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
           <span>{t`Desarrollo`}</span>
         </ToggleButton>
         <Avatars />
+        <Button
+          variant="ghost"
+          onPress={() => usePlayer.getState().setOpen(true)}
+          isDisabled={!ready}
+          aria-label={t`Presentar el prototipo`}
+        >
+          <Play size={16} aria-hidden="true" />
+        </Button>
         <Button
           variant="primary"
           onPress={() => setShareOpen(true)}

@@ -99,3 +99,47 @@ describe('componentes de código (1.9)', () => {
     expect(withBindings({ package: 'x', export: 'Button', props: { a: '1b' } }).ok).toBe(false);
   });
 });
+
+describe('prototipado (1.10)', () => {
+  const withInteraction = (interactions: unknown) => {
+    const file = cloneJson(minimo) as { document: { children: Record<string, unknown>[] } };
+    const page = file.document.children[0] as Record<string, unknown>;
+    page.prototypeStart = 'inicio000001';
+    page.children = [
+      { id: 'inicio000001', type: 'frame', name: 'Inicio', size: { width: 10, height: 10 } },
+      {
+        id: 'boton0000001',
+        type: 'rectangle',
+        name: 'Botón',
+        size: { width: 10, height: 10 },
+        interactions,
+      },
+    ];
+    return parseOblik(file);
+  };
+
+  it('acepta ir a un marco con transición, volver y abrir un enlace', () => {
+    const result = withInteraction([
+      { action: { type: 'navigate', destination: 'inicio000001', transition: { type: 'push' } } },
+      { trigger: 'hover', action: { type: 'back' } },
+      {
+        trigger: 'after-delay',
+        delay: 1000,
+        action: { type: 'open-url', url: 'https://oblik.app' },
+      },
+    ]);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const node = result.file.document.children[0]?.children?.[1] as {
+        interactions: { trigger: string; action: { transition?: { duration: number } } }[];
+      };
+      expect(node.interactions[0]?.trigger).toBe('click');
+      expect(node.interactions[0]?.action.transition?.duration).toBe(300);
+    }
+  });
+
+  it('rechaza acciones y enlaces inválidos', () => {
+    expect(withInteraction([{ action: { type: 'saltar' } }]).ok).toBe(false);
+    expect(withInteraction([{ action: { type: 'open-url', url: 'no es url' } }]).ok).toBe(false);
+  });
+});

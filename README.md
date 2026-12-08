@@ -30,7 +30,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H21  | Comentarios anclados, con hilos (formato 1.8)                       | ✓ `85dd2e4`            |
 | H22  | Modo desarrollador: inspección, medidas, CSS y tokens, assets       | ✓ `db1cc1a`            |
 | H23  | Exportación a React y HTML + CSS, `codeBindings` (formato 1.9)      | ✓ `fe96de0`            |
-| H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter             | ✓ ver abajo            |
+| H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter             | ✓ `6a5b310`            |
+| H25  | Prototipado: interacciones, transiciones y vista previa (1.10)      | ✓ ver abajo            |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -70,6 +71,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Comentarios (C): un clic en el lienzo deja un comentario anclado a la capa que está debajo (se mueve con ella); los hilos tienen respuestas y se resuelven, y el panel derecho los lista. Viajan con el documento (dispositivo, pestañas, servidor) y dentro del `.oblik`.
 - Modo desarrollador (Mayús+D o el botón "Desarrollo"): el lienzo queda en solo lectura y el panel Inspeccionar muestra las medidas, los colores con sus variables, la tipografía y el CSS de la capa (con `var(--token)` donde hay variables) para copiar, y exporta en PNG, SVG o PDF. Con una capa elegida, el puntero mide la distancia a otra (en el modo diseño, con Alt). Quien solo puede ver también lo usa.
 - Código (en el modo desarrollador): la capa con todo lo que tiene adentro en HTML + CSS, React (TSX + CSS Modules), Roblox (un LocalScript de Luau), Unity (UXML + USS) o Flutter (Dart), para copiar o descargar en un `.zip` con sus imágenes. Lo que un destino no puede dibujar queda anotado en el código. Un componente puede vincularse a un componente de código (paquete y export, en su panel): sus instancias se exportan a React como ese componente, con sus propiedades como props.
+- Prototipo: en la sección Prototipo del panel, cada capa puede llevar a otro marco (al hacer clic, al pasar el puntero o después de una espera, con una transición), volver o abrir un enlace. "Presentar" muestra el prototipo a pantalla completa.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
@@ -177,10 +179,12 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 
 **H24, Roblox, Unity y Flutter** (ver el [ADR 0041](docs/adr/0041-roblox-unity-flutter.md)): `exportRoblox`, `exportUnity` y `exportFlutter` en `@oblik/export/code`, sobre la representación intermedia, que ahora también lleva la caja y las propiedades de cada nodo. Pendiente: compilar la salida con `luau-analyze`, `dart analyze` y Unity en CI.
 
-**Lo que sigue:**
+**H25, prototipado** (ver el [ADR 0042](docs/adr/0042-prototipado.md)): formato 1.10 (`interactions`, `prototypeStart`), sección Prototipo del panel y vista previa con transiciones. Con esto termina la Fase 3.
 
-- H25: prototipado (interacciones, transiciones y reproductor de vista previa).
-- De H26 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
+**Lo que sigue (Fase 4):**
+
+- H26: runtime de plugins y API v1.
+- De H27 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
 
 **Pendiente de la colaboración:** las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que pasarlos a un mapa por id en Loro, como los comentarios.
 
@@ -193,7 +197,7 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
   - Los E2E levantan solos el editor y el servidor de sync.
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblik/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblik/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
-- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 en adelante para la Fase 3). El formato está documentado en `docs/formato/README.md` (versión 1.9).
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 en adelante para la Fase 3). El formato está documentado en `docs/formato/README.md` (versión 1.10).
 
 ## Forma de trabajo
 

@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.9",
+  "formatVersion": "1.10",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -355,6 +355,25 @@ Desde 1.8, `comments` guarda los hilos de comentarios del documento. No son part
 - `resolved` (opcional): el hilo está resuelto.
 - `messages`: uno o más. El primero abre el hilo y los demás son respuestas, en orden. Cada uno tiene `author` (hasta 64 caracteres), `body` (de 1 a 10.000), `createdAt` y, si se editó, `editedAt`, en ISO 8601.
 
+## Prototipado
+
+Desde 1.10, cada capa puede tener `interactions` y cada página `prototypeStart` (el marco donde empieza el prototipo).
+
+```json
+{
+  "trigger": "click",
+  "action": {
+    "type": "navigate",
+    "destination": "frame0000002",
+    "transition": { "type": "push", "direction": "left", "duration": 300, "easing": "ease-out" }
+  }
+}
+```
+
+- `trigger`: `click`, `hover` o `after-delay` (con `delay` en ms).
+- `action`: `navigate` (a un marco de primer nivel, con `transition`), `back` (al marco anterior) u `open-url` (con `url`).
+- `transition.type`: `instant`, `dissolve`, `slide-in` o `push`; `direction` dice desde dónde entra el destino.
+
 ## Reglas que el JSON Schema no expresa
 
 Un lector correcto también verifica:
@@ -385,6 +404,7 @@ Un lector correcto también verifica:
 | 1.7     | 0.2.0 | Auto-layout en grilla                                                                   |
 | 1.8     | 0.3.0 | Comentarios (`comments`)                                                                |
 | 1.9     | 0.3.0 | Componentes de código (`codeBindings`)                                                  |
+| 1.10    | 0.3.0 | Prototipado (`interactions`, `prototypeStart`)                                          |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 

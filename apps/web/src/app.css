@@ -2707,3 +2707,82 @@
   display: grid;
   gap: var(--ob-space-2);
 }
+
+/* Prototipo (H25) */
+.interaction {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ob-border-subtle);
+  display: grid;
+  gap: var(--ob-space-1);
+  padding: var(--ob-space-2) 0;
+}
+
+.interaction__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--ob-space-1);
+  align-items: center;
+}
+
+/* Vista previa del prototipo (H25) */
+.player {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #0d0c11;
+}
+
+.player__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-2) var(--ob-space-3);
+  border-bottom: 1px solid var(--ob-border-subtle);
+}
+
+.player__title {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.player__stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.player__slot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+
+.player__frame {
+  position: relative;
+  flex: none;
+}
+
+.player__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.player__hotspot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.player__hotspot:focus-visible {
+  outline: 2px solid var(--ob-focus);
+}

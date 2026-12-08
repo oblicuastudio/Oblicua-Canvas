@@ -43,5 +43,6 @@
 | 0039 | [Modo desarrollador: inspección, medidas, CSS y tokens, assets](0039-modo-desarrollador.md)                             | Aceptada                                                  |
 | 0040 | [Representación intermedia y exportación a React y HTML + CSS (formato 1.9)](0040-codigo-react-y-html.md)               | Aceptada                                                  |
 | 0041 | [Exportación a Roblox (Luau), Unity UI Toolkit y Flutter](0041-roblox-unity-flutter.md)                                 | Aceptada                                                  |
+| 0042 | [Prototipado: interacciones, transiciones y vista previa (formato 1.10)](0042-prototipado.md)                           | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

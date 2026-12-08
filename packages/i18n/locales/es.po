@@ -101,9 +101,17 @@ msgstr "Abrir mis documentos"
 msgid "Abrir un archivo"
 msgstr "Abrir un archivo"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Abrir un enlace"
+msgstr "Abrir un enlace"
+
 #: apps/web/src/files/FileMenu.tsx
 msgid "Abrir…"
 msgstr "Abrir…"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Acción de la interacción {number}"
+msgstr "Acción de la interacción {number}"
 
 #: apps/web/src/shortcuts.ts
 msgid "Acercar y alejar"
@@ -120,6 +128,10 @@ msgstr "Adentro"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Afuera"
 msgstr "Afuera"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Agrega otro marco a la página para enlazarlo."
+msgstr "Agrega otro marco a la página para enlazarlo."
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Agregar {title}"
@@ -154,6 +166,10 @@ msgstr "Agregar un efecto"
 msgid "Agregar una exportación"
 msgstr "Agregar una exportación"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Agregar una interacción"
+msgstr "Agregar una interacción"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Agregar una propiedad"
 msgstr "Agregar una propiedad"
@@ -181,6 +197,14 @@ msgstr "Ajuste horizontal"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Ajuste vertical"
 msgstr "Ajuste vertical"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Al hacer clic"
+msgstr "Al hacer clic"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Al pasar el puntero"
+msgstr "Al pasar el puntero"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alfa"
@@ -408,6 +432,10 @@ msgstr "Centro a la izquierda"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Cerrar"
 msgstr "Cerrar"
+
+#: apps/web/src/prototype/PrototypePlayer.tsx
+msgid "Cerrar la vista previa"
+msgstr "Cerrar la vista previa"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "clic"
@@ -680,6 +708,10 @@ msgstr "Desenfoque de fondo"
 msgid "Deshacer"
 msgstr "Deshacer"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Deslizar"
+msgstr "Deslizar"
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desplazamiento X"
 msgstr "Desplazamiento X"
@@ -696,6 +728,14 @@ msgstr "Desplazar la vista"
 msgid "Desplegar"
 msgstr "Desplegar"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Después de una espera"
+msgstr "Después de una espera"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Destino de la interacción {number}"
+msgstr "Destino de la interacción {number}"
+
 #: apps/web/src/panels/properties/VariablePicker.tsx
 msgid "Desvincular"
 msgstr "Desvincular"
@@ -711,6 +751,14 @@ msgstr "Diferencia"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Dirección del auto-layout"
 msgstr "Dirección del auto-layout"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Disolver"
+msgstr "Disolver"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Disparador de la interacción {number}"
+msgstr "Disparador de la interacción {number}"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -740,6 +788,10 @@ msgstr "Documentos recientes"
 #: apps/web/src/shortcuts.ts
 msgid "Duplicar"
 msgstr "Duplicar"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Duración de la interacción {number}"
+msgstr "Duración de la interacción {number}"
 
 #: apps/web/src/shortcuts.ts
 msgid "Edición"
@@ -786,6 +838,10 @@ msgstr "El enlace no es válido o ya venció. Pide uno nuevo a quien lo comparti
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 msgstr "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "El prototipo empieza aquí"
+msgstr "El prototipo empieza aquí"
 
 #: apps/web/src/App.tsx
 msgid "El servidor de colaboración no responde. Recarga la página para intentarlo de nuevo."
@@ -834,6 +890,14 @@ msgstr "Eliminar la variable {name}"
 msgid "Elipse"
 msgstr "Elipse"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Empezar el prototipo aquí"
+msgstr "Empezar el prototipo aquí"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Empujar"
+msgstr "Empujar"
+
 #: apps/web/src/shortcuts.ts
 msgid "Empujar 1 px (10 px con Mayús)"
 msgstr "Empujar 1 px (10 px con Mayús)"
@@ -853,6 +917,10 @@ msgstr "En 7 días"
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Enlace"
 msgstr "Enlace"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Enlace de la interacción {number}"
+msgstr "Enlace de la interacción {number}"
 
 #: apps/web/src/shortcuts.ts
 msgid "Entrar a un grupo o marco"
@@ -1139,6 +1207,14 @@ msgstr "Inspeccionar"
 msgid "Instancia"
 msgstr "Instancia"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Instantánea"
+msgstr "Instantánea"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Interacción {number}"
+msgstr "Interacción {number}"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Intercambio de instancia"
 msgstr "Intercambio de instancia"
@@ -1151,6 +1227,10 @@ msgstr "Interlineado"
 #: apps/web/src/shortcuts.ts
 msgid "Intersección"
 msgstr "Intersección"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Ir a"
+msgstr "Ir a"
 
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Ir al componente principal"
@@ -1592,6 +1672,10 @@ msgstr "Posición X"
 msgid "Posición Y"
 msgstr "Posición Y"
 
+#: apps/web/src/App.tsx
+msgid "Presentar el prototipo"
+msgstr "Presentar el prototipo"
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Propagación"
 msgstr "Propagación"
@@ -1612,6 +1696,10 @@ msgstr "Propiedad de componente"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Propiedades"
 msgstr "Propiedades"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Prototipo"
+msgstr "Prototipo"
 
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Publicar"
@@ -1656,6 +1744,10 @@ msgstr "Quitar el modo {0}"
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Quitar la exportación {0}"
 msgstr "Quitar la exportación {0}"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Quitar la interacción {number}"
+msgstr "Quitar la interacción {number}"
 
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Quitar la propiedad {name}"
@@ -1741,6 +1833,10 @@ msgstr "Regla vertical"
 #: apps/web/src/shortcuts.ts
 msgid "Rehacer"
 msgstr "Rehacer"
+
+#: apps/web/src/prototype/PrototypePlayer.tsx
+msgid "Reiniciar"
+msgstr "Reiniciar"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Rellenar"
@@ -1857,6 +1953,10 @@ msgstr "Sin decoración"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Sin extremo"
 msgstr "Sin extremo"
+
+#: apps/web/src/prototype/PrototypePlayer.tsx
+msgid "Sin marcos para mostrar"
+msgstr "Sin marcos para mostrar"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/files/FileMenu.tsx
@@ -2022,6 +2122,10 @@ msgstr "Trama"
 msgid "Transformación"
 msgstr "Transformación"
 
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Transición de la interacción {number}"
+msgstr "Transición de la interacción {number}"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Trazo"
@@ -2162,6 +2266,14 @@ msgstr "Visibilidad"
 #: apps/web/src/shortcuts.ts
 msgid "Vista"
 msgstr "Vista"
+
+#: apps/web/src/prototype/PrototypePlayer.tsx
+msgid "Vista previa del prototipo"
+msgstr "Vista previa del prototipo"
+
+#: apps/web/src/panels/properties/PrototypeSection.tsx
+msgid "Volver"
+msgstr "Volver"
 
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Volver a abrir"

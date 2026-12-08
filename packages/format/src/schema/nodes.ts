@@ -3,6 +3,7 @@ import { Effect } from './effect';
 import { AutoLayout, Constraints, LayoutChild } from './layout';
 import { Paint } from './paint';
 import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
+import { Interaction } from './prototype';
 import { TextRun, TextStyle } from './text';
 import { Style, Variable, VariableCollection } from './variables';
 import { VectorNetwork } from './vector';
@@ -101,6 +102,8 @@ const sceneBase = {
   maxHeight: z.number().min(0).optional(),
   /** Cómo sigue al marco cuando este cambia de tamaño (desde 1.6; sin auto-layout). */
   constraints: Constraints.optional(),
+  /** Interacciones de prototipo (1.10). */
+  interactions: z.array(Interaction).optional(),
   pluginData: PluginData.default(() => ({})),
 };
 
@@ -448,6 +451,8 @@ export const PageNode = z
     background: Color.default(() => ({ r: 26 / 255, g: 24 / 255, b: 32 / 255, a: 1 })),
     guides: z.array(Guide).default(() => []),
     variableModes: z.record(z.string(), z.string()).optional(),
+    /** Marco donde empieza el prototipo de la página (1.10). */
+    prototypeStart: Id.optional(),
     pluginData: PluginData.default(() => ({})),
     children: z.array(SceneNode).default(() => []),
   })
