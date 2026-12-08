@@ -20,6 +20,8 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
   '@oblik/ui': [],
   '@oblik/i18n': [],
   '@oblik/web': '*',
+  // El servidor de sincronización es independiente: no usa nada del editor.
+  '@oblik/sync-server': [],
 };
 
 /**

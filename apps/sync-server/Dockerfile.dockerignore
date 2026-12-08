@@ -1,0 +1,23 @@
+# Contexto de build: la raíz del monorepo. Se deja fuera todo lo que la imagen no necesita.
+**/node_modules
+**/data
+**/coverage
+**/dist
+.git
+.github
+.claude
+docs
+spikes
+tools
+packages
+apps/web
+**/*.log
+**/.env
+**/.env.*
+# Del servidor, solo se copian package.json y src; sin pruebas ni código de Cloudflare.
+apps/sync-server/Dockerfile*
+apps/sync-server/wrangler.toml
+apps/sync-server/README.md
+apps/sync-server/src/**/*.test.ts
+apps/sync-server/src/worker.ts
+apps/sync-server/src/worker-types.ts

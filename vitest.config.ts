@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     passWithNoTests: true,
-    projects: ['packages/*', 'apps/web', 'tools'],
+    projects: ['packages/*', 'apps/web', 'apps/sync-server', 'tools'],
     coverage: {
       provider: 'v8',
       include: ['**/src/**'],

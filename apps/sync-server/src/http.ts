@@ -1,0 +1,141 @@
+/**
+ * API HTTP mínima del servidor, escrita sobre los tipos estándar `Request`/`Response` para que
+ * la compartan Node y Cloudflare Workers.
+ *
+ *   GET  /health                  -> { ok: true }
+ *   POST /api/rooms               -> { roomId, token }   (token de escritura de una sala nueva)
+ *   POST /api/rooms/:id/links     -> { token }           (requiere el token de escritura de :id)
+ *
+ * Por ahora cualquiera puede crear una sala: no hay cuentas ni cuotas. Cuando haya cuentas, este
+ * es el punto donde exigir sesión y limitar la cantidad de salas por persona.
+ */
+import { createToken, type RoomPermission, verifyToken } from './tokens.ts';
+
+export interface HttpHandlerOptions {
+  /** Secreto con el que se firman y verifican los tokens. */
+  secret: string;
+  /** Origen permitido por CORS para el navegador; `*` por defecto. */
+  allowedOrigin?: string;
+  /** Hora actual en milisegundos; se inyecta en las pruebas. */
+  now?: () => number;
+}
+
+/** Devuelve `undefined` cuando la ruta no es de esta API, para que el llamador siga con otra cosa. */
+export type HttpHandler = (request: Request) => Promise<Response | undefined>;
+
+const MAX_BODY_BYTES = 4096;
+const MAX_LINK_SECONDS = 365 * 24 * 60 * 60;
+const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+
+export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
+  const allowedOrigin = options.allowedOrigin ?? '*';
+  const now = options.now ?? Date.now;
+
+  const corsHeaders: Record<string, string> = {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Max-Age': '86400',
+    ...(allowedOrigin === '*' ? {} : { Vary: 'Origin' }),
+  };
+
+  const json = (status: number, body: unknown): Response =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8' },
+    });
+  const fail = (status: number, error: string): Response => json(status, { error });
+
+  async function readJson(request: Request): Promise<Record<string, unknown> | null> {
+    const length = Number(request.headers.get('Content-Length') ?? 0);
+    if (length > MAX_BODY_BYTES) return null;
+    const text = await request.text();
+    if (text.length > MAX_BODY_BYTES) return null;
+    try {
+      const value: unknown = text.length === 0 ? {} : JSON.parse(text);
+      return typeof value === 'object' && value !== null && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function createRoom(): Promise<Response> {
+    const roomId = crypto.randomUUID();
+    const token = await createToken(options.secret, { roomId, permission: 'write' });
+    return json(201, { roomId, token });
+  }
+
+  async function createLink(request: Request, roomId: string): Promise<Response> {
+    const header = request.headers.get('Authorization') ?? '';
+    const match = /^Bearer\s+(\S+)$/i.exec(header);
+    if (match === null) return fail(401, 'Falta el token de escritura de la sala');
+    const caller = await verifyToken(options.secret, match[1] as string, now());
+    if (caller === null || caller.roomId !== roomId) return fail(401, 'Token inválido o vencido');
+    if (caller.permission !== 'write') return fail(403, 'El token solo permite leer');
+
+    const body = await readJson(request);
+    if (body === null) return fail(400, 'El cuerpo tiene que ser un objeto JSON');
+    const { permission, expiresInSeconds } = body;
+    if (permission !== 'read' && permission !== 'write') {
+      return fail(400, 'permission tiene que ser "read" o "write"');
+    }
+    let expiresAt: number | undefined;
+    if (expiresInSeconds !== undefined) {
+      if (
+        typeof expiresInSeconds !== 'number' ||
+        !Number.isFinite(expiresInSeconds) ||
+        expiresInSeconds <= 0 ||
+        expiresInSeconds > MAX_LINK_SECONDS
+      ) {
+        return fail(400, 'expiresInSeconds tiene que ser un número positivo de hasta un año');
+      }
+      expiresAt = now() + Math.round(expiresInSeconds * 1000);
+    }
+    // Un enlace nunca dura más que el token que lo creó.
+    if (caller.expiresAt !== undefined) {
+      expiresAt = Math.min(expiresAt ?? caller.expiresAt, caller.expiresAt);
+    }
+
+    const token = await createToken(options.secret, {
+      roomId,
+      permission: permission as RoomPermission,
+      ...(expiresAt === undefined ? {} : { expiresAt }),
+    });
+    return json(201, { token });
+  }
+
+  return async (request) => {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const isApi = path === '/health' || path === '/api' || path.startsWith('/api/');
+    if (!isApi) return undefined;
+
+    if (request.method === 'OPTIONS')
+      return new Response(null, { status: 204, headers: corsHeaders });
+
+    if (path === '/health') {
+      if (request.method !== 'GET' && request.method !== 'HEAD')
+        return fail(405, 'Método no permitido');
+      return json(200, { ok: true });
+    }
+    if (path === '/api/rooms') {
+      if (request.method !== 'POST') return fail(405, 'Método no permitido');
+      return createRoom();
+    }
+    const link = /^\/api\/rooms\/([^/]+)\/links$/.exec(path);
+    if (link !== null) {
+      if (request.method !== 'POST') return fail(405, 'Método no permitido');
+      let roomId: string;
+      try {
+        roomId = decodeURIComponent(link[1] as string);
+      } catch {
+        return fail(400, 'Identificador de sala inválido');
+      }
+      if (!ROOM_ID_PATTERN.test(roomId)) return fail(400, 'Identificador de sala inválido');
+      return createLink(request, roomId);
+    }
+    return fail(404, 'No existe');
+  };
+}
