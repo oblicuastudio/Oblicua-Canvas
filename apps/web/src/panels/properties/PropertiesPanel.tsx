@@ -28,7 +28,7 @@ import {
   type NodeProps,
   type Paint,
 } from '@oblik/format';
-import { EmptyState, Select } from '@oblik/ui';
+import { EmptyState, Select, Button as UiButton } from '@oblik/ui';
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -45,6 +45,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Button, Checkbox, Dialog, DialogTrigger, Popover } from 'react-aria-components';
+import { useViewStore } from '../../canvas/view-store';
 import { useDocumentVersion, useSelection } from '../../document';
 import { rotateEach } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
@@ -54,9 +55,12 @@ import { ColorEditor } from './ColorEditor';
 import { ComponentSection } from './ComponentSection';
 import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
+import { LocalStyles } from './LocalStyles';
+import { ModeControls } from './ModeControls';
 import { NumberField } from './NumberField';
 import { PaintList } from './PaintList';
 import { TextSection } from './TextSection';
+import { Bindable } from './VariablePicker';
 import { commonValue, MIXED, type Mixed, toHex } from './values';
 
 /** Ejecuta un comando si no hay un gesto en curso; los errores del modelo se ignoran. */
@@ -126,14 +130,23 @@ export function PropertiesPanel({ session }: { session: Session }) {
       <section className="prop-section" aria-label={t`Capa`}>
         <h3 className="prop-section__title">{t`Capa`}</h3>
         <div className="prop-grid">
-          <NumberField
-            label={t`Opacidad de la capa`}
-            prefix="%"
-            value={numeric(opacity)}
-            mixedLabel={t`Mixto`}
-            minValue={0}
-            maxValue={100}
-            onChange={(next) => update({ opacity: next / 100 }, 'opacity')}
+          <Bindable
+            session={session}
+            ids={ids}
+            bindKey="opacity"
+            type="number"
+            label={t`Vincular a una variable: Opacidad de la capa`}
+            field={
+              <NumberField
+                label={t`Opacidad de la capa`}
+                prefix="%"
+                value={numeric(opacity)}
+                mixedLabel={t`Mixto`}
+                minValue={0}
+                maxValue={100}
+                onChange={(next) => update({ opacity: next / 100 }, 'opacity')}
+              />
+            }
           />
           <BlendSelect
             value={blend}
@@ -155,6 +168,9 @@ export function PropertiesPanel({ session }: { session: Session }) {
             {t`Recortar el contenido`}
           </Checkbox>
         ) : null}
+        {[...types].every((type) => isFrameLike(type)) ? (
+          <ModeControls session={session} ids={ids} />
+        ) : null}
         <MaskControls
           isMask={value((node) => ('isMask' in node ? node.isMask : undefined))}
           maskType={value((node) => ('maskType' in node ? node.maskType : undefined))}
@@ -172,6 +188,9 @@ export function PropertiesPanel({ session }: { session: Session }) {
         <PaintList
           title={t`Relleno`}
           paints={fills}
+          {...(rangeFills === undefined
+            ? { tokens: { session, ids, bindKey: 'fills' as const, kind: 'fill' as const } }
+            : {})}
           onChange={(paints: Paint[], key) => {
             if (rangeFills !== undefined && applyTextStyle) {
               void applyTextStyle({ fills: paints });
@@ -186,6 +205,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
           <PaintList
             title={t`Trazo`}
             paints={strokes}
+            tokens={{ session, ids, bindKey: 'strokes', kind: 'stroke' }}
             newColor={{ r: 0, g: 0, b: 0, a: 1 }}
             onChange={(paints: Paint[], key) =>
               update({ strokes: paints }, key ? `strokes:${key}` : undefined)
@@ -199,6 +219,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
       {effects !== undefined ? (
         <EffectsSection
           effects={effects}
+          tokens={{ session, ids }}
           onChange={(next: Effect[], key) =>
             update({ effects: next }, key ? `effects:${key}` : undefined)
           }
@@ -248,7 +269,16 @@ function PageProperties({ session }: { session: Session }) {
             </Dialog>
           </Popover>
         </DialogTrigger>
+        <ModeControls session={session} ids={[page.id]} />
+        <UiButton
+          variant="secondary"
+          className="variables__open"
+          onPress={() => useViewStore.getState().setVariablesOpen(true)}
+        >
+          {t`Variables locales`}
+        </UiButton>
       </section>
+      <LocalStyles session={session} />
       <EmptyState
         icon={<SlidersHorizontal />}
         title={t`Nada seleccionado`}
@@ -474,13 +504,22 @@ function RadiusSection({ session, ids }: { session: Session; ids: readonly NodeI
           ))}
         </div>
       ) : (
-        <NumberField
-          label={t`Radio de las esquinas`}
-          prefix="R"
-          value={uniform}
-          mixedLabel={t`Mixto`}
-          minValue={0}
-          onChange={(next) => set(next)}
+        <Bindable
+          session={session}
+          ids={ids}
+          bindKey="cornerRadius"
+          type="number"
+          label={t`Vincular a una variable: Radio de las esquinas`}
+          field={
+            <NumberField
+              label={t`Radio de las esquinas`}
+              prefix="R"
+              value={uniform}
+              mixedLabel={t`Mixto`}
+              minValue={0}
+              onChange={(next) => set(next)}
+            />
+          }
         />
       )}
     </section>
@@ -511,13 +550,22 @@ function StrokeSection({ session, ids }: { session: Session; ids: readonly NodeI
   return (
     <div className="prop-section prop-section--nested">
       <div className="prop-grid">
-        <NumberField
-          label={t`Grosor del trazo`}
-          prefix="↔"
-          value={numeric(weight)}
-          mixedLabel={t`Mixto`}
-          minValue={0}
-          onChange={(next) => update({ strokeWeight: next }, 'stroke-weight')}
+        <Bindable
+          session={session}
+          ids={ids}
+          bindKey="strokeWeight"
+          type="number"
+          label={t`Vincular a una variable: Grosor del trazo`}
+          field={
+            <NumberField
+              label={t`Grosor del trazo`}
+              prefix="↔"
+              value={numeric(weight)}
+              mixedLabel={t`Mixto`}
+              minValue={0}
+              onChange={(next) => update({ strokeWeight: next }, 'stroke-weight')}
+            />
+          }
         />
         <Select
           label={t`Alineación del trazo`}

@@ -2,6 +2,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
+import { type NodeId, type Session, variablesOf } from '@oblik/core';
 import type { ImagePaint, Paint } from '@oblik/format';
 import { Select, Button as UiButton } from '@oblik/ui';
 import { Contrast, Droplets, Eye, EyeOff, Minus, Plus, Sun } from 'lucide-react';
@@ -12,6 +13,8 @@ import { pickImages } from '../../images/place';
 import { useAssetUrl } from '../../images/react';
 import { ColorEditor } from './ColorEditor';
 import { NumberField } from './NumberField';
+import { appliedStyleId, StyleMenu, StyleRow } from './StylePicker';
+import { BindVariable, boundVariableId } from './VariablePicker';
 import {
   addStop,
   convertPaint,
@@ -52,6 +55,15 @@ async function chooseImage(): Promise<
   return engine.images.importImage(file);
 }
 
+/** Lo que hace falta para vincular las pinturas a variables y aplicarles estilos. */
+export interface PaintTokens {
+  session: Session;
+  ids: readonly NodeId[];
+  /** "fills" o "strokes": la clave de `boundVariables` es `<base>/<índice>`. */
+  bindKey: 'fills' | 'strokes';
+  kind: 'fill' | 'stroke';
+}
+
 export interface PaintListProps {
   /** "Relleno" o "Trazo": nombra la sección y cada pintura. */
   title: string;
@@ -60,27 +72,46 @@ export interface PaintListProps {
   onChange: (paints: Paint[], key?: string) => void;
   /** Color de una pintura nueva. */
   newColor?: { r: number; g: number; b: number; a: number };
+  /** Variables y estilos; sin esto (editando un rango de texto) no se ofrecen. */
+  tokens?: PaintTokens;
 }
 
 /** Lista de pinturas de un nodo (rellenos o trazos), la de más arriba primero. */
-export function PaintList({ title, paints, onChange, newColor }: PaintListProps) {
+export function PaintList({ title, paints, onChange, newColor, tokens }: PaintListProps) {
   const { t } = useLingui();
   const list = paints === MIXED || paints === undefined ? [] : [...paints];
   const add = () =>
     onChange(paints === MIXED ? [defaultPaint(newColor)] : [...list, defaultPaint(newColor)]);
 
+  const styleId = tokens ? appliedStyleId(tokens.session, tokens.ids, tokens.kind) : undefined;
+
   return (
     <section className="prop-section" aria-label={title}>
       <header className="prop-section__header">
         <h3 className="prop-section__title">{title}</h3>
-        <Button className="icon-button" aria-label={t`Agregar ${title}`} onPress={add}>
-          <Plus aria-hidden="true" />
-        </Button>
+        <span className="prop-section__actions">
+          {tokens ? (
+            <StyleMenu
+              session={tokens.session}
+              ids={tokens.ids}
+              kind={tokens.kind}
+              label={t`Estilos de ${title}`}
+            />
+          ) : null}
+          {styleId === undefined ? (
+            <Button className="icon-button" aria-label={t`Agregar ${title}`} onPress={add}>
+              <Plus aria-hidden="true" />
+            </Button>
+          ) : null}
+        </span>
       </header>
+      {tokens && styleId !== undefined ? (
+        <StyleRow session={tokens.session} ids={tokens.ids} kind={tokens.kind} styleId={styleId} />
+      ) : null}
       {paints === MIXED ? (
         <p className="prop-section__note">{t`Distintos en cada capa. Agrega uno para reemplazarlos.`}</p>
       ) : null}
-      <ul className="paint-list">
+      <ul className="paint-list" hidden={styleId !== undefined}>
         {list
           .map((paint, index) => ({ paint, index }))
           .reverse()
@@ -90,6 +121,7 @@ export function PaintList({ title, paints, onChange, newColor }: PaintListProps)
               title={title}
               paint={paint}
               index={index}
+              {...(tokens ? { tokens } : {})}
               onChange={(next, key) => {
                 const copy = [...list];
                 copy[index] = next;
@@ -107,12 +139,14 @@ function PaintRow({
   title,
   paint,
   index,
+  tokens,
   onChange,
   onRemove,
 }: {
   title: string;
   paint: Paint;
   index: number;
+  tokens?: PaintTokens;
   onChange: (paint: Paint, key?: string) => void;
   onRemove: () => void;
 }) {
@@ -121,7 +155,15 @@ function PaintRow({
   const color = paintColor(paint);
   const name = `${title} ${index + 1}`;
   const key = `${title}:${index}`;
-  const visible = paint.type === 'solid' ? toHex(color) : i18n._(KIND_LABELS[paint.type]);
+  const bindKey = tokens ? `${tokens.bindKey}/${index}` : undefined;
+  const boundId =
+    tokens && bindKey ? boundVariableId(tokens.session, tokens.ids, bindKey) : undefined;
+  const boundName =
+    tokens && boundId
+      ? variablesOf(tokens.session.doc).find((item) => item.id === boundId)?.name
+      : undefined;
+  const visible =
+    paint.type === 'solid' ? (boundName ?? toHex(color)) : i18n._(KIND_LABELS[paint.type]);
   const imageUrl = useAssetUrl(paint.type === 'image' ? paint.asset : undefined);
   const swatch =
     paint.type === 'image'
@@ -139,7 +181,11 @@ function PaintRow({
             .join(', ')})`;
 
   return (
-    <li className="paint-row" data-hidden={paint.visible ? undefined : ''}>
+    <li
+      className="paint-row"
+      data-hidden={paint.visible ? undefined : ''}
+      data-tokens={tokens ? '' : undefined}
+    >
       <DialogTrigger>
         <Button className="paint-row__swatch" aria-label={t`${visible}, editar ${name}`}>
           <span className="paint-row__chip" style={{ background: swatch }} />
@@ -160,6 +206,19 @@ function PaintRow({
         maxValue={100}
         onChange={(next) => onChange({ ...paint, opacity: next / 100 }, `${key}:opacity`)}
       />
+      {tokens && bindKey ? (
+        paint.type === 'solid' ? (
+          <BindVariable
+            session={tokens.session}
+            ids={tokens.ids}
+            bindKey={bindKey}
+            type="color"
+            ariaLabel={t`Vincular a una variable: ${name}`}
+          />
+        ) : (
+          <span aria-hidden="true" className="paint-row__spacer" />
+        )
+      ) : null}
       <Button
         className="icon-button"
         aria-label={paint.visible ? t`Ocultar ${name}` : t`Mostrar ${name}`}

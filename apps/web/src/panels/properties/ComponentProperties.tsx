@@ -14,8 +14,8 @@ import {
 import type { ComponentPropertyDefinition } from '@oblik/format';
 import { Select } from '@oblik/ui';
 import { Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
 import { Button, Checkbox, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
+import { CommitTextField } from './CommitTextField';
 
 function run<A>(session: Session, command: Command<A, unknown>, args: A): void {
   if (session.gestureActive) return;
@@ -43,44 +43,6 @@ export function componentOptions(
       const set = parent !== undefined && doc.get(parent)?.type === 'componentSet' ? parent : null;
       return { id, label: set === null ? name : `${doc.get(set)?.name ?? ''} / ${name}` };
     });
-}
-
-/** Campo de texto que confirma con Enter o al salir (un solo paso del historial). */
-function CommitTextField({
-  label,
-  caption,
-  value,
-  onCommit,
-}: {
-  /** Nombre accesible del campo. */
-  label: string;
-  /** Texto visible junto al campo (si no, solo el nombre accesible). */
-  caption?: string;
-  value: string;
-  onCommit: (value: string) => void;
-}) {
-  const [draft, setDraft] = useState<string | undefined>(undefined);
-  const commit = () => {
-    if (draft === undefined) return;
-    setDraft(undefined);
-    if (draft !== value) onCommit(draft);
-  };
-  return (
-    <label className="text-field property-field">
-      {caption ? <span className="text-field__label">{caption}</span> : null}
-      <input
-        className="text-field__input"
-        aria-label={label}
-        value={draft ?? value}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') commit();
-          else if (event.key === 'Escape') setDraft(undefined);
-        }}
-        onBlur={commit}
-      />
-    </label>
-  );
 }
 
 // ── Definir propiedades (componente o conjunto) ───────────────────────────────

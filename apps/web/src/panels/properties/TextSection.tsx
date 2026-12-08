@@ -44,6 +44,7 @@ import { WEIGHT_NAMES } from '../../fonts/sources';
 import { useTextEditStore } from '../../text/edit-store';
 import { FontPicker } from './FontPicker';
 import { NumberField } from './NumberField';
+import { appliedStyleId, StyleMenu, StyleRow } from './StylePicker';
 import {
   formatLetterSpacing,
   formatLineHeight,
@@ -144,11 +145,18 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
     setStyle(patch);
   };
 
+  const textStyleId = appliedStyleId(session, textIds, 'text');
   const missing = family !== MIXED && family !== undefined && fonts?.isMissing(family) === true;
 
   return (
     <section className="prop-section" aria-label={t`Texto`}>
-      <h3 className="prop-section__title">{t`Texto`}</h3>
+      <header className="prop-section__header">
+        <h3 className="prop-section__title">{t`Texto`}</h3>
+        <StyleMenu session={session} ids={textIds} kind="text" label={t`Estilos de texto`} />
+      </header>
+      {textStyleId !== undefined ? (
+        <StyleRow session={session} ids={textIds} kind="text" styleId={textStyleId} />
+      ) : null}
       <div className="text-props">
         <FontPicker
           value={family === MIXED ? null : (family ?? null)}

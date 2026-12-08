@@ -2,12 +2,14 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
+import type { NodeId, Session } from '@oblik/core';
 import type { Effect } from '@oblik/format';
 import { Select } from '@oblik/ui';
 import { CircleDashed, Expand, Eye, EyeOff, Minus, Plus, SlidersHorizontal } from 'lucide-react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { ColorEditor } from './ColorEditor';
 import { NumberField } from './NumberField';
+import { appliedStyleId, StyleMenu, StyleRow } from './StylePicker';
 import { MIXED, type Mixed } from './values';
 
 export type EffectKind = Effect['type'];
@@ -51,26 +53,45 @@ export interface EffectsSectionProps {
   effects: Mixed<readonly Effect[]> | undefined;
   /** `key` identifica el efecto que se edita: cambios seguidos con la misma clave son un paso. */
   onChange: (effects: Effect[], key?: string) => void;
+  /** Para aplicar estilos de efectos a las capas elegidas. */
+  tokens?: { session: Session; ids: readonly NodeId[] };
 }
 
 /** Efectos de las capas: sombras y desenfoques, en el orden en que se aplican. */
-export function EffectsSection({ effects, onChange }: EffectsSectionProps) {
+export function EffectsSection({ effects, onChange, tokens }: EffectsSectionProps) {
   const { t } = useLingui();
   const list = effects === MIXED || effects === undefined ? [] : [...effects];
   const add = () => onChange(effects === MIXED ? [defaultEffect()] : [...list, defaultEffect()]);
+
+  const styleId = tokens ? appliedStyleId(tokens.session, tokens.ids, 'effect') : undefined;
 
   return (
     <section className="prop-section" aria-label={t`Efectos`}>
       <header className="prop-section__header">
         <h3 className="prop-section__title">{t`Efectos`}</h3>
-        <Button className="icon-button" aria-label={t`Agregar un efecto`} onPress={add}>
-          <Plus aria-hidden="true" />
-        </Button>
+        <span className="prop-section__actions">
+          {tokens ? (
+            <StyleMenu
+              session={tokens.session}
+              ids={tokens.ids}
+              kind="effect"
+              label={t`Estilos de efectos`}
+            />
+          ) : null}
+          {styleId === undefined ? (
+            <Button className="icon-button" aria-label={t`Agregar un efecto`} onPress={add}>
+              <Plus aria-hidden="true" />
+            </Button>
+          ) : null}
+        </span>
       </header>
+      {tokens && styleId !== undefined ? (
+        <StyleRow session={tokens.session} ids={tokens.ids} kind="effect" styleId={styleId} />
+      ) : null}
       {effects === MIXED ? (
         <p className="prop-section__note">{t`Distintos en cada capa. Agrega uno para reemplazarlos.`}</p>
       ) : null}
-      <ul className="paint-list">
+      <ul className="paint-list" hidden={styleId !== undefined}>
         {list.map((effect, index) => (
           <EffectRow
             // biome-ignore lint/suspicious/noArrayIndexKey: los efectos no tienen id propio.

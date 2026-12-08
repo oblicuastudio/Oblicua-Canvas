@@ -32,6 +32,7 @@ import { PropertiesPanel } from './panels/properties/PropertiesPanel';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { TOOLS, useToolStore } from './tools';
+import { VariablesDialog } from './VariablesDialog';
 
 export function App() {
   return (
@@ -102,6 +103,7 @@ function Editor() {
         </Panel>
         <StatusBar locale={locale} />
         <ShortcutsDialog />
+        {session ? <VariablesDialog session={session} /> : null}
       </div>
     </AriaI18nProvider>
   );

@@ -13,6 +13,8 @@ export interface NumberFieldProps {
   minValue?: number;
   maxValue?: number;
   step?: number;
+  /** Con `false`, lo escrito no se redondea al paso (las flechas mueven de a 1). */
+  snap?: boolean;
   /** Cuánto cambia el valor por píxel al arrastrar la etiqueta. */
   scrubStep?: number;
   formatOptions?: Intl.NumberFormatOptions;
@@ -37,6 +39,7 @@ export function NumberField({
   minValue,
   maxValue,
   step = 1,
+  snap = true,
   scrubStep = step,
   formatOptions = { maximumFractionDigits: 2 },
   isDisabled = false,
@@ -59,7 +62,7 @@ export function NumberField({
       value={value ?? Number.NaN}
       {...(minValue !== undefined ? { minValue } : {})}
       {...(maxValue !== undefined ? { maxValue } : {})}
-      step={step}
+      {...(snap ? { step } : {})}
       formatOptions={formatOptions}
       isDisabled={isDisabled}
       onChange={(next) => {
