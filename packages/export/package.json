@@ -5,7 +5,11 @@
   "type": "module",
   "description": "Exportación PNG, SVG y PDF, y generadores de código.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./names": "./src/names.ts",
+    "./pdf": "./src/pdf.ts",
+    "./png": "./src/png.ts",
+    "./svg": "./src/svg.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"

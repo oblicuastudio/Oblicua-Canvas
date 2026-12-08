@@ -1,5 +1,8 @@
 import type { NodeId, Patch, Rect, Session, Vec2 } from '@oblik/core';
-import { exportFileName, exportPdf, exportPng, exportSvg, subtreeBounds } from '@oblik/export';
+// El PDF (pdf-lib y fontkit) se carga recién al exportar en PDF: no entra en la carga inicial.
+import { exportFileName } from '@oblik/export/names';
+import { exportPng } from '@oblik/export/png';
+import { exportSvg, subtreeBounds } from '@oblik/export/svg';
 import { type ExportSetting, isFrameLike } from '@oblik/format';
 import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
 import {
@@ -354,6 +357,7 @@ export class CanvasController {
     }
     if (setting.format === 'pdf') {
       const library = this.engine.fonts.library;
+      const { exportPdf } = await import('@oblik/export/pdf');
       const bytes = await exportPdf(this.scene, ids, {
         text: this.engine.text,
         title: doc.require(first).name || undefined,

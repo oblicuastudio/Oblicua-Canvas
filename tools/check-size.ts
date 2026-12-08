@@ -1,10 +1,11 @@
 /**
- * Controla el peso del build del editor web contra el presupuesto de tools/budgets.json.
+ * Controla el peso de la carga inicial del editor web contra el presupuesto de
+ * tools/budgets.json (ADR 0015). Lo que se carga en diferido se informa aparte.
  * Requiere `pnpm build` antes.
  * Uso: pnpm check:size
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { extname, join, posix, relative, resolve, sep } from 'node:path';
 import { compressedSize, kib, walk } from './lib/sizes.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -21,7 +22,34 @@ const budgets = (
   }
 ).web;
 
-const totals = { app: 0, wasm: 0, fonts: 0 };
+/**
+ * Carga inicial: lo que pide `index.html` (la entrada y su CSS) y lo que esos módulos importan
+ * de forma estática, recursivamente. Lo que se pide con `import()` (PDF, idiomas, sync, el
+ * catálogo de fuentes…) se baja después, cuando hace falta: se informa aparte, sin presupuesto.
+ */
+function initialFiles(): Set<string> {
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  const queue = [...html.matchAll(/(?:src|href)="\/([^"]+\.(?:js|css))"/g)].map(
+    (match) => match[1] as string,
+  );
+  const files = new Set<string>(['index.html']);
+  // `import{a}from"./x.js"` o `import"./x.js"`; no `import("./x.js")`, que es en diferido.
+  const staticImport = /\bimport\s*(?:[^"'()]*?from\s*)?["'](\.{1,2}\/[^"']+\.js)["']/g;
+  while (queue.length > 0) {
+    const file = queue.pop() as string;
+    if (files.has(file)) continue;
+    files.add(file);
+    if (!file.endsWith('.js')) continue;
+    const code = readFileSync(join(dist, file), 'utf8');
+    for (const match of code.matchAll(staticImport)) {
+      queue.push(posix.normalize(posix.join(posix.dirname(file), match[1] as string)));
+    }
+  }
+  return files;
+}
+
+const initial = initialFiles();
+const totals = { app: 0, deferred: 0, wasm: 0, fonts: 0 };
 for (const file of walk(dist)) {
   const extension = extname(file);
   if (extension === '.map') continue;
@@ -30,12 +58,16 @@ for (const file of walk(dist)) {
     continue;
   }
   const { brotli } = compressedSize(readFileSync(file));
+  const path = relative(dist, file).split(sep).join('/');
   if (extension === '.wasm') totals.wasm += brotli;
-  else if (['.js', '.css', '.html'].includes(extension)) totals.app += brotli;
+  else if (['.js', '.css', '.html'].includes(extension)) {
+    if (initial.has(path)) totals.app += brotli;
+    else totals.deferred += brotli;
+  }
 }
 
 const rows = [
-  { label: 'App (JS + CSS + HTML)', size: totals.app, budget: budgets.appBrotliKiB },
+  { label: 'App inicial (JS + CSS + HTML)', size: totals.app, budget: budgets.appBrotliKiB },
   { label: 'WASM', size: totals.wasm, budget: budgets.wasmBrotliKiB },
   { label: 'Total', size: totals.app + totals.wasm, budget: budgets.totalBrotliKiB },
 ];
@@ -47,9 +79,10 @@ for (const { label, size, budget } of rows) {
   failed ||= over;
   const percent = Math.round((size / (budget * 1024)) * 100);
   console.log(
-    `  ${over ? '✗' : '✓'} ${label.padEnd(22)} ${kib(size).padStart(12)} de ${budget} KiB (${percent} %)`,
+    `  ${over ? '✗' : '✓'} ${label.padEnd(30)} ${kib(size).padStart(12)} de ${budget} KiB (${percent} %)`,
   );
 }
+console.log(`  · En diferido (import(): PDF, idiomas, sync…): ${kib(totals.deferred)}`);
 console.log(`  · Fuentes (woff2, se bajan solo los rangos usados): ${kib(totals.fonts)} en total`);
 
 if (failed) {
