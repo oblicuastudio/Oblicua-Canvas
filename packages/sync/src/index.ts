@@ -31,6 +31,13 @@ export {
   type OpenDocumentOptions,
   openDocument,
 } from './open';
+export {
+  connectRemote,
+  type RemoteConnection,
+  type RemoteOptions,
+  type RemoteStatus,
+  roomUrl,
+} from './remote';
 export { LocalPersistence, type PersistenceOptions, type SaveStatus } from './storage/persistence';
 export {
   DocumentRepository,

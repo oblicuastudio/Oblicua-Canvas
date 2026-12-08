@@ -474,10 +474,22 @@ importers:
       '@oblik/format':
         specifier: workspace:*
         version: link:../format
+      loro-adaptors:
+        specifier: 0.6.1
+        version: 0.6.1(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1)
       loro-crdt:
         specifier: 1.19.1
         version: 1.19.1
+      loro-websocket:
+        specifier: 0.6.2
+        version: 0.6.2(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1)
     devDependencies:
+      '@loro-dev/flock':
+        specifier: 4.5.2
+        version: 4.5.2
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
       fake-indexeddb:
         specifier: 6.2.8
         version: 6.2.8
@@ -487,6 +499,9 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+      ws:
+        specifier: 8.23.1
+        version: 8.23.1
 
   packages/ui:
     dependencies:
@@ -895,6 +910,10 @@ packages:
         optional: true
       rolldown:
         optional: true
+
+  '@loro-dev/flock@4.5.2':
+    resolution: {integrity: sha512-vp/sUw1ZPpiVko6E1rJOUa0qhkZLz7KbbIF4kyvgyxLJk2eFgZFeDumWE2eCh5NbvKExzAGXPYPnOEBLLzXCXg==}
+    engines: {node: '>=18'}
 
   '@messageformat/date-skeleton@1.1.0':
     resolution: {integrity: sha512-rmGAfB1tIPER+gh3p/RgA+PVeRE/gxuQ2w4snFWPF5xtb5mbWR7Cbw7wCOftcUypbD6HVoxrVdyyghPm3WzP5A==}
@@ -2480,6 +2499,8 @@ snapshots:
       - esbuild
       - supports-color
 
+  '@loro-dev/flock@4.5.2': {}
+
   '@messageformat/date-skeleton@1.1.0': {}
 
   '@messageformat/parser@5.2.0':
@@ -3023,6 +3044,13 @@ snapshots:
       is-unicode-supported: 2.1.0
       yoctocolors: 2.2.0
 
+  loro-adaptors@0.6.1(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1):
+    dependencies:
+      loro-protocol: 0.3.0
+    optionalDependencies:
+      '@loro-dev/flock': 4.5.2
+      loro-crdt: 1.19.1
+
   loro-adaptors@0.6.1(loro-crdt@1.19.1):
     dependencies:
       loro-protocol: 0.3.0
@@ -3032,6 +3060,19 @@ snapshots:
   loro-crdt@1.19.1: {}
 
   loro-protocol@0.3.0: {}
+
+  loro-websocket@0.6.2(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1):
+    dependencies:
+      '@types/ws': 8.18.2
+      loro-adaptors: 0.6.1(@loro-dev/flock@4.5.2)(loro-crdt@1.19.1)
+      loro-crdt: 1.19.1
+      loro-protocol: 0.3.0
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - '@loro-dev/flock'
+      - bufferutil
+      - utf-8-validate
+      - yjs
 
   loro-websocket@0.6.2(loro-crdt@1.19.1):
     dependencies:

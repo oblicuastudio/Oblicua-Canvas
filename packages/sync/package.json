@@ -13,11 +13,16 @@
   "dependencies": {
     "@oblik/core": "workspace:*",
     "@oblik/format": "workspace:*",
-    "loro-crdt": "1.19.1"
+    "loro-adaptors": "0.6.1",
+    "loro-crdt": "1.19.1",
+    "loro-websocket": "0.6.2"
   },
   "devDependencies": {
+    "@loro-dev/flock": "4.5.2",
+    "@types/ws": "8.18.2",
     "fake-indexeddb": "6.2.8",
     "fast-check": "4.11.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "ws": "8.23.1"
   }
 }
