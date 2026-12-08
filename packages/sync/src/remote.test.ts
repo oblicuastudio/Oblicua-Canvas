@@ -70,7 +70,7 @@ describe('conexión con el servidor de sync', () => {
     await betoRemote.synced();
 
     ana.session.execute(updateNodes, { ids: ['rect00000001'], props: { opacity: 0.25 } });
-    await until(() => beto.opacityOf(session.doc, 'rect00000001') === 0.25);
+    await until(() => opacityOf(beto.session.doc, 'rect00000001') === 0.25);
     expect(beto.session.history.canUndo).toBe(false);
 
     // La presencia viaja por la sala efímera.
