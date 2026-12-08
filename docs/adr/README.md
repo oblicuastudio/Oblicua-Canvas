@@ -36,5 +36,6 @@
 | 0032 | [Variables y estilos locales (formato 1.5)](0032-variables-y-estilos.md)                                                | Aceptada                                                  |
 | 0033 | [Auto-layout con Taffy y constraints (formato 1.6)](0033-auto-layout-y-constraints.md)                                  | Aceptada                                                  |
 | 0034 | [Grilla y exportación PDF (formato 1.7)](0034-grilla-y-pdf.md)                                                          | Aceptada                                                  |
+| 0035 | [Cierre de la Fase 2 (Oblik 0.2.0)](0035-cierre-de-la-fase-2.md)                                                        | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

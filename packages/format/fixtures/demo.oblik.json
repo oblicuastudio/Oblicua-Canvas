@@ -1,13 +1,72 @@
 {
   "formatVersion": "1.7",
-  "generator": "Oblik 0.1.0 (demostración)",
+  "generator": "Oblik 0.2.0 (demostración)",
   "document": {
     "id": "demo-documento",
     "type": "document",
-    "name": "Demostración de Oblik 0.1",
+    "name": "Demostración de Oblik 0.2",
     "colorSpace": "srgb",
-    "variableCollections": [],
-    "variables": [],
+    "variableCollections": [
+      {
+        "id": "demo-tema",
+        "name": "Tema",
+        "modes": [
+          {
+            "id": "demo-modo-claro",
+            "name": "Claro"
+          },
+          {
+            "id": "demo-modo-oscuro",
+            "name": "Oscuro"
+          }
+        ],
+        "defaultModeId": "demo-modo-claro"
+      }
+    ],
+    "variables": [
+      {
+        "id": "demo-var-fondo",
+        "name": "Fondo",
+        "collectionId": "demo-tema",
+        "type": "color",
+        "valuesByMode": {
+          "demo-modo-claro": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "demo-modo-oscuro": {
+            "r": 0.10196078431372549,
+            "g": 0.09411764705882353,
+            "b": 0.12549019607843137,
+            "a": 1
+          }
+        },
+        "description": ""
+      },
+      {
+        "id": "demo-var-texto",
+        "name": "Texto",
+        "collectionId": "demo-tema",
+        "type": "color",
+        "valuesByMode": {
+          "demo-modo-claro": {
+            "r": 0.10196078431372549,
+            "g": 0.09411764705882353,
+            "b": 0.12549019607843137,
+            "a": 1
+          },
+          "demo-modo-oscuro": {
+            "r": 0.9568627450980393,
+            "g": 0.9490196078431372,
+            "b": 0.9725490196078431,
+            "a": 1
+          }
+        },
+        "description": ""
+      }
+    ],
     "styles": [],
     "pluginData": {},
     "children": [
@@ -1552,6 +1611,838 @@
                 },
                 "styleRuns": [],
                 "autoResize": "height"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo-pagina-fase-2",
+        "type": "page",
+        "name": "Fase 2",
+        "background": {
+          "r": 0.10196078431372549,
+          "g": 0.09411764705882353,
+          "b": 0.12549019607843137,
+          "a": 1
+        },
+        "guides": [],
+        "pluginData": {},
+        "children": [
+          {
+            "type": "component",
+            "id": "demo-boton",
+            "name": "Botón",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "exportSettings": [],
+            "effects": [],
+            "isMask": false,
+            "maskType": "alpha",
+            "pluginData": {},
+            "size": {
+              "width": 160,
+              "height": 48
+            },
+            "fills": [],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "center",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 0,
+            "clipsContent": false,
+            "description": "",
+            "propertyDefinitions": {},
+            "children": [
+              {
+                "type": "rectangle",
+                "id": "demo-boton-fondo",
+                "name": "Fondo",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "exportSettings": [],
+                "effects": [],
+                "isMask": false,
+                "maskType": "alpha",
+                "boundVariables": {
+                  "fills/0": "demo-var-fondo"
+                },
+                "pluginData": {},
+                "size": {
+                  "width": 160,
+                  "height": 48
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 1,
+                      "g": 1,
+                      "b": 1,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.6980392156862745,
+                      "g": 0.23921568627450981,
+                      "b": 0.9607843137254902,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokeWeight": 2,
+                "strokeAlign": "inside",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": 12
+              },
+              {
+                "type": "text",
+                "id": "demo-boton-etiqueta",
+                "name": "Etiqueta",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  24,
+                  13
+                ],
+                "exportSettings": [],
+                "effects": [],
+                "isMask": false,
+                "maskType": "alpha",
+                "boundVariables": {
+                  "fills/0": "demo-var-texto"
+                },
+                "pluginData": {},
+                "size": {
+                  "width": 112,
+                  "height": 23
+                },
+                "fills": [
+                  {
+                    "type": "solid",
+                    "color": {
+                      "r": 0.10196078431372549,
+                      "g": 0.09411764705882353,
+                      "b": 0.12549019607843137,
+                      "a": 1
+                    },
+                    "opacity": 1,
+                    "visible": true,
+                    "blendMode": "normal"
+                  }
+                ],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "characters": "Comenzar",
+                "style": {
+                  "fontFamily": "Manrope",
+                  "fontWeight": 600,
+                  "fontStyle": "normal",
+                  "fontSize": 16,
+                  "lineHeight": {
+                    "unit": "auto"
+                  },
+                  "letterSpacing": {
+                    "unit": "px",
+                    "value": 0
+                  },
+                  "textAlign": "center",
+                  "verticalAlign": "top",
+                  "textDecoration": "none",
+                  "textCase": "original"
+                },
+                "styleRuns": [],
+                "autoResize": "height"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "demo-claro",
+            "name": "Tema claro",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              0,
+              120
+            ],
+            "exportSettings": [],
+            "effects": [],
+            "isMask": false,
+            "maskType": "alpha",
+            "pluginData": {},
+            "size": {
+              "width": 240,
+              "height": 112
+            },
+            "fills": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 0.9568627450980393,
+                  "g": 0.9490196078431372,
+                  "b": 0.9725490196078431,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "center",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 16,
+            "clipsContent": true,
+            "layout": {
+              "mode": "vertical",
+              "gap": 8,
+              "padding": {
+                "top": 32,
+                "right": 40,
+                "bottom": 32,
+                "left": 40
+              },
+              "primaryAlign": "start",
+              "counterAlign": "center",
+              "wrap": false,
+              "counterGap": 0,
+              "columns": [],
+              "rows": [],
+              "sizing": {
+                "horizontal": "hug",
+                "vertical": "hug"
+              }
+            },
+            "children": [
+              {
+                "type": "instance",
+                "id": "demo-instancia-26",
+                "name": "Botón",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  40,
+                  32
+                ],
+                "exportSettings": [],
+                "effects": [],
+                "isMask": false,
+                "maskType": "alpha",
+                "pluginData": {},
+                "size": {
+                  "width": 160,
+                  "height": 48
+                },
+                "fills": [],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": 0,
+                "clipsContent": false,
+                "componentId": "demo-boton",
+                "children": [
+                  {
+                    "type": "rectangle",
+                    "id": "demo-copia-23",
+                    "name": "Fondo",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "blendMode": "normal",
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "exportSettings": [],
+                    "effects": [],
+                    "isMask": false,
+                    "maskType": "alpha",
+                    "componentRef": "demo-boton-fondo",
+                    "boundVariables": {
+                      "fills/0": "demo-var-fondo"
+                    },
+                    "pluginData": {},
+                    "size": {
+                      "width": 160,
+                      "height": 48
+                    },
+                    "fills": [
+                      {
+                        "type": "solid",
+                        "color": {
+                          "r": 1,
+                          "g": 1,
+                          "b": 1,
+                          "a": 1
+                        },
+                        "opacity": 1,
+                        "visible": true,
+                        "blendMode": "normal"
+                      }
+                    ],
+                    "strokes": [
+                      {
+                        "type": "solid",
+                        "color": {
+                          "r": 0.6980392156862745,
+                          "g": 0.23921568627450981,
+                          "b": 0.9607843137254902,
+                          "a": 1
+                        },
+                        "opacity": 1,
+                        "visible": true,
+                        "blendMode": "normal"
+                      }
+                    ],
+                    "strokeWeight": 2,
+                    "strokeAlign": "inside",
+                    "strokeDashes": [],
+                    "strokeCap": "none",
+                    "strokeJoin": "miter",
+                    "strokeMiterLimit": 4,
+                    "cornerRadius": 12
+                  },
+                  {
+                    "type": "text",
+                    "id": "demo-copia-25",
+                    "name": "Etiqueta",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "blendMode": "normal",
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      24,
+                      13
+                    ],
+                    "exportSettings": [],
+                    "effects": [],
+                    "isMask": false,
+                    "maskType": "alpha",
+                    "componentRef": "demo-boton-etiqueta",
+                    "boundVariables": {
+                      "fills/0": "demo-var-texto"
+                    },
+                    "pluginData": {},
+                    "size": {
+                      "width": 112,
+                      "height": 23
+                    },
+                    "fills": [
+                      {
+                        "type": "solid",
+                        "color": {
+                          "r": 0.10196078431372549,
+                          "g": 0.09411764705882353,
+                          "b": 0.12549019607843137,
+                          "a": 1
+                        },
+                        "opacity": 1,
+                        "visible": true,
+                        "blendMode": "normal"
+                      }
+                    ],
+                    "strokes": [],
+                    "strokeWeight": 1,
+                    "strokeAlign": "center",
+                    "strokeDashes": [],
+                    "strokeCap": "none",
+                    "strokeJoin": "miter",
+                    "strokeMiterLimit": 4,
+                    "characters": "Comenzar",
+                    "style": {
+                      "fontFamily": "Manrope",
+                      "fontWeight": 600,
+                      "fontStyle": "normal",
+                      "fontSize": 16,
+                      "lineHeight": {
+                        "unit": "auto"
+                      },
+                      "letterSpacing": {
+                        "unit": "px",
+                        "value": 0
+                      },
+                      "textAlign": "center",
+                      "verticalAlign": "top",
+                      "textDecoration": "none",
+                      "textCase": "original"
+                    },
+                    "styleRuns": [],
+                    "autoResize": "height"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "demo-oscuro",
+            "name": "Tema oscuro",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              280,
+              120
+            ],
+            "exportSettings": [],
+            "effects": [],
+            "isMask": false,
+            "maskType": "alpha",
+            "variableModes": {
+              "demo-tema": "demo-modo-oscuro"
+            },
+            "pluginData": {},
+            "size": {
+              "width": 240,
+              "height": 112
+            },
+            "fills": [
+              {
+                "type": "solid",
+                "color": {
+                  "r": 0.058823529411764705,
+                  "g": 0.054901960784313725,
+                  "b": 0.0784313725490196,
+                  "a": 1
+                },
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "center",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "cornerRadius": 16,
+            "clipsContent": true,
+            "layout": {
+              "mode": "vertical",
+              "gap": 8,
+              "padding": {
+                "top": 32,
+                "right": 40,
+                "bottom": 32,
+                "left": 40
+              },
+              "primaryAlign": "start",
+              "counterAlign": "center",
+              "wrap": false,
+              "counterGap": 0,
+              "columns": [],
+              "rows": [],
+              "sizing": {
+                "horizontal": "hug",
+                "vertical": "hug"
+              }
+            },
+            "children": [
+              {
+                "type": "instance",
+                "id": "demo-instancia-30",
+                "name": "Botón",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  40,
+                  32
+                ],
+                "exportSettings": [],
+                "effects": [],
+                "isMask": false,
+                "maskType": "alpha",
+                "pluginData": {},
+                "size": {
+                  "width": 160,
+                  "height": 48
+                },
+                "fills": [],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "cornerRadius": 0,
+                "clipsContent": false,
+                "componentId": "demo-boton",
+                "children": [
+                  {
+                    "type": "rectangle",
+                    "id": "demo-copia-27",
+                    "name": "Fondo",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "blendMode": "normal",
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      0,
+                      0
+                    ],
+                    "exportSettings": [],
+                    "effects": [],
+                    "isMask": false,
+                    "maskType": "alpha",
+                    "componentRef": "demo-boton-fondo",
+                    "boundVariables": {
+                      "fills/0": "demo-var-fondo"
+                    },
+                    "pluginData": {},
+                    "size": {
+                      "width": 160,
+                      "height": 48
+                    },
+                    "fills": [
+                      {
+                        "type": "solid",
+                        "color": {
+                          "r": 0.10196078431372549,
+                          "g": 0.09411764705882353,
+                          "b": 0.12549019607843137,
+                          "a": 1
+                        },
+                        "opacity": 1,
+                        "visible": true,
+                        "blendMode": "normal"
+                      }
+                    ],
+                    "strokes": [
+                      {
+                        "type": "solid",
+                        "color": {
+                          "r": 0.6980392156862745,
+                          "g": 0.23921568627450981,
+                          "b": 0.9607843137254902,
+                          "a": 1
+                        },
+                        "opacity": 1,
+                        "visible": true,
+                        "blendMode": "normal"
+                      }
+                    ],
+                    "strokeWeight": 2,
+                    "strokeAlign": "inside",
+                    "strokeDashes": [],
+                    "strokeCap": "none",
+                    "strokeJoin": "miter",
+                    "strokeMiterLimit": 4,
+                    "cornerRadius": 12
+                  },
+                  {
+                    "type": "text",
+                    "id": "demo-copia-29",
+                    "name": "Etiqueta",
+                    "visible": true,
+                    "locked": false,
+                    "opacity": 1,
+                    "blendMode": "normal",
+                    "transform": [
+                      1,
+                      0,
+                      0,
+                      1,
+                      24,
+                      13
+                    ],
+                    "exportSettings": [],
+                    "effects": [],
+                    "isMask": false,
+                    "maskType": "alpha",
+                    "componentRef": "demo-boton-etiqueta",
+                    "boundVariables": {
+                      "fills/0": "demo-var-texto"
+                    },
+                    "pluginData": {},
+                    "size": {
+                      "width": 112,
+                      "height": 23
+                    },
+                    "fills": [
+                      {
+                        "type": "solid",
+                        "color": {
+                          "r": 0.9568627450980393,
+                          "g": 0.9490196078431372,
+                          "b": 0.9725490196078431,
+                          "a": 1
+                        },
+                        "opacity": 1,
+                        "visible": true,
+                        "blendMode": "normal"
+                      }
+                    ],
+                    "strokes": [],
+                    "strokeWeight": 1,
+                    "strokeAlign": "center",
+                    "strokeDashes": [],
+                    "strokeCap": "none",
+                    "strokeJoin": "miter",
+                    "strokeMiterLimit": 4,
+                    "characters": "Comenzar",
+                    "style": {
+                      "fontFamily": "Manrope",
+                      "fontWeight": 600,
+                      "fontStyle": "normal",
+                      "fontSize": 16,
+                      "lineHeight": {
+                        "unit": "auto"
+                      },
+                      "letterSpacing": {
+                        "unit": "px",
+                        "value": 0
+                      },
+                      "textAlign": "center",
+                      "verticalAlign": "top",
+                      "textDecoration": "none",
+                      "textCase": "original"
+                    },
+                    "styleRuns": [],
+                    "autoResize": "height"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "boolean",
+            "id": "demo-booleana",
+            "name": "Insignia",
+            "visible": true,
+            "locked": false,
+            "opacity": 1,
+            "blendMode": "normal",
+            "transform": [
+              1,
+              0,
+              0,
+              1,
+              560,
+              120
+            ],
+            "exportSettings": [],
+            "effects": [],
+            "isMask": false,
+            "maskType": "alpha",
+            "pluginData": {},
+            "fills": [
+              {
+                "type": "linear-gradient",
+                "stops": [
+                  {
+                    "position": 0,
+                    "color": {
+                      "r": 1,
+                      "g": 0.10196078431372549,
+                      "b": 0.29411764705882354,
+                      "a": 1
+                    }
+                  },
+                  {
+                    "position": 0.5,
+                    "color": {
+                      "r": 0.6980392156862745,
+                      "g": 0.23921568627450981,
+                      "b": 0.9607843137254902,
+                      "a": 1
+                    }
+                  },
+                  {
+                    "position": 1,
+                    "color": {
+                      "r": 0.06274509803921569,
+                      "g": 0.8156862745098039,
+                      "b": 1,
+                      "a": 1
+                    }
+                  }
+                ],
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "opacity": 1,
+                "visible": true,
+                "blendMode": "normal"
+              }
+            ],
+            "strokes": [],
+            "strokeWeight": 1,
+            "strokeAlign": "center",
+            "strokeDashes": [],
+            "strokeCap": "none",
+            "strokeJoin": "miter",
+            "strokeMiterLimit": 4,
+            "booleanOperation": "subtract",
+            "children": [
+              {
+                "type": "ellipse",
+                "id": "demo-forma-31",
+                "name": "Círculo",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "exportSettings": [],
+                "effects": [],
+                "isMask": false,
+                "maskType": "alpha",
+                "pluginData": {},
+                "size": {
+                  "width": 112,
+                  "height": 112
+                },
+                "fills": [],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4
+              },
+              {
+                "type": "star",
+                "id": "demo-forma-32",
+                "name": "Estrella",
+                "visible": true,
+                "locked": false,
+                "opacity": 1,
+                "blendMode": "normal",
+                "transform": [
+                  1,
+                  0,
+                  0,
+                  1,
+                  26,
+                  26
+                ],
+                "exportSettings": [],
+                "effects": [],
+                "isMask": false,
+                "maskType": "alpha",
+                "pluginData": {},
+                "size": {
+                  "width": 60,
+                  "height": 60
+                },
+                "fills": [],
+                "strokes": [],
+                "strokeWeight": 1,
+                "strokeAlign": "center",
+                "strokeDashes": [],
+                "strokeCap": "none",
+                "strokeJoin": "miter",
+                "strokeMiterLimit": 4,
+                "pointCount": 5,
+                "innerRadius": 0.382,
+                "cornerRadius": 0
               }
             ]
           }

@@ -326,6 +326,21 @@ Un lector correcto también verifica:
 - **Versión mayor:** rompe la compatibilidad. Un lector rechaza archivos de una versión mayor más nueva (`unsupported-version`) y migra en cadena los de una versión anterior.
 - Al guardar se escribe la versión del SDK, salvo que el archivo sea de una versión menor más nueva: en ese caso se conserva la suya.
 
+## Historial de versiones
+
+| Versión | Oblik | Agrega                                                                                  |
+| ------- | ----- | --------------------------------------------------------------------------------------- |
+| 1.0     | 0.1.0 | Primera versión estable: formas, vectores, texto con tramos, gradientes, `.oblik` (ZIP) |
+| 1.1     | 0.2.0 | Rellenos de imagen, efectos, assets en línea en el `.oblik.json`                        |
+| 1.2     | 0.2.0 | Máscaras (`isMask`, `maskType`) y el nodo `boolean`                                     |
+| 1.3     | 0.2.0 | Componentes (`component`), instancias (`instance`), `componentRef` y `overrides`        |
+| 1.4     | 0.2.0 | Conjuntos de variantes (`componentSet`) y propiedades de componente                     |
+| 1.5     | 0.2.0 | Variables (colecciones, modos, alias), estilos locales y sus vínculos                   |
+| 1.6     | 0.2.0 | Auto-layout, `layoutChild`, mínimos y máximos, y constraints                            |
+| 1.7     | 0.2.0 | Auto-layout en grilla                                                                   |
+
+Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
+
 ## Uso desde código
 
 ```ts

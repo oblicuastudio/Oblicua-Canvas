@@ -221,14 +221,155 @@ function tarjeta(x: number, y: number, title: string, body: string, accent: stri
   };
 }
 
+// ── Fase 2: componentes, variables, auto-layout y booleanas ───────────────────
+
+const FONDO_CLARO = rgb('#ffffff');
+const FONDO_OSCURO = rgb('#1a1820');
+const TEXTO_CLARO = rgb('#1a1820');
+const TEXTO_OSCURO = rgb('#f4f2f8');
+
+/** El botón: un componente con fondo y etiqueta vinculados a las variables del tema. */
+function boton(
+  kind: 'component' | 'instance',
+  x: number,
+  y: number,
+  dark: boolean,
+  refs: { fondo: string; etiqueta: string } | undefined,
+): Json {
+  const background = dark ? FONDO_OSCURO : FONDO_CLARO;
+  const ink = dark ? TEXTO_OSCURO : TEXTO_CLARO;
+  const fondo = {
+    id: kind === 'component' ? 'demo-boton-fondo' : id('copia'),
+    type: 'rectangle',
+    name: 'Fondo',
+    size: { width: 160, height: 48 },
+    cornerRadius: 12,
+    fills: [{ type: 'solid', color: background }],
+    strokes: [solid('#b23df5')],
+    strokeWeight: 2,
+    strokeAlign: 'inside',
+    boundVariables: { 'fills/0': 'demo-var-fondo' },
+    ...(refs ? { componentRef: refs.fondo } : {}),
+  };
+  const etiqueta = {
+    ...text('Etiqueta', 24, 13, 112, 'Comenzar', {
+      fontSize: 16,
+      fontWeight: 600,
+      textAlign: 'center',
+    }),
+    id: kind === 'component' ? 'demo-boton-etiqueta' : id('copia'),
+    fills: [{ type: 'solid', color: ink }],
+    boundVariables: { 'fills/0': 'demo-var-texto' },
+    ...(refs ? { componentRef: refs.etiqueta } : {}),
+  };
+  return {
+    id: kind === 'component' ? 'demo-boton' : id('instancia'),
+    type: kind,
+    name: 'Botón',
+    transform: at(x, y),
+    size: { width: 160, height: 48 },
+    fills: [],
+    clipsContent: false,
+    ...(kind === 'instance' ? { componentId: 'demo-boton' } : {}),
+    children: [fondo, etiqueta],
+  };
+}
+
+function fase2(): Json[] {
+  const refs = { fondo: 'demo-boton-fondo', etiqueta: 'demo-boton-etiqueta' };
+  return [
+    boton('component', 0, 0, false, undefined),
+    {
+      id: 'demo-claro',
+      type: 'frame',
+      name: 'Tema claro',
+      transform: at(0, 120),
+      size: { width: 240, height: 112 },
+      fills: [solid('#f4f2f8')],
+      cornerRadius: 16,
+      layout: {
+        mode: 'vertical',
+        gap: 8,
+        padding: { top: 32, right: 40, bottom: 32, left: 40 },
+        counterAlign: 'center',
+        sizing: { horizontal: 'hug', vertical: 'hug' },
+      },
+      children: [boton('instance', 40, 32, false, refs)],
+    },
+    {
+      id: 'demo-oscuro',
+      type: 'frame',
+      name: 'Tema oscuro',
+      transform: at(280, 120),
+      size: { width: 240, height: 112 },
+      fills: [solid('#0f0e14')],
+      cornerRadius: 16,
+      variableModes: { 'demo-tema': 'demo-modo-oscuro' },
+      layout: {
+        mode: 'vertical',
+        gap: 8,
+        padding: { top: 32, right: 40, bottom: 32, left: 40 },
+        counterAlign: 'center',
+        sizing: { horizontal: 'hug', vertical: 'hug' },
+      },
+      children: [boton('instance', 40, 32, true, refs)],
+    },
+    {
+      id: 'demo-booleana',
+      type: 'boolean',
+      name: 'Insignia',
+      booleanOperation: 'subtract',
+      transform: at(560, 120),
+      fills: [gradient('linear-gradient', BRAND)],
+      children: [
+        { id: id('forma'), type: 'ellipse', name: 'Círculo', size: { width: 112, height: 112 } },
+        {
+          id: id('forma'),
+          type: 'star',
+          name: 'Estrella',
+          transform: at(26, 26),
+          size: { width: 60, height: 60 },
+        },
+      ],
+    },
+  ];
+}
+
 function demo(): Json {
   return {
     formatVersion: FORMAT_VERSION,
-    generator: 'Oblik 0.1.0 (demostración)',
+    generator: 'Oblik 0.2.0 (demostración)',
     document: {
       id: 'demo-documento',
       type: 'document',
-      name: 'Demostración de Oblik 0.1',
+      name: 'Demostración de Oblik 0.2',
+      variableCollections: [
+        {
+          id: 'demo-tema',
+          name: 'Tema',
+          modes: [
+            { id: 'demo-modo-claro', name: 'Claro' },
+            { id: 'demo-modo-oscuro', name: 'Oscuro' },
+          ],
+          defaultModeId: 'demo-modo-claro',
+        },
+      ],
+      variables: [
+        {
+          id: 'demo-var-fondo',
+          name: 'Fondo',
+          collectionId: 'demo-tema',
+          type: 'color',
+          valuesByMode: { 'demo-modo-claro': FONDO_CLARO, 'demo-modo-oscuro': FONDO_OSCURO },
+        },
+        {
+          id: 'demo-var-texto',
+          name: 'Texto',
+          collectionId: 'demo-tema',
+          type: 'color',
+          valuesByMode: { 'demo-modo-claro': TEXTO_CLARO, 'demo-modo-oscuro': TEXTO_OSCURO },
+        },
+      ],
       children: [
         {
           id: 'demo-pagina-portada',
@@ -268,6 +409,12 @@ function demo(): Json {
               '#10d0ff',
             ),
           ],
+        },
+        {
+          id: 'demo-pagina-fase-2',
+          type: 'page',
+          name: 'Fase 2',
+          children: fase2(),
         },
       ],
     },
