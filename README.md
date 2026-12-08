@@ -31,7 +31,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H22  | Modo desarrollador: inspección, medidas, CSS y tokens, assets       | ✓ `db1cc1a`            |
 | H23  | Exportación a React y HTML + CSS, `codeBindings` (formato 1.9)      | ✓ `fe96de0`            |
 | H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter             | ✓ `6a5b310`            |
-| H25  | Prototipado: interacciones, transiciones y vista previa (1.10)      | ✓ ver abajo            |
+| H25  | Prototipado: interacciones, transiciones y vista previa (1.10)      | ✓ `59f8c5d`            |
+| —    | Cierre de la Fase 3                                                 | ✓ tag `v0.3.0` (local) |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -160,7 +161,9 @@ Pendientes del cierre:
 
 El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, máscaras y booleanas vivas, componentes, variantes y propiedades, variables y estilos, auto-layout con grilla, y exportación PDF. El formato llegó a 1.7 con agregados compatibles. Cambiar un componente con 500 instancias cuesta 1,4 ms. Ver el [ADR 0035](docs/adr/0035-cierre-de-la-fase-2.md) y los ADR 0028 a 0034.
 
-## Fase 3 en curso
+## Fase 3 cerrada: Oblik 0.3.0
+
+El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo real con enlaces, presencia, comentarios, modo desarrollador, exportación de código (HTML, React, Roblox, Unity y Flutter) y prototipado. El formato llegó a 1.10. Ver los ADR 0036 a 0042.
 
 **H19, servidor de sync y compartir** (ver el [ADR 0036](docs/adr/0036-servidor-de-sync-y-compartir.md)):
 
@@ -192,12 +195,13 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 
 ### Para retomar en otra sesión
 
-- **Estado del repositorio:** todo está commiteado en `main`. Último tag: `v0.2.0` (local, sin push porque no hay remoto).
-  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más.
-  - Los E2E levantan solos el editor y el servidor de sync.
+- **Estado del repositorio (2026-12-08):** todo está commiteado en `main`. Último tag: `v0.3.0` (local, sin push porque no hay remoto). La Fase 3 (H19 a H25) está terminada; lo próximo es H26 (plugins).
+  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 376 KiB de carga inicial (63 %).
+  - 564 tests unitarios y 308 E2E en verde. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+  - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblik/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblik/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
-- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 en adelante para la Fase 3). El formato está documentado en `docs/formato/README.md` (versión 1.10).
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3). El formato está documentado en `docs/formato/README.md` (versión 1.10).
 
 ## Forma de trabajo
 
