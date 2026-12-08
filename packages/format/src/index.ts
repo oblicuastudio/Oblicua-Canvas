@@ -50,5 +50,6 @@ export {
   Transform,
 } from './schema/primitives';
 export * from './schema/text';
+export * from './schema/variables';
 export * from './schema/vector';
 export { validateReferences } from './validate';

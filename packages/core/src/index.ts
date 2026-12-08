@@ -63,6 +63,35 @@ export {
   syncInstance,
 } from './components/instances';
 export {
+  type ApplyStyleArgs,
+  applyStyle,
+  type BindVariableArgs,
+  bindVariable,
+  type CreateCollectionArgs,
+  type CreateStyleArgs,
+  type CreateVariableArgs,
+  createCollection,
+  createStyle,
+  createVariable,
+  type SetModeArgs,
+  type StyleKind,
+  setVariableMode,
+  type UpdateCollectionArgs,
+  type UpdateStyleArgs,
+  type UpdateVariableArgs,
+  updateCollection,
+  updateStyle,
+  updateVariable,
+} from './components/token-commands';
+export {
+  applyTokens,
+  collectionsOf,
+  modesAt,
+  resolveVariable,
+  stylesOf,
+  variablesOf,
+} from './components/tokens';
+export {
   type AddVariantArgs,
   addVariant,
   type BindPropertyArgs,

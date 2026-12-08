@@ -1,11 +1,14 @@
 {
-  "formatVersion": "1.4",
+  "formatVersion": "1.5",
   "generator": "Oblik 0.1.0 (demostración)",
   "document": {
     "id": "demo-documento",
     "type": "document",
     "name": "Demostración de Oblik 0.1",
     "colorSpace": "srgb",
+    "variableCollections": [],
+    "variables": [],
+    "styles": [],
     "pluginData": {},
     "children": [
       {

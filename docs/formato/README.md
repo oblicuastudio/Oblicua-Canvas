@@ -1,12 +1,12 @@
-# Formato `.oblik` 1.4
+# Formato `.oblik` 1.5
 
 > **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
 >
-> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
+> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. **1.5** (H15) agrega las variables y los estilos locales. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.4.schema.json`](../../packages/format/schema/oblik-1.4.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **Esquema validable:** [`packages/format/schema/oblik-1.5.schema.json`](../../packages/format/schema/oblik-1.5.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
 - **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.4",
+  "formatVersion": "1.5",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -88,6 +88,9 @@ document → page → frame | group | rectangle | ellipse | polygon | star | lin
 | `componentRef`   | id (desde 1.3; solo en copias dentro de instancias)           | —             |
 | `overrides`      | lista de nombres de propiedades (desde 1.3)                   | —             |
 | `propertyRefs`   | `{ visible?, characters?, componentId? }` (desde 1.4)         | —             |
+| `boundVariables` | `{ [propiedad]: idDeVariable }` (desde 1.5)                     | —             |
+| `styleIds`       | `{ fill?, stroke?, effect?, text? }` (desde 1.5)               | —             |
+| `variableModes`  | `{ [idDeColección]: idDeModo }` (desde 1.5; también en páginas) | —             |
 | `pluginData`     | `{ [idDelPlugin]: { [clave]: texto } }`                       | `{}`          |
 
 Los nodos con forma propia (todos menos `group`) suman:
@@ -172,6 +175,26 @@ Desde 1.3, un `component` es un marco reutilizable y una `instance`, una copia v
 - `instance-swap`: controla el componente de una instancia anidada. Su valor es el id de un componente.
 
 Las capas del componente se vinculan con `propertyRefs`, que nombra la propiedad que controla `visible`, `characters` o `componentId`. La instancia guarda sus valores en `propertyValues`; lo que no está ahí usa el valor por defecto. Los valores de las propiedades no son overrides. Un lector que no conoce las propiedades ve las capas como quedaron guardadas.
+
+## Variables y estilos
+
+Desde 1.5, la raíz del documento tiene `variableCollections`, `variables` y `styles`.
+
+- **Colección:** `{ id, name, modes: [{ id, name }], defaultModeId }`. Por ejemplo, una colección "Tema" con los modos "Claro" y "Oscuro".
+- **Variable:** `{ id, name, collectionId, type, valuesByMode }`.
+  - `type` es `color`, `number`, `string` o `boolean`.
+  - Cada valor puede ser un alias de otra variable: `{ "alias": id }`. Los alias no pueden formar ciclos.
+- **Estilo:** `paint` (con `paints`), `text` (con `style`, que tiene los mismos campos que un tramo de texto) o `effect` (con `effects`).
+
+**Cómo se vinculan:**
+
+- `boundVariables` vincula propiedades de un nodo a variables.
+  - `"fills/0"` es el color de la primera pintura, que tiene que ser sólida. Lo mismo vale para `"strokes/<i>"`.
+  - También se pueden vincular `opacity`, `cornerRadius`, `strokeWeight`, `width`, `height`, `characters` y `visible`.
+- `styleIds` aplica estilos.
+- `variableModes` elige el modo de cada colección para un nodo y todo lo que tiene adentro. Sin él vale el del contenedor más cercano que lo elige o, si ninguno lo hace, el modo por defecto.
+
+**Lo que muestra un lector.** El valor resuelto de cada variable y de cada estilo también se guarda en la propiedad común del nodo (`fills`, `opacity`…). Un lector que no conoce las variables ve el documento como quedó. Cambiar a mano una propiedad vinculada la desvincula, como en Figma.
 
 ## Texto
 

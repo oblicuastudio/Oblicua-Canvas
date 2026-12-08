@@ -26,6 +26,11 @@ export class Transaction {
     this.nextId = nextId;
   }
 
+  /** Un id nuevo (para variables, estilos y modos, que no son nodos). */
+  newId(): string {
+    return this.nextId();
+  }
+
   /** Aplica un parche. Devuelve `false` si no cambió nada. */
   apply(patch: Patch): boolean {
     const result = this.doc.apply(patch);

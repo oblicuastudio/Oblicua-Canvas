@@ -3,6 +3,7 @@ import { Effect } from './effect';
 import { Paint } from './paint';
 import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
 import { TextRun, TextStyle } from './text';
+import { Style, Variable, VariableCollection } from './variables';
 import { VectorNetwork } from './vector';
 
 export const ExportSetting = z
@@ -74,6 +75,23 @@ const sceneBase = {
       componentId: z.string().optional(),
     })
     .optional(),
+  /**
+   * Variables vinculadas (desde 1.5): qué variable controla cada propiedad ("fills/0" es el
+   * color de la primera pintura; "opacity", "cornerRadius", "strokeWeight", "width", "height",
+   * "characters", "visible"). El valor resuelto también se guarda en la propiedad.
+   */
+  boundVariables: z.record(z.string(), z.string()).optional(),
+  /** Estilos locales aplicados (desde 1.5), por id. */
+  styleIds: z
+    .object({
+      fill: z.string().optional(),
+      stroke: z.string().optional(),
+      effect: z.string().optional(),
+      text: z.string().optional(),
+    })
+    .optional(),
+  /** Modo elegido para cada colección de variables, por id (desde 1.5); lo heredan los hijos. */
+  variableModes: z.record(z.string(), z.string()).optional(),
   pluginData: PluginData.default(() => ({})),
 };
 
@@ -392,6 +410,7 @@ export const PageNode = z
     name: z.string().default(''),
     background: Color.default(() => ({ r: 26 / 255, g: 24 / 255, b: 32 / 255, a: 1 })),
     guides: z.array(Guide).default(() => []),
+    variableModes: z.record(z.string(), z.string()).optional(),
     pluginData: PluginData.default(() => ({})),
     children: z.array(SceneNode).default(() => []),
   })
@@ -403,6 +422,10 @@ export const DocumentNode = z
     type: z.literal('document'),
     name: z.string().default(''),
     colorSpace: z.enum(['srgb', 'display-p3']).default('srgb'),
+    /** Variables y estilos locales (desde 1.5). */
+    variableCollections: z.array(VariableCollection).default(() => []),
+    variables: z.array(Variable).default(() => []),
+    styles: z.array(Style).default(() => []),
     pluginData: PluginData.default(() => ({})),
     children: z.array(PageNode).min(1),
   })
