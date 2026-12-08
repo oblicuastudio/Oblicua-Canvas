@@ -27,7 +27,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H18  | Cierre de la Fase 2                                                 | ✓ tag `v0.2.0` (local) |
 | H19  | Servidor de sync y compartir con enlaces                            | ✓ `05f01de`, `93bf9ed` |
 | H20  | Presencia: cursores, selección ajena y seguir a alguien             | ✓ `bfac780`            |
-| H21  | Comentarios anclados, con hilos (formato 1.8)                       | ✓ ver abajo            |
+| H21  | Comentarios anclados, con hilos (formato 1.8)                       | ✓ `85dd2e4`            |
+| H22  | Modo desarrollador: inspección, medidas, CSS y tokens, assets       | ✓ ver abajo            |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -65,6 +66,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Compartir (botón arriba a la derecha): sube el documento al servidor de colaboración y crea enlaces para ver o para editar, con vencimiento opcional. Quien abre un enlace recibe el documento, que queda también en su dispositivo, y los cambios van y vienen en tiempo real. Sin conexión se sigue editando y, al volver, se mezcla. Con un enlace para ver, el editor queda en solo lectura. La barra de estado muestra la conexión.
 - Presencia: los avatares de quienes están en el documento, sus punteros con su nombre y lo que eligió cada uno, en su color. Un clic en un avatar sigue a esa persona (su página y lo que tiene a la vista) hasta mover la vista propia. Desde el avatar propio se elige el nombre con el que te ven.
 - Comentarios (C): un clic en el lienzo deja un comentario anclado a la capa que está debajo (se mueve con ella); los hilos tienen respuestas y se resuelven, y el panel derecho los lista. Viajan con el documento (dispositivo, pestañas, servidor) y dentro del `.oblik`.
+- Modo desarrollador (Mayús+D o el botón "Desarrollo"): el lienzo queda en solo lectura y el panel Inspeccionar muestra las medidas, los colores con sus variables, la tipografía y el CSS de la capa (con `var(--token)` donde hay variables) para copiar, y exporta en PNG, SVG o PDF. Con una capa elegida, el puntero mide la distancia a otra (en el modo diseño, con Alt). Quien solo puede ver también lo usa.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
@@ -166,10 +168,12 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 
 **H21, comentarios** (ver el [ADR 0038](docs/adr/0038-comentarios.md)): `CommentStore` en `@oblik/sync`, en un mapa propio del documento Loro (fuera del árbol y del historial); formato 1.8 con `comments`; herramienta Comentar, marcadores, hilos y panel en el editor. Quien solo ve lee los comentarios, pero no comenta (hace falta un permiso "puede comentar").
 
+**H22, modo desarrollador** (ver el [ADR 0039](docs/adr/0039-modo-desarrollador.md)): `nodeCss` en `@oblik/export/css` (CSS de una capa con tokens), medidas entre capas, y en el editor el interruptor Diseño/Desarrollo, el panel Inspeccionar y la exportación rápida.
+
 **Lo que sigue:**
 
-- H22: modo desarrollador (también la vista para inspeccionar y exportar de quien solo puede ver).
-- De H23 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
+- H23: representación intermedia de UI y exportación a React y HTML+CSS, sobre `nodeCss`.
+- De H24 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
 
 **Pendiente de la colaboración:** las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que pasarlos a un mapa por id en Loro, como los comentarios.
 

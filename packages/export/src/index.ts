@@ -5,6 +5,18 @@
  * ADR 0026). PDF y los generadores de código llegan en las Fases 2 y 3
  * (docs/arquitectura.md §4.9).
  */
+export {
+  type CssDeclaration,
+  type CssToken,
+  cssColor,
+  cssNumber,
+  cssText,
+  cssVariableName,
+  type NodeCss,
+  type NodeCssOptions,
+  nodeCss,
+  tokensCss,
+} from './css';
 export { exportFileName } from './names';
 export { exportPdf, type PdfExportOptions } from './pdf';
 export { exportPng } from './png';

@@ -1,6 +1,7 @@
 import type { Session } from '@oblik/core';
 import type { RemoteConnection, RemoteStatus } from '@oblik/sync';
 import { create } from 'zustand';
+import { useDevMode } from '../devmode/devmode';
 import { useToolStore } from '../tools';
 import { startPresence } from './presence';
 
@@ -29,6 +30,19 @@ export const useCollabStore = create<CollabState>((set) => ({
 }));
 
 let stopStatus: (() => void) | undefined;
+let trackedSession: Session | undefined;
+
+/**
+ * Solo lectura del editor: con un enlace para ver (permiso de la sala) o en el modo
+ * desarrollador (H22). La sesión no aplica cambios y quedan solo Mover, Mano y Comentar.
+ */
+function applyReadOnly(): void {
+  const readOnly = useCollabStore.getState().readOnly || useDevMode.getState().active;
+  useToolStore.getState().setReadOnly(readOnly);
+  trackedSession?.setReadOnly(readOnly);
+}
+
+useDevMode.subscribe(applyReadOnly);
 
 /** Sigue la conexión del documento abierto (o ninguna, al cerrarlo), con su presencia. */
 export function trackRemote(remote: RemoteConnection | undefined, session?: Session): void {
@@ -37,9 +51,10 @@ export function trackRemote(remote: RemoteConnection | undefined, session?: Sess
   });
   stopStatus?.();
   stopStatus = undefined;
+  trackedSession = session;
   const readOnly = remote?.permission === 'read';
   useCollabStore.setState({ remote, status: remote?.status(), readOnly });
-  useToolStore.getState().setReadOnly(readOnly);
+  applyReadOnly();
   if (!remote) return;
   stopStatus = remote.onStatus((status) => {
     if (useCollabStore.getState().remote === remote) useCollabStore.setState({ status });

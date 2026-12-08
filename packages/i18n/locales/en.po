@@ -17,6 +17,11 @@ msgstr "“{0}” is not a valid Oblik document"
 msgid "{0} capas"
 msgstr "{0} layers"
 
+#. placeholder {0}: selection.length
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "{0} capas elegidas: se muestra la primera"
+msgstr "{0} layers selected: showing the first one"
+
 #. placeholder {0}: toHex(background)
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "{0}, color de fondo de la página"
@@ -237,6 +242,7 @@ msgstr "Align and distribute"
 msgid "Alternar punto recto y curvo"
 msgstr "Toggle straight and curved point"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alto"
 msgstr "Height"
@@ -245,6 +251,7 @@ msgstr "Height"
 msgid "Alto automático"
 msgstr "Auto height"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Ancho"
 msgstr "Width"
@@ -308,6 +315,10 @@ msgstr "Auto"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Auto-layout"
 msgstr "Auto layout"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Automático"
+msgstr "Auto"
 
 #: apps/web/src/panels/properties/ModeControls.tsx
 msgid "Automático ({inheritedName})"
@@ -440,6 +451,10 @@ msgstr "Page background color"
 msgid "Color en hexadecimal"
 msgstr "Hex color"
 
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Colores"
+msgstr "Colors"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Columna"
 msgstr "Column"
@@ -541,8 +556,17 @@ msgid "Contraste"
 msgstr "Contrast"
 
 #: apps/web/src/collab/ShareDialog.tsx
+#: apps/web/src/devmode/InspectPanel.tsx
 msgid "Copiado"
 msgstr "Copied"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Copiar"
+msgstr "Copy"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Copiar el CSS"
+msgstr "Copy the CSS"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Copiar enlace"
@@ -612,6 +636,14 @@ msgstr "Detach"
 #: apps/web/src/shortcuts.ts
 msgid "Desacoplar instancia"
 msgstr "Detach instance"
+
+#: apps/web/src/App.tsx
+msgid "Desarrollo"
+msgstr "Dev"
+
+#: apps/web/src/App.tsx
+msgid "Desarrollo (modo desarrollador)"
+msgstr "Dev (Dev Mode)"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Desbloquear {name}"
@@ -751,6 +783,10 @@ msgstr "The collaboration server is not responding. Reload the page to try again
 #: apps/web/src/shortcuts.ts
 msgid "Elegir dentro de grupos y marcos"
 msgstr "Select inside groups and frames"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Elige una capa para ver sus medidas, sus colores y su CSS."
+msgstr "Select a layer to see its measurements, colors and CSS."
 
 #: apps/web/src/shortcuts.ts
 msgid "Eliminar"
@@ -897,6 +933,7 @@ msgstr "Exclusion"
 msgid "Exportados: {count}"
 msgstr "Exported: {count}"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Exportar"
 msgstr "Export"
@@ -959,6 +996,7 @@ msgstr "Vector"
 msgid "Formato"
 msgstr "Format"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Fuente"
 msgstr "Font"
@@ -966,6 +1004,10 @@ msgstr "Font"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Fuente no disponible: se muestra con otra."
 msgstr "Font not available: shown with another one."
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Gradiente"
+msgstr "Gradient"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Gradiente angular"
@@ -1063,6 +1105,7 @@ msgstr "Ovenbird"
 msgid "Idioma"
 msgstr "Language"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/images/place.ts
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Imagen"
@@ -1071,6 +1114,10 @@ msgstr "Image"
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Incluida"
 msgstr "Built-in"
+
+#: apps/web/src/App.tsx
+msgid "Inspeccionar"
+msgstr "Inspect"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentSection.tsx
@@ -1081,6 +1128,7 @@ msgstr "Instance"
 msgid "Intercambio de instancia"
 msgstr "Instance swap"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Interlineado"
 msgstr "Line height"
@@ -1207,6 +1255,14 @@ msgstr "Uppercase"
 msgid "Mayúsculas y minúsculas"
 msgstr "Letter case"
 
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Medidas"
+msgstr "Measurements"
+
+#: apps/web/src/shortcuts.ts
+msgid "Medir la distancia a otra capa"
+msgstr "Measure the distance to another layer"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Minúsculas"
 msgstr "Lowercase"
@@ -1238,6 +1294,10 @@ msgstr "Blend mode"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Modo de la imagen"
 msgstr "Image mode"
+
+#: apps/web/src/shortcuts.ts
+msgid "Modo desarrollador"
+msgstr "Dev Mode"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Mosaico"
@@ -1277,6 +1337,7 @@ msgstr "Move one handle alone"
 msgid "Multiplicar"
 msgstr "Multiply"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Nada seleccionado"
 msgstr "Nothing selected"
@@ -1455,6 +1516,10 @@ msgstr "Pass through"
 #: apps/web/src/collab/Avatars.tsx
 msgid "Personas en el documento"
 msgstr "People in the document"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Peso"
+msgstr "Weight"
 
 #: apps/web/src/collab/presence.ts
 msgid "Pingüino"
@@ -1650,6 +1715,7 @@ msgstr "Redo"
 msgid "Rellenar"
 msgstr "Fill"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Relleno"
 msgstr "Fill"
@@ -1691,6 +1757,7 @@ msgstr "Constraints"
 msgid "Resuelto"
 msgstr "Resolved"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
 msgstr "Rotation"
@@ -1814,6 +1881,10 @@ msgstr "Delete"
 msgid "Tachado"
 msgstr "Strikethrough"
 
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Tamaño"
+msgstr "Size"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tamaño automático"
 msgstr "Auto resize"
@@ -1884,6 +1955,10 @@ msgstr "Variable type"
 msgid "Tipo título"
 msgstr "Title case"
 
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Tipografía"
+msgstr "Typography"
+
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Todavía no hay estilos de este tipo."
 msgstr "There are no styles of this type yet."
@@ -1916,6 +1991,7 @@ msgstr "Screen"
 msgid "Transformación"
 msgstr "Transform"
 
+#: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Trazo"
 msgstr "Stroke"
@@ -1972,6 +2048,10 @@ msgstr "Default value"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Valor por defecto de {name}"
 msgstr "Default value of {name}"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Variables"
+msgstr "Variables"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
@@ -2055,6 +2135,14 @@ msgstr "View"
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Volver a abrir"
 msgstr "Reopen"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "X"
+msgstr "X"
+
+#: apps/web/src/devmode/InspectPanel.tsx
+msgid "Y"
+msgstr "Y"
 
 #: apps/web/src/collab/presence.ts
 msgid "Yaguareté"

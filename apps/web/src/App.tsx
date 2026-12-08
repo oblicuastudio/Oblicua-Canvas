@@ -10,9 +10,9 @@ import {
   rememberLocale,
 } from '@oblik/i18n';
 import { Button, EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
-import { Eye, Keyboard, LoaderCircle, Share2, TriangleAlert } from 'lucide-react';
+import { CodeXml, Eye, Keyboard, LoaderCircle, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
-import { I18nProvider as AriaI18nProvider } from 'react-aria-components';
+import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
 import { CanvasView } from './canvas/CanvasView';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
@@ -20,6 +20,8 @@ import { Avatars } from './collab/Avatars';
 import { useCollabStore } from './collab/collab';
 import { ShareDialog, useStatusText } from './collab/ShareDialog';
 import { CommentsPanel } from './comments/CommentsPanel';
+import { setDevMode, useDevMode } from './devmode/devmode';
+import { InspectPanel } from './devmode/InspectPanel';
 import {
   DocumentProvider,
   leaveRoomLink,
@@ -117,6 +119,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
   const { t } = useLingui();
   const languages = LOCALES.map((id) => ({ id, label: LOCALE_NAMES[id] }));
   const readOnly = useCollabStore((state) => state.readOnly);
+  const devMode = useDevMode((state) => state.active);
   const setShareOpen = useCollabStore((state) => state.setShareOpen);
   const ready = useDocument().status === 'ready';
 
@@ -135,6 +138,16 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
         </span>
       ) : null}
       <div className="topbar__actions">
+        <ToggleButton
+          className="devmode-toggle"
+          isSelected={devMode}
+          onChange={setDevMode}
+          isDisabled={!ready}
+          aria-label={t`Desarrollo (modo desarrollador)`}
+        >
+          <CodeXml size={14} aria-hidden="true" />
+          <span>{t`Desarrollo`}</span>
+        </ToggleButton>
         <Avatars />
         <Button
           variant="primary"
@@ -244,10 +257,18 @@ function RightPanel({ session }: { session: ReturnType<typeof useSession> }) {
   const commenting = useToolStore((state) => state.active === 'comment');
   const state = useDocument();
   const comments = state.status === 'ready' ? state.document.comments : undefined;
+  const devMode = useDevMode((current) => current.active);
   if (commenting && session && comments) {
     return (
       <Panel title={t`Comentarios`} className="editor__properties">
         <CommentsPanel session={session} comments={comments} />
+      </Panel>
+    );
+  }
+  if (devMode && session) {
+    return (
+      <Panel title={t`Inspeccionar`} className="editor__properties">
+        <InspectPanel session={session} />
       </Panel>
     );
   }

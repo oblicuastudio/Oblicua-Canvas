@@ -30,6 +30,7 @@ import {
   zoomActionForKey,
 } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
+import { toggleDevMode } from './devmode/devmode';
 import { fileActions } from './files/actions';
 import { addAutoLayout } from './interaction/commands';
 import { CREATION_TOOLS, nextName } from './nodes';
@@ -98,6 +99,7 @@ export type ShortcutAction =
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
   | { type: 'rulers' }
+  | { type: 'devmode' }
   | { type: 'layout'; action: 'add' | 'remove' }
   | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' };
 
@@ -195,6 +197,8 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   }
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyR')
     return { type: 'rulers' };
+  if (!command && !event.altKey && event.shiftKey && event.code === 'KeyD')
+    return { type: 'devmode' };
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyA') {
     return { type: 'layout', action: 'add' };
   }
@@ -400,6 +404,8 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Ver la selección`, keys: [['shift', '2']] },
       { label: msg`Desplazar la vista`, keys: [['space', 'drag'], ['wheel'], ['arrows']] },
       { label: msg`Mostrar u ocultar las reglas`, keys: [['shift', 'R']] },
+      { label: msg`Modo desarrollador`, keys: [['shift', 'D']] },
+      { label: msg`Medir la distancia a otra capa`, keys: [['alt']] },
       { label: msg`Atajos de teclado`, keys: [['mod', '/']] },
     ],
   },
@@ -542,6 +548,9 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
           return true;
         case 'rulers':
           useViewStore.getState().toggleRulers();
+          return true;
+        case 'devmode':
+          toggleDevMode();
           return true;
         default:
           return false;

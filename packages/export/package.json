@@ -6,6 +6,7 @@
   "description": "Exportación PNG, SVG y PDF, y generadores de código.",
   "exports": {
     ".": "./src/index.ts",
+    "./css": "./src/css.ts",
     "./names": "./src/names.ts",
     "./pdf": "./src/pdf.ts",
     "./png": "./src/png.ts",

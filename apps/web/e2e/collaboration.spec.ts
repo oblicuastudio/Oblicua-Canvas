@@ -111,6 +111,14 @@ test.describe('colaboración', () => {
     await createWith(page, 'o', 320, 140);
     await expect(layer(viewer, 'Elipse 1')).toBeVisible();
     await expect(layer(page, 'Rectángulo 1')).toBeVisible();
+
+    // Y puede inspeccionar y exportar con el modo desarrollador.
+    await layer(viewer, 'Rectángulo 1').click();
+    await viewer.getByRole('button', { name: 'Modo desarrollador' }).click();
+    await expect(viewer.getByTestId('css')).toContainText('width: 100px;');
+    const downloading = viewer.waitForEvent('download');
+    await viewer.getByRole('button', { name: 'SVG', exact: true }).click();
+    expect((await downloading).suggestedFilename()).toBe('Rectángulo 1.svg');
     await viewer.context().close();
   });
 

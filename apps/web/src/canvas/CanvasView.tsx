@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';
 import { PresenceLayer } from '../collab/PresenceLayer';
 import { CommentLayer } from '../comments/CommentLayer';
+import { useDevMode } from '../devmode/devmode';
+import { MeasureLayer } from '../devmode/MeasureLayer';
 import { useDocument, useDocumentVersion, useSelection } from '../document';
 import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
@@ -42,6 +44,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
   const rulers = useViewStore((state) => state.rulers);
   const controller = useViewStore((state) => state.controller);
   const documentState = useDocument();
+  const devMode = useDevMode((state) => state.active);
   const comments = documentState.status === 'ready' ? documentState.document.comments : undefined;
   useDocumentVersion(session);
   const selection = useSelection(session);
@@ -114,6 +117,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       data-creating={kind ? '' : undefined}
       data-hand={tool === 'hand' ? '' : undefined}
       data-commenting={tool === 'comment' ? '' : undefined}
+      data-devmode={devMode ? '' : undefined}
       data-ready={ready ? '' : undefined}
       data-backend={backend}
       data-rulers={rulers && ready ? '' : undefined}
@@ -121,6 +125,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       {ready && session && comments && tool === 'comment' ? (
         <CommentLayer session={session} comments={comments} />
       ) : null}
+      {ready && session ? <MeasureLayer session={session} container={containerRef} /> : null}
       {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers
