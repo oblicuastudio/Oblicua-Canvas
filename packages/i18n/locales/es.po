@@ -76,6 +76,10 @@ msgstr "Abriendo documento…"
 msgid "Abrir la demostración"
 msgstr "Abrir la demostración"
 
+#: apps/web/src/App.tsx
+msgid "Abrir mis documentos"
+msgstr "Abrir mis documentos"
+
 #: apps/web/src/shortcuts.ts
 msgid "Abrir un archivo"
 msgstr "Abrir un archivo"
@@ -367,6 +371,7 @@ msgstr "Centro a la derecha"
 msgid "Centro a la izquierda"
 msgstr "Centro a la izquierda"
 
+#: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
 msgid "Cerrar"
@@ -430,6 +435,23 @@ msgstr "Combinar como variantes"
 msgid "Como se escribió"
 msgstr "Como se escribió"
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
+msgstr "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Compartiendo…"
+msgstr "Compartiendo…"
+
+#: apps/web/src/App.tsx
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Compartir"
+msgstr "Compartir"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Compartir con un enlace"
+msgstr "Compartir con un enlace"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 #: apps/web/src/panels/properties/ComponentSection.tsx
@@ -445,6 +467,14 @@ msgstr "Componente principal"
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 msgstr "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Conectado"
+msgstr "Conectado"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Conectando…"
+msgstr "Conectando…"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Conjunto de componentes"
@@ -457,6 +487,14 @@ msgstr "Continuo"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Contraste"
 msgstr "Contraste"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Copiado"
+msgstr "Copiado"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Copiar enlace"
+msgstr "Copiar enlace"
 
 #: apps/web/src/shortcuts.ts
 msgid "Copiar, cortar y pegar"
@@ -629,9 +667,21 @@ msgstr "El componente principal ya no existe."
 msgid "El documento está vacío"
 msgstr "El documento está vacío"
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "El enlace no es válido o ya venció"
+msgstr "El enlace no es válido o ya venció"
+
+#: apps/web/src/App.tsx
+msgid "El enlace no es válido o ya venció. Pide uno nuevo a quien lo compartió."
+msgstr "El enlace no es válido o ya venció. Pide uno nuevo a quien lo compartió."
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 msgstr "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
+
+#: apps/web/src/App.tsx
+msgid "El servidor de colaboración no responde. Recarga la página para intentarlo de nuevo."
+msgstr "El servidor de colaboración no responde. Recarga la página para intentarlo de nuevo."
 
 #: apps/web/src/shortcuts.ts
 msgid "Elegir dentro de grupos y marcos"
@@ -667,6 +717,22 @@ msgstr "Elipse"
 #: apps/web/src/shortcuts.ts
 msgid "Empujar 1 px (10 px con Mayús)"
 msgstr "Empujar 1 px (10 px con Mayús)"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "En 1 día"
+msgstr "En 1 día"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "En 30 días"
+msgstr "En 30 días"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "En 7 días"
+msgstr "En 7 días"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Enlace"
+msgstr "Enlace"
 
 #: apps/web/src/shortcuts.ts
 msgid "Entrar a un grupo o marco"
@@ -716,6 +782,10 @@ msgstr "Espacio entre filas"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Esta colección no tiene variables."
 msgstr "Esta colección no tiene variables."
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Este enlace no permite compartir el documento."
+msgstr "Este enlace no permite compartir el documento."
 
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Estilo {n}"
@@ -1142,6 +1212,18 @@ msgid "No se pudo abrir el documento"
 msgstr "No se pudo abrir el documento"
 
 #: apps/web/src/App.tsx
+msgid "No se pudo abrir el enlace"
+msgstr "No se pudo abrir el enlace"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "No se pudo conectar con el servidor de colaboración."
+msgstr "No se pudo conectar con el servidor de colaboración."
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "No se pudo crear el enlace. Inténtalo de nuevo."
+msgstr "No se pudo crear el enlace. Inténtalo de nuevo."
+
+#: apps/web/src/App.tsx
 msgid "No se pudo guardar"
 msgstr "No se pudo guardar"
 
@@ -1202,6 +1284,10 @@ msgstr "Número"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Número {n}"
 msgstr "Número {n}"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Nunca"
+msgstr "Nunca"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "o"
@@ -1324,6 +1410,18 @@ msgstr "Propiedad de componente"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Propiedades"
 msgstr "Propiedades"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Puede editar"
+msgstr "Puede editar"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Puede ver"
+msgstr "Puede ver"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Quien tenga el enlace"
+msgstr "Quien tenga el enlace"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -1513,6 +1611,10 @@ msgstr "Seleccionar los hijos"
 msgid "Seleccionar todo"
 msgstr "Seleccionar todo"
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Sin conexión: los cambios se envían al volver"
+msgstr "Sin conexión: los cambios se envían al volver"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Sin decoración"
 msgstr "Sin decoración"
@@ -1534,6 +1636,10 @@ msgstr "Sobreexponer color"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Sólido"
 msgstr "Sólido"
+
+#: apps/web/src/App.tsx
+msgid "Solo lectura"
+msgstr "Solo lectura"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Sombra exterior"
@@ -1612,6 +1718,10 @@ msgstr "Texto arriba"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Texto en el medio"
 msgstr "Texto en el medio"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Tienes permiso para ver este documento. Puedes compartir el mismo enlace de solo lectura."
+msgstr "Tienes permiso para ver este documento. Puedes compartir el mismo enlace de solo lectura."
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Tipo de {name}"
@@ -1735,6 +1845,10 @@ msgstr "Vector"
 #: apps/web/src/shortcuts.ts
 msgid "Vectores"
 msgstr "Vectores"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Vencimiento"
+msgstr "Vencimiento"
 
 #: apps/web/src/shortcuts.ts
 msgid "Ver la selección"

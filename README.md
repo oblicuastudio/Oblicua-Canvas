@@ -4,28 +4,28 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Estado
 
-| Hito    | Contenido                                                               | Estado                 |
-| ------- | ----------------------------------------------------------------------- | ---------------------- |
-| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI                | ✓ `424fd64`            |
-| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento     | ✓ `533055f`            |
-| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas     | ✓ `14e3a8b`            |
-| H3      | Lienzo y render con CanvasKit                                           | ✓ `99d35f7`            |
-| H4      | Selección y transformación                                              | ✓ `dabd524`            |
-| H5      | Paneles, alineación y guías                                             | ✓ `72da8ca`            |
-| H6      | Texto I: render y propiedades                                           | ✓ `d5b83a9`            |
-| H7      | Texto II: edición en el lienzo                                          | ✓ `c2bd4dc`            |
-| H8      | Vectores con pluma                                                      | ✓ `3516072`            |
-| H9      | Archivos y exportación                                                  | ✓ `c6db6b6`            |
-| H10     | Cierre de la Fase 1                                                     | ✓ tag `v0.1.0` (local) |
-| H11     | Imágenes y efectos (formato 1.1)                                        | ✓ `412b884`            |
-| H12     | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)             | ✓ `cf7531e`            |
-| H13     | Componentes e instancias (formato 1.3)                                  | ✓ `947e6a9`            |
-| H14     | Variantes y propiedades de componente (formato 1.4)                     | ✓ `afefd50`            |
-| H15     | Variables y estilos locales (formato 1.5)                               | ✓ `e1981b4`, `656bda3` |
-| H16     | Auto-layout con Taffy y constraints (formato 1.6)                       | ✓ `183a5f6`, `36def9e` |
-| H17     | Grilla y exportación PDF (formato 1.7)                                  | ✓ `fb4cb3f`, `36def9e` |
-| H18     | Cierre de la Fase 2                                                     | ✓ tag `v0.2.0` (local) |
-| **H19** | **Servidor de sync: hecho el servidor y el cliente; falta la interfaz** | **En curso**           |
+| Hito | Contenido                                                           | Estado                 |
+| ---- | ------------------------------------------------------------------- | ---------------------- |
+| H0   | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`            |
+| H1   | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`            |
+| H2   | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`            |
+| H3   | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`            |
+| H4   | Selección y transformación                                          | ✓ `dabd524`            |
+| H5   | Paneles, alineación y guías                                         | ✓ `72da8ca`            |
+| H6   | Texto I: render y propiedades                                       | ✓ `d5b83a9`            |
+| H7   | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`            |
+| H8   | Vectores con pluma                                                  | ✓ `3516072`            |
+| H9   | Archivos y exportación                                              | ✓ `c6db6b6`            |
+| H10  | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local) |
+| H11  | Imágenes y efectos (formato 1.1)                                    | ✓ `412b884`            |
+| H12  | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)         | ✓ `cf7531e`            |
+| H13  | Componentes e instancias (formato 1.3)                              | ✓ `947e6a9`            |
+| H14  | Variantes y propiedades de componente (formato 1.4)                 | ✓ `afefd50`            |
+| H15  | Variables y estilos locales (formato 1.5)                           | ✓ `e1981b4`, `656bda3` |
+| H16  | Auto-layout con Taffy y constraints (formato 1.6)                   | ✓ `183a5f6`, `36def9e` |
+| H17  | Grilla y exportación PDF (formato 1.7)                              | ✓ `fb4cb3f`, `36def9e` |
+| H18  | Cierre de la Fase 2                                                 | ✓ tag `v0.2.0` (local) |
+| H19  | Servidor de sync y compartir con enlaces                            | ✓ ver abajo            |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -60,6 +60,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
+- Compartir (botón arriba a la derecha): sube el documento al servidor de colaboración y crea enlaces para ver o para editar, con vencimiento opcional. Quien abre un enlace recibe el documento, que queda también en su dispositivo, y los cambios van y vienen en tiempo real. Sin conexión se sigue editando y, al volver, se mezcla. Con un enlace para ver, el editor queda en solo lectura. La barra de estado muestra la conexión.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
@@ -73,26 +74,27 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Comandos
 
-| Comando                  | Qué hace                                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`           | Instala las dependencias                                                                                                  |
-| `pnpm dev`               | Levanta el editor en <http://localhost:5173>                                                                              |
-| `pnpm build`             | Compila el editor para producción                                                                                         |
-| `pnpm test`              | Tests unitarios y de integración (Vitest)                                                                                 |
-| `pnpm test:coverage`     | Tests con cobertura (mínimos exigidos en `format`, `core` y `sync`)                                                       |
-| `pnpm test:e2e`          | Tests de punta a punta en Chromium, Firefox y WebKit (la primera vez: `pnpm --filter @oblik/web exec playwright install`) |
-| `pnpm bench`             | Benchmarks del modelo y del render con 10.000 nodos                                                                       |
-| `pnpm bench:fps`         | Mide los fps del lienzo con 10.000 nodos en Chromium (con `OBLIK_FPS_HEADED=1`, con la GPU real)                          |
-| `pnpm lint` / `pnpm fix` | Lint y formato con Biome                                                                                                  |
-| `pnpm typecheck`         | Tipos estrictos en todos los paquetes                                                                                     |
-| `pnpm check`             | Lint, tipos, tests, límites y licencias juntos                                                                            |
-| `pnpm check:boundaries`  | Verifica que cada paquete dependa solo de lo permitido                                                                    |
-| `pnpm check:licenses`    | Verifica la política de licencias de las dependencias                                                                     |
-| `pnpm check:i18n`        | Verifica que los catálogos de idiomas estén al día (compara contra el último commit)                                      |
-| `pnpm check:size`        | Controla el peso del build contra el presupuesto de carga (requiere `pnpm build`)                                         |
-| `pnpm i18n:extract`      | Extrae los textos nuevos a los catálogos                                                                                  |
-| `pnpm measure:wasm`      | Mide el peso de los módulos WASM                                                                                          |
-| `pnpm fonts:catalog`     | Regenera el catálogo de Google Fonts que trae el editor (hace un pedido a fonts.google.com)                               |
+| Comando                                  | Qué hace                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                           | Instala las dependencias                                                                                                  |
+| `pnpm dev`                               | Levanta el editor en <http://localhost:5173>                                                                              |
+| `pnpm --filter @oblik/sync-server start` | Levanta el servidor de colaboración en `ws://localhost:8787` (con `NODE_ENV=development` o `OBLIK_SYNC_SECRET`)           |
+| `pnpm build`                             | Compila el editor para producción                                                                                         |
+| `pnpm test`                              | Tests unitarios y de integración (Vitest)                                                                                 |
+| `pnpm test:coverage`                     | Tests con cobertura (mínimos exigidos en `format`, `core` y `sync`)                                                       |
+| `pnpm test:e2e`                          | Tests de punta a punta en Chromium, Firefox y WebKit (la primera vez: `pnpm --filter @oblik/web exec playwright install`) |
+| `pnpm bench`                             | Benchmarks del modelo y del render con 10.000 nodos                                                                       |
+| `pnpm bench:fps`                         | Mide los fps del lienzo con 10.000 nodos en Chromium (con `OBLIK_FPS_HEADED=1`, con la GPU real)                          |
+| `pnpm lint` / `pnpm fix`                 | Lint y formato con Biome                                                                                                  |
+| `pnpm typecheck`                         | Tipos estrictos en todos los paquetes                                                                                     |
+| `pnpm check`                             | Lint, tipos, tests, límites y licencias juntos                                                                            |
+| `pnpm check:boundaries`                  | Verifica que cada paquete dependa solo de lo permitido                                                                    |
+| `pnpm check:licenses`                    | Verifica la política de licencias de las dependencias                                                                     |
+| `pnpm check:i18n`                        | Verifica que los catálogos de idiomas estén al día (compara contra el último commit)                                      |
+| `pnpm check:size`                        | Controla el peso del build contra el presupuesto de carga (requiere `pnpm build`)                                         |
+| `pnpm i18n:extract`                      | Extrae los textos nuevos a los catálogos                                                                                  |
+| `pnpm measure:wasm`                      | Mide el peso de los módulos WASM                                                                                          |
+| `pnpm fonts:catalog`                     | Regenera el catálogo de Google Fonts que trae el editor (hace un pedido a fonts.google.com)                               |
 
 Prueba de estrés de la sincronización (5.000 escenarios de tres pares, unos minutos):
 
@@ -149,39 +151,35 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 
 ## Fase 3 en curso
 
-**H19, servidor de sync**:
+**H19, servidor de sync y compartir** (ver el [ADR 0036](docs/adr/0036-servidor-de-sync-y-compartir.md)):
 
-- **Servidor** (`apps/sync-server`, ver su [README](apps/sync-server/README.md)), commit `05f01de`:
-  - salas con el protocolo de Loro (`loro-protocol`), compatibles con el cliente oficial `loro-websocket`;
-  - enlaces para compartir: tokens HMAC con sala, permiso de lectura o edición y vencimiento;
-  - API HTTP para crear salas y enlaces;
-  - guardado en disco, con su imagen Docker probada.
-  - La versión para Cloudflare Durable Objects compila, pero no está desplegada porque falta la cuenta.
-- **Cliente** (`connectRemote` en `@oblik/sync`), commits `720b4a6` y `b3eb1b5`: conecta el `LoroDoc` de la sesión a una sala, con la presencia en una sala efímera. Está probado: dos sesiones convergen sin tocar el historial ajeno, y un enlace de solo lectura no escribe.
-- **Falta para cerrar H19:**
-  1. **Interfaz para compartir:** el botón "Compartir" crea la sala en el servidor (`POST /api/rooms`), conecta el documento y genera enlaces de lectura o edición (`POST /api/rooms/:id/links`).
-  2. **Abrir un enlace:** `?sala=…&token=…` abre el documento y lo conecta.
-  3. **Estado de conexión en la barra.**
-  4. **URL del servidor configurable:** `VITE_OBLIK_SYNC_URL`, por defecto `ws://localhost:8787`.
-  5. **E2E con el servidor de Node levantado por Playwright.**
-  6. **ADR 0036.**
-- **Después:**
-  - H20: presencia, con cursores, selección ajena y seguir a alguien. La presencia ya viaja por la sala efímera.
-  - H21: comentarios.
-  - H22: modo desarrollador.
-  - De H23 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
-- **Notas para H20 y H21:**
-  - Las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que revisarlo con la colaboración: pasar a un mapa por id en Loro.
-  - Lo mismo vale para los comentarios: conviene guardarlos en un contenedor de Loro propio, no en una lista de la raíz.
+- **Servidor** (`apps/sync-server`, ver su [README](apps/sync-server/README.md)): salas con el protocolo de Loro, enlaces firmados (lectura o edición, con vencimiento), API HTTP y guardado en disco, con imagen Docker. La versión para Cloudflare Durable Objects compila, pero no está desplegada porque falta la cuenta.
+- **Cliente** (`@oblik/sync`): `openRemote` conecta el documento sin bloquear y reintenta solo; `openDocument({ room })` abre un enlace (la copia del dispositivo o, si no hay, la baja del servidor); el dispositivo recuerda la sala de cada documento compartido.
+- **Editor:** botón Compartir, enlaces `#sala=…&token=…` (el token no llega al servidor del editor), modo solo lectura, estado de la conexión y `VITE_OBLIK_SYNC_URL` (por defecto `ws://localhost:8787`).
+- **Pruebas:** unitarias en `core` y `sync`, y E2E en los tres motores con el servidor de Node levantado por Playwright.
+
+**Lo que sigue:**
+
+- H20: presencia, con cursores, selección ajena y seguir a alguien. La presencia ya viaja por la sala efímera (`remote.presence`).
+- H21: comentarios.
+- H22: modo desarrollador (también la vista para inspeccionar y exportar de quien solo puede ver).
+- De H23 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
+
+**Notas para H20 y H21:**
+
+- Las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que revisarlo con la colaboración: pasar a un mapa por id en Loro.
+- Lo mismo vale para los comentarios: conviene guardarlos en un contenedor de Loro propio, no en una lista de la raíz.
+
+**Pendientes externos de H19:** desplegar el servidor (cuenta de Cloudflare, o un dominio con TLS para el de Node) y, antes de exponerlo públicamente, cuentas y cuotas para crear salas.
 
 ### Para retomar en otra sesión
 
 - **Estado del repositorio:** todo está commiteado en `main`. Último tag: `v0.2.0` (local, sin push porque no hay remoto).
   - `pnpm check` da los 8 avisos de lint que ya estaban y nada más.
-  - Los E2E pasan: 248 y 10 omitidos.
-- **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `OBLIK_SYNC_SECRET=dev NODE_ENV=development pnpm --filter @oblik/sync-server start`.
+  - Los E2E levantan solos el editor y el servidor de sync.
+- **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblik/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblik/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
-- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2). El formato está documentado en `docs/formato/README.md` (versión 1.7).
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 en adelante para la Fase 3). El formato está documentado en `docs/formato/README.md` (versión 1.7).
 
 ## Forma de trabajo
 

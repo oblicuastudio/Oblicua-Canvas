@@ -337,6 +337,36 @@ describe('gestos', () => {
   });
 });
 
+describe('solo lectura', () => {
+  it('los comandos, los gestos y deshacer no cambian el documento ni emiten nada', () => {
+    session.execute(updateNodes, { ids: ['rect00000001'], props: { opacity: 0.5 } });
+    session.setReadOnly(true);
+    expect(session.readOnly).toBe(true);
+    const before = file();
+    const count = events.length;
+
+    session.execute(createNode, rectangle());
+    session.execute(updateNodes, { ids: ['rect00000001'], props: { opacity: 0.2 } });
+    const gesture = session.beginGesture(translateNodes);
+    gesture.update({ ids: ['rect00000001'], dx: 50, dy: 50 });
+    gesture.commit();
+    expect(session.undo()).toBe(false);
+
+    expect(jsonEqual(file(), before)).toBe(true);
+    expect(events.slice(count).every((event) => event.patches.length === 0)).toBe(true);
+    expect(session.history.undoCount).toBe(1);
+  });
+
+  it('los cambios ajenos siguen entrando, y al salir se vuelve a editar', () => {
+    session.setReadOnly(true);
+    session.applyRemote([{ op: 'set', id: 'rect00000001', key: 'opacity', value: 0.3 }]);
+    expect(opacity('rect00000001')).toBe(0.3);
+    session.setReadOnly(false);
+    session.execute(updateNodes, { ids: ['rect00000001'], props: { opacity: 0.7 } });
+    expect(opacity('rect00000001')).toBe(0.7);
+  });
+});
+
 describe('selección', () => {
   it('normaliza: sin repetidos, sin nodos de otra página y sin hijo junto a su ancestro', () => {
     session.select(['star00000001', 'group0000001', 'star00000001', 'page00000002', 'inexistente']);

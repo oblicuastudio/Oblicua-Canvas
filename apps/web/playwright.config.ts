@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = Boolean(process.env.CI);
@@ -19,10 +21,25 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-  webServer: {
-    command: 'pnpm build && pnpm preview',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm build && pnpm preview',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+    // Servidor de sync de Node (H19) en el puerto por defecto del editor, con un secreto de
+    // desarrollo y las salas en una carpeta temporal.
+    {
+      command: 'node ../sync-server/src/node.ts',
+      url: 'http://localhost:8787/health',
+      reuseExistingServer: !isCI,
+      timeout: 30_000,
+      env: {
+        NODE_ENV: 'development',
+        PORT: '8787',
+        OBLIK_SYNC_DATA: join(tmpdir(), 'oblik-e2e-sync'),
+      },
+    },
+  ],
 });

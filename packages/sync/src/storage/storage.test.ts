@@ -78,6 +78,27 @@ describe('DocumentRepository', () => {
     reloaded.import(stored?.snapshot as Uint8Array);
     expect(fileFromLoro(reloaded).document.name).toBe('Cambiado por otra pestaña');
   });
+
+  it('recuerda la sala de un documento compartido, también al compactar', async () => {
+    const repo = await repository();
+    const doc = loroFromFile(exampleFile());
+    const link = { url: 'ws://localhost:8787', roomId: 'sala-1', token: 'v1.x.y' };
+    await repo.create('d', 'Doc', doc.export({ mode: 'snapshot' }));
+    await repo.create('e', 'Otro', doc.export({ mode: 'snapshot' }));
+    expect(await repo.remoteOf('d')).toBeUndefined();
+
+    await repo.setRemote('d', link);
+    expect(await repo.remoteOf('d')).toEqual(link);
+    expect((await repo.findByRoom(link.url, 'sala-1'))?.id).toBe('d');
+    expect(await repo.findByRoom('wss://otro.servidor', 'sala-1')).toBeUndefined();
+
+    await repo.compact('d', doc, 'Doc');
+    expect(await repo.remoteOf('d')).toEqual(link);
+    expect((await repo.list()).find((entry) => entry.id === 'd')?.remote).toEqual(link);
+
+    await repo.setRemote('d', undefined);
+    expect(await repo.remoteOf('d')).toBeUndefined();
+  });
 });
 
 describe('LocalPersistence', () => {

@@ -30,13 +30,25 @@ export {
   type OpenDocument,
   type OpenDocumentOptions,
   openDocument,
+  RemoteDeniedError,
+  RemoteTimeoutError,
 } from './open';
 export {
+  apiUrl,
   connectRemote,
+  createRoom,
+  createShareToken,
+  openRemote,
+  RemoteApiError,
   type RemoteConnection,
+  type RemoteLink,
   type RemoteOptions,
+  type RemotePermission,
   type RemoteStatus,
+  readToken,
   roomUrl,
+  type ShareLinkOptions,
+  type TokenClaims,
 } from './remote';
 export { LocalPersistence, type PersistenceOptions, type SaveStatus } from './storage/persistence';
 export {

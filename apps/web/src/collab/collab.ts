@@ -1,0 +1,42 @@
+import type { RemoteConnection, RemoteStatus } from '@oblik/sync';
+import { create } from 'zustand';
+import { useToolStore } from '../tools';
+
+/**
+ * URL del servidor de sync (H19). Se fija al compilar con `VITE_OBLIK_SYNC_URL`; sin ella, el
+ * servidor de desarrollo local (`pnpm --filter @oblik/sync-server start`).
+ */
+export const SYNC_URL: string = import.meta.env.VITE_OBLIK_SYNC_URL || 'ws://localhost:8787';
+
+interface CollabState {
+  /** Conexión del documento abierto con su sala, si está compartido. */
+  remote: RemoteConnection | undefined;
+  status: RemoteStatus | undefined;
+  /** El documento se abrió con un enlace de solo lectura. */
+  readOnly: boolean;
+  shareOpen: boolean;
+  setShareOpen: (open: boolean) => void;
+}
+
+export const useCollabStore = create<CollabState>((set) => ({
+  remote: undefined,
+  status: undefined,
+  readOnly: false,
+  shareOpen: false,
+  setShareOpen: (open) => set({ shareOpen: open }),
+}));
+
+let stopStatus: (() => void) | undefined;
+
+/** Sigue la conexión del documento abierto (o ninguna, al cerrarlo). */
+export function trackRemote(remote: RemoteConnection | undefined): void {
+  stopStatus?.();
+  stopStatus = undefined;
+  const readOnly = remote?.permission === 'read';
+  useCollabStore.setState({ remote, status: remote?.status(), readOnly });
+  useToolStore.getState().setReadOnly(readOnly);
+  if (!remote) return;
+  stopStatus = remote.onStatus((status) => {
+    if (useCollabStore.getState().remote === remote) useCollabStore.setState({ status });
+  });
+}

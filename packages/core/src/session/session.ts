@@ -68,6 +68,7 @@ export class Session {
   private selected: readonly NodeId[] = [];
   private page: NodeId;
   private gestureInProgress = false;
+  private readOnlyMode = false;
   private readonly changeListeners = new Set<ChangeListener>();
   private readonly selectionListeners = new Set<SelectionListener>();
   private readonly nextId: () => NodeId;
@@ -124,6 +125,20 @@ export class Session {
 
   get gestureActive(): boolean {
     return this.gestureInProgress;
+  }
+
+  /** Solo lectura (un enlace para ver, H19): los cambios propios no se aplican. */
+  get readOnly(): boolean {
+    return this.readOnlyMode;
+  }
+
+  /**
+   * Pasa la sesión a solo lectura, o la saca. En solo lectura los comandos y los gestos se
+   * ejecutan y se revierten enseguida (devuelven su resultado, pero el documento no cambia ni
+   * se emite nada), y deshacer y rehacer no hacen nada. Los cambios ajenos siguen entrando.
+   */
+  setReadOnly(readOnly: boolean): void {
+    this.readOnlyMode = readOnly;
   }
 
   /** Caja que envuelve toda la selección, en coordenadas de la página. */
@@ -328,6 +343,8 @@ export class Session {
       // Auto-layout después de medir textos: un hijo que se ajusta usa su tamaño medido.
       if (this.layoutEngine) applyLayout(tx, this.layoutEngine);
       this.finalize(tx);
+      // Solo lectura: el comando corre para dar su resultado, pero no deja cambios.
+      if (this.readOnlyMode) tx.rollback();
       return { tx, result, selection: selectionAfter, page: pageAfter };
     } catch (error) {
       tx.rollback();
@@ -361,6 +378,7 @@ export class Session {
 
   private replay(direction: 'undo' | 'redo'): boolean {
     this.assertIdle();
+    if (this.readOnlyMode) return false;
     const entry = direction === 'undo' ? this.history.takeUndo() : this.history.takeRedo();
     if (!entry) return false;
 

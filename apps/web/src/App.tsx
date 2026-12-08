@@ -10,14 +10,17 @@ import {
   rememberLocale,
 } from '@oblik/i18n';
 import { Button, EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
-import { Keyboard, LoaderCircle, TriangleAlert } from 'lucide-react';
+import { Eye, Keyboard, LoaderCircle, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider } from 'react-aria-components';
 import { CanvasView } from './canvas/CanvasView';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
+import { useCollabStore } from './collab/collab';
+import { ShareDialog, useStatusText } from './collab/ShareDialog';
 import {
   DocumentProvider,
+  leaveRoomLink,
   useDocument,
   useDocumentVersion,
   useSaveStatus,
@@ -31,7 +34,7 @@ import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
-import { TOOLS, useToolStore } from './tools';
+import { READ_ONLY_TOOLS, TOOLS, useToolStore } from './tools';
 import { VariablesDialog } from './VariablesDialog';
 
 export function App() {
@@ -99,10 +102,11 @@ function Editor() {
         </Panel>
         <CanvasView session={session} />
         <Panel title={t`Propiedades`} className="editor__properties">
-          {session ? <PropertiesPanel session={session} /> : null}
+          {session ? <Properties session={session} /> : null}
         </Panel>
         <StatusBar locale={locale} />
         <ShortcutsDialog />
+        <ShareDialog />
         {session ? <VariablesDialog session={session} /> : null}
       </div>
     </AriaI18nProvider>
@@ -112,6 +116,9 @@ function Editor() {
 function TopBar({ locale, documentName }: { locale: Locale; documentName: string }) {
   const { t } = useLingui();
   const languages = LOCALES.map((id) => ({ id, label: LOCALE_NAMES[id] }));
+  const readOnly = useCollabStore((state) => state.readOnly);
+  const setShareOpen = useCollabStore((state) => state.setShareOpen);
+  const ready = useDocument().status === 'ready';
 
   return (
     <header className="topbar">
@@ -121,7 +128,22 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
       </div>
       <FileMenu />
       <p className="topbar__document">{documentName}</p>
+      {readOnly ? (
+        <span className="topbar__badge" data-testid="solo-lectura">
+          <Eye size={12} aria-hidden="true" />
+          {t`Solo lectura`}
+        </span>
+      ) : null}
       <div className="topbar__actions">
+        <Button
+          variant="primary"
+          onPress={() => setShareOpen(true)}
+          isDisabled={!ready}
+          className="topbar__share"
+        >
+          <Share2 size={14} aria-hidden="true" />
+          {t`Compartir`}
+        </Button>
         <Button variant="ghost" onPress={openHelp} aria-label={t`Atajos de teclado`}>
           <Keyboard aria-hidden="true" />
         </Button>
@@ -145,8 +167,11 @@ function Tools() {
   const { i18n: runtime } = useLinguiRuntime();
   const active = useToolStore((state) => state.active);
   const setActive = useToolStore((state) => state.setActive);
+  const readOnly = useToolStore((state) => state.readOnly);
 
-  const items = TOOLS.map(({ id, label, shortcut, Icon }) => ({
+  // Con un enlace de solo lectura solo quedan Mover y Mano (como en Figma).
+  const available = readOnly ? TOOLS.filter((tool) => READ_ONLY_TOOLS.includes(tool.id)) : TOOLS;
+  const items = available.map(({ id, label, shortcut, Icon }) => ({
     id,
     label: runtime._(label),
     shortcut,
@@ -174,6 +199,25 @@ function LeftPanel() {
     return <EmptyState icon={<LoaderCircle />} title={t`Abriendo documento…`} />;
   }
   if (state.status === 'error') {
+    const name = (state.error as { name?: string } | undefined)?.name;
+    if (name === 'RemoteDeniedError' || name === 'RemoteTimeoutError') {
+      return (
+        <div className="left-panel__error">
+          <EmptyState
+            icon={<TriangleAlert />}
+            title={t`No se pudo abrir el enlace`}
+            description={
+              name === 'RemoteDeniedError'
+                ? t`El enlace no es válido o ya venció. Pide uno nuevo a quien lo compartió.`
+                : t`El servidor de colaboración no responde. Recarga la página para intentarlo de nuevo.`
+            }
+          />
+          <Button onPress={() => void leaveRoomLink().catch(() => undefined)}>
+            {t`Abrir mis documentos`}
+          </Button>
+        </div>
+      );
+    }
     return (
       <EmptyState
         icon={<TriangleAlert />}
@@ -190,6 +234,20 @@ function LeftPanel() {
         <LayersPanel session={session} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Panel de propiedades. Con un enlace de solo lectura se ve, pero sus controles quedan
+ * deshabilitados (la sesión tampoco aplicaría los cambios).
+ */
+function Properties({ session }: { session: NonNullable<ReturnType<typeof useSession>> }) {
+  const readOnly = useCollabStore((state) => state.readOnly);
+  if (!readOnly) return <PropertiesPanel session={session} />;
+  return (
+    <fieldset disabled className="properties-readonly">
+      <PropertiesPanel session={session} />
+    </fieldset>
   );
 }
 
@@ -213,6 +271,8 @@ function StatusBar({ locale }: { locale: Locale }) {
   const toolName = tool ? runtime._(tool.label) : '';
   const saveStatus = useSaveStatus();
   const notice = useFileNotice((state) => state.notice);
+  const remoteStatus = useCollabStore((state) => state.status);
+  const statusText = useStatusText();
 
   const saveText =
     saveStatus === 'saved'
@@ -232,6 +292,11 @@ function StatusBar({ locale }: { locale: Locale }) {
       <span className="statusbar__save" role="status" data-status={saveStatus}>
         {saveText}
       </span>
+      {remoteStatus ? (
+        <span className="statusbar__remote" role="status" data-status={remoteStatus}>
+          {statusText(remoteStatus)}
+        </span>
+      ) : null}
       <span className="statusbar__zoom" data-testid="zoom">{t`Zoom: ${zoom}`}</span>
       <span>{t`Versión de desarrollo`}</span>
     </footer>

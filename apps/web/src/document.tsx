@@ -4,10 +4,16 @@ import type { DocumentRepository, NewDocumentNames, OpenDocument, SaveStatus } f
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { type BenchConfig, benchConfig } from './bench';
+import { SYNC_URL, trackRemote } from './collab/collab';
+import { clearRoomLink, type RoomLinkParams, readRoomLink } from './collab/link';
 
 /** Documento abierto en el editor: guardado en el dispositivo o, al medir, solo en memoria. */
 export type EditorDocument = Pick<OpenDocument, 'id' | 'session' | 'close'> & {
   persistence: OpenDocument['persistence'] | undefined;
+  /** Conexión con la sala, si está compartido (H19). */
+  readonly remote: OpenDocument['remote'];
+  /** Comparte el documento en una sala; no existe en el documento sintético de medición. */
+  connect: OpenDocument['connect'] | undefined;
 };
 
 export type DocumentState =
@@ -40,12 +46,13 @@ export function documentRepository(): Promise<DocumentRepository> {
   return repository;
 }
 
-/** Qué abrir: el último usado, uno guardado, uno nuevo o un archivo importado. */
+/** Qué abrir: el último usado, uno guardado, uno nuevo, un archivo importado o un enlace. */
 export type OpenTarget =
   | { kind: 'last' }
   | { kind: 'stored'; id: string }
   | { kind: 'new' }
-  | { kind: 'file'; file: OblikFile };
+  | { kind: 'file'; file: OblikFile }
+  | ({ kind: 'room' } & RoomLinkParams);
 
 /**
  * Cierra el documento actual (guardando lo pendiente) y abre otro. `@oblik/sync` y el WASM de
@@ -56,11 +63,13 @@ export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> 
     const store = useDocumentStore.getState();
     const previous = store.state;
     store.set({ status: 'loading' });
+    trackRemote(undefined);
     if (previous.status === 'ready') await previous.document.close().catch(() => undefined);
     try {
       const document = benchConfig
         ? await openBenchDocument(benchConfig)
         : await openStored(target);
+      trackRemote(document.remote);
       useDocumentStore.getState().set({ status: 'ready', document });
       return document;
     } catch (error) {
@@ -82,6 +91,8 @@ async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
     id: 'sintetico',
     session,
     persistence: undefined,
+    remote: undefined,
+    connect: undefined,
     close: async () => session.dispose(),
   };
 }
@@ -98,6 +109,10 @@ async function openStored(target: OpenTarget): Promise<OpenDocument> {
     ...(documentId ? { documentId } : {}),
     // Un archivo se importa como documento nuevo del dispositivo (dos veces, dos copias).
     ...(target.kind === 'file' ? { file: target.file } : {}),
+    // Un enlace abre la copia del dispositivo de esa sala, o la baja del servidor.
+    ...(target.kind === 'room'
+      ? { room: { url: SYNC_URL, roomId: target.roomId, token: target.token } }
+      : {}),
   });
   writeLastDocument(document.id);
   window.addEventListener('pagehide', () => {
@@ -138,13 +153,33 @@ export function DocumentProvider({
   useEffect(() => {
     if (started) return;
     started = true;
-    void openDocumentTarget({ kind: 'last' }).catch(() => undefined);
+    void openFromLocation().catch(() => undefined);
+    // Pegar otro enlace en la barra de direcciones lo abre sin recargar.
+    window.addEventListener('hashchange', () => {
+      if (readRoomLink(window.location)) void openFromLocation().catch(() => undefined);
+    });
   }, []);
   return children;
 }
 
 export function useDocument(): DocumentState {
   return useDocumentStore((store) => store.state);
+}
+
+/**
+ * Abre el enlace con el que se abrió el editor (`#sala=…&token=…`), si hay; si no, el último
+ * documento. Con el documento ya en el dispositivo, el token sale de la barra de direcciones.
+ */
+function openFromLocation(): Promise<unknown> {
+  const link = readRoomLink(window.location);
+  if (!link) return openDocumentTarget({ kind: 'last' });
+  return openDocumentTarget({ kind: 'room', ...link }).then(clearRoomLink);
+}
+
+/** Deja el enlace que no se pudo abrir y vuelve al último documento del dispositivo. */
+export function leaveRoomLink(): Promise<unknown> {
+  clearRoomLink();
+  return openDocumentTarget({ kind: 'last' });
 }
 
 /** El documento abierto (fuera de React: atajos, menús). */

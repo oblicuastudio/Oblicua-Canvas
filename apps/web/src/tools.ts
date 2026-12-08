@@ -36,13 +36,28 @@ export const TOOLS: readonly ToolDefinition[] = [
   { id: 'hand', label: msg`Mano`, shortcut: 'H', Icon: Hand },
 ];
 
+/** Las únicas herramientas que sirven con un enlace de solo lectura (como en Figma). */
+export const READ_ONLY_TOOLS: readonly ToolId[] = ['move', 'hand'];
+
 interface ToolState {
   active: ToolId;
+  /** Documento de solo lectura: solo se puede mover y desplazar (H19). */
+  readOnly: boolean;
   setActive: (tool: ToolId) => void;
+  setReadOnly: (readOnly: boolean) => void;
 }
 
 /** Estado solo de interfaz: no forma parte del documento ni se sincroniza. */
-export const useToolStore = create<ToolState>((set) => ({
+export const useToolStore = create<ToolState>((set, get) => ({
   active: 'move',
-  setActive: (tool) => set({ active: tool }),
+  readOnly: false,
+  setActive: (tool) => {
+    if (get().readOnly && !READ_ONLY_TOOLS.includes(tool)) return;
+    set({ active: tool });
+  },
+  setReadOnly: (readOnly) =>
+    set((state) => ({
+      readOnly,
+      active: readOnly && !READ_ONLY_TOOLS.includes(state.active) ? 'move' : state.active,
+    })),
 }));

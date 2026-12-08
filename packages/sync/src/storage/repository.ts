@@ -1,10 +1,13 @@
 import type { LoroDoc } from 'loro-crdt';
+import type { RemoteLink } from '../remote';
 
 /** Documento guardado en este dispositivo, tal como aparece en la lista de recientes. */
 export interface StoredDocument {
   id: string;
   name: string;
   updatedAt: number;
+  /** Sala del servidor de sync con la que está compartido (H19), si lo está. */
+  remote?: RemoteLink;
 }
 
 export interface StoredContent {
@@ -81,7 +84,12 @@ export class DocumentRepository {
     const tx = this.db.transaction(DOCUMENTS, 'readonly');
     const records = (await request(tx.objectStore(DOCUMENTS).getAll())) as DocumentRecord[];
     return records
-      .map(({ id, name, updatedAt }) => ({ id, name, updatedAt }))
+      .map(({ id, name, updatedAt, remote }) => ({
+        id,
+        name,
+        updatedAt,
+        ...(remote ? { remote } : {}),
+      }))
       .sort((a, b) => b.updatedAt - a.updatedAt);
   }
 
@@ -100,15 +108,43 @@ export class DocumentRepository {
     return { snapshot: record.snapshot, updates: updates.map((update) => update.data) };
   }
 
-  async create(id: string, name: string, snapshot: Uint8Array): Promise<void> {
+  async create(id: string, name: string, snapshot: Uint8Array, remote?: RemoteLink): Promise<void> {
     const tx = this.db.transaction(DOCUMENTS, 'readwrite');
     tx.objectStore(DOCUMENTS).put({
       id,
       name,
       updatedAt: this.now(),
       snapshot,
+      ...(remote ? { remote: { ...remote } } : {}),
     } satisfies DocumentRecord);
     await done(tx);
+  }
+
+  /** Sala con la que está compartido el documento, si lo está. */
+  async remoteOf(id: string): Promise<RemoteLink | undefined> {
+    const tx = this.db.transaction(DOCUMENTS, 'readonly');
+    const record = (await request(tx.objectStore(DOCUMENTS).get(id))) as DocumentRecord | undefined;
+    return record?.remote;
+  }
+
+  /** Recuerda (o, con `undefined`, olvida) la sala con la que está compartido el documento. */
+  async setRemote(id: string, remote: RemoteLink | undefined): Promise<void> {
+    const tx = this.db.transaction(DOCUMENTS, 'readwrite');
+    const documents = tx.objectStore(DOCUMENTS);
+    const record = (await request(documents.get(id))) as DocumentRecord | undefined;
+    if (record) {
+      const { remote: _previous, ...rest } = record;
+      documents.put(remote ? { ...rest, remote: { ...remote } } : rest);
+    }
+    await done(tx);
+  }
+
+  /** El documento del dispositivo que está en esa sala, si hay uno. */
+  async findByRoom(url: string, roomId: string): Promise<StoredDocument | undefined> {
+    const documents = await this.list();
+    return documents.find(
+      (document) => document.remote?.roomId === roomId && document.remote.url === url,
+    );
   }
 
   /** Agrega un cambio incremental. Devuelve cuántos cambios sin compactar tiene el documento. */
@@ -136,7 +172,10 @@ export class DocumentRepository {
     )) as UpdateRecord[];
     if (records.length > 0) doc.importBatch(records.map((record) => record.data));
     const snapshot = doc.export({ mode: 'snapshot' });
-    tx.objectStore(DOCUMENTS).put({
+    const documents = tx.objectStore(DOCUMENTS);
+    const previous = (await request(documents.get(id))) as DocumentRecord | undefined;
+    documents.put({
+      ...previous,
       id,
       name,
       updatedAt: this.now(),
