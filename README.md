@@ -4,28 +4,28 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Estado
 
-| Hito    | Contenido                                                           | Estado                 |
-| ------- | ------------------------------------------------------------------- | ---------------------- |
-| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`            |
-| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`            |
-| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`            |
-| H3      | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`            |
-| H4      | Selección y transformación                                          | ✓ `dabd524`            |
-| H5      | Paneles, alineación y guías                                         | ✓ `72da8ca`            |
-| H6      | Texto I: render y propiedades                                       | ✓ `d5b83a9`            |
-| H7      | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`            |
-| H8      | Vectores con pluma                                                  | ✓ `3516072`            |
-| H9      | Archivos y exportación                                              | ✓ `c6db6b6`            |
-| H10     | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local) |
-| H11     | Imágenes y efectos (formato 1.1)                                    | ✓ `412b884`            |
-| H12     | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)         | ✓ `cf7531e`            |
-| H13     | Componentes e instancias (formato 1.3)                              | ✓ `947e6a9`            |
-| H14     | Variantes y propiedades de componente (formato 1.4)                 | ✓ `afefd50`            |
-| H15     | Variables y estilos locales (formato 1.5)                           | ✓ `e1981b4`, `656bda3` |
-| H16     | Auto-layout con Taffy y constraints (formato 1.6)                   | ✓ `183a5f6`, `36def9e` |
-| H17     | Grilla y exportación PDF (formato 1.7)                              | ✓ `fb4cb3f`, `36def9e` |
-| H18     | Cierre de la Fase 2                                                 | ✓ tag `v0.2.0` (local) |
-| **H19** | **Fase 3: servidor de sync (salas, permisos, enlaces)**             | **En curso**           |
+| Hito    | Contenido                                                               | Estado                 |
+| ------- | ----------------------------------------------------------------------- | ---------------------- |
+| H0      | Fundaciones del monorepo, sistema de diseño, idiomas, CI                | ✓ `424fd64`            |
+| H1      | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento     | ✓ `533055f`            |
+| H2      | Sincronización local con Loro, guardado en el dispositivo, pestañas     | ✓ `14e3a8b`            |
+| H3      | Lienzo y render con CanvasKit                                           | ✓ `99d35f7`            |
+| H4      | Selección y transformación                                              | ✓ `dabd524`            |
+| H5      | Paneles, alineación y guías                                             | ✓ `72da8ca`            |
+| H6      | Texto I: render y propiedades                                           | ✓ `d5b83a9`            |
+| H7      | Texto II: edición en el lienzo                                          | ✓ `c2bd4dc`            |
+| H8      | Vectores con pluma                                                      | ✓ `3516072`            |
+| H9      | Archivos y exportación                                                  | ✓ `c6db6b6`            |
+| H10     | Cierre de la Fase 1                                                     | ✓ tag `v0.1.0` (local) |
+| H11     | Imágenes y efectos (formato 1.1)                                        | ✓ `412b884`            |
+| H12     | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)             | ✓ `cf7531e`            |
+| H13     | Componentes e instancias (formato 1.3)                                  | ✓ `947e6a9`            |
+| H14     | Variantes y propiedades de componente (formato 1.4)                     | ✓ `afefd50`            |
+| H15     | Variables y estilos locales (formato 1.5)                               | ✓ `e1981b4`, `656bda3` |
+| H16     | Auto-layout con Taffy y constraints (formato 1.6)                       | ✓ `183a5f6`, `36def9e` |
+| H17     | Grilla y exportación PDF (formato 1.7)                                  | ✓ `fb4cb3f`, `36def9e` |
+| H18     | Cierre de la Fase 2                                                     | ✓ tag `v0.2.0` (local) |
+| **H19** | **Servidor de sync: hecho el servidor y el cliente; falta la interfaz** | **En curso**           |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -118,9 +118,10 @@ El editor también abre un documento sintético en memoria, que no se guarda, pa
 
 ```
 apps/web             Editor (React + Vite)                     en uso desde H0
+apps/sync-server     Servidor de sync (Loro, Docker, Workers)    H19
 packages/format      Formato .oblik y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
-packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
+packages/sync        CRDT (Loro), guardado local, pestañas, red ✓ H2, H19
 packages/renderer    Escena, cámara, render, texto, imágenes     ✓ H3, H6, H11
 packages/vector      Geometría, redes, pluma, SVG, booleanas    ✓ H3, H4, H8, H12
 packages/export      PNG, SVG y PDF (código, más adelante)       ✓ H9, H11, H17
@@ -148,7 +149,39 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 
 ## Fase 3 en curso
 
-- **H19, servidor de sync:** salas con el protocolo de Loro, enlaces de lectura o edición, guardado, Docker y Cloudflare Durable Objects (este último sin desplegar: hace falta una cuenta).
+**H19, servidor de sync**:
+
+- **Servidor** (`apps/sync-server`, ver su [README](apps/sync-server/README.md)), commit `05f01de`:
+  - salas con el protocolo de Loro (`loro-protocol`), compatibles con el cliente oficial `loro-websocket`;
+  - enlaces para compartir: tokens HMAC con sala, permiso de lectura o edición y vencimiento;
+  - API HTTP para crear salas y enlaces;
+  - guardado en disco, con su imagen Docker probada.
+  - La versión para Cloudflare Durable Objects compila, pero no está desplegada porque falta la cuenta.
+- **Cliente** (`connectRemote` en `@oblik/sync`), commits `720b4a6` y `b3eb1b5`: conecta el `LoroDoc` de la sesión a una sala, con la presencia en una sala efímera. Está probado: dos sesiones convergen sin tocar el historial ajeno, y un enlace de solo lectura no escribe.
+- **Falta para cerrar H19:**
+  1. **Interfaz para compartir:** el botón "Compartir" crea la sala en el servidor (`POST /api/rooms`), conecta el documento y genera enlaces de lectura o edición (`POST /api/rooms/:id/links`).
+  2. **Abrir un enlace:** `?sala=…&token=…` abre el documento y lo conecta.
+  3. **Estado de conexión en la barra.**
+  4. **URL del servidor configurable:** `VITE_OBLIK_SYNC_URL`, por defecto `ws://localhost:8787`.
+  5. **E2E con el servidor de Node levantado por Playwright.**
+  6. **ADR 0036.**
+- **Después:**
+  - H20: presencia, con cursores, selección ajena y seguir a alguien. La presencia ya viaja por la sala efímera.
+  - H21: comentarios.
+  - H22: modo desarrollador.
+  - De H23 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
+- **Notas para H20 y H21:**
+  - Las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que revisarlo con la colaboración: pasar a un mapa por id en Loro.
+  - Lo mismo vale para los comentarios: conviene guardarlos en un contenedor de Loro propio, no en una lista de la raíz.
+
+### Para retomar en otra sesión
+
+- **Estado del repositorio:** todo está commiteado en `main`. Último tag: `v0.2.0` (local, sin push porque no hay remoto).
+  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más.
+  - Los E2E pasan: 248 y 10 omitidos.
+- **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `OBLIK_SYNC_SECRET=dev NODE_ENV=development pnpm --filter @oblik/sync-server start`.
+- **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2). El formato está documentado en `docs/formato/README.md` (versión 1.7).
 
 ## Forma de trabajo
 
