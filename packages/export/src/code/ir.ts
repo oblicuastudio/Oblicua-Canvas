@@ -40,6 +40,16 @@ export interface UiComponent {
   readonly props: Readonly<Record<string, string | boolean>>;
 }
 
+/** Lugar y tamaño de un nodo respecto de su padre en el árbol (la raíz, en el origen). */
+export interface UiBox {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  /** Giro en grados, en el sentido del reloj. */
+  readonly rotation: number;
+}
+
 export interface UiNode {
   readonly id: NodeId;
   readonly name: string;
@@ -47,6 +57,12 @@ export interface UiNode {
   readonly element: 'div' | 'text' | 'svg' | 'img' | 'component';
   readonly styles: readonly CssDeclaration[];
   readonly children: readonly UiNode[];
+  /** Caja respecto del padre (H24: los destinos que no son CSS la usan directamente). */
+  readonly box: UiBox;
+  /** Lo acomoda el auto-layout del padre (si no, va en su posición). */
+  readonly inFlow: boolean;
+  /** Propiedades del nodo en el documento, sin hijos (rellenos, trazos, layout, texto…). */
+  readonly source: Readonly<Record<string, unknown>> & { readonly type: string };
   /** Texto, en tramos (`element: 'text'`). */
   readonly text?: readonly UiTextSpan[];
   /** Contornos (`element: 'svg'`), en el espacio de la capa. */
@@ -210,7 +226,39 @@ export function buildUi(doc: DocumentStore, rootId: NodeId, options: BuildUiOpti
     return count === 1 ? base : `${base}${count}`;
   };
 
+  /** Agrega a lo que arma `buildNode` su caja, si va en el flujo y sus propiedades. */
   const build = (id: NodeId, isRoot: boolean, groupOffset?: { x: number; y: number }): UiNode => {
+    const built = buildNode(id, isRoot, groupOffset);
+    const source = doc.require(id) as unknown as Props;
+    const transform = (source.transform as number[] | undefined) ?? [1, 0, 0, 1, 0, 0];
+    const local = doc.localBounds(id);
+    const size = source.size as { width: number; height: number } | undefined;
+    const isGroup = source.type === 'group' || source.type === 'boolean';
+    const shiftX = isGroup && local ? local.x : 0;
+    const shiftY = isGroup && local ? local.y : 0;
+    const parentId = doc.parentOf(id);
+    const parent = parentId !== undefined ? (doc.require(parentId) as unknown as Props) : undefined;
+    const child = source.layoutChild as { absolute?: boolean } | undefined;
+    const box: UiBox = {
+      x: isRoot ? 0 : (transform[4] ?? 0) + shiftX - (groupOffset?.x ?? 0),
+      y: isRoot ? 0 : (transform[5] ?? 0) + shiftY - (groupOffset?.y ?? 0),
+      width: size?.width ?? local?.width ?? 0,
+      height: size?.height ?? local?.height ?? 0,
+      rotation: (Math.atan2(transform[1] ?? 0, transform[0] ?? 1) * 180) / Math.PI,
+    };
+    return {
+      ...built,
+      box,
+      inFlow: !isRoot && parent?.layout !== undefined && !child?.absolute,
+      source,
+    };
+  };
+
+  const buildNode = (
+    id: NodeId,
+    isRoot: boolean,
+    groupOffset?: { x: number; y: number },
+  ): Omit<UiNode, 'box' | 'inFlow' | 'source'> => {
     const node = doc.require(id) as unknown as Props;
     const css = nodeCss(doc, id, { position: !isRoot, imageUrl });
     for (const token of css.tokens) tokens.set(token.cssName, token);

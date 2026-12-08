@@ -6,7 +6,9 @@ import { collectErrors, createWith, layer, openEditor } from './helpers';
 
 const inspect = (page: Page) => page.getByRole('complementary', { name: 'Inspeccionar' });
 
-async function chooseLanguage(page: Page, label: 'CSS' | 'HTML + CSS' | 'React'): Promise<void> {
+type Language = 'CSS' | 'HTML + CSS' | 'React' | 'Roblox (Luau)' | 'Unity (UI Toolkit)' | 'Flutter';
+
+async function chooseLanguage(page: Page, label: Language): Promise<void> {
   await inspect(page)
     .getByRole('button', { name: /Lenguaje/ })
     .click();
@@ -48,6 +50,24 @@ test.describe('código', () => {
         .toString(),
     ).toBe('PK');
     errors.check();
+  });
+
+  test('Roblox, Unity y Flutter, sobre la misma representación', async ({ page }) => {
+    await frameWithRectangle(page);
+    await page.getByRole('button', { name: /modo desarrollador/ }).click();
+    const code = page.getByTestId('codigo');
+
+    await chooseLanguage(page, 'Roblox (Luau)');
+    await expect(code).toContainText('local _screen = Instance.new("ScreenGui")');
+    await expect(code).toContainText('local rectangulo1 = Instance.new("Frame")');
+
+    await chooseLanguage(page, 'Unity (UI Toolkit)');
+    await expect(code).toContainText('<ui:UXML xmlns:ui="UnityEngine.UIElements">');
+    await expect(page.getByTestId('codigo-css')).toContainText('.marco1 {');
+
+    await chooseLanguage(page, 'Flutter');
+    await expect(code).toContainText('class Marco1 extends StatelessWidget {');
+    await expect(code).toContainText('Positioned(');
   });
 
   test('una instancia de un componente de código va como ese componente en React', async ({

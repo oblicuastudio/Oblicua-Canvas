@@ -29,7 +29,8 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H20  | Presencia: cursores, selección ajena y seguir a alguien             | ✓ `bfac780`            |
 | H21  | Comentarios anclados, con hilos (formato 1.8)                       | ✓ `85dd2e4`            |
 | H22  | Modo desarrollador: inspección, medidas, CSS y tokens, assets       | ✓ `db1cc1a`            |
-| H23  | Exportación a React y HTML + CSS, `codeBindings` (formato 1.9)      | ✓ ver abajo            |
+| H23  | Exportación a React y HTML + CSS, `codeBindings` (formato 1.9)      | ✓ `fe96de0`            |
+| H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter             | ✓ ver abajo            |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -68,7 +69,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Presencia: los avatares de quienes están en el documento, sus punteros con su nombre y lo que eligió cada uno, en su color. Un clic en un avatar sigue a esa persona (su página y lo que tiene a la vista) hasta mover la vista propia. Desde el avatar propio se elige el nombre con el que te ven.
 - Comentarios (C): un clic en el lienzo deja un comentario anclado a la capa que está debajo (se mueve con ella); los hilos tienen respuestas y se resuelven, y el panel derecho los lista. Viajan con el documento (dispositivo, pestañas, servidor) y dentro del `.oblik`.
 - Modo desarrollador (Mayús+D o el botón "Desarrollo"): el lienzo queda en solo lectura y el panel Inspeccionar muestra las medidas, los colores con sus variables, la tipografía y el CSS de la capa (con `var(--token)` donde hay variables) para copiar, y exporta en PNG, SVG o PDF. Con una capa elegida, el puntero mide la distancia a otra (en el modo diseño, con Alt). Quien solo puede ver también lo usa.
-- Código (en el modo desarrollador): la capa con todo lo que tiene adentro en HTML + CSS o en React (TSX + CSS Modules), para copiar o descargar en un `.zip` con sus imágenes. Un componente puede vincularse a un componente de código (paquete y export, en su panel): sus instancias se exportan a React como ese componente, con sus propiedades como props.
+- Código (en el modo desarrollador): la capa con todo lo que tiene adentro en HTML + CSS, React (TSX + CSS Modules), Roblox (un LocalScript de Luau), Unity (UXML + USS) o Flutter (Dart), para copiar o descargar en un `.zip` con sus imágenes. Lo que un destino no puede dibujar queda anotado en el código. Un componente puede vincularse a un componente de código (paquete y export, en su panel): sus instancias se exportan a React como ese componente, con sus propiedades como props.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
@@ -174,10 +175,12 @@ El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, másc
 
 **H23, código** (ver el [ADR 0040](docs/adr/0040-codigo-react-y-html.md)): representación intermedia (`buildUi` en `@oblik/export/code`), generadores de HTML + CSS y React verificados con el parser de Rolldown, `codeBindings` (formato 1.9) y la sección Código del panel Inspeccionar.
 
+**H24, Roblox, Unity y Flutter** (ver el [ADR 0041](docs/adr/0041-roblox-unity-flutter.md)): `exportRoblox`, `exportUnity` y `exportFlutter` en `@oblik/export/code`, sobre la representación intermedia, que ahora también lleva la caja y las propiedades de cada nodo. Pendiente: compilar la salida con `luau-analyze`, `dart analyze` y Unity en CI.
+
 **Lo que sigue:**
 
-- H24: exportadores Roblox (Luau) y Unity UI Toolkit, y Flutter, sobre la misma representación intermedia.
-- De H25 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
+- H25: prototipado (interacciones, transiciones y reproductor de vista previa).
+- De H26 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
 
 **Pendiente de la colaboración:** las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que pasarlos a un mapa por id en Loro, como los comentarios.
 

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import type { NodeId, Session } from '@oblik/core';
-import type { CodeFile } from '@oblik/export/code';
+import type { CodeFile, UiTree } from '@oblik/export/code';
 import { Button, Select } from '@oblik/ui';
 import { Check, Copy, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -9,7 +9,24 @@ import { useDocumentVersion } from '../document';
 import { download } from '../files/files';
 import { assetStore, extensionOf } from '../images/assets';
 
-type Language = 'css' | 'html' | 'react';
+type Language = 'css' | 'html' | 'react' | 'roblox' | 'unity' | 'flutter';
+type CodeModule = typeof import('@oblik/export/code');
+
+/** Los archivos de un lenguaje (todos menos CSS, que es de la capa sola). */
+function generate(code: CodeModule, language: Exclude<Language, 'css'>, tree: UiTree) {
+  switch (language) {
+    case 'html':
+      return code.exportHtml(tree);
+    case 'react':
+      return code.exportReact(tree);
+    case 'roblox':
+      return code.exportRoblox(tree);
+    case 'unity':
+      return code.exportUnity(tree);
+    case 'flutter':
+      return code.exportFlutter(tree);
+  }
+}
 
 interface CodeSectionProps {
   session: Session;
@@ -28,9 +45,10 @@ const assetFileName = (key: string) => {
 };
 
 /**
- * Código de la capa en el panel Inspeccionar (H22 y H23): el CSS de la capa sola, o la capa
- * con todo lo que tiene adentro en HTML + CSS o en React (TSX + CSS Modules), para copiar o
- * descargar en un `.zip` con sus imágenes. Los generadores se cargan al elegirlos.
+ * Código de la capa en el panel Inspeccionar (H22 a H24): el CSS de la capa sola, o la capa
+ * con todo lo que tiene adentro en HTML + CSS, React (TSX + CSS Modules), Roblox (Luau), Unity
+ * (UXML + USS) o Flutter (Dart), para copiar o descargar en un `.zip` con sus imágenes. Los
+ * generadores se cargan al elegirlos.
  */
 export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSectionProps) {
   const { t } = useLingui();
@@ -49,7 +67,7 @@ export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSect
         assetFileName,
         ...(pathOps ? { pathOps } : {}),
       });
-      setFiles(language === 'html' ? code.exportHtml(tree) : code.exportReact(tree));
+      setFiles(generate(code, language, tree));
     });
     return () => {
       cancelled = true;
@@ -57,17 +75,18 @@ export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSect
   }, [language, session, id, version]);
 
   const downloadZip = async () => {
+    if (language === 'css') return;
     const code = await import('@oblik/export/code');
     const pathOps = useViewStore.getState().controller?.pathOps;
     const tree = code.buildUi(session.doc, id, { assetFileName, ...(pathOps ? { pathOps } : {}) });
-    const generated = language === 'react' ? code.exportReact(tree) : code.exportHtml(tree);
+    const generated = generate(code, language, tree);
     const images = tree.assets.flatMap(({ key, fileName }) => {
       const asset = assetStore.peek(key);
       return asset ? [{ name: fileName, bytes: asset.bytes }] : [];
     });
     const zip = code.zipCode(generated, images);
     const base = generated[0]?.name.replace(/\.[^.]+$/, '') ?? 'codigo';
-    download(zip, `${language === 'react' ? base : 'html'}.zip`, 'application/zip');
+    download(zip, `${language === 'html' ? 'html' : base}.zip`, 'application/zip');
   };
 
   const [main, styles] = files;
@@ -96,6 +115,9 @@ export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSect
           { id: 'css', label: 'CSS' },
           { id: 'html', label: 'HTML + CSS' },
           { id: 'react', label: 'React' },
+          { id: 'roblox', label: 'Roblox (Luau)' },
+          { id: 'unity', label: 'Unity (UI Toolkit)' },
+          { id: 'flutter', label: 'Flutter' },
         ]}
         value={language}
         onChange={(next) => {
