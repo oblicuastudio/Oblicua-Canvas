@@ -20,8 +20,12 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H11     | Imágenes y efectos (formato 1.1)                                    | ✓ `412b884`            |
 | H12     | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)         | ✓ `cf7531e`            |
 | H13     | Componentes e instancias (formato 1.3)                              | ✓ `947e6a9`            |
-| H14     | Variantes y propiedades de componente (formato 1.4)                 | ✓                      |
-| **H15** | **Estilos y variables (modos claro y oscuro)**                      | **Siguiente**          |
+| H14     | Variantes y propiedades de componente (formato 1.4)                 | ✓ `afefd50`            |
+| H15     | Variables y estilos locales (formato 1.5)                           | ✓ `e1981b4`, `656bda3` |
+| H16     | Auto-layout con Taffy y constraints (formato 1.6)                   | ✓ `183a5f6`, `36def9e` |
+| H17     | Grilla y exportación PDF (formato 1.7)                              | ✓ `fb4cb3f`, `36def9e` |
+| H18     | Cierre de la Fase 2                                                 | ✓ tag `v0.2.0` (local) |
+| **H19** | **Fase 3: servidor de sync (salas, permisos, enlaces)**             | **En curso**           |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -50,14 +54,16 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Redes vectoriales: la pluma sigue desde un punto de un vector elegido (ramas) y une a otro punto; en la edición de puntos, el balde (B) rellena o vacía cada zona cerrada.
 - Componentes (Ctrl/⌘+Alt+K) e instancias que siguen sus cambios, salvo lo que se cambió en cada una. Duplicar un componente crea una instancia; desde el panel: crear instancias, ir al componente principal, intercambiarlo, restablecer los cambios y desacoplar (Ctrl/⌘+Alt+B).
 - Variantes: combinar componentes como variantes y agregar variantes; las instancias cambian de variante desde el panel conservando sus cambios. Propiedades de componente booleanas, de texto y de intercambio de instancia, vinculadas a capas del componente.
+- Variables locales: colecciones con modos (claro y oscuro), variables de color, número, texto y booleanas con alias; se vinculan a rellenos, trazos, opacidad, radio y grosor, y cada marco o página elige el modo. Estilos locales de relleno, trazo, texto y efectos.
+- Auto-layout (Mayús+A): horizontal, vertical o en grilla, con gap, margen interno, alineación, envolver, ajustar al contenido y llenar, y posición absoluta; arrastrar reordena. Constraints en los marcos sin auto-layout.
 - Selector de color con área, matiz y opacidad, y campos HEX y OKLCH.
 - Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
 - Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
-- Archivo → "Abrir la demostración" abre un documento con todo lo de la Fase 1 (`packages/format/fixtures/demo.oblik.json`).
+- Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
-- Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala) y SVG semántico, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
+- Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
 - La interfaz está en español, portugués de Brasil e inglés.
 
 ## Requisitos
@@ -117,8 +123,8 @@ packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas      ✓ H2
 packages/renderer    Escena, cámara, render, texto, imágenes     ✓ H3, H6, H11
 packages/vector      Geometría, redes, pluma, SVG, booleanas    ✓ H3, H4, H8, H12
-packages/export      PNG y SVG (PDF y código, más adelante)      ✓ H9, H11
-packages/layout      Auto-layout con Taffy                      Fase 2
+packages/export      PNG, SVG y PDF (código, más adelante)       ✓ H9, H11, H17
+packages/layout      Auto-layout con Taffy (flex y grilla)      ✓ H16, H17
 packages/plugin-api  API y sandbox de plugins                   Fase 4
 packages/ui          Sistema de diseño de Oblicua
 packages/i18n        Idiomas (español, portugués, inglés)
@@ -136,18 +142,18 @@ Pendientes del cierre:
 - Push: el repositorio todavía no tiene remoto.
 - Publicar la especificación del formato 1.0 y el tag, cuando se decida la licencia.
 
-## Fase 2 en curso
+## Fase 2 cerrada: Oblik 0.2.0
 
-- **H11, imágenes y efectos** ([ADR 0028](docs/adr/0028-imagenes-y-efectos.md)): formato 1.1 con rellenos de imagen, efectos y assets por SHA-256 (en el dispositivo, en `assets/` del `.oblik` y en base64 en el `.oblik.json`).
-- **H12, máscaras, booleanas y redes** ([ADR 0029](docs/adr/0029-mascaras-booleanas-y-redes.md)): formato 1.2 con `isMask`/`maskType` y el nodo `boolean`; la forma de las booleanas se calcula con PathOps de Skia.
-- **H13, componentes e instancias** ([ADR 0030](docs/adr/0030-componentes-e-instancias.md)): formato 1.3; las instancias son copias reales con `componentRef` y `overrides`, y el núcleo propaga los cambios en la misma transacción.
-- **H14, variantes y propiedades** ([ADR 0031](docs/adr/0031-variantes-y-propiedades.md)): formato 1.4; las propiedades de variante salen de los nombres de las variantes, como en Figma.
-- **Próximo, H15:** estilos y variables (colecciones, modos claro y oscuro, alias y vinculación a propiedades).
+El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, máscaras y booleanas vivas, componentes, variantes y propiedades, variables y estilos, auto-layout con grilla, y exportación PDF. El formato llegó a 1.7 con agregados compatibles. Cambiar un componente con 500 instancias cuesta 1,4 ms. Ver el [ADR 0035](docs/adr/0035-cierre-de-la-fase-2.md) y los ADR 0028 a 0034.
+
+## Fase 3 en curso
+
+- **H19, servidor de sync:** salas con el protocolo de Loro, enlaces de lectura o edición, guardado, Docker y Cloudflare Durable Objects (este último sin desplegar: hace falta una cuenta).
 
 ## Forma de trabajo
 
 - Un hito a la vez, con tests en verde, un resumen corto y **un commit por hito**.
-- Desde H11 los hitos se encadenan sin esperar aprobación (pedido del equipo, 2026-12-07); lo que necesita recursos externos queda anotado como pendiente.
+- Desde H11 los hitos se encadenan sin esperar aprobación (pedido del equipo, 2026-12-07); lo que necesita recursos externos queda anotado como pendiente. Desde H14, partes bien delimitadas (sobre todo interfaces) las hacen subagentes, y se revisan antes de cada commit.
 - **El comportamiento del editor sigue a Figma.** Solo se consultan las decisiones que Figma no resuelve: licencias, privacidad y red, cambios al formato, presupuestos.
 - Cada decisión importante se registra como ADR en `docs/adr/`.
 - Los textos se escriben en español (fuente) y se traducen con `pnpm i18n:extract`.

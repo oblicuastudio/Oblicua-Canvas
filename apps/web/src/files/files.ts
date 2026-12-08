@@ -23,7 +23,7 @@ import {
  * - En Firefox y Safari, abrir usa un `<input type="file">` y guardar descarga el archivo.
  */
 
-export const GENERATOR = 'Oblik 0.1.0';
+export const GENERATOR = 'Oblik 0.2.0';
 const FILE_TYPES = [
   {
     description: 'Oblik',
