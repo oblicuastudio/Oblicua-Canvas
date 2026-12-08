@@ -64,7 +64,7 @@ export const fileActions = {
    * Exporta capas con cada una de sus configuraciones (o PNG a 1× si no tienen). Devuelve
    * cuántos archivos se descargaron.
    */
-  exportNodes(ids: readonly NodeId[]): number {
+  async exportNodes(ids: readonly NodeId[]): Promise<number> {
     const document = currentDocument();
     const canvas = controller();
     if (!document || !canvas || ids.length === 0) return 0;
@@ -74,7 +74,13 @@ export const fileActions = {
       if (!node || !('exportSettings' in node)) continue;
       const settings = node.exportSettings.length > 0 ? node.exportSettings : [DEFAULT_EXPORT];
       for (const setting of settings) {
-        const file = canvas.exportNodes([id], setting);
+        let file: Awaited<ReturnType<typeof canvas.exportNodes>>;
+        try {
+          file = await canvas.exportNodes([id], setting);
+        } catch (error) {
+          console.error('Oblik: no se pudo exportar', error);
+          continue;
+        }
         if (!file) continue;
         download(file.bytes, file.name, file.type);
         count++;

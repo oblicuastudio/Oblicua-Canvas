@@ -1,5 +1,5 @@
 import type { NodeId, Patch, Session, Vec2 } from '@oblik/core';
-import { exportFileName, exportPng, exportSvg } from '@oblik/export';
+import { exportFileName, exportPdf, exportPng, exportSvg, subtreeBounds } from '@oblik/export';
 import { type ExportSetting, isFrameLike } from '@oblik/format';
 import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
 import {
@@ -132,6 +132,8 @@ export class CanvasController {
     });
     // La sesión mide los textos automáticos con el mismo motor que los dibuja.
     session.setTextMeasurer(engine.text);
+    // Y acomoda los marcos con auto-layout con el motor de Taffy (si cargó).
+    session.setLayoutEngine(engine.layout);
     this.interaction = new Interaction({
       session,
       scene: this.scene,
@@ -322,16 +324,19 @@ export class CanvasController {
 
   /**
    * Exporta capas con una configuración (formato, escala y sufijo): PNG con el mismo motor
-   * que la pantalla, o SVG semántico. El nombre del archivo es el de la primera capa.
+   * que la pantalla, SVG semántico o PDF vectorial. El nombre del archivo es el de la primera
+   * capa.
    */
-  exportNodes(
+  async exportNodes(
     ids: readonly NodeId[],
     setting: ExportSetting,
-  ): { name: string; bytes: Uint8Array; type: string } | undefined {
+  ): Promise<{ name: string; bytes: Uint8Array; type: string } | undefined> {
     const doc = this.session.doc;
     const first = ids[0];
     if (first === undefined || !doc.has(first)) return undefined;
-    const name = exportFileName(doc.require(first).name, setting, this.options.label('frame'));
+    // El PDF es vectorial: la escala no cuenta ni en el nombre ("@2x").
+    const named = setting.format === 'pdf' ? { ...setting, scale: 1 } : setting;
+    const name = exportFileName(doc.require(first).name, named, this.options.label('frame'));
     if (setting.format === 'svg') {
       const svg = exportSvg(this.scene, ids, {
         text: this.engine.text,
@@ -346,6 +351,36 @@ export class CanvasController {
     if (setting.format === 'png') {
       const bytes = exportPng(this.engine.ck, this.renderer, ids, setting.scale);
       return bytes ? { name, bytes, type: 'image/png' } : undefined;
+    }
+    if (setting.format === 'pdf') {
+      const library = this.engine.fonts.library;
+      const bytes = await exportPdf(this.scene, ids, {
+        text: this.engine.text,
+        title: doc.require(first).name || undefined,
+        // Los bytes de la primera parte de la cara; sin la familia, Helvetica.
+        fontOf: (family, weight, italic) => {
+          const resolved = library.resolve(family, weight, italic);
+          return resolved && !resolved.fallback ? resolved.face.files[0]?.bytes : undefined;
+        },
+        // Lo que PDF no dibuja igual que el lienzo va como imagen a 2×.
+        raster: (id) => {
+          const bounds = subtreeBounds(this.scene, id);
+          const image = this.renderer.rasterizeNodes([id], 2);
+          if (!bounds || !image) return undefined;
+          const x = Math.floor(bounds.x);
+          const y = Math.floor(bounds.y);
+          return {
+            png: this.engine.module.encodePng(this.engine.ck, image),
+            rect: {
+              x,
+              y,
+              width: Math.ceil(bounds.x + bounds.width) - x,
+              height: Math.ceil(bounds.y + bounds.height) - y,
+            },
+          };
+        },
+      });
+      return bytes ? { name, bytes, type: 'application/pdf' } : undefined;
     }
     return undefined;
   }

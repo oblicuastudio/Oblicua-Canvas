@@ -22,6 +22,7 @@
     "@oblik/export": "workspace:*",
     "@oblik/format": "workspace:*",
     "@oblik/i18n": "workspace:*",
+    "@oblik/layout": "workspace:*",
     "@oblik/renderer": "workspace:*",
     "@oblik/sync": "workspace:*",
     "@oblik/ui": "workspace:*",

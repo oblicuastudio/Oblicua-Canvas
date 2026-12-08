@@ -31,7 +31,8 @@ import {
 } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
 import { fileActions } from './files/actions';
-import { CREATION_TOOLS } from './nodes';
+import { addAutoLayout } from './interaction/commands';
+import { CREATION_TOOLS, nextName } from './nodes';
 import { usePanelStore } from './panels/panel-store';
 import { TOOLS, type ToolId, useToolStore } from './tools';
 
@@ -97,6 +98,7 @@ export type ShortcutAction =
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
   | { type: 'rulers' }
+  | { type: 'layout'; action: 'add' | 'remove' }
   | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' };
 
 export type ArrangeAction =
@@ -183,6 +185,7 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     }
   }
   if (event.altKey && !command) {
+    if (event.shiftKey && event.code === 'KeyA') return { type: 'layout', action: 'remove' };
     if (event.shiftKey && event.code === 'KeyH') return { type: 'distribute', axis: 'x' };
     if (event.shiftKey && event.code === 'KeyV') return { type: 'distribute', axis: 'y' };
     const operation = event.shiftKey ? BOOLEAN_KEYS[event.code] : undefined;
@@ -192,6 +195,9 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   }
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyR')
     return { type: 'rulers' };
+  if (!command && !event.altKey && event.shiftKey && event.code === 'KeyA') {
+    return { type: 'layout', action: 'add' };
+  }
   const zoom = zoomActionForKey(event);
   if (zoom) return { type: 'zoom', action: zoom };
   const edit = editActionForKey(event);
@@ -321,6 +327,8 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Usar como máscara`, keys: [['mod', 'alt', 'M']] },
       { label: msg`Crear componente`, keys: [['mod', 'alt', 'K']] },
       { label: msg`Desacoplar instancia`, keys: [['mod', 'alt', 'B']] },
+      { label: msg`Agregar auto-layout`, keys: [['shift', 'A']] },
+      { label: msg`Quitar el auto-layout`, keys: [['alt', 'shift', 'A']] },
       { label: msg`Unión`, keys: [['alt', 'shift', 'U']] },
       { label: msg`Resta`, keys: [['alt', 'shift', 'S']] },
       { label: msg`Intersección`, keys: [['alt', 'shift', 'I']] },
@@ -425,7 +433,7 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
         event.preventDefault();
         if (action.action === 'open') void fileActions.open();
         else if (action.action === 'export') {
-          if (session) fileActions.exportNodes(session.selection);
+          if (session) void fileActions.exportNodes(session.selection);
         } else if (action.action === 'place-image') void fileActions.placeImage();
         else void fileActions.save(action.action === 'save-as');
         return;
@@ -528,6 +536,10 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
           if (busy || !selected) return selected;
           session.execute(distributeNodes, { axis: action.axis });
           return true;
+        case 'layout':
+          if (busy || !selected) return selected;
+          autoLayout(session, action.action);
+          return true;
         case 'rulers':
           useViewStore.getState().toggleRulers();
           return true;
@@ -539,6 +551,25 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [session, controller, openHelp, setTool]);
+}
+
+/** Agregar o quitar el auto-layout de la selección (Mayús+A y Alt+Mayús+A). */
+function autoLayout(session: Session, action: 'add' | 'remove'): void {
+  try {
+    if (action === 'add') {
+      session.execute(addAutoLayout, {
+        name: nextName(session, 'frame', i18n._(msg`Marco`)),
+      });
+      return;
+    }
+    const ids = session.selection.filter((id) => {
+      const node = session.doc.get(id) as { layout?: unknown } | undefined;
+      return node?.layout !== undefined;
+    });
+    if (ids.length > 0) session.execute(updateNodes, { ids, props: { layout: undefined } });
+  } catch (error) {
+    if (!(error instanceof ModelError)) throw error;
+  }
 }
 
 /** Acciones sobre las capas seleccionadas (o, para renombrar, también la página). */

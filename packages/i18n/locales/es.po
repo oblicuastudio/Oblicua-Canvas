@@ -48,6 +48,22 @@ msgstr "{visible}, editar {name}"
 msgid "A la izquierda, al centro y a la derecha"
 msgstr "A la izquierda, al centro y a la derecha"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Abajo"
+msgstr "Abajo"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Abajo a la derecha"
+msgstr "Abajo a la derecha"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Abajo a la izquierda"
+msgstr "Abajo a la izquierda"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Abajo al centro"
+msgstr "Abajo al centro"
+
 #: apps/web/src/files/FileMenu.tsx
 msgid "abierto"
 msgstr "abierto"
@@ -88,6 +104,11 @@ msgstr "Afuera"
 msgid "Agregar {title}"
 msgstr "Agregar {title}"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Agregar auto-layout"
+msgstr "Agregar auto-layout"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Agregar modo"
 msgstr "Agregar modo"
@@ -124,6 +145,18 @@ msgstr "Agrupar y desagrupar"
 msgid "Ajustar"
 msgstr "Ajustar"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Ajustar al contenido"
+msgstr "Ajustar al contenido"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Ajuste horizontal"
+msgstr "Ajuste horizontal"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Ajuste vertical"
+msgstr "Ajuste vertical"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alfa"
 msgstr "Alfa"
@@ -131,6 +164,10 @@ msgstr "Alfa"
 #: apps/web/src/images/place.ts
 msgid "Algunas imágenes no se pudieron abrir"
 msgstr "Algunas imágenes no se pudieron abrir"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Alineación"
+msgstr "Alineación"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alineación del trazo"
@@ -209,6 +246,26 @@ msgstr "Archivo"
 msgid "arrastrar"
 msgstr "arrastrar"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Arriba"
+msgstr "Arriba"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Arriba a la derecha"
+msgstr "Arriba a la derecha"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Arriba a la izquierda"
+msgstr "Arriba a la izquierda"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Arriba al centro"
+msgstr "Arriba al centro"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Arriba y abajo"
+msgstr "Arriba y abajo"
+
 #: apps/web/src/shortcuts.ts
 msgid "Arriba, al medio y abajo"
 msgstr "Arriba, al medio y abajo"
@@ -223,9 +280,14 @@ msgstr "Atajos de teclado"
 msgid "Aún no hay colecciones. Crea una para empezar a definir variables."
 msgstr "Aún no hay colecciones. Crea una para empezar a definir variables."
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Auto"
 msgstr "Auto"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Auto-layout"
+msgstr "Auto-layout"
 
 #: apps/web/src/panels/properties/ModeControls.tsx
 msgid "Automático ({inheritedName})"
@@ -292,9 +354,18 @@ msgstr "Centrar en horizontal"
 msgid "Centrar en vertical"
 msgstr "Centrar en vertical"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Centro"
 msgstr "Centro"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Centro a la derecha"
+msgstr "Centro a la derecha"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Centro a la izquierda"
+msgstr "Centro a la izquierda"
 
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
@@ -338,6 +409,18 @@ msgstr "Color de fondo de la página"
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Color en hexadecimal"
 msgstr "Color en hexadecimal"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Columna"
+msgstr "Columna"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Columnas"
+msgstr "Columnas"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Columnas ocupadas"
+msgstr "Columnas ocupadas"
 
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Combinar como variantes"
@@ -407,9 +490,17 @@ msgstr "Crear variable"
 msgid "Croma OKLCH"
 msgstr "Croma OKLCH"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Cuadrícula"
+msgstr "Cuadrícula"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Decoración"
 msgstr "Decoración"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Derecha"
+msgstr "Derecha"
 
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Desacoplar"
@@ -470,6 +561,10 @@ msgstr "Desvincular el estilo {name}"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Diferencia"
 msgstr "Diferencia"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Dirección del auto-layout"
+msgstr "Dirección del auto-layout"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -577,11 +672,16 @@ msgstr "Empujar 1 px (10 px con Mayús)"
 msgid "Entrar a un grupo o marco"
 msgstr "Entrar a un grupo o marco"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Envolver"
+msgstr "Envolver"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Equipo"
 msgstr "Equipo"
 
 #: apps/web/src/panels/properties/ExportSection.tsx
+#: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Escala"
 msgstr "Escala"
 
@@ -596,6 +696,22 @@ msgstr "Espaciado entre letras"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Espacio"
 msgstr "Espacio"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Espacio distribuido"
+msgstr "Espacio distribuido"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Espacio entre columnas"
+msgstr "Espacio entre columnas"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Espacio entre elementos"
+msgstr "Espacio entre elementos"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Espacio entre filas"
+msgstr "Espacio entre filas"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Esta colección no tiene variables."
@@ -671,6 +787,22 @@ msgstr "Extremos del trazo"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Falso"
 msgstr "Falso"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Fijo"
+msgstr "Fijo"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Fila"
+msgstr "Fila"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Filas"
+msgstr "Filas"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Filas ocupadas"
+msgstr "Filas ocupadas"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Flechas"
@@ -767,6 +899,10 @@ msgstr "Herramientas"
 msgid "Herramientas del lienzo"
 msgstr "Herramientas del lienzo"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Horizontal"
+msgstr "Horizontal"
+
 #: apps/web/src/App.tsx
 msgid "Idioma"
 msgstr "Idioma"
@@ -801,6 +937,14 @@ msgstr "Intersección"
 msgid "Ir al componente principal"
 msgstr "Ir al componente principal"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Izquierda"
+msgstr "Izquierda"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Izquierda y derecha"
+msgstr "Izquierda y derecha"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Justificar el texto"
 msgstr "Justificar el texto"
@@ -824,6 +968,10 @@ msgstr "Lienzo"
 #: apps/web/src/nodes.ts
 msgid "Línea"
 msgstr "Línea"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Llenar"
+msgstr "Llenar"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Luminancia"
@@ -850,9 +998,42 @@ msgid "Mano"
 msgstr "Mano"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/shortcuts.ts
 #: apps/web/src/tools.ts
 msgid "Marco"
 msgstr "Marco"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno"
+msgstr "Margen interno"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno a la derecha"
+msgstr "Margen interno a la derecha"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno a la izquierda"
+msgstr "Margen interno a la izquierda"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno abajo"
+msgstr "Margen interno abajo"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno arriba"
+msgstr "Margen interno arriba"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno horizontal"
+msgstr "Margen interno horizontal"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Margen interno vertical"
+msgstr "Margen interno vertical"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Márgenes independientes"
+msgstr "Márgenes independientes"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Matiz"
@@ -875,6 +1056,7 @@ msgid "Minúsculas"
 msgstr "Minúsculas"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
+#: apps/web/src/panels/properties/LayoutSections.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Mixto"
@@ -1106,6 +1288,10 @@ msgstr "Pluma: segmento a 45°"
 msgid "Polígono"
 msgstr "Polígono"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Posición absoluta"
+msgstr "Posición absoluta"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Posición de la parada"
 msgstr "Posición de la parada"
@@ -1147,6 +1333,11 @@ msgstr "Quitar {name}"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Quitar el alias"
 msgstr "Quitar el alias"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Quitar el auto-layout"
+msgstr "Quitar el auto-layout"
 
 #. placeholder {0}: mode.name
 #: apps/web/src/VariablesDialog.tsx
@@ -1219,6 +1410,10 @@ msgstr "Recortar el contenido"
 msgid "Rectángulo"
 msgstr "Rectángulo"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Redimensionar"
+msgstr "Redimensionar"
+
 #: apps/web/src/shortcuts.ts
 msgid "Redimensionar en proporción"
 msgstr "Redimensionar en proporción"
@@ -1258,6 +1453,18 @@ msgstr "Resta"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Restablecer los cambios"
 msgstr "Restablecer los cambios"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Restricción horizontal"
+msgstr "Restricción horizontal"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Restricción vertical"
+msgstr "Restricción vertical"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Restricciones"
+msgstr "Restricciones"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
@@ -1545,6 +1752,10 @@ msgstr "Verdadero"
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Versión de desarrollo"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Vertical"
+msgstr "Vertical"
 
 #: apps/web/src/panels/properties/VariablePicker.tsx
 msgid "Vincular a una variable"

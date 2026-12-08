@@ -55,6 +55,7 @@ import { ColorEditor } from './ColorEditor';
 import { ComponentSection } from './ComponentSection';
 import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
+import { AutoLayoutSection, ConstraintsSection, ResizingSection } from './LayoutSections';
 import { LocalStyles } from './LocalStyles';
 import { ModeControls } from './ModeControls';
 import { NumberField } from './NumberField';
@@ -126,6 +127,9 @@ export function PropertiesPanel({ session }: { session: Session }) {
     <div className="properties">
       <AlignBar session={session} ids={ids} />
       <TransformSection session={session} ids={ids} />
+      <ResizingSection session={session} ids={ids} />
+      <ConstraintsSection session={session} ids={ids} />
+      <AutoLayoutSection session={session} ids={ids} />
 
       <section className="prop-section" aria-label={t`Capa`}>
         <h3 className="prop-section__title">{t`Capa`}</h3>

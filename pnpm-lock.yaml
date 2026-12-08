@@ -194,6 +194,31 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
 
+  apps/sync-server:
+    dependencies:
+      loro-crdt:
+        specifier: 1.19.1
+        version: 1.19.1
+      loro-protocol:
+        specifier: 0.3.0
+        version: 0.3.0
+      ws:
+        specifier: 8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
+      loro-adaptors:
+        specifier: 0.6.1
+        version: 0.6.1(loro-crdt@1.19.1)
+      loro-websocket:
+        specifier: 0.6.2
+        version: 0.6.2(loro-crdt@1.19.1)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+
   apps/web:
     dependencies:
       '@fontsource-variable/jetbrains-mono':
@@ -223,6 +248,9 @@ importers:
       '@oblik/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@oblik/layout':
+        specifier: workspace:*
+        version: link:../../packages/layout
       '@oblik/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer
@@ -1642,8 +1670,33 @@ packages:
     resolution: {integrity: sha512-ja1E3yCr9i/0hmBVaM0bfwDjnGy8I/s6PP4DFp+yP+a+mrHO4Rm7DtmnqROTUkHIkqffC84YY7AeqX6oFk0WFg==}
     engines: {node: '>=18'}
 
+  loro-adaptors@0.6.1:
+    resolution: {integrity: sha512-s1H4NfKRIRF76FNgOX2/mmtXLnedE7bQVJR4wmcwarpmePXx7nE6r7QJkATYanF4SJnlP5S1oRT6Vkl1N85e2Q==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@loro-dev/flock': ^4.1.0
+      loro-crdt: ^1.9.0
+      yjs: '*'
+    peerDependenciesMeta:
+      '@loro-dev/flock':
+        optional: true
+      loro-crdt:
+        optional: true
+      yjs:
+        optional: true
+
   loro-crdt@1.19.1:
     resolution: {integrity: sha512-i0CO94+fJEbmdsl2FrJQXmH/5MzvsTmzH8nrHK6BU0IZSZlbnFaWQ7nzZPKAGxUW3avTzxCVN8w1MJ6lrtIkmQ==}
+
+  loro-protocol@0.3.0:
+    resolution: {integrity: sha512-j28FzDwOVHk95asjQEk8yse7hfYHnStdusYcQBphWRwzA8wzE5iMHQpnDyog1O6kmJQ6W/iC8yDisHpxH0wUAg==}
+    engines: {node: '>=18.0.0'}
+
+  loro-websocket@0.6.2:
+    resolution: {integrity: sha512-B9rHs5L1XZkmiBg8+HIFbFH1uiFg12m8Ua66D0tywvOy74WyqKVY/jbYcVLdCMglBzxU+u6XO5/yh0L4RLiJMA==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      loro-crdt: ^1.9.0
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
@@ -2970,7 +3023,28 @@ snapshots:
       is-unicode-supported: 2.1.0
       yoctocolors: 2.2.0
 
+  loro-adaptors@0.6.1(loro-crdt@1.19.1):
+    dependencies:
+      loro-protocol: 0.3.0
+    optionalDependencies:
+      loro-crdt: 1.19.1
+
   loro-crdt@1.19.1: {}
+
+  loro-protocol@0.3.0: {}
+
+  loro-websocket@0.6.2(loro-crdt@1.19.1):
+    dependencies:
+      '@types/ws': 8.18.2
+      loro-adaptors: 0.6.1(loro-crdt@1.19.1)
+      loro-crdt: 1.19.1
+      loro-protocol: 0.3.0
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - '@loro-dev/flock'
+      - bufferutil
+      - utf-8-validate
+      - yjs
 
   lru-cache@5.1.1:
     dependencies:

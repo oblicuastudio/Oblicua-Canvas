@@ -58,7 +58,7 @@ export function FileMenu() {
             else if (key === 'place-image') void fileActions.placeImage();
             else if (key === 'save') void fileActions.save();
             else if (key === 'save-as') void fileActions.save(true);
-            else if (key === 'export' && session) fileActions.exportNodes(session.selection);
+            else if (key === 'export' && session) void fileActions.exportNodes(session.selection);
           }}
         >
           <MenuItem id="new" className="file-menu__item">

@@ -1,3 +1,4 @@
+import type { LayoutEngine } from '@oblik/core';
 import type { CanvasKit, TextEngine } from '@oblik/renderer';
 import type { PathBoolean } from '@oblik/vector';
 import wasmUrl from 'canvaskit-wasm/bin/canvaskit.wasm?url';
@@ -18,6 +19,8 @@ export interface RenderEngine {
   images: ImageService;
   /** Operaciones booleanas (PathOps de Skia), para las booleanas vivas y aplanarlas. */
   pathOps: PathBoolean;
+  /** Auto-layout (Taffy vía WASM); `undefined` si no se pudo cargar: los marcos conservan lo guardado. */
+  layout: LayoutEngine | undefined;
 }
 
 export type EngineState =
@@ -42,20 +45,35 @@ export function loadRenderEngine(): Promise<RenderEngine> {
     const library = new module.FontLibrary();
     const fonts = new FontService(library);
     // El WASM y la fuente por defecto se descargan en paralelo.
-    const [ck] = await Promise.all([module.loadCanvasKit({ wasmUrl }), fonts.init()]);
+    const [ck, layout] = await Promise.all([
+      module.loadCanvasKit({ wasmUrl }),
+      loadLayout(),
+      fonts.init(),
+    ]);
     const text = new module.TextEngine(ck, library);
     text.onMissingCharacters((codepoints) => {
       void fonts.handleMissing(codepoints);
     });
     const images = new ImageService(new module.ImageLibrary(ck));
     const pathOps = module.canvasKitPathBoolean(ck);
-    loadedEngine = { module, ck, text, fonts, images, pathOps };
+    loadedEngine = { module, ck, text, fonts, images, pathOps, layout };
     return loadedEngine;
   })().catch((error: unknown) => {
     loading = undefined;
     throw error;
   });
   return loading;
+}
+
+/** Motor de auto-layout: un fallo al cargarlo no impide editar (los marcos no se acomodan). */
+async function loadLayout(): Promise<LayoutEngine | undefined> {
+  try {
+    const { loadLayoutEngine } = await import('@oblik/layout');
+    return await loadLayoutEngine();
+  } catch (error) {
+    console.error('Oblik: no se pudo cargar el auto-layout', error);
+    return undefined;
+  }
 }
 
 export function useRenderEngine(): EngineState {

@@ -58,14 +58,18 @@ export function ExportSection({ session, ids }: { session: Session; ids: readonl
           // biome-ignore lint/suspicious/noArrayIndexKey: las configuraciones no tienen id propio.
           key={index}
           className="export-row"
+          {...(setting.format === 'pdf' ? { 'data-vector': '' } : {})}
         >
-          <Select
-            label={t`Escala`}
-            hideLabel
-            options={SCALES.map((scale) => ({ id: String(scale), label: `${scale}×` }))}
-            value={String(SCALES.includes(setting.scale as never) ? setting.scale : 1)}
-            onChange={(next) => replace(index, { scale: Number(next) })}
-          />
+          {/* El PDF es vectorial: no tiene escala (como en Figma). */}
+          {setting.format === 'pdf' ? null : (
+            <Select
+              label={t`Escala`}
+              hideLabel
+              options={SCALES.map((scale) => ({ id: String(scale), label: `${scale}×` }))}
+              value={String(SCALES.includes(setting.scale as never) ? setting.scale : 1)}
+              onChange={(next) => replace(index, { scale: Number(next) })}
+            />
+          )}
           <SuffixInput
             value={setting.suffix}
             label={t`Sufijo del archivo`}
@@ -77,7 +81,7 @@ export function ExportSection({ session, ids }: { session: Session; ids: readonl
             options={[
               { id: 'png', label: 'PNG' },
               { id: 'svg', label: 'SVG' },
-              ...(setting.format === 'pdf' ? [{ id: 'pdf' as const, label: 'PDF' }] : []),
+              { id: 'pdf', label: 'PDF' },
             ]}
             value={setting.format}
             onChange={(format) => replace(index, { format })}
@@ -91,7 +95,7 @@ export function ExportSection({ session, ids }: { session: Session; ids: readonl
           </Button>
         </div>
       ))}
-      <UiButton className="export-button" onPress={() => fileActions.exportNodes(ids)}>
+      <UiButton className="export-button" onPress={() => void fileActions.exportNodes(ids)}>
         {t`Exportar ${name}`}
       </UiButton>
     </section>
