@@ -39,5 +39,6 @@
 | 0035 | [Cierre de la Fase 2 (Oblik 0.2.0)](0035-cierre-de-la-fase-2.md)                                                        | Aceptada                                                  |
 | 0036 | [Servidor de sync y compartir con enlaces](0036-servidor-de-sync-y-compartir.md)                                        | Aceptada                                                  |
 | 0037 | [Presencia: cursores, selección ajena y seguir a alguien](0037-presencia.md)                                            | Aceptada                                                  |
+| 0038 | [Comentarios anclados, con hilos (formato 1.8)](0038-comentarios.md)                                                    | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

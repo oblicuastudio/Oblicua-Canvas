@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { CommentThread } from './comments';
 import { DocumentNode } from './nodes';
 import { registry } from './primitives';
 
 /** Versión del formato que escribe esta versión del SDK (`mayor.menor`). */
-export const FORMAT_VERSION = '1.7';
+export const FORMAT_VERSION = '1.8';
 
 export const OblikFile = z
   .object({
@@ -16,6 +17,8 @@ export const OblikFile = z
      * base64. En el `.oblik` (ZIP) van como archivos en `assets/` y este campo no se usa.
      */
     assets: z.record(z.string(), z.object({ mime: z.string(), data: z.string() })).optional(),
+    /** Hilos de comentarios (1.8). No son parte del diseño. */
+    comments: z.array(CommentThread).optional(),
   })
   .register(registry, {
     id: 'OblikFile',

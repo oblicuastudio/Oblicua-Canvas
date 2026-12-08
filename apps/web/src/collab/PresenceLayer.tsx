@@ -102,6 +102,7 @@ export function PresenceLayer({ session, container }: PresenceLayerProps) {
             { '--peer-color': followed.color, '--peer-text': followed.textColor } as CSSProperties
           }
           data-testid="siguiendo"
+          data-canvas-ui=""
         >
           <span className="presence__follow-label">{t`Siguiendo a ${followed.name}`}</span>
           <Button variant="ghost" onPress={stopFollowing} className="presence__stop">

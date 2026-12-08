@@ -179,6 +179,9 @@ export async function saveDocument(
   const document = currentDocument();
   if (!document) return undefined;
   const file = session.toFile(GENERATOR);
+  // Los comentarios no están en la sesión (no son parte del diseño): van aparte (H21).
+  const comments = document.comments?.toFile();
+  if (comments) file.comments = comments;
   const name = `${(file.document.name || i18n._(msg`Sin título`)).replace(/[\\/:*?"<>|]+/g, '-')}.oblik`;
   const thumbnail = options.thumbnail?.();
   try {

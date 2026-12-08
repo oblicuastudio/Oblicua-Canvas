@@ -5,6 +5,7 @@ import {
   Frame,
   Hand,
   type LucideIcon,
+  MessageCircle,
   MousePointer2,
   PenTool,
   Square,
@@ -12,7 +13,15 @@ import {
 } from 'lucide-react';
 import { create } from 'zustand';
 
-export type ToolId = 'move' | 'frame' | 'rectangle' | 'ellipse' | 'pen' | 'text' | 'hand';
+export type ToolId =
+  | 'move'
+  | 'frame'
+  | 'rectangle'
+  | 'ellipse'
+  | 'pen'
+  | 'text'
+  | 'hand'
+  | 'comment';
 
 export interface ToolDefinition {
   id: ToolId;
@@ -34,10 +43,11 @@ export const TOOLS: readonly ToolDefinition[] = [
   { id: 'pen', label: msg`Pluma`, shortcut: 'P', Icon: PenTool },
   { id: 'text', label: msg`Texto`, shortcut: 'T', Icon: Type },
   { id: 'hand', label: msg`Mano`, shortcut: 'H', Icon: Hand },
+  { id: 'comment', label: msg`Comentar`, shortcut: 'C', Icon: MessageCircle },
 ];
 
 /** Las únicas herramientas que sirven con un enlace de solo lectura (como en Figma). */
-export const READ_ONLY_TOOLS: readonly ToolId[] = ['move', 'hand'];
+export const READ_ONLY_TOOLS: readonly ToolId[] = ['move', 'hand', 'comment'];
 
 interface ToolState {
   active: ToolId;

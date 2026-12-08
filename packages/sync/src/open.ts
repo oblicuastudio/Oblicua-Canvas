@@ -2,6 +2,7 @@ import { createId, type Session, type SessionOptions } from '@oblik/core';
 import { FORMAT_VERSION, OblikFile } from '@oblik/format';
 import * as loro from 'loro-crdt';
 import type { LoroBackend } from './loro/backend';
+import { CommentStore } from './loro/comments';
 import { documentRoot } from './loro/document';
 import { DocumentLoadError, loroFromFile, openLoroSession } from './loro/session';
 import { openRemote, type RemoteConnection, type RemoteLink, readToken } from './remote';
@@ -63,6 +64,8 @@ export interface OpenDocument {
   tabs: TabSync | undefined;
   /** Conexión con la sala del servidor de sync, si el documento está compartido. */
   readonly remote: RemoteConnection | undefined;
+  /** Comentarios del documento (H21). */
+  readonly comments: CommentStore;
   /**
    * Comparte el documento en una sala: la recuerda en el dispositivo y se conecta. Con un
    * enlace de solo lectura, la sesión pasa a solo lectura.
@@ -244,8 +247,10 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
   const useTabs = options.tabs ?? typeof globalThis.BroadcastChannel === 'function';
   const tabs = useTabs ? new TabSync(id, doc) : undefined;
 
+  const comments = new CommentStore(doc);
   const applyPermission = (connection: RemoteConnection) => {
     openedSession.setReadOnly(connection.permission === 'read');
+    comments.setReadOnly(connection.permission === 'read');
   };
   // Un documento compartido se conecta solo, sin esperar: se edita igual sin conexión.
   if (!remote && link) remote = openRemote(doc, link);
@@ -260,6 +265,7 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
     get remote() {
       return remote;
     },
+    comments,
     connect(next: RemoteLink) {
       const previous = remote;
       remote = openRemote(doc, next);
@@ -270,6 +276,7 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
     },
     async close() {
       await remote?.close();
+      comments.dispose();
       tabs?.close();
       await persistence.flush();
       persistence.dispose();

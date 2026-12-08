@@ -19,6 +19,7 @@ import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
 import { useCollabStore } from './collab/collab';
 import { ShareDialog, useStatusText } from './collab/ShareDialog';
+import { CommentsPanel } from './comments/CommentsPanel';
 import {
   DocumentProvider,
   leaveRoomLink,
@@ -102,9 +103,7 @@ function Editor() {
           <LeftPanel />
         </Panel>
         <CanvasView session={session} />
-        <Panel title={t`Propiedades`} className="editor__properties">
-          {session ? <Properties session={session} /> : null}
-        </Panel>
+        <RightPanel session={session} />
         <StatusBar locale={locale} />
         <ShortcutsDialog />
         <ShareDialog />
@@ -236,6 +235,26 @@ function LeftPanel() {
         <LayersPanel session={session} />
       </div>
     </div>
+  );
+}
+
+/** Panel derecho: propiedades o, con la herramienta Comentar, la lista de comentarios (H21). */
+function RightPanel({ session }: { session: ReturnType<typeof useSession> }) {
+  const { t } = useLingui();
+  const commenting = useToolStore((state) => state.active === 'comment');
+  const state = useDocument();
+  const comments = state.status === 'ready' ? state.document.comments : undefined;
+  if (commenting && session && comments) {
+    return (
+      <Panel title={t`Comentarios`} className="editor__properties">
+        <CommentsPanel session={session} comments={comments} />
+      </Panel>
+    );
+  }
+  return (
+    <Panel title={t`Propiedades`} className="editor__properties">
+      {session ? <Properties session={session} /> : null}
+    </Panel>
   );
 }
 

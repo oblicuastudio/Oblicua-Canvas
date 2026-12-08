@@ -7,7 +7,8 @@ import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';
 import { PresenceLayer } from '../collab/PresenceLayer';
-import { useDocumentVersion, useSelection } from '../document';
+import { CommentLayer } from '../comments/CommentLayer';
+import { useDocument, useDocumentVersion, useSelection } from '../document';
 import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
 import { CanvasController } from './controller';
@@ -40,6 +41,8 @@ export function CanvasView({ session }: { session: Session | undefined }) {
   const backend = useViewStore((state) => state.backend);
   const rulers = useViewStore((state) => state.rulers);
   const controller = useViewStore((state) => state.controller);
+  const documentState = useDocument();
+  const comments = documentState.status === 'ready' ? documentState.document.comments : undefined;
   useDocumentVersion(session);
   const selection = useSelection(session);
   const selectionBounds = selection.length > 0 ? session?.selectionBounds() : undefined;
@@ -110,10 +113,14 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       tabIndex={0}
       data-creating={kind ? '' : undefined}
       data-hand={tool === 'hand' ? '' : undefined}
+      data-commenting={tool === 'comment' ? '' : undefined}
       data-ready={ready ? '' : undefined}
       data-backend={backend}
       data-rulers={rulers && ready ? '' : undefined}
     >
+      {ready && session && comments && tool === 'comment' ? (
+        <CommentLayer session={session} comments={comments} />
+      ) : null}
       {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers

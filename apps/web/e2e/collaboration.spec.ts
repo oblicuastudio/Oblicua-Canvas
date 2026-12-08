@@ -181,6 +181,43 @@ test.describe('colaboración', () => {
     await guest.context().close();
   });
 
+  test('comentarios entre dos equipos, y quien solo ve los lee', async ({ page, browser }) => {
+    await openEditor(page);
+    await createWith(page, 'r', 120, 120);
+    const edit = await shareLink(page, 'Puede editar');
+    const view = await shareLink(page, 'Puede ver');
+
+    await canvas(page).click({ position: { x: 500, y: 400 } });
+    await page.keyboard.press('c');
+    await canvas(page).click({ position: { x: 150, y: 150 } });
+    await page.getByRole('textbox', { name: 'Agregar un comentario' }).fill('¿Te gusta?');
+    await page.keyboard.press('Enter');
+
+    // Quien puede editar lo ve y responde.
+    const guest = await openAsGuest(browser, edit);
+    await guest.getByRole('radio', { name: 'Comentar' }).click();
+    const guestPanel = guest.getByRole('complementary', { name: 'Comentarios' });
+    await guestPanel.getByRole('button', { name: /¿Te gusta\?/ }).click();
+    const thread = guest.getByRole('region', { name: 'Hilo de comentarios' });
+    await thread.getByRole('textbox', { name: 'Responder' }).fill('Mucho');
+    await thread.getByRole('button', { name: 'Responder' }).click();
+    await expect(page.getByRole('region', { name: 'Hilo de comentarios' })).toContainText('Mucho');
+
+    // Quien solo ve, lo lee pero no puede responder.
+    const viewer = await openAsGuest(browser, view);
+    await viewer.getByRole('radio', { name: 'Comentar' }).click();
+    await viewer
+      .getByRole('complementary', { name: 'Comentarios' })
+      .getByRole('button', { name: /¿Te gusta\?/ })
+      .click();
+    const viewerThread = viewer.getByRole('region', { name: 'Hilo de comentarios' });
+    await expect(viewerThread).toContainText('Mucho');
+    await expect(viewerThread).toContainText('Con permiso para ver no se puede comentar.');
+    await expect(viewerThread.getByRole('textbox')).toHaveCount(0);
+    await guest.context().close();
+    await viewer.context().close();
+  });
+
   test('el diálogo Compartir y los avatares no tienen fallas de accesibilidad graves', async ({
     page,
     browser,

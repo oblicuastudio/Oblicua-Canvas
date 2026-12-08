@@ -9,6 +9,15 @@
  */
 export { LOCAL_ORIGIN, LoroBackend, type LoroBackendOptions } from './loro/backend';
 export {
+  COMMENTS_MAP,
+  CommentStore,
+  type CommentStoreOptions,
+  CommentsReadOnlyError,
+  type NewComment,
+  readComments,
+  writeComments,
+} from './loro/comments';
+export {
   documentRoot,
   nodesTree,
   readFile,

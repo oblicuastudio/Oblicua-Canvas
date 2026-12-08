@@ -7,6 +7,7 @@ import {
   type OblikFile,
 } from '@oblik/format';
 import type { LoroDoc, LoroMap, LoroTree, LoroTreeNode, Value } from 'loro-crdt';
+import { readComments, writeComments } from './comments';
 import { removeAllDuplicates } from './duplicates';
 
 /**
@@ -15,6 +16,7 @@ import { removeAllDuplicates } from './duplicates';
  * - El mapa de datos de cada nodo guarda sus propiedades, una clave por propiedad
  *   (último escritor gana por propiedad), incluidos `id` y `type`.
  * - Mapa `file`: datos del archivo (`formatVersion`, `generator`).
+ * - Mapa `comments`: hilos de comentarios (H21, ver `comments.ts`).
  */
 export const TREE_NAME = 'nodes';
 export const FILE_MAP = 'file';
@@ -63,6 +65,7 @@ export function writeFile(doc: LoroDoc, file: OblikFile): void {
   const meta = fileMap(doc);
   meta.set('formatVersion', file.formatVersion);
   if (file.generator) meta.set('generator', file.generator);
+  if (file.comments) writeComments(doc, file.comments);
   doc.commit({ origin: 'oblik:crear' });
 }
 
@@ -82,10 +85,12 @@ export function readFile(doc: LoroDoc): Record<string, unknown> | undefined {
     return props;
   };
   const meta = fileMap(doc).toJSON() as Record<string, unknown>;
+  const comments = readComments(doc);
   return {
     formatVersion: typeof meta.formatVersion === 'string' ? meta.formatVersion : FORMAT_VERSION,
     ...(typeof meta.generator === 'string' ? { generator: meta.generator } : {}),
     document: read(root),
+    ...(comments.length > 0 ? { comments } : {}),
   };
 }
 

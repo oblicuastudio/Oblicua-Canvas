@@ -40,6 +40,10 @@ msgstr "{name} — Oblik"
 msgid "{name} en {0}"
 msgstr "{name} in {0}"
 
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "{replies} respuestas"
+msgstr "{replies} replies"
+
 #: apps/web/src/collab/Avatars.tsx
 msgid "{rest} personas más"
 msgstr "{rest} more people"
@@ -47,6 +51,10 @@ msgstr "{rest} more people"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "{visible}, editar {name}"
 msgstr "{visible}, edit {name}"
+
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "1 respuesta"
+msgstr "1 reply"
 
 #: apps/web/src/shortcuts.ts
 msgid "A la izquierda, al centro y a la derecha"
@@ -128,6 +136,10 @@ msgstr "Add page"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Agregar parada"
 msgstr "Add stop"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Agregar un comentario"
+msgstr "Add a comment"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Agregar un efecto"
@@ -380,6 +392,7 @@ msgid "Centro a la izquierda"
 msgstr "Center left"
 
 #: apps/web/src/collab/ShareDialog.tsx
+#: apps/web/src/comments/CommentLayer.tsx
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
 msgid "Cerrar"
@@ -443,6 +456,21 @@ msgstr "Column span"
 msgid "Combinar como variantes"
 msgstr "Combine as variants"
 
+#: apps/web/src/tools.ts
+msgid "Comentar"
+msgstr "Comment"
+
+#. placeholder {0}: first?.author ?? ''
+#. placeholder {1}: first?.body ?? ''
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Comentario de {0}: {1}"
+msgstr "Comment from {0}: {1}"
+
+#: apps/web/src/App.tsx
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "Comentarios"
+msgstr "Comments"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Como se escribió"
 msgstr "As typed"
@@ -478,6 +506,10 @@ msgstr "Component"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Componente principal"
 msgstr "Main component"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Con permiso para ver no se puede comentar."
+msgstr "With view access you can't comment."
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
@@ -551,6 +583,10 @@ msgstr "OKLCH chroma"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Cuadrícula"
 msgstr "Grid"
+
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "Cuando alguien comente, lo verás aquí."
+msgstr "When someone comments, you'll see it here."
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Decoración"
@@ -728,6 +764,14 @@ msgstr "Delete {name}"
 #: apps/web/src/panels/properties/LocalStyles.tsx
 msgid "Eliminar el estilo {0}"
 msgstr "Delete style {0}"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Eliminar el hilo"
+msgstr "Delete thread"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Eliminar el mensaje"
+msgstr "Delete message"
 
 #. placeholder {0}: collection.name
 #: apps/web/src/VariablesDialog.tsx
@@ -982,6 +1026,10 @@ msgstr "Save as…"
 msgid "Guiones"
 msgstr "Dashes"
 
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "Haz clic en el lienzo para dejar un comentario."
+msgstr "Click on the canvas to leave a comment."
+
 #: apps/web/src/App.tsx
 msgid "Herramienta activa"
 msgstr "Active tool"
@@ -998,6 +1046,10 @@ msgstr "Tools"
 #: apps/web/src/App.tsx
 msgid "Herramientas del lienzo"
 msgstr "Canvas tools"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Hilo de comentarios"
+msgstr "Comment thread"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Horizontal"
@@ -1201,6 +1253,10 @@ msgstr "Show {name}"
 msgid "Mostrar las fuentes"
 msgstr "Show fonts"
 
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "Mostrar resueltos"
+msgstr "Show resolved"
+
 #: apps/web/src/shortcuts.ts
 msgid "Mostrar u ocultar las reglas"
 msgstr "Show or hide rulers"
@@ -1232,6 +1288,10 @@ msgstr "Rhea"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Ninguna"
 msgstr "None"
+
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "No hay comentarios"
+msgstr "No comments"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "No hay fuentes con ese nombre"
@@ -1457,6 +1517,10 @@ msgstr "Component property"
 msgid "Propiedades"
 msgstr "Properties"
 
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Publicar"
+msgstr "Post"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Puede editar"
 msgstr "Can edit"
@@ -1594,6 +1658,14 @@ msgstr "Fill"
 msgid "Renombrar"
 msgstr "Rename"
 
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Resolver"
+msgstr "Resolve"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Responder"
+msgstr "Reply"
+
 #: apps/web/src/shortcuts.ts
 msgid "Resta"
 msgstr "Subtract"
@@ -1613,6 +1685,11 @@ msgstr "Vertical constraint"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Restricciones"
 msgstr "Constraints"
+
+#: apps/web/src/comments/CommentLayer.tsx
+#: apps/web/src/comments/CommentsPanel.tsx
+msgid "Resuelto"
+msgstr "Resolved"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
@@ -1974,6 +2051,10 @@ msgstr "Visibility"
 #: apps/web/src/shortcuts.ts
 msgid "Vista"
 msgstr "View"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Volver a abrir"
+msgstr "Reopen"
 
 #: apps/web/src/collab/presence.ts
 msgid "Yaguareté"

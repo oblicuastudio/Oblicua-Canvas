@@ -151,7 +151,7 @@ describe('escritura', () => {
   it('escribe JSON legible con salto de línea final y la versión actual', () => {
     const text = serializeOblikJson(expectOk(parseOblik(minimo)));
     expect(text.endsWith('}\n')).toBe(true);
-    expect(text).toContain('\n  "formatVersion": "1.7"');
+    expect(text).toContain('\n  "formatVersion": "1.8"');
   });
 
   it('ida y vuelta: leer lo escrito devuelve el mismo documento', () => {

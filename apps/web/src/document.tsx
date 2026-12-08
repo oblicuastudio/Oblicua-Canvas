@@ -14,6 +14,8 @@ export type EditorDocument = Pick<OpenDocument, 'id' | 'session' | 'close'> & {
   readonly remote: OpenDocument['remote'];
   /** Comparte el documento en una sala; no existe en el documento sintético de medición. */
   connect: OpenDocument['connect'] | undefined;
+  /** Comentarios (H21); no existen en el documento sintético de medición. */
+  comments: OpenDocument['comments'] | undefined;
 };
 
 export type DocumentState =
@@ -93,6 +95,7 @@ async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
     persistence: undefined,
     remote: undefined,
     connect: undefined,
+    comments: undefined,
     close: async () => session.dispose(),
   };
 }

@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.7",
+  "formatVersion": "1.8",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -47,6 +47,7 @@ El `.oblik` es un ZIP con estas entradas:
 - `formatVersion` (obligatorio): `"mayor.menor"`.
 - `generator` (opcional): programa que escribió el archivo.
 - `document`: la raíz. Contiene una o más páginas, y cada página contiene nodos de escena.
+- `comments` (opcional, 1.8): hilos de comentarios. Ver [Comentarios](#comentarios).
 - `assets` (opcional, solo en `.oblik.json`): `{ "<sha256>": { "mime": "image/png", "data": "<base64>" } }`. En el `.oblik` los assets van como archivos en `assets/` y este campo no se usa.
 
 ## Árbol y orden
@@ -311,12 +312,47 @@ Las paradas se ordenan por `position` (a igual posición se respeta el orden de 
 
 **Texto.** Se dibuja con SkParagraph (HarfBuzz e ICU): cortes de línea y texto bidireccional como en un navegador. Los rellenos pintan el texto en el espacio de su caja; los de un tramo reemplazan a los del texto en ese tramo. Una familia que el lector no tiene se dibuja con una de reemplazo, sin cambiar el documento.
 
+## Comentarios
+
+Desde 1.8, `comments` guarda los hilos de comentarios del documento. No son parte del diseño: no se dibujan ni se exportan como imagen, SVG o PDF.
+
+```json
+{
+  "id": "hilo00000001",
+  "page": "page00000001",
+  "position": { "x": 120, "y": 80 },
+  "node": "frame0000001",
+  "offset": { "x": 20, "y": 30 },
+  "resolved": false,
+  "messages": [
+    {
+      "id": "msj000000001",
+      "author": "Ana",
+      "body": "¿Más aire arriba?",
+      "createdAt": "2026-12-08T12:00:00.000Z"
+    },
+    {
+      "id": "msj000000002",
+      "author": "Beto",
+      "body": "Hecho",
+      "createdAt": "2026-12-08T12:05:00.000Z"
+    }
+  ]
+}
+```
+
+- `page`: página del hilo. `position`: su lugar en la página, en sus coordenadas.
+- `node` (opcional): nodo al que está anclado. El hilo se mueve con él: su lugar es `offset`, en el espacio propio del nodo. Si el nodo ya no existe, vale `position`.
+- `resolved` (opcional): el hilo está resuelto.
+- `messages`: uno o más. El primero abre el hilo y los demás son respuestas, en orden. Cada uno tiene `author` (hasta 64 caracteres), `body` (de 1 a 10.000), `createdAt` y, si se editó, `editedAt`, en ISO 8601.
+
 ## Reglas que el JSON Schema no expresa
 
 Un lector correcto también verifica:
 
 1. Los ids son únicos en todo el documento.
 2. Los índices de vértices y segmentos de cada red vectorial están dentro de rango.
+3. Un hilo de comentarios con `node` tiene `offset` (lo verifica el esquema Zod del SDK).
 
 `parseOblik` del SDK hace las dos verificaciones y devuelve problemas con código estable (`duplicate-id`, `invalid-reference`) y su ruta.
 
@@ -338,6 +374,7 @@ Un lector correcto también verifica:
 | 1.5     | 0.2.0 | Variables (colecciones, modos, alias), estilos locales y sus vínculos                   |
 | 1.6     | 0.2.0 | Auto-layout, `layoutChild`, mínimos y máximos, y constraints                            |
 | 1.7     | 0.2.0 | Auto-layout en grilla                                                                   |
+| 1.8     | 0.3.0 | Comentarios (`comments`)                                                                |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 

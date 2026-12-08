@@ -290,6 +290,12 @@ describe('documentos compartidos en el dispositivo', () => {
     });
     expect(viewer.remote?.permission).toBe('read');
     expect(viewer.session.readOnly).toBe(true);
+    expect(viewer.comments.readOnly).toBe(true);
+
+    // Los comentarios de quien edita llegan a quien solo ve.
+    const page = ana.session.doc.pages()[0] as string;
+    ana.comments.create({ page, position: { x: 1, y: 1 }, author: 'Ana', body: 'Mirá esto' });
+    await until(() => viewer.comments.threads().length === 1);
   });
 
   it('la copia del dispositivo se queda con el enlace que da más permiso', async () => {

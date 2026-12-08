@@ -174,6 +174,17 @@ describe('openDocument', () => {
     expect(jsonEqual(again.session.toFile(), file)).toBe(true);
   });
 
+  it('los comentarios quedan en el dispositivo', async () => {
+    const repo = await repository();
+    const first = await open(repo);
+    const page = first.session.doc.pages()[0] as string;
+    first.comments.create({ page, position: { x: 1, y: 2 }, author: 'Ana', body: 'Hola' });
+    await first.close();
+    opened.splice(opened.indexOf(first), 1);
+    const again = await open(repo, first.id);
+    expect(again.comments.threads().map((thread) => thread.messages[0]?.body)).toEqual(['Hola']);
+  });
+
   it('si el id guardado no existe, crea uno nuevo', async () => {
     const repo = await repository();
     const doc = await open(repo, 'inexistente');

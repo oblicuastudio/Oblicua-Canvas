@@ -7,6 +7,7 @@ import { type ExportSetting, isFrameLike } from '@oblik/format';
 import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
 import {
   type Camera,
+  centerOn,
   DEFAULT_CAMERA,
   fitRect,
   pageToScreen,
@@ -414,6 +415,12 @@ export class CanvasController {
     );
   }
 
+  /** Centra la vista en un punto de la página, sin cambiar el zoom (ir a un comentario). */
+  centerOnPoint(point: Vec2): void {
+    if (this.viewport.width === 0 || this.viewport.height === 0) return;
+    this.applyCamera(centerOn(point, this.viewport, this.camera.zoom));
+  }
+
   /** Desplaza la vista: el contenido se mueve `dx`, `dy` píxeles de pantalla. */
   panBy(dx: number, dy: number): void {
     this.applyCamera(panBy(this.camera, dx, dy));
@@ -636,6 +643,9 @@ export class CanvasController {
   };
 
   private readonly onPointerDown = (event: PointerEvent): void => {
+    // Interfaz encima del lienzo (comentarios, seguir a alguien): sus controles atienden el
+    // puntero; el lienzo solo desplaza con el botón del medio o con espacio.
+    if (this.overUi(event) && event.button !== 1 && !this.spaceHeld) return;
     this.container.focus({ preventScroll: true });
     if (startsPan(event.button, this.options.tool() === 'hand', this.spaceHeld)) {
       // Sin esto, el botón del medio activa el desplazamiento automático del navegador.
@@ -826,7 +836,13 @@ export class CanvasController {
     if (this.toolPointer === undefined) this.interaction.leave();
   };
 
+  /** El evento empezó en una capa de interfaz encima del lienzo (`data-canvas-ui`). */
+  private overUi(event: Event): boolean {
+    return event.target instanceof Element && event.target.closest('[data-canvas-ui]') !== null;
+  }
+
   private readonly onDoubleClick = (event: MouseEvent): void => {
+    if (this.overUi(event)) return;
     // Mientras se edita, el doble clic (elegir la palabra) ya lo resolvió el editor.
     if (this.editor.active !== undefined || this.vectorEdit.active !== undefined) return;
     if (this.options.tool() === 'pen') return;

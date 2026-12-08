@@ -140,7 +140,16 @@ describe('shortcutAction', () => {
 
   it('el diálogo lista cada herramienta con su tecla', () => {
     const tools = SHORTCUT_GROUPS[0]?.entries ?? [];
-    expect(tools.map((entry) => entry.keys[0]?.[0])).toEqual(['V', 'F', 'R', 'O', 'P', 'T', 'H']);
+    expect(tools.map((entry) => entry.keys[0]?.[0])).toEqual([
+      'V',
+      'F',
+      'R',
+      'O',
+      'P',
+      'T',
+      'H',
+      'C',
+    ]);
     for (const group of SHORTCUT_GROUPS) expect(group.entries.length).toBeGreaterThan(0);
   });
 });
