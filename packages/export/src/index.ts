@@ -6,5 +6,6 @@
  * (docs/arquitectura.md §4.9).
  */
 export { exportFileName } from './names';
+export { exportPdf, type PdfExportOptions } from './pdf';
 export { exportPng } from './png';
 export { exportSvg, type SvgAsset, type SvgExportOptions, subtreeBounds } from './svg';

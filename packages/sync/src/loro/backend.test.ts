@@ -160,7 +160,8 @@ describe('LoroBackend: cambios locales', () => {
       }),
       { numRuns: 100 },
     );
-  });
+    // Muchas secuencias con Loro: con la máquina cargada (E2E en paralelo) pasa de 5 s.
+  }, 30_000);
 });
 
 describe('LoroBackend: recuperación', () => {

@@ -1,12 +1,12 @@
-# Formato `.oblik` 1.6
+# Formato `.oblik` 1.7
 
 > **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
 >
-> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. **1.5** (H15) agrega las variables y los estilos locales. **1.6** (H16) agrega el auto-layout y las constraints. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
+> **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. **1.5** (H15) agrega las variables y los estilos locales. **1.6** (H16) agrega el auto-layout y las constraints. **1.7** (H17) agrega el auto-layout en grilla. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
 
 El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.6.schema.json`](../../packages/format/schema/oblik-1.6.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
+- **Esquema validable:** [`packages/format/schema/oblik-1.7.schema.json`](../../packages/format/schema/oblik-1.7.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
 - **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
@@ -32,7 +32,7 @@ El `.oblik` es un ZIP con estas entradas:
 
 ```json
 {
-  "formatVersion": "1.6",
+  "formatVersion": "1.7",
   "generator": "Oblik 0.1.0",
   "document": {
     "id": "doc000000001",
@@ -226,6 +226,13 @@ Desde 1.6, los marcos, componentes, conjuntos e instancias pueden tener `layout`
 - **Límites:** `minWidth`, `maxWidth`, `minHeight` y `maxHeight` acotan los tamaños.
 - **Lo oculto no ocupa lugar.**
 - **El resultado se guarda.** La posición y el tamaño de cada hijo quedan en su `transform` y su `size`: un lector que no hace layout ve el resultado. Las reglas son las de Flexbox de CSS.
+
+**Grilla (desde 1.7).** Con `mode: "grid"`, los hijos van en las celdas de `columns` × `rows`.
+
+- **Pistas:** cada columna o fila es un ancho en px, `"auto"` o una fracción del espacio que sobra (`"1fr"`), como en CSS Grid. Las filas que falten se agregan en `auto`.
+- **Separación:** `gap` separa columnas y `counterGap` separa filas.
+- **Lugar de cada hijo:** `layoutChild.gridColumn` y `gridRow` dicen dónde va: `{ start, span }`, con las líneas contadas desde 1. Sin ellos, va en el siguiente lugar libre.
+- **Llenar:** `fill` estira al hijo en su celda.
 
 **Constraints.** En un marco sin auto-layout, cuando el marco cambia de tamaño cada hijo sigue su `constraints`:
 

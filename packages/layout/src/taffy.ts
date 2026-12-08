@@ -1,5 +1,5 @@
 import type { DocumentStore, LayoutBox, LayoutEngine, NodeId } from '@oblik/core';
-import type { AutoLayout, LayoutChild } from '@oblik/format';
+import type { AutoLayout, GridTrack, LayoutChild } from '@oblik/format';
 import type * as Taffy from 'taffy-layout';
 
 /**
@@ -32,6 +32,13 @@ interface LayoutProps {
 }
 
 type Axis = 'horizontal' | 'vertical';
+
+/** Pista del formato como función de tamaño de Taffy (fr = minmax(auto, Nfr), como CSS). */
+function track(value: GridTrack): Taffy.TrackSizingFunction {
+  if (typeof value === 'number') return { min: value, max: value };
+  if (value === 'auto') return { min: 'auto', max: 'auto' };
+  return { min: 'auto', max: value as `${number}fr` };
+}
 
 export class TaffyLayoutEngine implements LayoutEngine {
   private readonly taffy: TaffyModule;
@@ -66,7 +73,19 @@ export class TaffyLayoutEngine implements LayoutEngine {
       if (node.minHeight !== undefined) style.minHeight = node.minHeight;
       if (node.maxHeight !== undefined) style.maxHeight = node.maxHeight;
 
-      if (parent) {
+      if (parent?.mode === 'grid') {
+        const placement = (value: { start: number; span: number } | undefined) =>
+          value
+            ? { start: value.start, end: { span: value.span } }
+            : { start: 'auto' as const, end: 'auto' as const };
+        style.gridColumn = placement(
+          node.layoutChild?.gridColumn,
+        ) as Taffy.Line<Taffy.GridPlacement>;
+        style.gridRow = placement(node.layoutChild?.gridRow) as Taffy.Line<Taffy.GridPlacement>;
+        if (sizing('horizontal') === 'fill') style.justifySelf = t.AlignSelf.Stretch;
+        if (sizing('vertical') === 'fill') style.alignSelf = t.AlignSelf.Stretch;
+        if (node.layoutChild?.absolute) style.position = t.Position.Absolute;
+      } else if (parent) {
         const main: Axis = parent.mode;
         const cross: Axis = main === 'horizontal' ? 'vertical' : 'horizontal';
         if (sizing(main) === 'fill') {
@@ -89,6 +108,20 @@ export class TaffyLayoutEngine implements LayoutEngine {
         const leaf = tree.newLeaf(style);
         keys.set(id, leaf);
         return leaf;
+      }
+      if (layout.mode === 'grid') {
+        style.display = t.Display.Grid;
+        style.gridTemplateColumns = layout.columns.map(track);
+        style.gridTemplateRows = layout.rows.map(track);
+        style.gridAutoRows = [track('auto')];
+        style.gap = { width: layout.gap, height: layout.counterGap };
+        style.padding = { ...layout.padding };
+        const grid = tree.newWithChildren(
+          style,
+          children.map((child) => build(child, layout)),
+        );
+        keys.set(id, grid);
+        return grid;
       }
       style.display = t.Display.Flex;
       style.flexDirection =

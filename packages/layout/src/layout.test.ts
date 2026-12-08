@@ -108,3 +108,56 @@ describe('constraints', () => {
     expect(doc.require(fixed)).toMatchObject({ transform: [1, 0, 0, 1, 20, 20] });
   });
 });
+
+describe('grilla', () => {
+  it('ubica los hijos en celdas, con fracciones, gap y lugares fijos', () => {
+    const session = Session.fromFile(exampleFile(), { idGenerator: sequentialIds('g') });
+    session.setLayoutEngine(engine);
+    const grid = session.execute(createNode, {
+      type: 'frame',
+      parent: PAGE,
+      props: {
+        transform: [1, 0, 0, 1, 0, 2000],
+        size: { width: 310, height: 200 },
+        layout: {
+          mode: 'grid',
+          columns: [100, '1fr', '2fr'],
+          rows: [50, 50],
+          gap: 10,
+          counterGap: 20,
+          sizing: { horizontal: 'fixed', vertical: 'fixed' },
+        },
+      },
+    });
+    const cell = (props: object = {}) =>
+      session.execute(createNode, {
+        type: 'rectangle',
+        parent: grid,
+        props: { size: { width: 10, height: 10 }, ...props },
+      });
+    const first = cell();
+    const second = cell({
+      layoutChild: { horizontal: 'fill', vertical: 'fill', absolute: false },
+    });
+    const placed = cell({
+      layoutChild: {
+        horizontal: 'fill',
+        vertical: 'fixed',
+        absolute: false,
+        gridColumn: { start: 2, span: 2 },
+        gridRow: { start: 2, span: 1 },
+      },
+    });
+    const doc = session.doc;
+    // 310 - 100 - 2 × 10 = 190 → 1fr ≈ 63 y 2fr ≈ 127 (Taffy redondea a píxeles).
+    expect(doc.require(first)).toMatchObject({ transform: [1, 0, 0, 1, 0, 0] });
+    expect(doc.require(second)).toMatchObject({
+      transform: [1, 0, 0, 1, 110, 0],
+      size: { width: 63, height: 50 },
+    });
+    expect(doc.require(placed)).toMatchObject({
+      transform: [1, 0, 0, 1, 110, 70],
+      size: { width: 200, height: 10 },
+    });
+  });
+});

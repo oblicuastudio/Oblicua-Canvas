@@ -3,7 +3,7 @@ import { DocumentNode } from './nodes';
 import { registry } from './primitives';
 
 /** Versión del formato que escribe esta versión del SDK (`mayor.menor`). */
-export const FORMAT_VERSION = '1.6';
+export const FORMAT_VERSION = '1.7';
 
 export const OblikFile = z
   .object({

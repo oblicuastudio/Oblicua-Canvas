@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"
   },
   "dependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
     "@oblik/core": "workspace:*",
     "@oblik/format": "workspace:*",
     "@oblik/layout": "workspace:*",
@@ -20,6 +22,7 @@
   "devDependencies": {
     "@types/node": "26.6.11",
     "pixelmatch": "8.0.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "fflate": "0.8.3"
   }
 }
