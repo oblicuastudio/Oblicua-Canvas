@@ -1,5 +1,5 @@
-import { type Matrix, type NodeId, type Rect, unionRects } from '@oblik/core';
-import type { BlendMode } from '@oblik/format';
+import { type Matrix, type NodeId, type Rect, unionRects } from '@oblicua-canvas/core';
+import type { BlendMode } from '@oblicua-canvas/format';
 import type {
   SceneGeometry,
   SceneItem,
@@ -7,15 +7,15 @@ import type {
   SceneStroke,
   SceneText,
   TextEngine,
-} from '@oblik/renderer';
+} from '@oblicua-canvas/renderer';
 import {
   effectBounds,
   type RGBA,
   type Scene,
   type SceneEffect,
   type SceneImagePaint,
-} from '@oblik/renderer';
-import { type PathCommand, pathToSvg, roundedRectPath } from '@oblik/vector';
+} from '@oblicua-canvas/renderer';
+import { type PathCommand, pathToSvg, roundedRectPath } from '@oblicua-canvas/vector';
 
 /**
  * SVG semántico desde el modelo (docs/arquitectura.md §4.9, ADR 0026): grupos con el nombre

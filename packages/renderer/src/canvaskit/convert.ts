@@ -1,6 +1,6 @@
-import type { Matrix } from '@oblik/core';
-import type { BlendMode as OblikBlendMode } from '@oblik/format';
-import type { PathCommand, PathData } from '@oblik/vector';
+import type { Matrix } from '@oblicua-canvas/core';
+import type { BlendMode as OblicuaBlendMode } from '@oblicua-canvas/format';
+import type { PathCommand, PathData } from '@oblicua-canvas/vector';
 import type { BlendMode, CanvasKit, InputRRect, Path, StrokeCap, StrokeJoin } from 'canvaskit-wasm';
 import type { RGBA, SceneGeometry, SceneStroke } from '../scene/types';
 
@@ -14,11 +14,11 @@ export function toSkColor(ck: CanvasKit, color: RGBA, alpha = 1): Float32Array {
 }
 
 /** Modos de fusión que obligan a dibujar en una capa aparte. */
-export function isolates(mode: OblikBlendMode): boolean {
+export function isolates(mode: OblicuaBlendMode): boolean {
   return mode !== 'normal' && mode !== 'pass-through';
 }
 
-export function toSkBlendMode(ck: CanvasKit, mode: OblikBlendMode): BlendMode {
+export function toSkBlendMode(ck: CanvasKit, mode: OblicuaBlendMode): BlendMode {
   const modes = ck.BlendMode;
   switch (mode) {
     case 'pass-through':

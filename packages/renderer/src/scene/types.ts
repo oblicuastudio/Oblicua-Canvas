@@ -1,6 +1,6 @@
-import type { Matrix, NodeId, Rect, Vec2 } from '@oblik/core';
-import type { BlendMode, SceneNodeType } from '@oblik/format';
-import type { PathCommand, PathData } from '@oblik/vector';
+import type { Matrix, NodeId, Rect, Vec2 } from '@oblicua-canvas/core';
+import type { BlendMode, SceneNodeType } from '@oblicua-canvas/format';
+import type { PathCommand, PathData } from '@oblicua-canvas/vector';
 
 /**
  * Escena neutral: lo que el backend necesita para dibujar, sin tipos de Skia ni del modelo.

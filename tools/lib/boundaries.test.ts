@@ -10,8 +10,8 @@ const pkg = (overrides: Partial<WorkspacePackage> & { name: string }): Workspace
 
 describe('packageOf', () => {
   it('obtiene el nombre del paquete de un import', () => {
-    expect(packageOf('@oblik/core')).toBe('@oblik/core');
-    expect(packageOf('@oblik/ui/styles.css')).toBe('@oblik/ui');
+    expect(packageOf('@oblicua-canvas/core')).toBe('@oblicua-canvas/core');
+    expect(packageOf('@oblicua-canvas/ui/styles.css')).toBe('@oblicua-canvas/ui');
     expect(packageOf('react-dom/client')).toBe('react-dom');
   });
 
@@ -25,15 +25,15 @@ describe('packageOf', () => {
 describe('scanImports', () => {
   it('encuentra imports estáticos, de tipos, dinámicos, de efecto y reexportaciones', () => {
     const source = `
-      import { a } from '@oblik/core';
-      import type { B } from "@oblik/format";
+      import { a } from '@oblicua-canvas/core';
+      import type { B } from "@oblicua-canvas/format";
       import './estilos.css';
       export * from './locales';
       const c = await import('../locales/es.po');
     `;
     expect(scanImports(source)).toEqual([
-      '@oblik/core',
-      '@oblik/format',
+      '@oblicua-canvas/core',
+      '@oblicua-canvas/format',
       './estilos.css',
       './locales',
       '../locales/es.po',
@@ -43,47 +43,51 @@ describe('scanImports', () => {
 
 describe('findViolations', () => {
   const rules = {
-    '@oblik/format': [],
-    '@oblik/core': ['@oblik/format'],
-    '@oblik/web': '*',
+    '@oblicua-canvas/format': [],
+    '@oblicua-canvas/core': ['@oblicua-canvas/format'],
+    '@oblicua-canvas/web': '*',
   } as const;
 
   it('acepta un grafo que respeta las reglas', () => {
     const packages = [
-      pkg({ name: '@oblik/format' }),
+      pkg({ name: '@oblicua-canvas/format' }),
       pkg({
-        name: '@oblik/core',
-        deps: ['@oblik/format', 'zod'],
-        imports: [{ file: 'core/a.ts', specifier: '@oblik/format', escapesPackage: false }],
+        name: '@oblicua-canvas/core',
+        deps: ['@oblicua-canvas/format', 'zod'],
+        imports: [
+          { file: 'core/a.ts', specifier: '@oblicua-canvas/format', escapesPackage: false },
+        ],
       }),
-      pkg({ name: '@oblik/web', deps: ['@oblik/core'], lib: ['ES2024', 'DOM'] }),
+      pkg({ name: '@oblicua-canvas/web', deps: ['@oblicua-canvas/core'], lib: ['ES2024', 'DOM'] }),
     ];
-    expect(findViolations(packages, rules, ['@oblik/core'])).toEqual([]);
+    expect(findViolations(packages, rules, ['@oblicua-canvas/core'])).toEqual([]);
   });
 
   it('rechaza dependencias internas no permitidas', () => {
-    const packages = [pkg({ name: '@oblik/format', deps: ['@oblik/core'] })];
+    const packages = [pkg({ name: '@oblicua-canvas/format', deps: ['@oblicua-canvas/core'] })];
     expect(findViolations(packages, rules, [])).toEqual([
-      '@oblik/format no puede depender de @oblik/core (permitidas: ninguna)',
+      '@oblicua-canvas/format no puede depender de @oblicua-canvas/core (permitidas: ninguna)',
     ]);
   });
 
   it('rechaza imports internos que no están declarados', () => {
     const packages = [
       pkg({
-        name: '@oblik/core',
-        imports: [{ file: 'core/a.ts', specifier: '@oblik/format', escapesPackage: false }],
+        name: '@oblicua-canvas/core',
+        imports: [
+          { file: 'core/a.ts', specifier: '@oblicua-canvas/format', escapesPackage: false },
+        ],
       }),
     ];
     expect(findViolations(packages, rules, [])).toEqual([
-      'core/a.ts: importa @oblik/format sin declararlo en package.json',
+      'core/a.ts: importa @oblicua-canvas/format sin declararlo en package.json',
     ]);
   });
 
   it('rechaza imports relativos que salen del paquete', () => {
     const packages = [
       pkg({
-        name: '@oblik/core',
+        name: '@oblicua-canvas/core',
         imports: [{ file: 'core/a.ts', specifier: '../../ui/src', escapesPackage: true }],
       }),
     ];
@@ -91,15 +95,15 @@ describe('findViolations', () => {
   });
 
   it('rechaza DOM en paquetes que deben funcionar sin él', () => {
-    const packages = [pkg({ name: '@oblik/core', lib: ['ES2024', 'DOM'] })];
-    expect(findViolations(packages, rules, ['@oblik/core'])).toEqual([
-      '@oblik/core tiene que funcionar sin DOM, pero su tsconfig incluye DOM',
+    const packages = [pkg({ name: '@oblicua-canvas/core', lib: ['ES2024', 'DOM'] })];
+    expect(findViolations(packages, rules, ['@oblicua-canvas/core'])).toEqual([
+      '@oblicua-canvas/core tiene que funcionar sin DOM, pero su tsconfig incluye DOM',
     ]);
   });
 
   it('exige reglas para cada paquete nuevo', () => {
-    expect(findViolations([pkg({ name: '@oblik/nuevo' })], rules, [])).toEqual([
-      '@oblik/nuevo: no tiene reglas de dependencias en tools/lib/boundaries.ts',
+    expect(findViolations([pkg({ name: '@oblicua-canvas/nuevo' })], rules, [])).toEqual([
+      '@oblicua-canvas/nuevo: no tiene reglas de dependencias en tools/lib/boundaries.ts',
     ]);
   });
 });

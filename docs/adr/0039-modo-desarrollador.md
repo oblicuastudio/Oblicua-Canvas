@@ -22,7 +22,7 @@ Además, H19 dejó a quien solo puede ver con el panel de propiedades deshabilit
 
 ## Decisión
 
-**CSS en `@oblik/export/css`** (`nodeCss`, `cssText`, `tokensCss`), una función pura del documento. Es la base de los generadores de código de H23.
+**CSS en `@oblicua-canvas/export/css`** (`nodeCss`, `cssText`, `tokensCss`), una función pura del documento. Es la base de los generadores de código de H23.
 
 - **Medidas y posición:**
   - `width` y `height`, salvo en el eje en el que la capa llena su auto-layout (`flex: 1 0 0` o `align-self: stretch`);

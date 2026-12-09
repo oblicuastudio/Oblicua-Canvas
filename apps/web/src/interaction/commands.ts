@@ -14,8 +14,14 @@ import {
   transformRect,
   translation,
   unionRects,
-} from '@oblik/core';
-import { AutoLayout, Constraints, isFrameLike, isGroupLike, LayoutChild } from '@oblik/format';
+} from '@oblicua-canvas/core';
+import {
+  AutoLayout,
+  Constraints,
+  isFrameLike,
+  isGroupLike,
+  LayoutChild,
+} from '@oblicua-canvas/format';
 
 export interface DragNodesArgs {
   ids: readonly NodeId[];

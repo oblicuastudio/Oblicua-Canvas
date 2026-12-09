@@ -1,4 +1,4 @@
-import type { Color, Effect, Paint, TextStyle } from '@oblik/format';
+import type { Color, Effect, Paint, TextStyle } from '@oblicua-canvas/format';
 import type { UiNode } from './ir';
 
 /**

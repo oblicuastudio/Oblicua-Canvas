@@ -1,4 +1,4 @@
-import type { Matrix, Rect, Vec2 } from '@oblik/core';
+import type { Matrix, Rect, Vec2 } from '@oblicua-canvas/core';
 
 /**
  * Cámara del lienzo: qué punto de la página está en la esquina superior izquierda de la

@@ -1,5 +1,5 @@
-import { IDENTITY, rectsClose, rotation } from '@oblik/core';
-import { VectorNetwork } from '@oblik/format';
+import { IDENTITY, rectsClose, rotation } from '@oblicua-canvas/core';
+import { VectorNetwork } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { networkOutline, networkRegions } from './network';

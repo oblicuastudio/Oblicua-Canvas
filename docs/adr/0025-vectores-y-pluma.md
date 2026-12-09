@@ -12,16 +12,16 @@ Desde H1 el formato guarda vectores como redes (vértices, segmentos con tangent
 
 **Dónde vive cada parte.**
 
-| Parte                                                                                                            | Paquete                         |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Geometría de curvas: punto en `t`, caja exacta, partir una curva (De Casteljau), punto más cercano               | `@oblik/vector` (`bezier.ts`)   |
-| Operaciones puras sobre redes: normalizar, mover, insertar y borrar puntos, curva o esquina, manijas, path → red | `@oblik/vector` (`edit.ts`)     |
-| Lector de SVG propio, sin dependencias ni DOM: todos los comandos de `d` (también arcos) y las formas básicas    | `@oblik/vector` (`svg.ts`)      |
-| Comandos `setVectorNetwork`, `flattenNodes` y `pasteSvg`                                                         | `@oblik/vector` (`commands.ts`) |
-| Pluma (`PenTool`) y edición de puntos (`VectorEditor`): máquinas de estados sin DOM, probadas en Node            | `apps/web`                      |
-| Overlay de la edición: contorno, puntos, manijas, vista previa de la pluma                                       | `@oblik/renderer`               |
+| Parte                                                                                                            | Paquete                                  |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Geometría de curvas: punto en `t`, caja exacta, partir una curva (De Casteljau), punto más cercano               | `@oblicua-canvas/vector` (`bezier.ts`)   |
+| Operaciones puras sobre redes: normalizar, mover, insertar y borrar puntos, curva o esquina, manijas, path → red | `@oblicua-canvas/vector` (`edit.ts`)     |
+| Lector de SVG propio, sin dependencias ni DOM: todos los comandos de `d` (también arcos) y las formas básicas    | `@oblicua-canvas/vector` (`svg.ts`)      |
+| Comandos `setVectorNetwork`, `flattenNodes` y `pasteSvg`                                                         | `@oblicua-canvas/vector` (`commands.ts`) |
+| Pluma (`PenTool`) y edición de puntos (`VectorEditor`): máquinas de estados sin DOM, probadas en Node            | `apps/web`                               |
+| Overlay de la edición: contorno, puntos, manijas, vista previa de la pluma                                       | `@oblicua-canvas/renderer`               |
 
-Los comandos de vectores viven en `@oblik/vector` y no en `core`, porque necesitan su geometría y `core` no depende de ese paquete. Se definen con `defineCommand`, como todos, así que pasan por el historial, la sincronización y la API de plugins igual que los demás.
+Los comandos de vectores viven en `@oblicua-canvas/vector` y no en `core`, porque necesitan su geometría y `core` no depende de ese paquete. Se definen con `defineCommand`, como todos, así que pasan por el historial, la sincronización y la API de plugins igual que los demás.
 
 **La red se guarda normalizada**, como en Figma: su caja exacta (las curvas por sus extremos reales, no por sus controles) empieza en (0, 0) y `size` es esa caja. `setVectorNetwork` lo hace solo: si los puntos se salen, corre la transformación del nodo para que no se mueva en pantalla. Así `size` describe el vector para cualquier lector, y las cajas, el snapping y el panel de propiedades siguen funcionando sin conocer redes.
 
@@ -77,6 +77,6 @@ Los comandos de vectores viven en `@oblik/vector` y no en `core`, porque necesit
 ## Consecuencias
 
 - Las redes con más de dos segmentos por vértice ya se leen, se dibujan y se editan punto por punto. La pluma todavía no crea ramificaciones, y elegir regiones para rellenarlas o vaciarlas es de la Fase 2 (con las booleanas).
-- Las intenciones aleatorias de `core` no pueden usar los comandos de vectores (`core` no depende de `@oblik/vector`). Las redes se cubren con sus propias pruebas de propiedades, y en la colaboración `network` es un valor atómico como cualquier otra propiedad.
+- Las intenciones aleatorias de `core` no pueden usar los comandos de vectores (`core` no depende de `@oblicua-canvas/vector`). Las redes se cubren con sus propias pruebas de propiedades, y en la colaboración `network` es un valor atómico como cualquier otra propiedad.
 - Pegar SVG ignora `transform`, `viewBox` y estilos CSS. Un SVG con transformaciones anidadas puede quedar distinto: se puede corregir después, o leerlas más adelante si hace falta.
 - El portapapeles al pegar SVG no se prueba en WebKit, porque Playwright no deja copiar ahí.

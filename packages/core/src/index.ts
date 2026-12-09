@@ -1,7 +1,7 @@
 /**
- * @oblik/core
+ * @oblicua-canvas/core
  *
- * Modelo de documento de Oblik: nodos, parches, transacciones, comandos, historial
+ * Modelo de documento de Oblicua Canvas: nodos, parches, transacciones, comandos, historial
  * y selección. No conoce el DOM, el render ni el CRDT: la sincronización se conecta
  * con el puerto `DocBackend`.
  *

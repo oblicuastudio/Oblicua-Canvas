@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import type { PluginAccess } from '@oblik/plugin-api';
-import { Button } from '@oblik/ui';
+import type { PluginAccess } from '@oblicua-canvas/plugin-api';
+import { Button } from '@oblicua-canvas/ui';
 import { Play, Trash2, Upload, X } from 'lucide-react';
 import { useRef } from 'react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';

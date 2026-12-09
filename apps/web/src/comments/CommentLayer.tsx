@@ -1,9 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import type { Session, Vec2 } from '@oblik/core';
-import type { CommentThread } from '@oblik/format';
-import { pageToScreen } from '@oblik/renderer/camera';
-import type { CommentStore } from '@oblik/sync';
-import { Button } from '@oblik/ui';
+import type { Session, Vec2 } from '@oblicua-canvas/core';
+import type { CommentThread } from '@oblicua-canvas/format';
+import { pageToScreen } from '@oblicua-canvas/renderer/camera';
+import type { CommentStore } from '@oblicua-canvas/sync';
+import { Button } from '@oblicua-canvas/ui';
 import { Check, Trash2, X } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { useViewStore } from '../canvas/view-store';

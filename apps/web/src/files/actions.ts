@@ -1,8 +1,8 @@
 import { msg } from '@lingui/core/macro';
-import type { NodeId } from '@oblik/core';
-import type { ExportSetting } from '@oblik/format';
-import demoUrl from '@oblik/format/fixtures/demo.oblik.json?url';
-import { i18n } from '@oblik/i18n';
+import type { NodeId } from '@oblicua-canvas/core';
+import type { ExportSetting } from '@oblicua-canvas/format';
+import demoUrl from '@oblicua-canvas/format/fixtures/demo.ocanvas.json?url';
+import { i18n } from '@oblicua-canvas/i18n';
 import { useViewStore } from '../canvas/view-store';
 import { currentDocument, openDocumentTarget } from '../document';
 import { pickImages, placeImageFiles } from '../images/place';
@@ -24,11 +24,11 @@ export const fileActions = {
     await pickAndOpen();
   },
 
-  /** El archivo de demostración de Oblik 0.1 (se abre como un documento más). */
+  /** El archivo de demostración de Oblicua Canvas 0.1 (se abre como un documento más). */
   async openDemo(): Promise<void> {
     const response = await fetch(demoUrl);
     const blob = await response.blob();
-    await openFile(Object.assign(blob, { name: 'demo.oblik.json' }));
+    await openFile(Object.assign(blob, { name: 'demo.ocanvas.json' }));
   },
 
   /** Elige imágenes del equipo y las coloca en el centro de la vista (Ctrl/⌘+Mayús+K). */
@@ -78,7 +78,7 @@ export const fileActions = {
         try {
           file = await canvas.exportNodes([id], setting);
         } catch (error) {
-          console.error('Oblik: no se pudo exportar', error);
+          console.error('Oblicua Canvas: no se pudo exportar', error);
           continue;
         }
         if (!file) continue;

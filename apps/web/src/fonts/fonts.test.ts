@@ -1,5 +1,5 @@
-import { Session, sequentialIds } from '@oblik/core';
-import { FontLibrary } from '@oblik/renderer';
+import { Session, sequentialIds } from '@oblicua-canvas/core';
+import { FontLibrary } from '@oblicua-canvas/renderer';
 import { describe, expect, it } from 'vitest';
 import { cssUrl, decodeCatalog, type GoogleFamily, nearest } from './google';
 import type { LocalFace } from './local';

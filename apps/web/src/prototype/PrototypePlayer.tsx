@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import type { NodeId, Rect, Session } from '@oblik/core';
-import type { Interaction, Transition } from '@oblik/format';
-import { Button } from '@oblik/ui';
+import type { NodeId, Rect, Session } from '@oblicua-canvas/core';
+import type { Interaction, Transition } from '@oblicua-canvas/format';
+import { Button } from '@oblicua-canvas/ui';
 import { RotateCcw, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';

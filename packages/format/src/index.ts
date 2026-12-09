@@ -1,7 +1,7 @@
 /**
- * @oblik/format
+ * @oblicua-canvas/format
  *
- * Formato abierto de Oblik: esquema, tipos, validación, migraciones y lectura/escritura.
+ * Formato abierto de Oblicua Canvas: esquema, tipos, validación, migraciones y lectura/escritura.
  * Es el SDK público para leer y escribir documentos desde código: no depende del editor,
  * del DOM ni de librerías de render.
  *
@@ -10,20 +10,21 @@
 export * from './catalog';
 export {
   isZip,
-  OBLIK_MIME,
-  type OblikManifest,
-  type ReadOblikResult,
-  readOblik,
-  readOblikAny,
-  type WriteOblikOptions,
-  writeOblik,
+  LEGACY_MIMES,
+  OBLICUA_MIME,
+  type OblicuaManifest,
+  type ReadOblicuaResult,
+  readOblicua,
+  readOblicuaAny,
+  type WriteOblicuaOptions,
+  writeOblicua,
 } from './container';
 export {
   type ParseOptions,
   type ParseResult,
-  parseOblik,
-  parseOblikJson,
-  serializeOblikJson,
+  parseOblicua,
+  parseOblicuaJson,
+  serializeOblicuaJson,
 } from './io';
 export * from './issues';
 export {

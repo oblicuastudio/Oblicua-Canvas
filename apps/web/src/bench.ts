@@ -1,8 +1,8 @@
-import type { FrameStats, RenderBackend } from '@oblik/renderer';
+import type { FrameStats, RenderBackend } from '@oblicua-canvas/renderer';
 
 /**
  * Modo de medición: `?escena=sintetica&nodos=10000` abre un documento sintético en memoria
- * (no se guarda ni se sincroniza) y registra el tiempo de cada cuadro en `window.__oblik`.
+ * (no se guarda ni se sincroniza) y registra el tiempo de cada cuadro en `window.__oblicua`.
  * Lo usa la línea base de fps (`pnpm bench:fps`, docs/adr/0020-render-del-lienzo.md).
  */
 export interface BenchConfig {
@@ -18,7 +18,7 @@ export interface BenchProbe {
 
 declare global {
   interface Window {
-    __oblik?: BenchProbe;
+    __oblicua?: BenchProbe;
   }
 }
 
@@ -41,4 +41,4 @@ export const benchProbe: BenchProbe | undefined = benchConfig
   ? { frames: [], backend: undefined }
   : undefined;
 
-if (benchProbe && typeof window !== 'undefined') window.__oblik = benchProbe;
+if (benchProbe && typeof window !== 'undefined') window.__oblicua = benchProbe;

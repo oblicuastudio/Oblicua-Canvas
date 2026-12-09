@@ -1,5 +1,5 @@
-import { type CharacterStyle, resolveCharacterStyle } from '@oblik/core';
-import type { NodePropsOf, Paint, TextRun, TextStyle } from '@oblik/format';
+import { type CharacterStyle, resolveCharacterStyle } from '@oblicua-canvas/core';
+import type { NodePropsOf, Paint, TextRun, TextStyle } from '@oblicua-canvas/format';
 import { paintsOf } from '../scene/build';
 import type { SceneText, SceneTextSpan, SceneTextStyle } from '../scene/types';
 

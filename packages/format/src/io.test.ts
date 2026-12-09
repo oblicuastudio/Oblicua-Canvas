@@ -1,12 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import ejemplo from '../fixtures/ejemplo.oblik.json';
-import minimo from '../fixtures/minimo.oblik.json';
-import { type ParseResult, parseOblik, parseOblikJson, serializeOblikJson } from './io';
+import ejemplo from '../fixtures/ejemplo.ocanvas.json';
+import minimo from '../fixtures/minimo.ocanvas.json';
+import { type ParseResult, parseOblicua, parseOblicuaJson, serializeOblicuaJson } from './io';
 import { cloneJson, isPlainObject, jsonEqual } from './json';
-import type { OblikFile } from './schema/file';
+import type { OblicuaFile } from './schema/file';
 
-function expectOk(result: ParseResult): OblikFile {
+function expectOk(result: ParseResult): OblicuaFile {
   if (!result.ok)
     throw new Error(`Se esperaba un archivo válido: ${JSON.stringify(result.issues)}`);
   return result.file;
@@ -27,7 +27,7 @@ function expectIssues(result: ParseResult) {
 
 describe('lectura', () => {
   it('completa los valores por defecto del documento mínimo', () => {
-    const file = expectOk(parseOblik(minimo));
+    const file = expectOk(parseOblicua(minimo));
     const page = file.document.children[0];
     expect(file.document.name).toBe('');
     expect(file.document.colorSpace).toBe('srgb');
@@ -37,7 +37,7 @@ describe('lectura', () => {
   });
 
   it('lee el ejemplo con todos los tipos de nodo', () => {
-    const file = expectOk(parseOblik(ejemplo));
+    const file = expectOk(parseOblicua(ejemplo));
     const [frame, vector, line] = file.document.children[0]?.children ?? [];
     expect(frame?.type).toBe('frame');
     expect(vector?.type).toBe('vector');
@@ -54,22 +54,22 @@ describe('lectura', () => {
   });
 
   it('rechaza JSON mal formado', () => {
-    const [issue] = expectIssues(parseOblikJson('{"formatVersion": '));
+    const [issue] = expectIssues(parseOblicuaJson('{"formatVersion": '));
     expect(issue?.code).toBe('invalid-json');
   });
 
   it('rechaza archivos sin versión', () => {
-    const [issue] = expectIssues(parseOblik({ document: minimo.document }));
+    const [issue] = expectIssues(parseOblicua({ document: minimo.document }));
     expect(issue).toMatchObject({ code: 'invalid-version', path: ['formatVersion'] });
   });
 
   it('rechaza una versión mayor más nueva', () => {
-    const [issue] = expectIssues(parseOblik({ ...minimo, formatVersion: '2.0' }));
+    const [issue] = expectIssues(parseOblicua({ ...minimo, formatVersion: '2.0' }));
     expect(issue?.code).toBe('unsupported-version');
   });
 
   it('abre una versión menor más nueva con un aviso', () => {
-    const result = parseOblik({ ...minimo, formatVersion: '1.99' });
+    const result = parseOblicua({ ...minimo, formatVersion: '1.99' });
     expectOk(result);
     expect(result.ok && result.warnings.map((warning) => warning.code)).toEqual(['newer-version']);
   });
@@ -77,7 +77,7 @@ describe('lectura', () => {
   it('informa errores de estructura con su ruta', () => {
     const bad = cloneJson(ejemplo);
     at(bad, 'document', 'children', 0, 'children', 0, 'fills', 0).color = { r: 2, g: 0, b: 0 };
-    const issues = expectIssues(parseOblik(bad));
+    const issues = expectIssues(parseOblicua(bad));
     expect(issues).toContainEqual(
       expect.objectContaining({
         code: 'invalid-structure',
@@ -94,7 +94,7 @@ describe('lectura', () => {
         children: [{ id: 'p', type: 'page', children: [{ id: 'g', type: 'group', children: [] }] }],
       },
     };
-    expect(expectIssues(parseOblik(emptyGroup))[0]?.code).toBe('invalid-structure');
+    expect(expectIssues(parseOblicua(emptyGroup))[0]?.code).toBe('invalid-structure');
 
     const pageInFrame = {
       ...minimo,
@@ -116,13 +116,13 @@ describe('lectura', () => {
         ],
       },
     };
-    expect(expectIssues(parseOblik(pageInFrame))[0]?.code).toBe('invalid-structure');
+    expect(expectIssues(parseOblicua(pageInFrame))[0]?.code).toBe('invalid-structure');
   });
 
   it('rechaza ids repetidos', () => {
     const bad = cloneJson(ejemplo);
     at(bad, 'document', 'children', 1).id = 'frame0000001';
-    const [issue] = expectIssues(parseOblik(bad));
+    const [issue] = expectIssues(parseOblicua(bad));
     expect(issue).toMatchObject({ code: 'duplicate-id', path: ['document', 'children', 1, 'id'] });
     expect(issue?.message).toContain('document.children[0].children[0]');
   });
@@ -130,7 +130,7 @@ describe('lectura', () => {
   it('rechaza redes vectoriales con índices fuera de rango', () => {
     const bad = cloneJson(ejemplo);
     at(bad, 'document', 'children', 0, 'children', 1, 'network', 'segments', 1).end = 9;
-    const [issue] = expectIssues(parseOblik(bad));
+    const [issue] = expectIssues(parseOblicua(bad));
     expect(issue).toMatchObject({
       code: 'invalid-reference',
       path: ['document', 'children', 0, 'children', 1, 'network', 'segments', 1, 'end'],
@@ -140,7 +140,7 @@ describe('lectura', () => {
   it('no deja que el JSON contamine prototipos', () => {
     const text =
       '{"formatVersion":"1.0","__proto__":{"contaminado":true},"document":{"id":"d","type":"document","children":[{"id":"p","type":"page","__proto__":{"contaminado":true}}]}}';
-    const file = expectOk(parseOblikJson(text));
+    const file = expectOk(parseOblicuaJson(text));
     expect(({} as Record<string, unknown>).contaminado).toBeUndefined();
     expect(Object.getPrototypeOf(file)).toBe(Object.prototype);
     expect((file as unknown as Record<string, unknown>).contaminado).toBeUndefined();
@@ -149,16 +149,16 @@ describe('lectura', () => {
 
 describe('escritura', () => {
   it('escribe JSON legible con salto de línea final y la versión actual', () => {
-    const text = serializeOblikJson(expectOk(parseOblik(minimo)));
+    const text = serializeOblicuaJson(expectOk(parseOblicua(minimo)));
     expect(text.endsWith('}\n')).toBe(true);
     expect(text).toContain('\n  "formatVersion": "1.10"');
   });
 
   it('ida y vuelta: leer lo escrito devuelve el mismo documento', () => {
-    const file = expectOk(parseOblik(ejemplo));
-    const again = expectOk(parseOblikJson(serializeOblikJson(file)));
+    const file = expectOk(parseOblicua(ejemplo));
+    const again = expectOk(parseOblicuaJson(serializeOblicuaJson(file)));
     expect(jsonEqual(again, file)).toBe(true);
-    expect(serializeOblikJson(again)).toBe(serializeOblikJson(file));
+    expect(serializeOblicuaJson(again)).toBe(serializeOblicuaJson(file));
   });
 
   it('conserva los campos que no conoce, en cualquier nivel', () => {
@@ -168,7 +168,7 @@ describe('escritura', () => {
     at(future, 'document', 'children', 0).guides = [{ axis: 'x', offset: 10 }];
     at(future, 'document', 'children', 0, 'children', 0, 'fills', 0).imageHash = 'abc';
 
-    const text = serializeOblikJson(expectOk(parseOblik(future)));
+    const text = serializeOblicuaJson(expectOk(parseOblicua(future)));
     const written = JSON.parse(text);
     expect(written.formatVersion).toBe('1.99');
     expect(written.thumbnailHint).toBe('top-left');
@@ -243,8 +243,8 @@ describe('ida y vuelta con documentos aleatorios', () => {
       fc.property(
         fc.array(fc.array(tree.node, { maxLength: 5 }), { minLength: 1, maxLength: 3 }),
         (pages) => {
-          const file = expectOk(parseOblik(toFile(pages)));
-          const again = expectOk(parseOblikJson(serializeOblikJson(file)));
+          const file = expectOk(parseOblicua(toFile(pages)));
+          const again = expectOk(parseOblicuaJson(serializeOblicuaJson(file)));
           return jsonEqual(again, file);
         },
       ),

@@ -7,8 +7,8 @@ import {
   resolveVariable,
   type Session,
   variablesOf,
-} from '@oblik/core';
-import type { Variable } from '@oblik/format';
+} from '@oblicua-canvas/core';
+import type { Variable } from '@oblicua-canvas/format';
 import { Unlink, Variable as VariableIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';

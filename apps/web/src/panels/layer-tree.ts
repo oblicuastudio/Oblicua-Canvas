@@ -1,4 +1,4 @@
-import type { DocumentStore, MoveNodesArgs, NodeId } from '@oblik/core';
+import type { DocumentStore, MoveNodesArgs, NodeId } from '@oblicua-canvas/core';
 
 /** Una fila del panel de capas. Los hijos van solo si el contenedor está desplegado. */
 export interface LayerItem {

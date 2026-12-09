@@ -4,7 +4,7 @@
  * exactamente al principio y que dos personas conectadas terminan con el mismo documento.
  */
 
-import { jsonEqual, type OblikFile } from '@oblik/format';
+import { jsonEqual, type OblicuaFile } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids';
@@ -46,7 +46,7 @@ describe('propiedades del modelo', () => {
     fc.assert(
       fc.property(sequence, (steps) => {
         const session = Session.fromFile(exampleFile(), { idGenerator: sequentialIds('p') });
-        const snapshots: OblikFile[] = [session.toFile()];
+        const snapshots: OblicuaFile[] = [session.toFile()];
         for (const step of steps) {
           const undoable = session.history.undoCount;
           perform(session, step);

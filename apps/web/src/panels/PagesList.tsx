@@ -7,7 +7,7 @@ import {
   type NodeId,
   type Session,
   updateNodes,
-} from '@oblik/core';
+} from '@oblicua-canvas/core';
 import { FileText, Plus, Trash2 } from 'lucide-react';
 import { Button, type Key, ListBox, ListBoxItem, useDragAndDrop } from 'react-aria-components';
 import { useDocumentVersion, useSelection } from '../document';

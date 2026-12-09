@@ -1,39 +1,39 @@
-# Formato `.oblik` 1.7
+# Formato `.ocanvas` 1.7
 
-> **Estado:** estable desde Oblik 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.oblik.json`](../../packages/format/fixtures/demo.oblik.json).
+> **Estado:** estable desde Oblicua Canvas 0.1.0 (hito H10, diciembre de 2026). Todo cambio incompatible sube la versión mayor y trae su migración; los agregados compatibles (campos opcionales nuevos) suben la menor. El ejemplo completo está en [`fixtures/demo.ocanvas.json`](../../packages/format/fixtures/demo.ocanvas.json).
 >
 > **1.1** (H11) agrega rellenos de imagen, efectos (`effects`) y assets en línea en la variante JSON. **1.2** (H12) agrega las máscaras (`isMask`, `maskType`) y el nodo `boolean`. **1.3** (H13) agrega los componentes y las instancias. **1.4** (H14) agrega las variantes y las propiedades de componente. **1.5** (H15) agrega las variables y los estilos locales. **1.6** (H16) agrega el auto-layout y las constraints. **1.7** (H17) agrega el auto-layout en grilla. Un archivo anterior se abre sin cambios (cada migración solo sube la versión).
 
-El formato de Oblik es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
+El formato de Oblicua Canvas es abierto y está documentado para que cualquiera pueda leer y escribir documentos desde código, sin depender del editor.
 
-- **Esquema validable:** [`packages/format/schema/oblik-1.7.schema.json`](../../packages/format/schema/oblik-1.7.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblik/format` y un test verifica que esté al día.
-- **SDK:** `@oblik/format` (TypeScript), para leer, validar, migrar y escribir.
+- **Esquema validable:** [`packages/format/schema/ocanvas-1.7.schema.json`](../../packages/format/schema/ocanvas-1.7.schema.json) (JSON Schema draft 2020-12; los de las versiones anteriores siguen publicados al lado). Se genera desde el esquema Zod de `@oblicua-canvas/format` y un test verifica que esté al día.
+- **SDK:** `@oblicua-canvas/format` (TypeScript), para leer, validar, migrar y escribir.
 - **Ejemplos:** [`packages/format/fixtures/`](../../packages/format/fixtures/).
 
 ## Contenedor
 
-| Variante      | Uso                                                                                                          | Estado     |
-| ------------- | ------------------------------------------------------------------------------------------------------------ | ---------- |
-| `.oblik.json` | Un único JSON. Para tests, ejemplos, diffs en git y archivos chicos.                                         | Disponible |
-| `.oblik`      | ZIP con `mimetype`, `manifest.json`, `document.json` (este mismo JSON), `assets/` y el estado CRDT opcional. | Disponible |
+| Variante        | Uso                                                                                                          | Estado     |
+| --------------- | ------------------------------------------------------------------------------------------------------------ | ---------- |
+| `.ocanvas.json` | Un único JSON. Para tests, ejemplos, diffs en git y archivos chicos.                                         | Disponible |
+| `.ocanvas`      | ZIP con `mimetype`, `manifest.json`, `document.json` (este mismo JSON), `assets/` y el estado CRDT opcional. | Disponible |
 
-El `.oblik` es un ZIP con estas entradas:
+El `.ocanvas` es un ZIP con estas entradas:
 
-| Entrada                 | Contenido                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `mimetype`              | `application/vnd.oblicua.oblik+zip`. Es la primera entrada y va sin comprimir: un programa reconoce el archivo leyendo los primeros bytes. |
-| `manifest.json`         | `formatVersion`, `generator`, `modified` (ISO 8601), `pages` (`id` y `name`), `assets` (`path`, `sha256`, `size`) y `thumbnail`.           |
-| `document.json`         | El documento, igual que un `.oblik.json`. **Es lo que manda:** si el manifiesto no coincide, se ignora el manifiesto.                      |
-| `assets/<sha256>.<ext>` | Archivos embebidos (imágenes y fuentes, desde la Fase 2), nombrados por su hash para no repetirlos.                                        |
-| `thumbnail.png`         | Miniatura opcional.                                                                                                                        |
-| `state/document.loro`   | Opcional, reservado: el estado CRDT con historial. Oblik todavía no lo escribe.                                                            |
+| Entrada                 | Contenido                                                                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mimetype`              | `application/vnd.oblicua.ocanvas+zip`. Es la primera entrada y va sin comprimir: un programa reconoce el archivo leyendo los primeros bytes. |
+| `manifest.json`         | `formatVersion`, `generator`, `modified` (ISO 8601), `pages` (`id` y `name`), `assets` (`path`, `sha256`, `size`) y `thumbnail`.             |
+| `document.json`         | El documento, igual que un `.ocanvas.json`. **Es lo que manda:** si el manifiesto no coincide, se ignora el manifiesto.                      |
+| `assets/<sha256>.<ext>` | Archivos embebidos (imágenes y fuentes, desde la Fase 2), nombrados por su hash para no repetirlos.                                          |
+| `thumbnail.png`         | Miniatura opcional.                                                                                                                          |
+| `state/document.loro`   | Opcional, reservado: el estado CRDT con historial. Oblicua Canvas todavía no lo escribe.                                                     |
 
 ## Estructura
 
 ```json
 {
   "formatVersion": "1.10",
-  "generator": "Oblik 0.1.0",
+  "generator": "Oblicua Canvas 0.1.0",
   "document": {
     "id": "doc000000001",
     "type": "document",
@@ -48,7 +48,7 @@ El `.oblik` es un ZIP con estas entradas:
 - `generator` (opcional): programa que escribió el archivo.
 - `document`: la raíz. Contiene una o más páginas, y cada página contiene nodos de escena.
 - `comments` (opcional, 1.8): hilos de comentarios. Ver [Comentarios](#comentarios).
-- `assets` (opcional, solo en `.oblik.json`): `{ "<sha256>": { "mime": "image/png", "data": "<base64>" } }`. En el `.oblik` los assets van como archivos en `assets/` y este campo no se usa.
+- `assets` (opcional, solo en `.ocanvas.json`): `{ "<sha256>": { "mime": "image/png", "data": "<base64>" } }`. En el `.ocanvas` los assets van como archivos en `assets/` y este campo no se usa.
 
 ## Árbol y orden
 
@@ -59,7 +59,7 @@ document → page → frame | group | rectangle | ellipse | polygon | star | lin
 
 - **El orden de `children` es el orden de pintado:** el primero queda abajo y el último arriba.
 - **Un grupo nunca está vacío.**
-- **Los ids son únicos en todo el documento:** de 1 a 64 caracteres `[0-9A-Za-z_-]`. Oblik genera 12 caracteres base62 aleatorios.
+- **Los ids son únicos en todo el documento:** de 1 a 64 caracteres `[0-9A-Za-z_-]`. Oblicua Canvas genera 12 caracteres base62 aleatorios.
 
 ## Coordenadas
 
@@ -271,14 +271,14 @@ Desde 1.6, los marcos, componentes, conjuntos e instancias pueden tener `layout`
 
 (Un triángulo cerrado, con el primer lado curvo y la región rellena.)
 
-- Los vértices están en coordenadas locales del nodo. Oblik guarda la red normalizada, como Figma: su caja exacta (las curvas por sus extremos reales) empieza en (0, 0) y `size` es esa caja. Un lector puede recibir redes que no lo están y tiene que dibujarlas igual.
+- Los vértices están en coordenadas locales del nodo. Oblicua Canvas guarda la red normalizada, como Figma: su caja exacta (las curvas por sus extremos reales) empieza en (0, 0) y `size` es esa caja. Un lector puede recibir redes que no lo están y tiene que dibujarlas igual.
 - Cada segmento une dos vértices por índice. Las tangentes son relativas a cada vértice (los puntos de control de la Bézier cúbica son `inicio + tangentStart` y `fin + tangentEnd`); `(0, 0)` es una recta.
 - Una región es uno o más bucles cerrados de segmentos.
 - Un path SVG es una red cuyos vértices tienen como máximo dos segmentos.
 
 ## Cómo se dibuja
 
-Reglas de render que tiene que seguir cualquier implementación para que un archivo se vea igual en todas. Las verifica el renderer de Oblik con snapshots (`packages/renderer/test`).
+Reglas de render que tiene que seguir cualquier implementación para que un archivo se vea igual en todas. Las verifica el renderer de Oblicua Canvas con snapshots (`packages/renderer/test`).
 
 **Orden de pintado.** Los hijos se pintan en el orden de la lista: el primero queda abajo. Dentro de un nodo, primero los rellenos (en orden: el primero abajo), después los hijos y por último los trazos. En un marco, los trazos quedan encima de sus hijos. Si `clipsContent` es `true`, los hijos se recortan con la forma del marco, radios incluidos; el trazo del marco no se recorta.
 
@@ -382,7 +382,7 @@ Un lector correcto también verifica:
 2. Los índices de vértices y segmentos de cada red vectorial están dentro de rango.
 3. Un hilo de comentarios con `node` tiene `offset` (lo verifica el esquema Zod del SDK).
 
-`parseOblik` del SDK hace las dos verificaciones y devuelve problemas con código estable (`duplicate-id`, `invalid-reference`) y su ruta.
+`parseOblicua` del SDK hace las dos verificaciones y devuelve problemas con código estable (`duplicate-id`, `invalid-reference`) y su ruta.
 
 ## Versiones y compatibilidad
 
@@ -392,45 +392,45 @@ Un lector correcto también verifica:
 
 ## Historial de versiones
 
-| Versión | Oblik | Agrega                                                                                  |
-| ------- | ----- | --------------------------------------------------------------------------------------- |
-| 1.0     | 0.1.0 | Primera versión estable: formas, vectores, texto con tramos, gradientes, `.oblik` (ZIP) |
-| 1.1     | 0.2.0 | Rellenos de imagen, efectos, assets en línea en el `.oblik.json`                        |
-| 1.2     | 0.2.0 | Máscaras (`isMask`, `maskType`) y el nodo `boolean`                                     |
-| 1.3     | 0.2.0 | Componentes (`component`), instancias (`instance`), `componentRef` y `overrides`        |
-| 1.4     | 0.2.0 | Conjuntos de variantes (`componentSet`) y propiedades de componente                     |
-| 1.5     | 0.2.0 | Variables (colecciones, modos, alias), estilos locales y sus vínculos                   |
-| 1.6     | 0.2.0 | Auto-layout, `layoutChild`, mínimos y máximos, y constraints                            |
-| 1.7     | 0.2.0 | Auto-layout en grilla                                                                   |
-| 1.8     | 0.3.0 | Comentarios (`comments`)                                                                |
-| 1.9     | 0.3.0 | Componentes de código (`codeBindings`)                                                  |
-| 1.10    | 0.3.0 | Prototipado (`interactions`, `prototypeStart`)                                          |
+| Versión | Oblicua Canvas | Agrega                                                                                    |
+| ------- | -------------- | ----------------------------------------------------------------------------------------- |
+| 1.0     | 0.1.0          | Primera versión estable: formas, vectores, texto con tramos, gradientes, `.ocanvas` (ZIP) |
+| 1.1     | 0.2.0          | Rellenos de imagen, efectos, assets en línea en el `.ocanvas.json`                        |
+| 1.2     | 0.2.0          | Máscaras (`isMask`, `maskType`) y el nodo `boolean`                                       |
+| 1.3     | 0.2.0          | Componentes (`component`), instancias (`instance`), `componentRef` y `overrides`          |
+| 1.4     | 0.2.0          | Conjuntos de variantes (`componentSet`) y propiedades de componente                       |
+| 1.5     | 0.2.0          | Variables (colecciones, modos, alias), estilos locales y sus vínculos                     |
+| 1.6     | 0.2.0          | Auto-layout, `layoutChild`, mínimos y máximos, y constraints                              |
+| 1.7     | 0.2.0          | Auto-layout en grilla                                                                     |
+| 1.8     | 0.3.0          | Comentarios (`comments`)                                                                  |
+| 1.9     | 0.3.0          | Componentes de código (`codeBindings`)                                                    |
+| 1.10    | 0.3.0          | Prototipado (`interactions`, `prototypeStart`)                                            |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 
 ## Uso desde código
 
 ```ts
-import { parseOblikJson, serializeOblikJson } from '@oblik/format';
+import { parseOblicuaJson, serializeOblicuaJson } from '@oblicua-canvas/format';
 
-const result = parseOblikJson(texto);
+const result = parseOblicuaJson(texto);
 if (!result.ok) {
   for (const issue of result.issues) console.error(issue.code, issue.path, issue.message);
 } else {
   result.file.document.name = 'Renombrado';
-  const salida = serializeOblikJson(result.file);
+  const salida = serializeOblicuaJson(result.file);
 }
 ```
 
 Los mensajes de los problemas están en español; los códigos son estables y sirven para traducirlos.
 
-Para el `.oblik` (ZIP):
+Para el `.ocanvas` (ZIP):
 
 ```ts
-import { readOblikAny, writeOblik } from '@oblik/format';
+import { readOblicuaAny, writeOblicua } from '@oblicua-canvas/format';
 
-const leido = readOblikAny(bytes); // .oblik o .oblik.json
+const leido = readOblicuaAny(bytes); // .ocanvas o .ocanvas.json
 if (leido.ok) {
-  const zip = await writeOblik(leido.file, { thumbnail: miniaturaPng });
+  const zip = await writeOblicua(leido.file, { thumbnail: miniaturaPng });
 }
 ```

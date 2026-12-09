@@ -1,6 +1,11 @@
-import { type NodeId, Session } from '@oblik/core';
-import type { OblikFile } from '@oblik/format';
-import type { DocumentRepository, NewDocumentNames, OpenDocument, SaveStatus } from '@oblik/sync';
+import { type NodeId, Session } from '@oblicua-canvas/core';
+import type { OblicuaFile } from '@oblicua-canvas/format';
+import type {
+  DocumentRepository,
+  NewDocumentNames,
+  OpenDocument,
+  SaveStatus,
+} from '@oblicua-canvas/sync';
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { type BenchConfig, benchConfig } from './bench';
@@ -44,7 +49,7 @@ let queue: Promise<unknown> = Promise.resolve();
 
 /** Los documentos guardados en este dispositivo (IndexedDB). */
 export function documentRepository(): Promise<DocumentRepository> {
-  repository ??= import('@oblik/sync').then((sync) => sync.DocumentRepository.open());
+  repository ??= import('@oblicua-canvas/sync').then((sync) => sync.DocumentRepository.open());
   return repository;
 }
 
@@ -53,11 +58,11 @@ export type OpenTarget =
   | { kind: 'last' }
   | { kind: 'stored'; id: string }
   | { kind: 'new' }
-  | { kind: 'file'; file: OblikFile }
+  | { kind: 'file'; file: OblicuaFile }
   | ({ kind: 'room' } & RoomLinkParams);
 
 /**
- * Cierra el documento actual (guardando lo pendiente) y abre otro. `@oblik/sync` y el WASM de
+ * Cierra el documento actual (guardando lo pendiente) y abre otro. `@oblicua-canvas/sync` y el WASM de
  * Loro se cargan en segundo plano: la interfaz ya se ve mientras tanto (ADR 0015).
  */
 export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> {
@@ -75,7 +80,7 @@ export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> 
       useDocumentStore.getState().set({ status: 'ready', document });
       return document;
     } catch (error) {
-      console.error('Oblik: no se pudo abrir el documento', error);
+      console.error('Oblicua Canvas: no se pudo abrir el documento', error);
       useDocumentStore.getState().set({ status: 'error', error });
       throw error;
     }
@@ -87,7 +92,7 @@ export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> 
 
 /** Documento sintético en memoria para medir el render (ver `bench.ts`). */
 async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
-  const { makeSyntheticFile } = await import('@oblik/core/testing/synthetic');
+  const { makeSyntheticFile } = await import('@oblicua-canvas/core/testing/synthetic');
   const session = Session.fromFile(makeSyntheticFile(config.nodes));
   return {
     id: 'sintetico',
@@ -101,7 +106,7 @@ async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
 }
 
 async function openStored(target: OpenTarget): Promise<OpenDocument> {
-  const sync = await import('@oblik/sync');
+  const sync = await import('@oblicua-canvas/sync');
   const repo = await documentRepository();
   let documentId: string | undefined;
   if (target.kind === 'last') documentId = readLastDocument();

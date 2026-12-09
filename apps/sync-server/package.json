@@ -1,9 +1,9 @@
 {
-  "name": "@oblik/sync-server",
+  "name": "@oblicua-canvas/sync-server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Servidor de sincronización de Oblik (Loro por WebSocket), para Node/Docker y Cloudflare Workers.",
+  "description": "Servidor de sincronización de Oblicua Canvas (Loro por WebSocket), para Node/Docker y Cloudflare Workers.",
   "scripts": {
     "start": "node src/node.ts",
     "dev": "node --watch src/node.ts",

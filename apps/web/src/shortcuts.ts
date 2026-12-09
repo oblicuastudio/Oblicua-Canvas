@@ -16,10 +16,10 @@ import {
   ungroupNodes,
   updateNodes,
   useAsMask,
-} from '@oblik/core';
-import type { BooleanOperation } from '@oblik/format';
-import { i18n } from '@oblik/i18n';
-import { flattenNodes } from '@oblik/vector';
+} from '@oblicua-canvas/core';
+import type { BooleanOperation } from '@oblicua-canvas/format';
+import { i18n } from '@oblicua-canvas/i18n';
+import { flattenNodes } from '@oblicua-canvas/vector';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
 import { loadedEngine } from './canvas/engine';

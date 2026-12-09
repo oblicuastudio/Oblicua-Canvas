@@ -4,7 +4,7 @@ import {
   type Variable,
   type VariableCollection,
   type VariableValue,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 import { sceneTargets } from '../commands/helpers';
 import { ModelError } from '../model/errors';
 import type { NodeId } from '../model/patch';

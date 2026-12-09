@@ -9,8 +9,8 @@ msgstr ""
 
 #. placeholder {0}: file.name ?? ''
 #: apps/web/src/files/files.ts
-msgid "«{0}» no es un documento de Oblik válido"
-msgstr "“{0}” não é um documento Oblik válido"
+msgid "«{0}» no es un documento de Oblicua Canvas válido"
+msgstr "“{0}” não é um documento Oblicua Canvas válido"
 
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -37,8 +37,8 @@ msgid "{chip}, {label}"
 msgstr "{chip}, {label}"
 
 #: apps/web/src/App.tsx
-msgid "{name} — Oblik"
-msgstr "{name} — Oblik"
+msgid "{name} — Oblicua Canvas"
+msgstr "{name} — Oblicua Canvas"
 
 #. placeholder {0}: mode.name
 #: apps/web/src/VariablesDialog.tsx

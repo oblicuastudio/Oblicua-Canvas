@@ -1,4 +1,4 @@
-import type { NodeId } from '@oblik/core';
+import type { NodeId } from '@oblicua-canvas/core';
 import { create } from 'zustand';
 
 interface PanelState {

@@ -2,9 +2,9 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { type NodeId, type Session, variablesOf } from '@oblik/core';
-import type { ImagePaint, Paint } from '@oblik/format';
-import { Button as UiButton } from '@oblik/ui';
+import { type NodeId, type Session, variablesOf } from '@oblicua-canvas/core';
+import type { ImagePaint, Paint } from '@oblicua-canvas/format';
+import { Button as UiButton } from '@oblicua-canvas/ui';
 import {
   Contrast,
   Crop,

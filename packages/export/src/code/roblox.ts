@@ -1,4 +1,4 @@
-import type { GradientPaint } from '@oblik/format';
+import type { GradientPaint } from '@oblicua-canvas/format';
 import type { CodeFile } from './generators';
 import { pascalIdentifier, type UiNode, type UiTree } from './ir';
 import {
@@ -286,7 +286,7 @@ function nodeLines(node: UiNode, parent: string, order: number, lines: string[])
   }
   if (node.element === 'component')
     notes.push('Es una instancia de un componente de código: va su caja.');
-  for (const note of [...new Set(notes)]) lines.push(`-- Oblik: ${note}`);
+  for (const note of [...new Set(notes)]) lines.push(`-- Oblicua Canvas: ${note}`);
 
   if (node.element !== 'component') {
     node.children.forEach((childNode, index) => {
@@ -301,7 +301,7 @@ export function exportRoblox(tree: UiTree): CodeFile[] {
   const name = pascalIdentifier(tree.root.name, 'Diseno');
   const lines = [
     '--!strict',
-    `-- ${name}: interfaz generada por Oblik. Va en StarterPlayerScripts.`,
+    `-- ${name}: interfaz generada por Oblicua Canvas. Va en StarterPlayerScripts.`,
     '',
     // Con guion bajo: los nombres de las capas nunca empiezan así.
     'local _Players = game:GetService("Players")',

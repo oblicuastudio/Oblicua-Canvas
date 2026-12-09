@@ -1,4 +1,4 @@
-import { cloneJson, type NodeProps } from '@oblik/format';
+import { cloneJson, type NodeProps } from '@oblicua-canvas/format';
 import { sceneTargets } from '../commands/helpers';
 import { type Matrix, multiply, translation } from '../geometry/matrix';
 import { type Rect, transformRect, unionRects } from '../geometry/rect';

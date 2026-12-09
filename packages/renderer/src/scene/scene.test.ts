@@ -8,13 +8,13 @@ import {
   Session,
   sequentialIds,
   updateNodes,
-} from '@oblik/core';
+} from '@oblicua-canvas/core';
 import {
   exampleFile,
   intentArbitrary,
   makeSyntheticFile,
   performIntent,
-} from '@oblik/core/testing';
+} from '@oblicua-canvas/core/testing';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { Scene } from './scene';

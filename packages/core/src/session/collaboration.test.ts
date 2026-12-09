@@ -1,4 +1,4 @@
-import { jsonEqual } from '@oblik/format';
+import { jsonEqual } from '@oblicua-canvas/format';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   createNode,

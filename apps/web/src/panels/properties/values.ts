@@ -1,5 +1,5 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
-import { jsonEqual, type NodeProps, type Paint } from '@oblik/format';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
+import { jsonEqual, type NodeProps, type Paint } from '@oblicua-canvas/format';
 import { type Color as CuloriColor, converter, formatHex, parse, toGamut } from 'culori';
 
 /** Marca de "los nodos seleccionados tienen valores distintos". */

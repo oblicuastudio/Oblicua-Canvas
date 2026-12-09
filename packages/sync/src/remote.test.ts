@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { createServer } from 'node:net';
-import { updateNodes } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
+import { updateNodes } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
 import { LoroDoc } from 'loro-crdt';
 import { SimpleServer } from 'loro-websocket/server';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -83,7 +83,7 @@ async function until(check: () => boolean, timeout = 5000): Promise<void> {
 
 describe('conexión con el servidor de sync', () => {
   it('la sala va también en la URL (para el despliegue en Durable Objects)', () => {
-    expect(roomUrl('wss://sync.oblik.app/', 'abc')).toBe('wss://sync.oblik.app/?room=abc');
+    expect(roomUrl('wss://sync.oblicua.app/', 'abc')).toBe('wss://sync.oblicua.app/?room=abc');
   });
 
   it('dos sesiones del editor en la misma sala convergen, sin tocar el historial ajeno', async () => {
@@ -155,7 +155,7 @@ describe('enlaces y API HTTP', () => {
 
   it('la API HTTP está en la misma dirección que el WebSocket', () => {
     expect(apiUrl('ws://localhost:8787')).toBe('http://localhost:8787');
-    expect(apiUrl('wss://sync.oblik.app/?room=x')).toBe('https://sync.oblik.app');
+    expect(apiUrl('wss://sync.oblicua.app/?room=x')).toBe('https://sync.oblicua.app');
   });
 
   it('crea salas y enlaces con la API del servidor', async () => {
@@ -235,7 +235,8 @@ describe('documentos compartidos en el dispositivo', () => {
   let counter = 0;
   const names = { document: 'Sin título', page: 'Página 1' };
   const opened: OpenDocument[] = [];
-  const repository = () => DocumentRepository.open({ databaseName: `oblik-remoto-${++counter}` });
+  const repository = () =>
+    DocumentRepository.open({ databaseName: `oblicua-canvas-remoto-${++counter}` });
   const open = async (options: Omit<Parameters<typeof openDocument>[0], 'newDocument'>) => {
     const document = await openDocument({
       newDocument: names,

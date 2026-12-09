@@ -1,5 +1,5 @@
-import { createId } from '@oblik/core';
-import { type CommentMessage, CommentThread, type Point } from '@oblik/format';
+import { createId } from '@oblicua-canvas/core';
+import { type CommentMessage, CommentThread, type Point } from '@oblicua-canvas/format';
 import { type LoroDoc, LoroMap } from 'loro-crdt';
 
 /**
@@ -11,7 +11,7 @@ import { type LoroDoc, LoroMap } from 'loro-crdt';
  * dos personas a la vez no chocan: cada una es su propia clave. Se ordenan por fecha.
  */
 export const COMMENTS_MAP = 'comments';
-const ORIGIN = 'oblik:comentarios';
+const ORIGIN = 'oblicua-canvas:comentarios';
 const MESSAGES = 'messages';
 
 export interface NewComment {

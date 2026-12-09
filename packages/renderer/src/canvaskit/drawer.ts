@@ -6,8 +6,8 @@ import {
   type Rect,
   unionRects,
   type Vec2,
-} from '@oblik/core';
-import type { PathCommand } from '@oblik/vector';
+} from '@oblicua-canvas/core';
+import type { PathCommand } from '@oblicua-canvas/vector';
 import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
 import { HANDLE_SIZE, LABEL_FONT_SIZE, type Overlay, type OverlayLabel } from '../renderer';
 import type { Scene } from '../scene/scene';

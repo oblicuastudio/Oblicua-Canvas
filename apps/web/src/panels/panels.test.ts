@@ -1,6 +1,6 @@
-import { moveNodes, Session, sequentialIds, updateNodes } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
-import type { Paint } from '@oblik/format';
+import { moveNodes, Session, sequentialIds, updateNodes } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import type { Paint } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { ancestorsToExpand, dropMove, layerItems } from './layer-tree';

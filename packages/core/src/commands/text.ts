@@ -1,4 +1,4 @@
-import type { NodePropsOf, TextStyle, TextStyleOverride } from '@oblik/format';
+import type { NodePropsOf, TextStyle, TextStyleOverride } from '@oblicua-canvas/format';
 import { ModelError } from '../model/errors';
 import type { NodeId } from '../model/patch';
 import type { DocumentStore } from '../model/store';

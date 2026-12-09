@@ -1,6 +1,6 @@
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { Button, Kbd } from '@oblik/ui';
+import { Button, Kbd } from '@oblicua-canvas/ui';
 import { X } from 'lucide-react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import { useViewStore } from './canvas/view-store';

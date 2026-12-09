@@ -1,16 +1,27 @@
-import { createNode, moveNodes, type Session, sequentialIds, updateNodes } from '@oblik/core';
-import { checkInvariants, exampleFile, intentArbitrary, performIntent } from '@oblik/core/testing';
-import { jsonEqual } from '@oblik/format';
+import {
+  createNode,
+  moveNodes,
+  type Session,
+  sequentialIds,
+  updateNodes,
+} from '@oblicua-canvas/core';
+import {
+  checkInvariants,
+  exampleFile,
+  intentArbitrary,
+  performIntent,
+} from '@oblicua-canvas/core/testing';
+import { jsonEqual } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { LoroDoc } from 'loro-crdt';
 import { describe, expect, it, vi } from 'vitest';
 import { LoroBackend } from './backend';
 import { fileFromLoro, loroFromFile, openLoroSession } from './session';
 
-/** Corridas del fuzzing de convergencia; OBLIK_FUZZ_RUNS las aumenta para pruebas de estrés. */
+/** Corridas del fuzzing de convergencia; OBLICUA_FUZZ_RUNS las aumenta para pruebas de estrés. */
 const FUZZ_RUNS = Number(
   (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env
-    .OBLIK_FUZZ_RUNS ?? 150,
+    .OBLICUA_FUZZ_RUNS ?? 150,
 );
 
 /** Par simulado: una sesión con su documento Loro y su bandeja de mensajes por destino. */

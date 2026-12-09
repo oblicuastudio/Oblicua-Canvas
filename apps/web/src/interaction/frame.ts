@@ -10,7 +10,7 @@ import {
   translation,
   unionRects,
   type Vec2,
-} from '@oblik/core';
+} from '@oblicua-canvas/core';
 
 /**
  * Marco de la selección: un rectángulo `[0, width] × [0, height]` en su propio espacio y

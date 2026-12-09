@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$ref": "#/$defs/OblikFile",
+  "$ref": "#/$defs/OblicuaFile",
   "$defs": {
-    "OblikFile": {
+    "OblicuaFile": {
       "type": "object",
       "properties": {
         "formatVersion": {
@@ -41,8 +41,8 @@
         "formatVersion",
         "document"
       ],
-      "title": "Archivo Oblik",
-      "description": "Documento de Oblik en JSON (variante plana .oblik.json, o document.json dentro de un .oblik)."
+      "title": "Archivo Oblicua Canvas",
+      "description": "Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas)."
     },
     "DocumentNode": {
       "type": "object",
@@ -4572,5 +4572,5 @@
       "description": "Tramo de texto con estilo propio: de `start` a `end` (sin incluirlo), en unidades UTF-16."
     }
   },
-  "title": "Archivo Oblik, formato 1.6"
+  "title": "Archivo Oblicua Canvas, formato 1.6"
 }

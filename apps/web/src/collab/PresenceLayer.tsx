@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { applyToPoint, type Session, type Vec2 } from '@oblik/core';
-import { pageToScreen } from '@oblik/renderer/camera';
-import type { Peer } from '@oblik/sync';
-import { Button } from '@oblik/ui';
+import { applyToPoint, type Session, type Vec2 } from '@oblicua-canvas/core';
+import { pageToScreen } from '@oblicua-canvas/renderer/camera';
+import type { Peer } from '@oblicua-canvas/sync';
+import { Button } from '@oblicua-canvas/ui';
 import { type CSSProperties, type RefObject, useEffect } from 'react';
 import { useViewStore } from '../canvas/view-store';
 import { useDocumentVersion, useSelection } from '../document';

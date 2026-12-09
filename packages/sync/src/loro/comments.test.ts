@@ -1,4 +1,4 @@
-import { exampleFile } from '@oblik/core/testing';
+import { exampleFile } from '@oblicua-canvas/core/testing';
 import { LoroDoc } from 'loro-crdt';
 import { describe, expect, it } from 'vitest';
 import { CommentStore, CommentsReadOnlyError, readComments } from './comments';

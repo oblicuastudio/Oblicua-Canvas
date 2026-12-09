@@ -6,26 +6,26 @@ import { registry } from './primitives';
 /** Versión del formato que escribe esta versión del SDK (`mayor.menor`). */
 export const FORMAT_VERSION = '1.10';
 
-export const OblikFile = z
+export const OblicuaFile = z
   .object({
     formatVersion: z.string().regex(/^\d+\.\d+$/, 'La versión del formato debe ser "mayor.menor"'),
-    /** Programa que escribió el archivo, por ejemplo "Oblik 0.1.0". */
+    /** Programa que escribió el archivo, por ejemplo "Oblicua Canvas 0.1.0". */
     generator: z.string().optional(),
     document: DocumentNode,
     /**
-     * Assets en línea (variante `.oblik.json`): por clave (SHA-256), su tipo y sus bytes en
-     * base64. En el `.oblik` (ZIP) van como archivos en `assets/` y este campo no se usa.
+     * Assets en línea (variante `.ocanvas.json`): por clave (SHA-256), su tipo y sus bytes en
+     * base64. En el `.ocanvas` (ZIP) van como archivos en `assets/` y este campo no se usa.
      */
     assets: z.record(z.string(), z.object({ mime: z.string(), data: z.string() })).optional(),
     /** Hilos de comentarios (1.8). No son parte del diseño. */
     comments: z.array(CommentThread).optional(),
   })
   .register(registry, {
-    id: 'OblikFile',
-    title: 'Archivo Oblik',
+    id: 'OblicuaFile',
+    title: 'Archivo Oblicua Canvas',
     description:
-      'Documento de Oblik en JSON (variante plana .oblik.json, o document.json dentro de un .oblik).',
+      'Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas).',
   });
 
-export type OblikFile = z.output<typeof OblikFile>;
-export type OblikFileInput = z.input<typeof OblikFile>;
+export type OblicuaFile = z.output<typeof OblicuaFile>;
+export type OblicuaFileInput = z.input<typeof OblicuaFile>;

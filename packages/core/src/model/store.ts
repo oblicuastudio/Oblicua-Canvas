@@ -11,12 +11,12 @@ import {
   type NodeInputOf,
   type NodeProps,
   type NodeType,
-  type OblikFile,
+  type OblicuaFile,
   parseNodeProps,
   parsePropertyValue,
   parseVersion,
   restoreUnknownFields,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 import { IDENTITY, type Matrix, multiply } from '../geometry/matrix';
 import { type Rect, transformRect, unionRects } from '../geometry/rect';
 import { ModelError } from './errors';
@@ -62,8 +62,8 @@ export class DocumentStore {
     this.generator = generator;
   }
 
-  /** Arma el documento a partir de un archivo ya validado (por ejemplo, con `parseOblik`). */
-  static fromFile(file: OblikFile): DocumentStore {
+  /** Arma el documento a partir de un archivo ya validado (por ejemplo, con `parseOblicua`). */
+  static fromFile(file: OblicuaFile): DocumentStore {
     const document = cloneJson(file.document);
     const store = new DocumentStore(document.id, file.formatVersion, file.generator);
     const visit = (node: AnyNode, parent: NodeId | undefined): void => {
@@ -88,7 +88,7 @@ export class DocumentStore {
    * Devuelve el documento como archivo del formato (copia independiente).
    * Sin `generator`, conserva el del archivo original.
    */
-  toFile(generator: string | undefined = this.generator): OblikFile {
+  toFile(generator: string | undefined = this.generator): OblicuaFile {
     const build = (id: NodeId): AnyNode => {
       const props = this.require(id);
       const children = this.childLists.get(id);

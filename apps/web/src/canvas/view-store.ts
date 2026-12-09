@@ -1,5 +1,5 @@
-import type { RenderBackend } from '@oblik/renderer';
-import type { Camera, Viewport } from '@oblik/renderer/camera';
+import type { RenderBackend } from '@oblicua-canvas/renderer';
+import type { Camera, Viewport } from '@oblicua-canvas/renderer/camera';
 import { create } from 'zustand';
 import type { CanvasController } from './controller';
 

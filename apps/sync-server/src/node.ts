@@ -4,9 +4,9 @@
  *
  * Variables de entorno:
  *   PORT               puerto (8787 por defecto)
- *   OBLIK_SYNC_SECRET  secreto para firmar los tokens; obligatorio salvo con NODE_ENV=development
- *   OBLIK_SYNC_DATA    carpeta donde se guardan las salas (./data por defecto)
- *   OBLIK_SYNC_ORIGIN  origen permitido por CORS (* por defecto)
+ *   OBLICUA_SYNC_SECRET  secreto para firmar los tokens; obligatorio salvo con NODE_ENV=development
+ *   OBLICUA_SYNC_DATA    carpeta donde se guardan las salas (./data por defecto)
+ *   OBLICUA_SYNC_ORIGIN  origen permitido por CORS (* por defecto)
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -216,15 +216,15 @@ export interface Config {
   allowedOrigin?: string;
 }
 
-const DEV_SECRET = 'oblik-desarrollo-no-usar-en-produccion';
+const DEV_SECRET = 'oblicua-canvas-desarrollo-no-usar-en-produccion';
 
 /** Lee la configuración del entorno. Lanza un error si falta el secreto fuera de desarrollo. */
 export function readConfig(env: Record<string, string | undefined>): Config {
   const development = env.NODE_ENV === 'development';
-  const secret = env.OBLIK_SYNC_SECRET?.trim() || (development ? DEV_SECRET : '');
+  const secret = env.OBLICUA_SYNC_SECRET?.trim() || (development ? DEV_SECRET : '');
   if (secret === '') {
     throw new Error(
-      'Falta OBLIK_SYNC_SECRET: es el secreto con el que se firman los enlaces. ' +
+      'Falta OBLICUA_SYNC_SECRET: es el secreto con el que se firman los enlaces. ' +
         'Definilo, o usá NODE_ENV=development para desarrollar con uno de prueba.',
     );
   }
@@ -235,8 +235,8 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   return {
     port,
     secret,
-    dataDir: resolve(env.OBLIK_SYNC_DATA || './data'),
-    ...(env.OBLIK_SYNC_ORIGIN ? { allowedOrigin: env.OBLIK_SYNC_ORIGIN } : {}),
+    dataDir: resolve(env.OBLICUA_SYNC_DATA || './data'),
+    ...(env.OBLICUA_SYNC_ORIGIN ? { allowedOrigin: env.OBLICUA_SYNC_ORIGIN } : {}),
   };
 }
 
@@ -245,7 +245,7 @@ async function main(): Promise<void> {
   if (config.secret === DEV_SECRET) {
     console.warn('Usando el secreto de desarrollo: los enlaces no son seguros.');
   } else if (config.secret.length < 16) {
-    console.warn('OBLIK_SYNC_SECRET es corto; conviene usar al menos 32 caracteres aleatorios.');
+    console.warn('OBLICUA_SYNC_SECRET es corto; conviene usar al menos 32 caracteres aleatorios.');
   }
   const server = await startServer({
     secret: config.secret,
@@ -253,7 +253,7 @@ async function main(): Promise<void> {
     port: config.port,
     ...(config.allowedOrigin === undefined ? {} : { allowedOrigin: config.allowedOrigin }),
   });
-  console.warn(`Oblik sync escuchando en ${server.httpUrl} (datos en ${config.dataDir})`);
+  console.warn(`Oblicua Canvas sync escuchando en ${server.httpUrl} (datos en ${config.dataDir})`);
 
   let stopping = false;
   const stop = (signal: string) => {

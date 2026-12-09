@@ -29,7 +29,7 @@ export class TabSync {
     const Channel = options.BroadcastChannel ?? globalThis.BroadcastChannel;
     this.doc = doc;
     this.tabId = doc.peerIdStr;
-    this.channel = new Channel(`oblik:documento:${docId}`);
+    this.channel = new Channel(`oblicua-canvas:documento:${docId}`);
     this.channel.onmessage = (event: MessageEvent<Message>) => this.receive(event.data);
     this.unsubscribe = doc.subscribeLocalUpdates((update) => {
       this.post({ type: 'update', from: this.tabId, update });

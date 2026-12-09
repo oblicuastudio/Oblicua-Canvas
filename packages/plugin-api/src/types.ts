@@ -1,11 +1,11 @@
 /**
- * Tipos públicos de la API de plugins v1: lo que ve un plugin en el objeto global `oblik`.
+ * Tipos públicos de la API de plugins v1: lo que ve un plugin en el objeto global `oblicua`.
  *
  * Todo lo que cruza la frontera del sandbox es JSON: los nodos llegan como copias (no como
  * objetos vivos) y los cambios se piden con funciones. Documentación: docs/plugins/README.md.
  */
 
-/** Copia de un nodo. Trae sus propiedades del formato `.oblik`, más `parent` y `children`. */
+/** Copia de un nodo. Trae sus propiedades del formato `.ocanvas`, más `parent` y `children`. */
 export interface PluginNode {
   readonly id: string;
   readonly type: string;
@@ -17,7 +17,7 @@ export interface PluginNode {
   readonly [property: string]: unknown;
 }
 
-/** Tipos que se pueden crear con `oblik.create`. */
+/** Tipos que se pueden crear con `oblicua.create`. */
 export type PluginCreatableType =
   | 'frame'
   | 'group'
@@ -52,8 +52,8 @@ export interface PluginNotifyOptions {
 
 export type PluginEvent = 'selectionchange' | 'pagechange' | 'close';
 
-/** El objeto global `oblik` dentro del sandbox. */
-export interface OblikPluginApi {
+/** El objeto global `oblicua` dentro del sandbox. */
+export interface OblicuaPluginApi {
   readonly apiVersion: '1';
   /** Identificador del plugin (el del manifiesto). */
   readonly pluginId: string;

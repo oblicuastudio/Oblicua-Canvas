@@ -1,5 +1,5 @@
 /**
- * @oblik/renderer
+ * @oblicua-canvas/renderer
  *
  * Render del lienzo: una escena neutral derivada del documento (sin tipos de Skia), un
  * índice espacial por página, la cámara y el backend CanvasKit (Skia) sobre WebGL2.

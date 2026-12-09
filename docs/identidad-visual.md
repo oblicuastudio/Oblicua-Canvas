@@ -1,11 +1,11 @@
-# Oblik: dirección visual
+# Oblicua Canvas: dirección visual
 
 Versión 0.1 (hito H0). Fuente de verdad de los valores: [`packages/ui/src/styles/tokens.css`](../packages/ui/src/styles/tokens.css).
 
 ## Principios
 
 1. **El diseño del usuario es el protagonista.** La interfaz es oscura y de croma bajo para no teñir lo que se diseña. El color de marca aparece poco y con intención.
-2. **Parte de una suite.** Oblik es el primer producto de Oblicua Core. Comparte el negro violáceo y el violeta magenta de Oblicua Group, y usa el gradiente de Oblicua Core solo en momentos de marca.
+2. **Parte de una suite.** Oblicua Canvas es el primer producto de Oblicua Core. Comparte el negro violáceo y el violeta magenta de Oblicua Group, y usa el gradiente de Oblicua Core solo en momentos de marca.
 3. **Identidad propia, no una copia.** Herramientas en un riel vertical a la izquierda (tradición de las suites creativas), no en una barra flotante inferior. Tipografía, color e iconografía propios.
 4. **Accesible por defecto.** Todo texto cumple 4,5:1 de contraste sobre todas las superficies; los límites de controles, 3:1. Foco siempre visible.
 

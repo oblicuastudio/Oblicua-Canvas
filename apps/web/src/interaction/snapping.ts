@@ -1,4 +1,10 @@
-import { type DocumentStore, type NodeId, type Rect, rectsIntersect, type Vec2 } from '@oblik/core';
+import {
+  type DocumentStore,
+  type NodeId,
+  type Rect,
+  rectsIntersect,
+  type Vec2,
+} from '@oblicua-canvas/core';
 
 /** Distancia (en píxeles de pantalla) a la que algo se ajusta a una guía. */
 export const SNAP_DISTANCE = 6;

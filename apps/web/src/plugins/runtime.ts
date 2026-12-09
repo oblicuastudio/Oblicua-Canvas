@@ -1,14 +1,14 @@
 /**
  * Motor de plugins del editor. Este módulo se carga con `import()` la primera vez que se abre
- * el menú de plugins o se ejecuta uno: junto con él baja `@oblik/plugin-api` y QuickJS (WASM),
+ * el menú de plugins o se ejecuta uno: junto con él baja `@oblicua-canvas/plugin-api` y QuickJS (WASM),
  * así que no pesan en la carga inicial (ADR 0015).
  *
  * Un solo plugin corre a la vez; ejecutar otro cierra el actual (como Figma).
  */
 import wasmLocation from '@jitl/quickjs-wasmfile-release-sync/wasm?url';
 import { msg } from '@lingui/core/macro';
-import type { Session } from '@oblik/core';
-import { i18n } from '@oblik/i18n';
+import type { Session } from '@oblicua-canvas/core';
+import { i18n } from '@oblicua-canvas/i18n';
 import {
   buildPluginUiDocument,
   bundleFromFiles,
@@ -18,7 +18,7 @@ import {
   type PluginBundle,
   PluginSandbox,
   readUiMessage,
-} from '@oblik/plugin-api';
+} from '@oblicua-canvas/plugin-api';
 import { currentDocument } from '../document';
 import { UiBridge } from './bridge';
 import { readPluginFiles } from './files';
@@ -46,7 +46,7 @@ async function storedPlugins(): Promise<PluginBundle[]> {
     return (await listStoredPlugins()).filter((bundle) => !builtinIds.has(bundle.manifest.id));
   } catch (error) {
     // Sin IndexedDB (modo privado, por ejemplo) quedan solo los de ejemplo.
-    console.warn('Oblik: no se pudieron leer los plugins del dispositivo', error);
+    console.warn('Oblicua Canvas: no se pudieron leer los plugins del dispositivo', error);
     return [];
   }
 }

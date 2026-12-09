@@ -6,19 +6,19 @@
  * - el intervalo entre cuadros (`requestAnimationFrame`): lo que se siente como fps;
  * - el tiempo de CPU de cada cuadro dibujado, que informa el propio renderer.
  *
- * `pnpm bench:fps` imprime los resultados; con `OBLIK_FPS_BASE=1` además los guarda en
+ * `pnpm bench:fps` imprime los resultados; con `OBLICUA_FPS_BASE=1` además los guarda en
  * `tools/bench/fps-base.json`, que es la línea base versionada.
  */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { cpus, platform, release, tmpdir, totalmem } from 'node:os';
 import { join } from 'node:path';
-import { makeSyntheticFile } from '@oblik/core/testing/synthetic';
-import { serializeOblikJson } from '@oblik/format';
+import { makeSyntheticFile } from '@oblicua-canvas/core/testing/synthetic';
+import { serializeOblicuaJson } from '@oblicua-canvas/format';
 import { expect, type Page, test } from '@playwright/test';
 
 declare global {
   interface Window {
-    __oblik?: {
+    __oblicua?: {
       frames: { drawMs: number; visible: number }[];
       backend?: string;
       wasmBytes?: () => number;
@@ -49,7 +49,7 @@ type Scenario = 'pan-general' | 'zoom-general' | 'pan-100';
 async function run(page: Page, scenario: Scenario): Promise<Summary> {
   return page.evaluate(
     async ({ scenario, frames }) => {
-      const probe = window.__oblik;
+      const probe = window.__oblicua;
       if (!probe) throw new Error('Falta la sonda de medición (¿falta ?escena=sintetica?)');
       const canvas = document.querySelector('main') as HTMLElement;
       const box = canvas.getBoundingClientRect();
@@ -138,7 +138,7 @@ const roundAll = (summary: Summary): Summary => ({
 test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
   await page.goto(`/?escena=sintetica&nodos=${NODES}`);
   await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
-  await page.waitForFunction(() => (window.__oblik?.frames.length ?? 0) > 0);
+  await page.waitForFunction(() => (window.__oblicua?.frames.length ?? 0) > 0);
 
   const results: Record<Scenario, Summary> = {
     'pan-general': roundAll(await run(page, 'pan-general')),
@@ -151,7 +151,7 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
   await cdp.send('HeapProfiler.collectGarbage');
   const { metrics } = await cdp.send('Performance.getMetrics');
   const jsHeap = metrics.find((metric) => metric.name === 'JSHeapUsedSize')?.value ?? 0;
-  const wasmHeap = await page.evaluate(() => window.__oblik?.wasmBytes?.() ?? 0);
+  const wasmHeap = await page.evaluate(() => window.__oblicua?.wasmBytes?.() ?? 0);
   const memory = {
     jsHeapMiB: round(jsHeap / 2 ** 20),
     canvasKitWasmMiB: round(wasmHeap / 2 ** 20),
@@ -159,7 +159,7 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
   };
   const report = {
     $comment:
-      'Línea base de fps del lienzo (pnpm bench:fps con OBLIK_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. memory es el heap de JS más el de WASM de CanvasKit; open, abrir un .oblik.json de 10.000 nodos (importMs) y volver a abrirlo del dispositivo (reopenMs). Ver docs/adr/0020-render-del-lienzo.md y 0027.',
+      'Línea base de fps del lienzo (pnpm bench:fps con OBLICUA_FPS_BASE=1). Escenarios: desplazar y hacer zoom con el documento entero a la vista, y desplazar al 100 %. intervalMs es el tiempo entre cuadros; drawMs, el tiempo de CPU del renderer; visible, la mediana de nodos dibujados. memory es el heap de JS más el de WASM de CanvasKit; open, abrir un .ocanvas.json de 10.000 nodos (importMs) y volver a abrirlo del dispositivo (reopenMs). Ver docs/adr/0020-render-del-lienzo.md y 0027.',
     date: new Date().toISOString().slice(0, 10),
     nodes: NODES,
     framesPerScenario: FRAMES,
@@ -169,8 +169,8 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
       memoryGiB: Math.round(totalmem() / 2 ** 30),
       gpu: await gpu(page),
       browser: `Chromium ${browser.version()}`,
-      headed: process.env.OBLIK_FPS_HEADED === '1',
-      backend: await page.evaluate(() => window.__oblik?.backend),
+      headed: process.env.OBLICUA_FPS_HEADED === '1',
+      backend: await page.evaluate(() => window.__oblicua?.backend),
     },
     results,
     memory,
@@ -178,14 +178,14 @@ test(`fps con ${NODES} nodos`, async ({ page, browser }) => {
   };
   process.stdout.write(`${JSON.stringify(report, null, 2)}
 `);
-  if (process.env.OBLIK_FPS_BASE === '1')
+  if (process.env.OBLICUA_FPS_BASE === '1')
     writeFileSync(BASE_FILE, `${JSON.stringify(report, null, 2)}\n`);
 
   for (const summary of Object.values(results)) expect(summary.frames).toBeGreaterThan(FRAMES / 2);
 });
 
 /**
- * Abrir un archivo de 10.000 nodos (`.oblik.json`) con Abrir…: desde que se elige el archivo
+ * Abrir un archivo de 10.000 nodos (`.ocanvas.json`) con Abrir…: desde que se elige el archivo
  * hasta que el lienzo está listo y las capas aparecen. Usa el `<input type="file">` (sin File
  * System Access) para poder elegir el archivo desde la prueba.
  */
@@ -197,8 +197,8 @@ async function openTime(
   await page.addInitScript(() => {
     delete (window as unknown as Record<string, unknown>).showOpenFilePicker;
   });
-  const file = join(mkdtempSync(join(tmpdir(), 'oblik-')), 'diez-mil.oblik.json');
-  writeFileSync(file, serializeOblikJson(makeSyntheticFile(NODES)));
+  const file = join(mkdtempSync(join(tmpdir(), 'oblicua-canvas-')), 'diez-mil.ocanvas.json');
+  writeFileSync(file, serializeOblicuaJson(makeSyntheticFile(NODES)));
   await page.goto('/');
   await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
   const choosing = page.waitForEvent('filechooser');

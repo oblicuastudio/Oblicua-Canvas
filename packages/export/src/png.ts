@@ -1,5 +1,5 @@
-import type { NodeId } from '@oblik/core';
-import { type CanvasKit, encodePng, type Renderer } from '@oblik/renderer';
+import type { NodeId } from '@oblicua-canvas/core';
+import { type CanvasKit, encodePng, type Renderer } from '@oblicua-canvas/renderer';
 
 /**
  * PNG de nodos (con sus hijos), con el mismo motor que la pantalla: lo que se exporta es lo

@@ -21,14 +21,14 @@ H26 abre la Fase 4 con plugins: código de terceros que lee y cambia el document
 - El spike lo confirmó: carga en Node y en el navegador, el manejador de interrupciones corta un bucle infinito y el límite de memoria detiene una fuga.
 - Corre en el hilo principal, así la API es síncrona, como la de Figma.
 - Cada **turno** tiene un presupuesto de 2 s y la máquina, 64 MB. Al vencer, el turno se corta con un error.
-- El plugin no ve el DOM, la red, `fetch`, `setTimeout` ni objetos del editor. Solo ve `oblik` y `console`.
-- Se comunica por una única función nativa con argumentos y respuestas en JSON, que el preludio esconde después de armar `oblik`. `oblik` y `console` están congelados.
+- El plugin no ve el DOM, la red, `fetch`, `setTimeout` ni objetos del editor. Solo ve `oblicua` y `console`.
+- Se comunica por una única función nativa con argumentos y respuestas en JSON, que el preludio esconde después de armar `oblicua`. `oblicua` y `console` están congelados.
 - El `.wasm` (491 KiB, 194 KiB con Brotli) se baja solo al correr el primer plugin; no entra en la carga inicial.
 
-**API v1** (`oblik.*`, documentada en [docs/plugins](../plugins/README.md)):
+**API v1** (`oblicua.*`, documentada en [docs/plugins](../plugins/README.md)):
 
 - **Lectura:** `getNode`, `getChildren`, `findAll`, `currentPage`, `getPages` y `selection`.
-  - Los nodos llegan como **copias JSON**, no como objetos vivos: con las propiedades del formato `.oblik`, más `parent`, `children` y los atajos `x`, `y`, `width` y `height`.
+  - Los nodos llegan como **copias JSON**, no como objetos vivos: con las propiedades del formato `.ocanvas`, más `parent`, `children` y los atajos `x`, `y`, `width` y `height`.
 - **Cambios:** `create`, `update`, `remove`, `move`, `group`, `ungroup`, `setSelection`, `createPage` y `setCurrentPage`.
   - Cada uno ejecuta el comando del núcleo que corresponde (`createNode`, `updateNodes`, `groupNodes`…), con un contexto que no toca la selección ni la página de la persona salvo que el plugin lo pida.
   - Así valen las mismas validaciones, las reglas de componentes, variables y auto-layout, y la sincronización.

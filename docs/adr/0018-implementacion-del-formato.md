@@ -18,7 +18,7 @@ ADR 0006 fijó un formato JSON documentado, con JSON Schema publicado y conserva
 - **Campos desconocidos:** se usan objetos Zod comunes (tipos estrictos en el código) y, después de validar, `restoreUnknownFields` vuelve a copiar desde el JSON original las claves que el esquema no conoce. Nunca copia `__proto__`, `constructor` ni `prototype`. El modelo de `core` también las conserva al aplicar parches.
 - **JSON Schema:** se genera con `z.toJSONSchema` (draft 2020-12, modo entrada: lo que tiene valor por defecto es opcional) con nombres propios para cada definición. Un test compara el archivo publicado con el generado (`toMatchFileSnapshot`) y lo valida con Ajv contra los ejemplos; `pnpm test -u` lo regenera.
 - **Errores:** los mensajes de Zod usan su locale en español, pasada en cada validación sin tocar la configuración global de quien use el SDK. Cada problema tiene un código estable.
-- **Ejemplos:** `packages/format/fixtures/` se exporta como `@oblik/format/fixtures/*` para que todos los paquetes usen los mismos documentos de prueba.
+- **Ejemplos:** `packages/format/fixtures/` se exporta como `@oblicua-canvas/format/fixtures/*` para que todos los paquetes usen los mismos documentos de prueba.
 
 ## Consecuencias
 

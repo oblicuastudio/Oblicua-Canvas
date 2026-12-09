@@ -6,7 +6,7 @@
   const FRAMES = 240;
 
   async function run(scenario) {
-    const probe = window.__oblik;
+    const probe = window.__oblicua;
     const canvas = document.querySelector('main');
     const box = canvas.getBoundingClientRect();
     const center = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
@@ -49,7 +49,7 @@
 
   async function start() {
     const main = document.querySelector('main');
-    if (!main || !main.hasAttribute('data-ready') || !window.__oblik?.frames.length) {
+    if (!main || !main.hasAttribute('data-ready') || !window.__oblicua?.frames.length) {
       setTimeout(start, 50);
       return;
     }
@@ -64,10 +64,10 @@
     await invoke('reportar', {
       json: JSON.stringify({
         readyMs,
-        backend: window.__oblik.backend,
+        backend: window.__oblicua.backend,
         gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'desconocida',
         userAgent: navigator.userAgent,
-        wasmMiB: Math.round((window.__oblik.wasmBytes?.() ?? 0) / 2 ** 20),
+        wasmMiB: Math.round((window.__oblicua.wasmBytes?.() ?? 0) / 2 ** 20),
         results,
       }),
     });

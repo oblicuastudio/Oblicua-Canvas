@@ -1,9 +1,9 @@
 import { msg } from '@lingui/core/macro';
-import type { Session } from '@oblik/core';
-import { i18n } from '@oblik/i18n';
-import type { Camera, Viewport } from '@oblik/renderer/camera';
-import { visibleRect } from '@oblik/renderer/camera';
-import type { Peer, Presence, PresenceRect, RemoteConnection } from '@oblik/sync';
+import type { Session } from '@oblicua-canvas/core';
+import { i18n } from '@oblicua-canvas/i18n';
+import type { Camera, Viewport } from '@oblicua-canvas/renderer/camera';
+import { visibleRect } from '@oblicua-canvas/renderer/camera';
+import type { Peer, Presence, PresenceRect, RemoteConnection } from '@oblicua-canvas/sync';
 import { create } from 'zustand';
 import { useViewStore } from '../canvas/view-store';
 
@@ -30,7 +30,7 @@ const ANIMALS = [
 
 function randomName(): string {
   const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)] ?? ANIMALS[0];
-  return animal ? i18n._(animal) : 'Oblik';
+  return animal ? i18n._(animal) : 'Oblicua Canvas';
 }
 
 /** Nombre propio: el guardado en el dispositivo o, la primera vez, uno al azar (y se guarda). */
@@ -86,7 +86,7 @@ export async function startPresence(
   });
   if (!remote || !session) return;
 
-  const { Presence, presenceTextColor } = await import('@oblik/sync');
+  const { Presence, presenceTextColor } = await import('@oblicua-canvas/sync');
   if (current !== generation) return;
   const view = () => {
     const { camera, viewport } = useViewStore.getState();

@@ -1,5 +1,5 @@
-import { DocumentStore } from '@oblik/core';
-import { FORMAT_VERSION, OblikFile } from '@oblik/format';
+import { DocumentStore } from '@oblicua-canvas/core';
+import { FORMAT_VERSION, OblicuaFile } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import { cssColor, cssText, cssVariableName, nodeCss, tokensCss } from '../src/css';
 
@@ -7,7 +7,7 @@ const red = { r: 1, g: 0, b: 0, a: 1 };
 const blue = { r: 0, g: 0, b: 1, a: 1 };
 
 function store(): DocumentStore {
-  const file = OblikFile.parse({
+  const file = OblicuaFile.parse({
     formatVersion: FORMAT_VERSION,
     document: {
       id: 'doc',

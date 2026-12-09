@@ -1,5 +1,5 @@
-import type { NodeInputOf, NodeProps, NodeType } from '@oblik/format';
-import { parseNodeProps } from '@oblik/format';
+import type { NodeInputOf, NodeProps, NodeType } from '@oblicua-canvas/format';
+import { parseNodeProps } from '@oblicua-canvas/format';
 import { ModelError } from './errors';
 import type { NodeId, Patch } from './patch';
 import type { DocumentStore } from './store';

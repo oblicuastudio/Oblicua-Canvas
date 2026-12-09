@@ -42,7 +42,7 @@ for (const [locale, expected] of [
     await surface.click({ position: { x: 5, y: 5 } });
     await page.keyboard.press('t');
     await surface.click({ position: { x: 150, y: 150 } });
-    await page.keyboard.type('Oblik');
+    await page.keyboard.type('Oblicua Canvas');
     await page.keyboard.press('Escape');
     // Con un texto elegido se ven las secciones de texto, relleno y exportar.
     const text = await visibleText(page);

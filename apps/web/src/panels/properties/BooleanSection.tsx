@@ -1,7 +1,7 @@
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { booleanNodes, ModelError, type NodeId, type Session } from '@oblik/core';
-import type { BooleanOperation } from '@oblik/format';
+import { booleanNodes, ModelError, type NodeId, type Session } from '@oblicua-canvas/core';
+import type { BooleanOperation } from '@oblicua-canvas/format';
 import {
   type LucideIcon,
   SquaresExclude,

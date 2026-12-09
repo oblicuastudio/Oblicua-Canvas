@@ -1,4 +1,4 @@
-import type { NodeId, Rect, Vec2 } from '@oblik/core';
+import type { NodeId, Rect, Vec2 } from '@oblicua-canvas/core';
 import RBush from 'rbush';
 
 interface Entry {

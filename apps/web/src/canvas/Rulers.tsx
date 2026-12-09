@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import type { Rect } from '@oblik/core';
-import type { Camera } from '@oblik/renderer/camera';
+import type { Rect } from '@oblicua-canvas/core';
+import type { Camera } from '@oblicua-canvas/renderer/camera';
 import { useEffect, useRef } from 'react';
 import { RULER_SIZE } from './controller';
 import { useViewStore } from './view-store';

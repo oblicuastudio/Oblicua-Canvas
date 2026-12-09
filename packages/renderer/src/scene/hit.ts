@@ -1,5 +1,5 @@
-import { applyToPoint, invert, type NodeId, type Vec2 } from '@oblik/core';
-import { isFrameLike } from '@oblik/format';
+import { applyToPoint, invert, type NodeId, type Vec2 } from '@oblicua-canvas/core';
+import { isFrameLike } from '@oblicua-canvas/format';
 import {
   distanceToPath,
   ellipsePath,
@@ -7,7 +7,7 @@ import {
   pointInPath,
   pointInRoundedRect,
   roundedRectPath,
-} from '@oblik/vector';
+} from '@oblicua-canvas/vector';
 import type { Scene } from './scene';
 import type { SceneItem } from './types';
 

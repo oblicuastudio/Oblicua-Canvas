@@ -1,5 +1,5 @@
 {
-  "name": "@oblik/vector",
+  "name": "@oblicua-canvas/vector",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*"
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*"
   },
   "devDependencies": {
     "fast-check": "4.11.0",

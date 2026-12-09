@@ -22,13 +22,13 @@ La presencia ya viajaba por la sala efímera (`%EPH`) del servidor, con el `Ephe
 
 ## Decisión
 
-**Estado de cada pestaña** (`Presence` en `@oblik/sync`):
+**Estado de cada pestaña** (`Presence` en `@oblicua-canvas/sync`):
 
-- Cada pestaña es una clave `oblik:<id>` del `EphemeralStore` de la sala.
+- Cada pestaña es una clave `oblicua-canvas:<id>` del `EphemeralStore` de la sala.
 - Manda: nombre, color, página, puntero (en coordenadas de esa página, o `null` fuera del lienzo), selección y la parte de la página que tiene a la vista.
 - **Los envíos se agrupan:** como mucho uno cada 40 ms, siempre con el último estado. Limita el tráfico del puntero y evita un problema del `EphemeralStore`: dos estados de la misma clave en el mismo milisegundo se resuelven del otro lado quedándose con el primero.
 - **Se renueva cada 4 s** para no vencer. El servidor olvida a los 10 s y cada cliente a los 15 s.
-- **Lo ajeno se valida:** cualquiera en la sala puede escribir en la presencia, así que se descartan los valores que no tienen forma y se recortan el nombre (64 caracteres) y la selección (500 nodos). Las claves que no empiezan con `oblik:` se ignoran.
+- **Lo ajeno se valida:** cualquiera en la sala puede escribir en la presencia, así que se descartan los valores que no tienen forma y se recortan el nombre (64 caracteres) y la selección (500 nodos). Las claves que no empiezan con `oblicua-canvas:` se ignoran.
 - Un color por clave, de una paleta de 10 que se distingue sobre el lienzo claro y el oscuro. El texto encima (nombres, avatares) es blanco o casi negro, el que contraste más (4,5 o más en toda la paleta).
 
 **Identidad sin cuentas:**

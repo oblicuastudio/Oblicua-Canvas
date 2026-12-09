@@ -1,24 +1,27 @@
 import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
-import { type ParseOptions, type ParseResult, parseOblikJson, serializeOblikJson } from './io';
-import type { OblikFile } from './schema/file';
+import { type ParseOptions, type ParseResult, parseOblicuaJson, serializeOblicuaJson } from './io';
+import type { OblicuaFile } from './schema/file';
 
 /**
- * Contenedor `.oblik` (docs/arquitectura.md §4.4, ADR 0006 y 0026): un ZIP con
+ * Contenedor `.ocanvas` (docs/arquitectura.md §4.4, ADR 0006 y 0026): un ZIP con
  *
  * ```
- * mimetype              "application/vnd.oblicua.oblik+zip" (primera entrada, sin comprimir)
+ * mimetype              "application/vnd.oblicua.ocanvas+zip" (primera entrada, sin comprimir)
  * manifest.json         versión, generador, fechas, páginas y assets con su hash
  * document.json         el documento (lo que define el formato)
  * assets/<sha256>.<ext> imágenes y fuentes embebidas (desde la Fase 2)
  * thumbnail.png         miniatura (opcional)
  * ```
  *
- * `document.json` manda: es el mismo JSON que la variante plana `.oblik.json`.
+ * `document.json` manda: es el mismo JSON que la variante plana `.ocanvas.json`.
  */
 
-export const OBLIK_MIME = 'application/vnd.oblicua.oblik+zip';
+export const OBLICUA_MIME = 'application/vnd.oblicua.canvas+zip';
 
-export interface OblikManifest {
+/** Tipo de los archivos escritos cuando el editor se llamaba Oblik: se siguen abriendo. */
+export const LEGACY_MIMES: readonly string[] = ['application/vnd.oblicua.oblik+zip'];
+
+export interface OblicuaManifest {
   readonly formatVersion: string;
   readonly generator?: string | undefined;
   /** Fecha de escritura (ISO 8601). */
@@ -32,7 +35,7 @@ export interface OblikManifest {
   readonly thumbnail?: string | undefined;
 }
 
-export interface WriteOblikOptions {
+export interface WriteOblicuaOptions {
   /** Miniatura PNG del documento. */
   thumbnail?: Uint8Array | undefined;
   /** Archivos embebidos, por extensión: se guardan como `assets/<sha256>.<ext>`. */
@@ -41,13 +44,13 @@ export interface WriteOblikOptions {
   now?: () => Date;
 }
 
-/** Escribe un `.oblik` (ZIP). */
-export async function writeOblik(
-  file: OblikFile,
-  options: WriteOblikOptions = {},
+/** Escribe un `.ocanvas` (ZIP). */
+export async function writeOblicua(
+  file: OblicuaFile,
+  options: WriteOblicuaOptions = {},
 ): Promise<Uint8Array> {
-  const json = serializeOblikJson(file);
-  const assets: OblikManifest['assets'][number][] = [];
+  const json = serializeOblicuaJson(file);
+  const assets: OblicuaManifest['assets'][number][] = [];
   const assetEntries: Zippable = {};
   for (const asset of options.assets ?? []) {
     const sha256 = await sha256Hex(asset.bytes);
@@ -56,7 +59,7 @@ export async function writeOblik(
     assets.push({ path, sha256, size: asset.bytes.byteLength });
     assetEntries[path] = [asset.bytes, { level: 0 }];
   }
-  const manifest: OblikManifest = {
+  const manifest: OblicuaManifest = {
     formatVersion: (JSON.parse(json) as { formatVersion: string }).formatVersion,
     ...(file.generator ? { generator: file.generator } : {}),
     modified: (options.now?.() ?? new Date()).toISOString(),
@@ -66,7 +69,7 @@ export async function writeOblik(
   };
   // El orden importa: `mimetype` primero y sin comprimir, para reconocer el archivo.
   const entries: Zippable = {
-    mimetype: [strToU8(OBLIK_MIME), { level: 0 }],
+    mimetype: [strToU8(OBLICUA_MIME), { level: 0 }],
     'manifest.json': strToU8(`${JSON.stringify(manifest, null, 2)}\n`),
     'document.json': strToU8(json),
     ...assetEntries,
@@ -75,9 +78,9 @@ export async function writeOblik(
   return zipSync(entries, { level: 6, mtime: options.now?.() ?? new Date() });
 }
 
-/** Lo leído de un `.oblik`: el documento (o los problemas) y lo que acompaña. */
-export type ReadOblikResult = ParseResult & {
-  readonly manifest?: OblikManifest | undefined;
+/** Lo leído de un `.ocanvas`: el documento (o los problemas) y lo que acompaña. */
+export type ReadOblicuaResult = ParseResult & {
+  readonly manifest?: OblicuaManifest | undefined;
   readonly thumbnail?: Uint8Array | undefined;
   /** Archivos de `assets/`, por ruta. */
   readonly assets?: ReadonlyMap<string, Uint8Array>;
@@ -94,8 +97,8 @@ export function isZip(bytes: Uint8Array): boolean {
   );
 }
 
-/** Lee un `.oblik` (ZIP). */
-export function readOblik(bytes: Uint8Array, options: ParseOptions = {}): ReadOblikResult {
+/** Lee un `.ocanvas` (ZIP). */
+export function readOblicua(bytes: Uint8Array, options: ParseOptions = {}): ReadOblicuaResult {
   let entries: Record<string, Uint8Array>;
   try {
     entries = unzipSync(bytes);
@@ -113,14 +116,14 @@ export function readOblik(bytes: Uint8Array, options: ParseOptions = {}): ReadOb
     };
   }
   const mimetype = entries.mimetype ? strFromU8(entries.mimetype).trim() : undefined;
-  if (mimetype !== undefined && mimetype !== OBLIK_MIME) {
+  if (mimetype !== undefined && mimetype !== OBLICUA_MIME && !LEGACY_MIMES.includes(mimetype)) {
     return {
       ok: false,
       issues: [
         {
           code: 'invalid-structure',
           path: [],
-          message: `El ZIP no es un documento Oblik (tipo "${mimetype}")`,
+          message: `El ZIP no es un documento Oblicua Canvas (tipo "${mimetype}")`,
         },
       ],
     };
@@ -134,11 +137,11 @@ export function readOblik(bytes: Uint8Array, options: ParseOptions = {}): ReadOb
       ],
     };
   }
-  const result = parseOblikJson(strFromU8(document), options);
-  let manifest: OblikManifest | undefined;
+  const result = parseOblicuaJson(strFromU8(document), options);
+  let manifest: OblicuaManifest | undefined;
   try {
     manifest = entries['manifest.json']
-      ? (JSON.parse(strFromU8(entries['manifest.json'])) as OblikManifest)
+      ? (JSON.parse(strFromU8(entries['manifest.json'])) as OblicuaManifest)
       : undefined;
   } catch {
     // Un manifiesto roto no impide abrir: `document.json` manda.
@@ -151,10 +154,10 @@ export function readOblik(bytes: Uint8Array, options: ParseOptions = {}): ReadOb
   return { ...result, manifest, thumbnail: entries['thumbnail.png'], assets };
 }
 
-/** Lee un documento en cualquiera de las dos variantes (`.oblik` o `.oblik.json`). */
-export function readOblikAny(bytes: Uint8Array, options: ParseOptions = {}): ReadOblikResult {
-  if (isZip(bytes)) return readOblik(bytes, options);
-  return parseOblikJson(strFromU8(bytes), options);
+/** Lee un documento en cualquiera de las dos variantes (`.ocanvas` o `.ocanvas.json`). */
+export function readOblicuaAny(bytes: Uint8Array, options: ParseOptions = {}): ReadOblicuaResult {
+  if (isZip(bytes)) return readOblicua(bytes, options);
+  return parseOblicuaJson(strFromU8(bytes), options);
 }
 
 /** Web Crypto (está en los navegadores, Node, Deno y Bun; el paquete no carga los tipos del DOM). */

@@ -1,5 +1,5 @@
-import type { DocumentStore, NodeId, PlacedImage } from '@oblik/core';
-import type { ImageLibrary } from '@oblik/renderer';
+import type { DocumentStore, NodeId, PlacedImage } from '@oblicua-canvas/core';
+import type { ImageLibrary } from '@oblicua-canvas/renderer';
 import { type AssetStore, assetStore, imageKeysOf, sniffImageType } from './assets';
 
 /**

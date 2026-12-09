@@ -1,5 +1,5 @@
 {
-  "name": "@oblik/sync",
+  "name": "@oblicua-canvas/sync",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*",
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*",
     "loro-adaptors": "0.6.1",
     "loro-crdt": "1.19.1",
     "loro-websocket": "0.6.2"

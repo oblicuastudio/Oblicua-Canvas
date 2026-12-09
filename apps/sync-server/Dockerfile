@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 #
-# Imagen del servidor de sincronización de Oblik.
+# Imagen del servidor de sincronización de Oblicua Canvas.
 # El contexto es la raíz del monorepo (necesita el lockfile y el workspace):
 #
-#   docker build -f apps/sync-server/Dockerfile -t oblik-sync .
-#   docker run -d -p 8787:8787 -e OBLIK_SYNC_SECRET=<secreto largo> -v oblik-data:/data oblik-sync
+#   docker build -f apps/sync-server/Dockerfile -t oblicua-canvas-sync .
+#   docker run -d -p 8787:8787 -e OBLICUA_SYNC_SECRET=<secreto largo> -v oblicua-canvas-data:/data oblicua-canvas-sync
 #
 # Las exclusiones del contexto están en Dockerfile.dockerignore (al lado de este archivo).
 
@@ -15,13 +15,13 @@ RUN npm install --global pnpm@12.16.1
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/sync-server/package.json apps/sync-server/
-RUN pnpm install --frozen-lockfile --prod --filter @oblik/sync-server...
+RUN pnpm install --frozen-lockfile --prod --filter @oblicua-canvas/sync-server...
 
 # --- Imagen final ---
 FROM node:26-alpine
 ENV NODE_ENV=production \
     PORT=8787 \
-    OBLIK_SYNC_DATA=/data
+    OBLICUA_SYNC_DATA=/data
 WORKDIR /app/apps/sync-server
 COPY --from=deps --chown=node:node /app /app
 COPY --chown=node:node apps/sync-server/src ./src

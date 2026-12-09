@@ -6,8 +6,8 @@ import {
   type Session,
   type StyleKind,
   stylesOf,
-} from '@oblik/core';
-import type { Paint, Style } from '@oblik/format';
+} from '@oblicua-canvas/core';
+import type { Paint, Style } from '@oblicua-canvas/format';
 import { LayoutGrid, Sparkles, Unlink } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';

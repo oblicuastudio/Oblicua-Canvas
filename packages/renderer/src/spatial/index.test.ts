@@ -1,4 +1,4 @@
-import { type Rect, rectsIntersect } from '@oblik/core';
+import { type Rect, rectsIntersect } from '@oblicua-canvas/core';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { SpatialIndex } from './index';

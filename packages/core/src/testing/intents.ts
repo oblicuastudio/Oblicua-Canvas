@@ -1,4 +1,4 @@
-import { jsonEqual } from '@oblik/format';
+import { jsonEqual } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { alignNodes, distributeNodes } from '../commands/align';
 import { copyNodes, pasteNodes } from '../commands/clipboard';

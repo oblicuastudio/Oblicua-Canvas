@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Medición de fps del lienzo (no es un test de aceptación): Chromium contra la build de
  * producción, con un documento sintético de 10.000 nodos. Para medir con la GPU real se
- * corre con ventana (`OBLIK_FPS_HEADED=1`); sin ventana Chromium dibuja por software y
+ * corre con ventana (`OBLICUA_FPS_HEADED=1`); sin ventana Chromium dibuja por software y
  * los números solo sirven para seguir la tendencia. Ver ADR 0020.
  */
 export default defineConfig({
@@ -16,7 +16,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4173',
     locale: 'es-AR',
     viewport: { width: 1440, height: 900 },
-    headless: process.env.OBLIK_FPS_HEADED !== '1',
+    headless: process.env.OBLICUA_FPS_HEADED !== '1',
   },
   projects: [
     {

@@ -19,7 +19,7 @@ import {
   transformNodes,
   translation,
   updateNodes,
-} from '@oblik/core';
+} from '@oblicua-canvas/core';
 import {
   type BlendMode,
   type CornerRadius,
@@ -27,8 +27,8 @@ import {
   isFrameLike,
   type NodeProps,
   type Paint,
-} from '@oblik/format';
-import { EmptyState, Select, Button as UiButton } from '@oblik/ui';
+} from '@oblicua-canvas/format';
+import { EmptyState, Select, Button as UiButton } from '@oblicua-canvas/ui';
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,

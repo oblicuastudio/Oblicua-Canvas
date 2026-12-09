@@ -1,4 +1,4 @@
-import type { Rect, Vec2 } from '@oblik/core';
+import type { Rect, Vec2 } from '@oblicua-canvas/core';
 import type { CanvasKit, LineMetrics, Paragraph } from 'canvaskit-wasm';
 import type { TextLayout } from './engine';
 

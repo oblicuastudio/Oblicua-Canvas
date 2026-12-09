@@ -14,10 +14,10 @@ test.describe('estructura del editor', () => {
     const errors = collectErrors(page);
     await page.goto('/');
 
-    await expect(page).toHaveTitle('Sin título — Oblik');
+    await expect(page).toHaveTitle('Sin título — Oblicua Canvas');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(page.getByRole('banner')).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1, name: 'Oblik' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Oblicua Canvas' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Herramientas del lienzo' })).toBeVisible();
     await expect(page.getByRole('toolbar', { name: 'Herramientas' })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Capas' })).toBeVisible();
@@ -68,7 +68,7 @@ test.describe('idiomas', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     // El título es el nombre del documento: es contenido, no se traduce con la interfaz.
-    await expect(page).toHaveTitle('Sin título — Oblik');
+    await expect(page).toHaveTitle('Sin título — Oblicua Canvas');
     await expect(page.getByRole('complementary', { name: 'Layers' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Move' })).toBeChecked();
 

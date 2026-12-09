@@ -40,7 +40,7 @@ H25 cierra la Fase 3 con el prototipado de Figma: enlazar pantallas con interacc
 
 ## Consecuencias
 
-- Se puede probar un flujo de pantallas sin salir del editor, y el prototipo viaja con el documento (dispositivo, pestañas, servidor y `.oblik`).
+- Se puede probar un flujo de pantallas sin salir del editor, y el prototipo viaja con el documento (dispositivo, pestañas, servidor y `.ocanvas`).
 - La vista previa es una imagen por marco:
   - no hay desplazamiento dentro de un marco;
   - no hay estados de componentes interactivos ni "smart animate".

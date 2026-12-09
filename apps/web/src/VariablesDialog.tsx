@@ -9,9 +9,14 @@ import {
   updateCollection,
   updateVariable,
   variablesOf,
-} from '@oblik/core';
-import type { Variable, VariableCollection, VariableMode, VariableValue } from '@oblik/format';
-import { Button as UiButton } from '@oblik/ui';
+} from '@oblicua-canvas/core';
+import type {
+  Variable,
+  VariableCollection,
+  VariableMode,
+  VariableValue,
+} from '@oblicua-canvas/format';
+import { Button as UiButton } from '@oblicua-canvas/ui';
 import { Hash, type LucideIcon, Palette, Plus, ToggleLeft, Trash2, Type, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import {

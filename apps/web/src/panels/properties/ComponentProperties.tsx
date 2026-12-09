@@ -10,9 +10,9 @@ import {
   type Session,
   setComponentProperty,
   setInstanceProperty,
-} from '@oblik/core';
-import type { ComponentPropertyDefinition } from '@oblik/format';
-import { Select } from '@oblik/ui';
+} from '@oblicua-canvas/core';
+import type { ComponentPropertyDefinition } from '@oblicua-canvas/format';
+import { Select } from '@oblicua-canvas/ui';
 import { Minus, Plus } from 'lucide-react';
 import { Button, Checkbox, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 import { CommitTextField } from './CommitTextField';

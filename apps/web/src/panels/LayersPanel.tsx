@@ -1,7 +1,13 @@
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { ModelError, moveNodes, type NodeId, type Session, updateNodes } from '@oblik/core';
-import { EmptyState } from '@oblik/ui';
+import {
+  ModelError,
+  moveNodes,
+  type NodeId,
+  type Session,
+  updateNodes,
+} from '@oblicua-canvas/core';
+import { EmptyState } from '@oblicua-canvas/ui';
 import { ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen, VenetianMask } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -21,7 +27,7 @@ import { ancestorsToExpand, dropMove, type LayerItem, layerItems } from './layer
 import { usePanelStore } from './panel-store';
 import { RenameInput } from './RenameInput';
 
-const LAYER_TYPE = 'application/x-oblik-layer';
+const LAYER_TYPE = 'application/x-oblicua-canvas-layer';
 
 /**
  * Panel de capas: árbol accesible (teclado y lector de pantalla con React Aria),

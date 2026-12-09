@@ -2,12 +2,12 @@
  * Sandbox de plugins: QuickJS compilado a WebAssembly (ADR 0043).
  *
  * El código del plugin corre en otra máquina virtual, sin acceso al DOM, a la red ni a los
- * objetos del editor. Lo único que ve es el objeto `oblik` (y `console`), que llama al editor
+ * objetos del editor. Lo único que ve es el objeto `oblicua` (y `console`), que llama al editor
  * por una sola función nativa con argumentos JSON. Cada turno tiene un presupuesto de tiempo
  * (se interrumpe al vencer) y la máquina, un límite de memoria.
  */
 import variant from '@jitl/quickjs-wasmfile-release-sync';
-import type { Session } from '@oblik/core';
+import type { Session } from '@oblicua-canvas/core';
 import {
   newQuickJSWASMModuleFromVariant,
   newVariant,
@@ -182,7 +182,7 @@ export class PluginSandbox {
   }
 
   private dispatchNow(kind: string, data: unknown): void {
-    const fn = this.vm.getProp(this.vm.global, '__oblik_dispatch');
+    const fn = this.vm.getProp(this.vm.global, '__oblicua_dispatch');
     const kindHandle = this.vm.newString(kind);
     const dataHandle = this.vm.newString(JSON.stringify(data ?? null));
     try {
@@ -249,7 +249,7 @@ export class PluginSandbox {
 
   private installBridge(): void {
     const { vm } = this;
-    const bridge = vm.newFunction('__oblik_host', (nameHandle, argsHandle) => {
+    const bridge = vm.newFunction('__oblicua_host', (nameHandle, argsHandle) => {
       const name = vm.getString(nameHandle);
       let reply: unknown;
       try {
@@ -261,13 +261,15 @@ export class PluginSandbox {
       }
       return vm.newString(JSON.stringify(reply));
     });
-    vm.setProp(vm.global, '__oblik_host', bridge);
+    vm.setProp(vm.global, '__oblicua_host', bridge);
     bridge.dispose();
     const id = vm.newString(this.bundle.manifest.id);
-    vm.setProp(vm.global, '__oblik_plugin_id', id);
+    vm.setProp(vm.global, '__oblicua_plugin_id', id);
     id.dispose();
     this.deadline = Date.now() + this.turnMs;
-    this.unwrap(vm.evalCode(PRELUDE, 'oblik:prelude.js', { type: 'global', strict: true }));
+    this.unwrap(
+      vm.evalCode(PRELUDE, 'oblicua-canvas:prelude.js', { type: 'global', strict: true }),
+    );
     this.deadline = Number.POSITIVE_INFINITY;
   }
 }

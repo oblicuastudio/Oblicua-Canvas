@@ -1,4 +1,4 @@
-import { FORMAT_VERSION, isGroupLike, OblikFile } from '@oblik/format';
+import { FORMAT_VERSION, isGroupLike, OblicuaFile } from '@oblicua-canvas/format';
 import { applyComponentRules } from '../components/instances';
 import { applyTokenRules } from '../components/tokens';
 import { type Rect, unionRects } from '../geometry/rect';
@@ -81,7 +81,7 @@ export class Session {
   /** Documento nuevo con una página vacía. */
   static create(options: NewDocumentOptions = {}): Session {
     const nextId = options.idGenerator ?? createId;
-    const file = OblikFile.parse({
+    const file = OblicuaFile.parse({
       formatVersion: FORMAT_VERSION,
       document: {
         id: nextId(),
@@ -93,8 +93,8 @@ export class Session {
     return new Session(DocumentStore.fromFile(file), { ...options, idGenerator: nextId });
   }
 
-  /** Abre un archivo ya validado (por ejemplo, con `parseOblik`). */
-  static fromFile(file: OblikFile, options: SessionOptions = {}): Session {
+  /** Abre un archivo ya validado (por ejemplo, con `parseOblicua`). */
+  static fromFile(file: OblicuaFile, options: SessionOptions = {}): Session {
     return new Session(DocumentStore.fromFile(file), options);
   }
 
@@ -149,7 +149,7 @@ export class Session {
     return unionRects(boxes);
   }
 
-  toFile(generator?: string): OblikFile {
+  toFile(generator?: string): OblicuaFile {
     return this.doc.toFile(generator);
   }
 
@@ -162,7 +162,7 @@ export class Session {
   }
 
   /**
-   * Conecta el motor de auto-layout (Taffy, desde `@oblik/layout`). Sin él, los marcos con
+   * Conecta el motor de auto-layout (Taffy, desde `@oblicua-canvas/layout`). Sin él, los marcos con
    * auto-layout conservan lo que tienen guardado.
    */
   setLayoutEngine(engine: LayoutEngine | undefined): void {

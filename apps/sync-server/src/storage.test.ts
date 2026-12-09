@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'oblik-sync-'));
+  const dir = await mkdtemp(join(tmpdir(), 'oblicua-canvas-sync-'));
   dirs.push(dir);
   return dir;
 }

@@ -1,6 +1,6 @@
-import { type NodeId, type Rect, type Session, unionRects, type Vec2 } from '@oblik/core';
-import { cssNumber } from '@oblik/export/css';
-import { pageToScreen } from '@oblik/renderer/camera';
+import { type NodeId, type Rect, type Session, unionRects, type Vec2 } from '@oblicua-canvas/core';
+import { cssNumber } from '@oblicua-canvas/export/css';
+import { pageToScreen } from '@oblicua-canvas/renderer/camera';
 import { type RefObject, useEffect, useState } from 'react';
 import { useViewStore } from '../canvas/view-store';
 import { useDocumentVersion, useSelection } from '../document';

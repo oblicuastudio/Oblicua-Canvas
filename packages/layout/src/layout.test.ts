@@ -1,5 +1,11 @@
-import { createNode, Session, sequentialIds, transformNodes, updateNodes } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
+import {
+  createNode,
+  Session,
+  sequentialIds,
+  transformNodes,
+  updateNodes,
+} from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadLayoutEngine, type TaffyLayoutEngine } from './index';
 

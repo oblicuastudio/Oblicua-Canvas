@@ -6,7 +6,7 @@ import {
   isPlainObject,
   SceneNode,
   type SceneNodeType,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 import {
   IDENTITY,
   invert,
@@ -22,11 +22,11 @@ import type { CreateInput, Transaction } from '../model/transaction';
 import { defineCommand } from '../session/command';
 import { sceneTargets } from './helpers';
 
-/** Marca del contenido de Oblik en el portapapeles. */
-export const CLIPBOARD_KIND = 'oblik/nodes';
+/** Marca del contenido de Oblicua Canvas en el portapapeles. */
+export const CLIPBOARD_KIND = 'oblicua/nodes';
 
 /**
- * Contenido copiado: nodos de escena completos (con sus hijos) en el formato `.oblik`.
+ * Contenido copiado: nodos de escena completos (con sus hijos) en el formato `.ocanvas`.
  * La transformación de cada nodo de primer nivel está en coordenadas de la página, así se
  * puede pegar en cualquier contenedor, página o documento.
  */
@@ -55,7 +55,7 @@ export function copyNodes(
   return cloneJson({ kind: CLIPBOARD_KIND, formatVersion: FORMAT_VERSION, nodes });
 }
 
-/** Lee contenido del portapapeles; `undefined` si no es de Oblik o no es válido. */
+/** Lee contenido del portapapeles; `undefined` si no es de Oblicua Canvas o no es válido. */
 export function parseClipboard(value: unknown): ClipboardPayload | undefined {
   if (!isPlainObject(value) || value.kind !== CLIPBOARD_KIND) return undefined;
   if (typeof value.formatVersion !== 'string' || !Array.isArray(value.nodes)) return undefined;

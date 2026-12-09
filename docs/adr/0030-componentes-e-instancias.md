@@ -34,7 +34,7 @@ La propagación es un paso explícito del núcleo. Las instancias virtuales habr
   - `componentRef`: vacío u omitido si no es una copia;
   - `overrides`: la lista de propiedades cambiadas a mano.
 - Para desvincular se escribe `''` o `[]`, nunca `undefined`, que Loro no guarda.
-- `isFrameLike` (en `@oblik/format`) reúne lo que comparten marcos, componentes e instancias: geometría, recorte, título en el lienzo y toma por toda la caja.
+- `isFrameLike` (en `@oblicua-canvas/format`) reúne lo que comparten marcos, componentes e instancias: geometría, recorte, título en el lienzo y toma por toda la caja.
 
 **Reglas en el núcleo**: `applyComponentRules`, después de cada comando y antes de medir textos.
 

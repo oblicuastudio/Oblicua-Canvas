@@ -2,7 +2,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { type NodeId, type Session, updateNodes } from '@oblik/core';
+import { type NodeId, type Session, updateNodes } from '@oblicua-canvas/core';
 import {
   type AutoLayout,
   type Constraints,
@@ -10,8 +10,8 @@ import {
   type GridTrack,
   isFrameLike,
   type LayoutChild,
-} from '@oblik/format';
-import { Select } from '@oblik/ui';
+} from '@oblicua-canvas/format';
+import { Select } from '@oblicua-canvas/ui';
 import {
   ArrowDown,
   ArrowRight,

@@ -1,5 +1,5 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
-import type { Paint, TextNode, TextStyleOverride } from '@oblik/format';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
+import type { Paint, TextNode, TextStyleOverride } from '@oblicua-canvas/format';
 import {
   booleanResult,
   networkOutline,
@@ -7,7 +7,7 @@ import {
   type PathBoolean,
   pathToSvg,
   shapeOutline,
-} from '@oblik/vector';
+} from '@oblicua-canvas/vector';
 import { type CssDeclaration, type CssToken, cssColor, cssNumber, cssPx, nodeCss } from '../css';
 
 /**

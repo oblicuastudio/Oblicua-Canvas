@@ -34,7 +34,7 @@ import {
   showText,
   stroke,
 } from '@cantoo/pdf-lib';
-import { invert, type Matrix, multiply, type NodeId, type Rect } from '@oblik/core';
+import { invert, type Matrix, multiply, type NodeId, type Rect } from '@oblicua-canvas/core';
 import type {
   Scene,
   SceneGeometry,
@@ -43,8 +43,8 @@ import type {
   SceneStroke,
   SceneText,
   TextEngine,
-} from '@oblik/renderer';
-import { ellipsePath, type PathCommand, roundedRectPath } from '@oblik/vector';
+} from '@oblicua-canvas/renderer';
+import { ellipsePath, type PathCommand, roundedRectPath } from '@oblicua-canvas/vector';
 import { subtreeBounds } from './svg';
 
 /**
@@ -75,7 +75,7 @@ export async function exportPdf(
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   if (options.title) pdf.setTitle(options.title);
-  pdf.setProducer('Oblik');
+  pdf.setProducer('Oblicua Canvas');
   const writer = new PdfWriter(pdf, scene, options);
   let pages = 0;
   for (const id of ids) {
@@ -109,7 +109,7 @@ class PdfWriter {
     const page = this.pdf.addPage([bounds.width, bounds.height]);
     this.page_ = page;
     this.states.clear();
-    // De la página de Oblik (y hacia abajo) a la del PDF (y hacia arriba), con el origen en la caja.
+    // De la página de Oblicua Canvas (y hacia abajo) a la del PDF (y hacia arriba), con el origen en la caja.
     const base: Matrix = [1, 0, 0, -1, -bounds.x, bounds.height + bounds.y];
     const ops: Op[] = [pushGraphicsState(), concatTransformationMatrix(...base)];
     // La raíz va con su transformación en la página (el espacio de arriba ya es la página).
@@ -172,7 +172,7 @@ class PdfWriter {
 
   /**
    * Dibuja el nodo como imagen en su caja de la página. `outer` lleva del espacio actual a
-   * la página de Oblik: se deshace para ubicar la imagen.
+   * la página de Oblicua Canvas: se deshace para ubicar la imagen.
    */
   private async rasterized(ops: Op[], item: SceneItem, outer: Matrix): Promise<void> {
     const result = this.options.raster?.(item.id);

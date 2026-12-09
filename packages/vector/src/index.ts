@@ -1,5 +1,5 @@
 /**
- * @oblik/vector
+ * @oblicua-canvas/vector
  *
  * Geometría de formas y redes vectoriales en una representación neutral (comandos de path),
  * que comparten el render y la exportación. La edición de redes, el hit-testing de curvas

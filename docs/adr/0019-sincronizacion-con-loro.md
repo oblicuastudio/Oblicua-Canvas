@@ -10,12 +10,12 @@ En el hito H2 se conectó el modelo de `core` con Loro. Las pruebas con tres per
 
 - Con concurrencia, Loro emite secuencias intermedias (por ejemplo, crear y borrar el mismo nodo, o "resucitar" un nodo borrado cuando un movimiento concurrente le gana al borrado) y no siempre menciona los cambios implícitos.
 - Loro **atrapa las excepciones** de sus callbacks: un error al aplicar un cambio no llega a quien llamó a `import()`.
-- Deshacer un borrado recrea los nodos con el mismo id de Oblik, pero como nodos nuevos de Loro (Loro no permite mover un nodo que ya está borrado). Si dos personas deshacen el mismo borrado a la vez, quedan dos nodos con el mismo id.
+- Deshacer un borrado recrea los nodos con el mismo id de Oblicua Canvas, pero como nodos nuevos de Loro (Loro no permite mover un nodo que ya está borrado). Si dos personas deshacen el mismo borrado a la vez, quedan dos nodos con el mismo id.
 - Loro desempata los cambios concurrentes por id de par, que es aleatorio: el resultado de un mismo escenario cambia entre corridas.
 
 ## Decisión
 
-**Representación.** Un `LoroTree` (`nodes`) con un nodo de Loro por cada nodo de Oblik. El mapa de datos de cada nodo guarda una clave por propiedad (incluidos `id` y `type`), con último escritor gana por propiedad. Los datos del archivo van en el mapa `file`.
+**Representación.** Un `LoroTree` (`nodes`) con un nodo de Loro por cada nodo de Oblicua Canvas. El mapa de datos de cada nodo guarda una clave por propiedad (incluidos `id` y `type`), con último escritor gana por propiedad. Los datos del archivo van en el mapa `file`.
 
 **Cambios locales.** Cada parche se traduce a una operación de Loro, y cada evento de cambio se confirma como un commit. El índice de `move` tiene la misma semántica en los dos lados (posición después de quitar el nodo).
 
@@ -35,10 +35,10 @@ En el hito H2 se conectó el modelo de `core` con Loro. Las pruebas con tres per
 
 **Pestañas.** `BroadcastChannel`: cada cambio local se difunde. Una pestaña que se abre saluda con su versión y las demás le responden con lo que le falta (y ella les devuelve lo que les falta).
 
-**Carga.** La app usa `loro-crdt/web`, que inicializa el WASM de forma asíncrona. `@oblik/sync` se carga con `import()` después de pintar la interfaz (cumple ADR 0015). El entry `browser` de Loro se descartó porque descarga el WASM con XHR sincrónico.
+**Carga.** La app usa `loro-crdt/web`, que inicializa el WASM de forma asíncrona. `@oblicua-canvas/sync` se carga con `import()` después de pintar la interfaz (cumple ADR 0015). El entry `browser` de Loro se descartó porque descarga el WASM con XHR sincrónico.
 
 ## Consecuencias
 
-- El fuzzing de convergencia (tres pares, mensajes demorados y desordenados, deshacer y rehacer) se corre en CI con 150 escenarios y con `OBLIK_FUZZ_RUNS=5000` como prueba de estrés. Fija los ids de par para que cada contraejemplo se reproduzca con su semilla, y los casos que encontró quedaron como tests de regresión con las seis asignaciones posibles.
+- El fuzzing de convergencia (tres pares, mensajes demorados y desordenados, deshacer y rehacer) se corre en CI con 150 escenarios y con `OBLICUA_FUZZ_RUNS=5000` como prueba de estrés. Fija los ids de par para que cada contraejemplo se reproduzca con su semilla, y los casos que encontró quedaron como tests de regresión con las seis asignaciones posibles.
 - Cuando dos personas deshacen el mismo borrado a la vez, los cambios que una haga sobre su copia antes de enterarse de la otra pueden perderse si su copia no es la que queda. Es un caso raro y aceptado.
 - La reconciliación lee el estado de Loro de los contenedores afectados. Con lotes muy grandes (por ejemplo, una pestaña que se pone al día con miles de cambios) es más lenta que una traducción directa; se medirá cuando llegue el servidor (H19).

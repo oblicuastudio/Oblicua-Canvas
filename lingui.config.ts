@@ -2,7 +2,7 @@ import { defineConfig } from '@lingui/conf';
 import { formatter } from '@lingui/format-po';
 
 /**
- * Idiomas de Oblik. El español es el idioma fuente: los textos se escriben en español
+ * Idiomas de Oblicua Canvas. El español es el idioma fuente: los textos se escriben en español
  * en el código y se extraen con `pnpm i18n:extract`.
  */
 export default defineConfig({

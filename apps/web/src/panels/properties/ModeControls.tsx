@@ -6,8 +6,8 @@ import {
   type Session,
   setVariableMode,
   updateNodes,
-} from '@oblik/core';
-import { Select } from '@oblik/ui';
+} from '@oblicua-canvas/core';
+import { Select } from '@oblicua-canvas/ui';
 import { runCommand } from './run-command';
 
 const AUTO = 'auto';

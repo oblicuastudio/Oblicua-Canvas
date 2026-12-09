@@ -1,5 +1,5 @@
-import { type Rect, unionRects, type Vec2 } from '@oblik/core';
-import type { VectorNetwork, VectorRegion, VectorSegment } from '@oblik/format';
+import { type Rect, unionRects, type Vec2 } from '@oblicua-canvas/core';
+import type { VectorNetwork, VectorRegion, VectorSegment } from '@oblicua-canvas/format';
 import { type Cubic, cubicBounds, nearestOnCubic, splitCubic } from './bezier';
 import type { FillRule, PathCommand } from './path';
 

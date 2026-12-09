@@ -3,4 +3,4 @@
 *.webp binary
 *.woff2 binary
 *.wasm binary
-*.oblik binary
+*.ocanvas binary

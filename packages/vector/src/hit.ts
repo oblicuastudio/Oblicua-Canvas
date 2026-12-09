@@ -1,4 +1,4 @@
-import type { Vec2 } from '@oblik/core';
+import type { Vec2 } from '@oblicua-canvas/core';
 import type { FillRule, PathCommand } from './path';
 
 /** Un tramo del path aplanado en rectas: sus puntos y si se cierra. */

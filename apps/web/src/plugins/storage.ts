@@ -1,4 +1,4 @@
-import type { PluginBundle } from '@oblik/plugin-api';
+import type { PluginBundle } from '@oblicua-canvas/plugin-api';
 
 /**
  * Plugins importados, guardados en este dispositivo (IndexedDB). La clave es el id del

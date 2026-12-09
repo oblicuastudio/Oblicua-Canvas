@@ -1,10 +1,10 @@
 /**
- * Archivo de demostración de la Fase 1 (H10): muestra en un documento todo lo que hace Oblik
+ * Archivo de demostración de la Fase 1 (H10): muestra en un documento todo lo que hace Oblicua Canvas
  * 0.1 (marcos, formas, gradientes, trazos, fusión, textos con tramos, vectores, guías). Se
  * genera desde acá, así siempre es válido; para regenerarlo: `pnpm test -u`.
  */
 import { describe, expect, it } from 'vitest';
-import { parseOblik, serializeOblikJson } from './io';
+import { parseOblicua, serializeOblicuaJson } from './io';
 import { FORMAT_VERSION } from './schema/file';
 
 type Json = Record<string, unknown>;
@@ -83,7 +83,7 @@ function portada(): Json {
         64,
         72,
         600,
-        'Oblik',
+        'Oblicua Canvas',
         {
           fontFamily: 'Montserrat',
           fontWeight: 800,
@@ -338,11 +338,11 @@ function fase2(): Json[] {
 function demo(): Json {
   return {
     formatVersion: FORMAT_VERSION,
-    generator: 'Oblik 0.2.0 (demostración)',
+    generator: 'Oblicua Canvas 0.2.0 (demostración)',
     document: {
       id: 'demo-documento',
       type: 'document',
-      name: 'Demostración de Oblik 0.2',
+      name: 'Demostración de Oblicua Canvas 0.2',
       variableCollections: [
         {
           id: 'demo-tema',
@@ -398,7 +398,7 @@ function demo(): Json {
               340,
               0,
               'Formato abierto',
-              'Un .oblik es un ZIP con JSON documentado y un esquema.',
+              'Un .ocanvas es un ZIP con JSON documentado y un esquema.',
               '#b23df5',
             ),
             tarjeta(
@@ -423,11 +423,11 @@ function demo(): Json {
 
 describe('archivo de demostración', () => {
   it('es válido y está al día (regenerar con `pnpm test -u`)', async () => {
-    const result = parseOblik(demo());
+    const result = parseOblicua(demo());
     expect(result.ok, result.ok ? '' : JSON.stringify(result.issues)).toBe(true);
     if (!result.ok) return;
-    await expect(serializeOblikJson(result.file)).toMatchFileSnapshot(
-      '../fixtures/demo.oblik.json',
+    await expect(serializeOblicuaJson(result.file)).toMatchFileSnapshot(
+      '../fixtures/demo.ocanvas.json',
     );
   });
 });

@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { type NodeId, type Session, updateNodes } from '@oblik/core';
-import type { ExportSetting } from '@oblik/format';
-import { Select, Button as UiButton } from '@oblik/ui';
+import { type NodeId, type Session, updateNodes } from '@oblicua-canvas/core';
+import type { ExportSetting } from '@oblicua-canvas/format';
+import { Select, Button as UiButton } from '@oblicua-canvas/ui';
 import { Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from 'react-aria-components';

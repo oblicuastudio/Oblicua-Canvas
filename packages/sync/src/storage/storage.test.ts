@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
-import { createNode, updateNodes } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
-import { jsonEqual } from '@oblik/format';
+import { createNode, updateNodes } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import { jsonEqual } from '@oblicua-canvas/format';
 import { LoroDoc } from 'loro-crdt';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fileFromLoro, loroFromFile } from '../loro/session';
@@ -15,7 +15,7 @@ const opened: OpenDocument[] = [];
 
 /** Cada test usa su propia base de datos. */
 async function repository(): Promise<DocumentRepository> {
-  return DocumentRepository.open({ databaseName: `oblik-test-${++counter}` });
+  return DocumentRepository.open({ databaseName: `oblicua-canvas-test-${++counter}` });
 }
 
 async function open(repo: DocumentRepository, documentId?: string): Promise<OpenDocument> {
@@ -38,7 +38,7 @@ describe('DocumentRepository', () => {
   it('guarda, lista, carga y borra documentos', async () => {
     let clock = 1000;
     const repo = await DocumentRepository.open({
-      databaseName: `oblik-test-${++counter}`,
+      databaseName: `oblicua-canvas-test-${++counter}`,
       now: () => clock,
     });
     const snapshot = loroFromFile(exampleFile()).export({ mode: 'snapshot' });

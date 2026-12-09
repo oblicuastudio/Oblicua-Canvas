@@ -1,5 +1,5 @@
 {
-  "name": "@oblik/renderer",
+  "name": "@oblicua-canvas/renderer",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,9 +12,9 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json"
   },
   "dependencies": {
-    "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*",
-    "@oblik/vector": "workspace:*",
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*",
+    "@oblicua-canvas/vector": "workspace:*",
     "canvaskit-wasm": "0.42.0",
     "rbush": "4.0.1"
   },

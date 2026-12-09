@@ -4,7 +4,7 @@ import {
   type TextRun,
   type TextStyle,
   type TextStyleOverride,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 
 /**
  * Tramos de estilo de un texto (`styleRuns`). Son funciones puras: los comandos de edición

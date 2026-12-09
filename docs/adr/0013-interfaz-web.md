@@ -12,7 +12,7 @@ La interfaz tiene que ser accesible, estar en español con soporte para otros id
 
 React 19 + Vite 8. El estado del documento vive en `core`; el estado solo de interfaz, en Zustand.
 
-`@oblik/ui` usa React Aria Components y clases globales con prefijo `ob-` (no CSS Modules: con `noUncheckedIndexedAccess` sus clases quedan tipadas como `string | undefined`). El paquete no contiene textos: la app le pasa las etiquetas ya traducidas.
+`@oblicua-canvas/ui` usa React Aria Components y clases globales con prefijo `ob-` (no CSS Modules: con `noUncheckedIndexedAccess` sus clases quedan tipadas como `string | undefined`). El paquete no contiene textos: la app le pasa las etiquetas ya traducidas.
 
 Lingui 6 con mensajes ICU y macros compiladas de forma nativa (`macroTransform`), sin Babel en el build de la app. Español como idioma fuente, después portugués de Brasil e inglés. Los textos de la interfaz usan español neutro latinoamericano (tuteo) para todo el público hispanohablante.
 

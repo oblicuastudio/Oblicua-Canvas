@@ -1,9 +1,9 @@
-import type { PluginManifest } from '@oblik/plugin-api';
+import type { PluginManifest } from '@oblicua-canvas/plugin-api';
 import { create } from 'zustand';
 import type { UiBridge } from './bridge';
 
 /**
- * Estado de la interfaz de plugins. Importa `@oblik/plugin-api` solo por tipos: el motor
+ * Estado de la interfaz de plugins. Importa `@oblicua-canvas/plugin-api` solo por tipos: el motor
  * (QuickJS) y el resto del paquete se cargan en diferido desde `runtime.ts`.
  */
 

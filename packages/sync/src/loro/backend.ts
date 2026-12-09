@@ -5,17 +5,17 @@ import type {
   Patch,
   RemoteChange,
   Transaction,
-} from '@oblik/core';
-import type { NodeProps } from '@oblik/format';
+} from '@oblicua-canvas/core';
+import type { NodeProps } from '@oblicua-canvas/format';
 import type { LoroDoc, LoroEventBatch, LoroTree, LoroTreeNode, TreeID, Value } from 'loro-crdt';
 import { aliveChildren, documentRoot, nodesTree, TREE_NAME } from './document';
 import { pickSurvivor, removeAllDuplicates } from './duplicates';
 
 /** Origen con el que se registran en Loro los cambios hechos en esta sesión. */
-export const LOCAL_ORIGIN = 'oblik:local';
+export const LOCAL_ORIGIN = 'oblicua-canvas:local';
 
 /** Origen de las reparaciones que hace el propio backend (por ejemplo, ids repetidos). */
-const REPAIR_ORIGIN = 'oblik:reparar';
+const REPAIR_ORIGIN = 'oblicua-canvas:reparar';
 
 export interface LoroBackendOptions {
   /**
@@ -195,7 +195,7 @@ export class LoroBackend implements DocBackend {
 
   private reportError(error: unknown): void {
     if (this.onError) this.onError(error);
-    else console.error('Oblik: no se pudo aplicar un cambio sincronizado', error);
+    else console.error('Oblicua Canvas: no se pudo aplicar un cambio sincronizado', error);
   }
 
   private reconcile(
@@ -307,13 +307,14 @@ export class LoroBackend implements DocBackend {
   }
 
   /**
-   * Id de Oblik de un nodo vivo de Loro. Ese nodo pasa a ser el vigente de su id: puede
+   * Id de Oblicua Canvas de un nodo vivo de Loro. Ese nodo pasa a ser el vigente de su id: puede
    * haber reaparecido (un movimiento concurrente le ganó a un borrado) después de que el
    * id apuntara a una copia que ya no existe.
    */
   private idOf(node: LoroTreeNode): NodeId {
     const id = this.nodeIds.get(node.id) ?? node.data.get('id');
-    if (typeof id !== 'string') throw new Error(`El nodo de Loro ${node.id} no tiene id de Oblik`);
+    if (typeof id !== 'string')
+      throw new Error(`El nodo de Loro ${node.id} no tiene id de Oblicua Canvas`);
     this.remember(id, node.id);
     return id;
   }

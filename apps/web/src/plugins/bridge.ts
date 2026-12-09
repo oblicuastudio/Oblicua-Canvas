@@ -1,6 +1,6 @@
 /**
  * Puente hacia el iframe de la interfaz de un plugin: lo que el plugin manda con
- * `oblik.ui.postMessage` puede llegar antes de que el iframe termine de cargar, así que se
+ * `oblicua.ui.postMessage` puede llegar antes de que el iframe termine de cargar, así que se
  * encola y se entrega en cuanto carga.
  */
 export interface MessageTarget {

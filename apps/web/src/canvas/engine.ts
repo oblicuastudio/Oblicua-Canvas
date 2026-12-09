@@ -1,12 +1,12 @@
-import type { LayoutEngine } from '@oblik/core';
-import type { CanvasKit, TextEngine } from '@oblik/renderer';
-import type { PathBoolean } from '@oblik/vector';
+import type { LayoutEngine } from '@oblicua-canvas/core';
+import type { CanvasKit, TextEngine } from '@oblicua-canvas/renderer';
+import type { PathBoolean } from '@oblicua-canvas/vector';
 import wasmUrl from 'canvaskit-wasm/bin/canvaskit.wasm?url';
 import { useEffect, useState } from 'react';
 import { FontService } from '../fonts/service';
 import { ImageService } from '../images/service';
 
-export type RendererModule = typeof import('@oblik/renderer');
+export type RendererModule = typeof import('@oblicua-canvas/renderer');
 
 export interface RenderEngine {
   module: RendererModule;
@@ -41,7 +41,7 @@ export let loadedEngine: RenderEngine | undefined;
  */
 export function loadRenderEngine(): Promise<RenderEngine> {
   loading ??= (async () => {
-    const module = await import('@oblik/renderer');
+    const module = await import('@oblicua-canvas/renderer');
     const library = new module.FontLibrary();
     const fonts = new FontService(library);
     // El WASM y la fuente por defecto se descargan en paralelo.
@@ -68,10 +68,10 @@ export function loadRenderEngine(): Promise<RenderEngine> {
 /** Motor de auto-layout: un fallo al cargarlo no impide editar (los marcos no se acomodan). */
 async function loadLayout(): Promise<LayoutEngine | undefined> {
   try {
-    const { loadLayoutEngine } = await import('@oblik/layout');
+    const { loadLayoutEngine } = await import('@oblicua-canvas/layout');
     return await loadLayoutEngine();
   } catch (error) {
-    console.error('Oblik: no se pudo cargar el auto-layout', error);
+    console.error('Oblicua Canvas: no se pudo cargar el auto-layout', error);
     return undefined;
   }
 }
@@ -85,7 +85,7 @@ export function useRenderEngine(): EngineState {
         if (active) setState({ status: 'ready', engine });
       },
       (error: unknown) => {
-        console.error('Oblik: no se pudo cargar el render', error);
+        console.error('Oblicua Canvas: no se pudo cargar el render', error);
         if (active) setState({ status: 'error', error });
       },
     );

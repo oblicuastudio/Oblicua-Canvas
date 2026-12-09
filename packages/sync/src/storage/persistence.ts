@@ -97,7 +97,7 @@ export class LocalPersistence {
       if (this.timer === undefined) this.setStatus('saved');
     } catch (error) {
       this.setStatus('error');
-      console.error('Oblik: no se pudo guardar el documento en este dispositivo', error);
+      console.error('Oblicua Canvas: no se pudo guardar el documento en este dispositivo', error);
     }
   }
 

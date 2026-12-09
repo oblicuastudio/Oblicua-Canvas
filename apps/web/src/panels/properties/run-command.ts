@@ -1,4 +1,4 @@
-import { type Command, ModelError, type Session } from '@oblik/core';
+import { type Command, ModelError, type Session } from '@oblicua-canvas/core';
 
 /**
  * Ejecuta un comando si no hay un gesto en curso. Los errores del modelo (un alias con ciclo,

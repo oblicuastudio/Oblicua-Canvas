@@ -1,7 +1,7 @@
 [package]
-name = "oblik-escritorio"
+name = "oblicua-canvas-escritorio"
 version = "0.1.0"
-description = "Spike de H10: el editor Oblik como app de escritorio con Tauri 2"
+description = "Spike de H10: el editor Oblicua Canvas como app de escritorio con Tauri 2"
 edition = "2021"
 publish = false
 

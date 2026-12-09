@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$ref": "#/$defs/OblikFile",
+  "$ref": "#/$defs/OblicuaFile",
   "$defs": {
-    "OblikFile": {
+    "OblicuaFile": {
       "type": "object",
       "properties": {
         "formatVersion": {
@@ -41,8 +41,8 @@
         "formatVersion",
         "document"
       ],
-      "title": "Archivo Oblik",
-      "description": "Documento de Oblik en JSON (variante plana .oblik.json, o document.json dentro de un .oblik)."
+      "title": "Archivo Oblicua Canvas",
+      "description": "Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas)."
     },
     "DocumentNode": {
       "type": "object",
@@ -216,6 +216,9 @@
           "$ref": "#/$defs/GroupNode"
         },
         {
+          "$ref": "#/$defs/BooleanNode"
+        },
+        {
           "$ref": "#/$defs/RectangleNode"
         },
         {
@@ -294,6 +297,19 @@
           "items": {
             "$ref": "#/$defs/Effect"
           }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
         },
         "pluginData": {
           "default": {},
@@ -937,6 +953,19 @@
             "$ref": "#/$defs/Effect"
           }
         },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -955,6 +984,168 @@
         "children"
       ],
       "description": "Grupo: contenedor sin forma propia; su caja es la de sus hijos. Nunca está vacío."
+    },
+    "BooleanNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "boolean"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "booleanOperation": {
+          "default": "union",
+          "$ref": "#/$defs/BooleanOperation"
+        },
+        "children": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "children"
+      ],
+      "description": "Operación booleana viva (desde 1.2): su forma es la combinación de las de sus hijos, pintada con sus propios rellenos y trazos. Como un grupo, su caja es la de sus hijos y nunca está vacío."
+    },
+    "BooleanOperation": {
+      "type": "string",
+      "enum": [
+        "union",
+        "subtract",
+        "intersect",
+        "exclude"
+      ],
+      "description": "Unión, resta (al primer hijo se le restan los demás), intersección o exclusión (par-impar)."
     },
     "RectangleNode": {
       "type": "object",
@@ -1012,6 +1203,19 @@
           "items": {
             "$ref": "#/$defs/Effect"
           }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
         },
         "pluginData": {
           "default": {},
@@ -1148,6 +1352,19 @@
             "$ref": "#/$defs/Effect"
           }
         },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -1278,6 +1495,19 @@
           "items": {
             "$ref": "#/$defs/Effect"
           }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
         },
         "pluginData": {
           "default": {},
@@ -1420,6 +1650,19 @@
           "items": {
             "$ref": "#/$defs/Effect"
           }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
         },
         "pluginData": {
           "default": {},
@@ -1569,6 +1812,19 @@
             "$ref": "#/$defs/Effect"
           }
         },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -1699,6 +1955,19 @@
           "items": {
             "$ref": "#/$defs/Effect"
           }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
         },
         "pluginData": {
           "default": {},
@@ -1940,6 +2209,19 @@
           "items": {
             "$ref": "#/$defs/Effect"
           }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
         },
         "pluginData": {
           "default": {},
@@ -2271,5 +2553,5 @@
       "description": "Campos del estilo que cambia un tramo de texto; el resto sale del estilo del texto."
     }
   },
-  "title": "Archivo Oblik, formato 1.1"
+  "title": "Archivo Oblicua Canvas, formato 1.2"
 }

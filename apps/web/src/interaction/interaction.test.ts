@@ -1,6 +1,6 @@
-import { createNode, type NodeId, Session, sequentialIds } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
-import { Scene } from '@oblik/renderer';
+import { createNode, type NodeId, Session, sequentialIds } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import { Scene } from '@oblicua-canvas/renderer';
 import { describe, expect, it } from 'vitest';
 import type { ToolId } from '../tools';
 import { Interaction, type InteractionHost, type PointerInfo } from './interaction';

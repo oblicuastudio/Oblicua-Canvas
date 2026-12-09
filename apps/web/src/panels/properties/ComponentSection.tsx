@@ -15,8 +15,8 @@ import {
   updateNodes,
   variantProperties,
   variantSetOf,
-} from '@oblik/core';
-import { Select, Button as UiButton } from '@oblik/ui';
+} from '@oblicua-canvas/core';
+import { Select, Button as UiButton } from '@oblicua-canvas/ui';
 import { CodeXml, Component, Diamond, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from 'react-aria-components';

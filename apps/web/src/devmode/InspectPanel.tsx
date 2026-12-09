@@ -1,9 +1,9 @@
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import type { NodeId, Session } from '@oblik/core';
-import { cssColor, cssNumber, cssText, nodeCss, tokensCss } from '@oblik/export/css';
-import type { DocumentNode, ExportSetting, Paint, TextStyle } from '@oblik/format';
-import { Button, EmptyState } from '@oblik/ui';
+import type { NodeId, Session } from '@oblicua-canvas/core';
+import { cssColor, cssNumber, cssText, nodeCss, tokensCss } from '@oblicua-canvas/export/css';
+import type { DocumentNode, ExportSetting, Paint, TextStyle } from '@oblicua-canvas/format';
+import { Button, EmptyState } from '@oblicua-canvas/ui';
 import { Check, MousePointerClick } from 'lucide-react';
 import { useState } from 'react';
 import { useViewStore } from '../canvas/view-store';
@@ -98,7 +98,7 @@ export function InspectPanel({ session }: { session: Session }) {
       const file = await controller.exportNodes([id], setting);
       if (file) download(file.bytes, file.name, file.type);
     } catch (error) {
-      console.error('Oblik: no se pudo exportar', error);
+      console.error('Oblicua Canvas: no se pudo exportar', error);
     } finally {
       setExporting(false);
     }

@@ -1,5 +1,5 @@
-import type { NodeProps, VectorNetwork } from '@oblik/format';
-import { type Constraints, isFrameLike, isGroupLike } from '@oblik/format';
+import type { NodeProps, VectorNetwork } from '@oblicua-canvas/format';
+import { type Constraints, isFrameLike, isGroupLike } from '@oblicua-canvas/format';
 import { IDENTITY, invert, type Matrix, multiply, scaling, translation } from '../geometry/matrix';
 import { transformRect } from '../geometry/rect';
 import type { NodeId } from '../model/patch';

@@ -10,7 +10,7 @@ El hito H3 conecta el modelo con CanvasKit. Había que decidir cómo se separa e
 
 ## Decisión
 
-**Escena neutral (`@oblik/renderer`).** Un `SceneItem` por nodo de escena, con datos planos que se pueden serializar:
+**Escena neutral (`@oblicua-canvas/renderer`).** Un `SceneItem` por nodo de escena, con datos planos que se pueden serializar:
 
 - la geometría local: rectángulo con radios, elipse o path;
 - las pinturas, con los gradientes ya ubicados en el espacio local;
@@ -20,7 +20,7 @@ El hito H3 conecta el modelo con CanvasKit. Había que decidir cómo se separa e
 
 `Scene` se arma desde `DocumentStore` y se actualiza con los parches de cada `ChangeEvent`. Reconstruye los nodos tocados y, si cambió la transformación o el contenedor de uno, todo su subárbol. Un test de propiedades exige que la escena actualizada así sea igual a armarla de cero, después de cualquier secuencia de ediciones, deshacer y rehacer.
 
-**Geometría en `@oblik/vector`.** Usa comandos de path neutrales (`M`, `L`, `C`, `Z`) para los polígonos, las estrellas, las esquinas redondeadas, la elipse y la conversión de redes vectoriales a path. La exportación (H9) va a usar la misma geometría.
+**Geometría en `@oblicua-canvas/vector`.** Usa comandos de path neutrales (`M`, `L`, `C`, `Z`) para los polígonos, las estrellas, las esquinas redondeadas, la elipse y la conversión de redes vectoriales a path. La exportación (H9) va a usar la misma geometría.
 
 **Descarte.** Hay un índice `rbush` por página con la caja visual de cada nodo que dibuja algo. Cada cuadro consulta la vista, marca los nodos visibles y sus ancestros, y recorre el árbol en orden de pintado solo por esas ramas. El mismo índice va a servir para el hit-testing de H4.
 
@@ -67,7 +67,7 @@ El hito H3 conecta el modelo con CanvasKit. Había que decidir cómo se separa e
 
 **Densidad de píxeles.** El lienzo mide su ancho y su alto multiplicados por `devicePixelRatio`. Se actualiza con `ResizeObserver` y cuando cambia la densidad (`matchMedia`).
 
-**Carga.** `@oblik/renderer` y el WASM de CanvasKit se cargan con `import()` al montar la interfaz, en paralelo con Loro. Medido con brotli: la app pesa 210 KiB y el WASM 3.180 KiB, de un presupuesto de 3.400. Quedan 220 KiB, que alcanzan para Taffy (0,16 MiB).
+**Carga.** `@oblicua-canvas/renderer` y el WASM de CanvasKit se cargan con `import()` al montar la interfaz, en paralelo con Loro. Medido con brotli: la app pesa 210 KiB y el WASM 3.180 KiB, de un presupuesto de 3.400. Quedan 220 KiB, que alcanzan para Taffy (0,16 MiB).
 
 **Formato.** Las reglas de render que hacía falta fijar quedan en la sección "Cómo se dibuja" de [docs/formato](../formato/README.md#cómo-se-dibuja), sin cambiar el esquema:
 
@@ -83,14 +83,14 @@ El hito H3 conecta el modelo con CanvasKit. Había que decidir cómo se separa e
 - Cada caso se rasteriza por CPU con CanvasKit en Node y se compara con su PNG de referencia (en `packages/renderer/test/__snapshots__`), usando `pixelmatch` (ISC).
 - Se toleran diferencias en el 0,1 % de los píxeles, sin contar el antialiasing.
 - El WASM es el mismo en todos los sistemas, así que el resultado es determinista.
-- `OBLIK_UPDATE_SNAPSHOTS=1` regenera las referencias.
+- `OBLICUA_UPDATE_SNAPSHOTS=1` regenera las referencias.
 - Otro test exige que dibujar solo una parte de la vista dé exactamente los mismos píxeles que recortar el dibujo completo. Así se verifica el descarte.
 
 **Medición.**
 
 - `pnpm bench` corre benchmarks en Node: armar la escena, actualizarla, consultar el índice y rasterizar por CPU.
 - `pnpm bench:fps` mide los fps en Chromium con un documento sintético en memoria (`?escena=sintetica&nodos=N`), moviendo la cámara con eventos de rueda reales.
-- Con `OBLIK_FPS_HEADED=1` la medición usa la GPU. Sin ventana, Chromium dibuja por software y los números solo muestran la tendencia.
+- Con `OBLICUA_FPS_HEADED=1` la medición usa la GPU. Sin ventana, Chromium dibuja por software y los números solo muestran la tendencia.
 - La **máquina de referencia** es una notebook del equipo: AMD Ryzen 7 5700G con gráficos integrados Radeon, 16 GB y Windows 11. La línea base queda en `tools/bench/fps-base.json`.
 
 ## Línea base (10.000 nodos, máquina de referencia)

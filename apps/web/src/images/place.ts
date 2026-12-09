@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
-import { type PlacedImage, placeImages, type Session, type Vec2 } from '@oblik/core';
-import { i18n } from '@oblik/i18n';
+import { type PlacedImage, placeImages, type Session, type Vec2 } from '@oblicua-canvas/core';
+import { i18n } from '@oblicua-canvas/i18n';
 import { loadRenderEngine } from '../canvas/engine';
 import { pasteParent } from '../clipboard';
 import { notifyFile } from '../files/files';

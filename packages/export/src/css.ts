@@ -1,4 +1,4 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
 import type {
   Color,
   DocumentNode,
@@ -7,7 +7,7 @@ import type {
   Paint,
   TextNode,
   TextStyle,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 
 /**
  * CSS de una capa (H22, ADR 0039), como el panel Inspeccionar del Dev Mode de Figma: medidas,

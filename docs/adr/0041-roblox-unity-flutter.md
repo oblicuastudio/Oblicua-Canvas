@@ -37,7 +37,7 @@ Los destinos que no son CSS leen de ahí los colores, el layout y la tipografía
   - `UIPadding`;
   - `UIListLayout` (dirección, `Padding`, alineaciones, `Wraps` y `SpaceBetween`) o `UIGridLayout` (celdas del tamaño del primer hijo);
   - `UIFlexItem` para llenar.
-- **Las pérdidas quedan anotadas en el script** (`-- Oblik: …`): sombras, desenfoques, modos de fusión, más de una pintura, gradientes no lineales, radios por esquina distintos (va el mayor), tramos de texto con otro estilo, vectores e imágenes.
+- **Las pérdidas quedan anotadas en el script** (`-- Oblicua Canvas: …`): sombras, desenfoques, modos de fusión, más de una pintura, gradientes no lineales, radios por esquina distintos (va el mayor), tramos de texto con otro estilo, vectores e imágenes.
 - **Variables:** las propias del script empiezan con guion bajo (`_screen`), que ninguna clase genera. A las palabras reservadas de Luau se les agrega `_`.
 
 **Unity UI Toolkit** (`exportUnity`): `<Nombre>.uxml` con `VisualElement`, `Label` e `Image`, y `<Nombre>.uss`.
@@ -74,7 +74,7 @@ Los destinos que no son CSS leen de ahí los colores, el layout y la tipografía
 
 - Una misma capa sale para la web, para Roblox, para Unity y para Flutter, y cada destino dice qué perdió.
 - **Pendiente:** compilar la salida con `luau-analyze` (MIT), `dart analyze` y Unity en CI, cuando haya una máquina o un runner con esas herramientas.
-- Roblox necesita subir las imágenes y los vectores como assets: Oblik no publica en Roblox, porque necesitaría la cuenta de quien juega.
+- Roblox necesita subir las imágenes y los vectores como assets: Oblicua Canvas no publica en Roblox, porque necesitaría la cuenta de quien juega.
 - Los componentes de código (`codeBindings`) solo se usan en React. En los demás destinos, la instancia va como su caja.
 
 ## Alternativas descartadas

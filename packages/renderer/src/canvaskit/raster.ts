@@ -1,4 +1,4 @@
-import { multiply, type NodeId, scaling, translation } from '@oblik/core';
+import { multiply, type NodeId, scaling, translation } from '@oblicua-canvas/core';
 import type { CanvasKit } from 'canvaskit-wasm';
 import type { RasterImage, RasterRequest } from '../renderer';
 import type { Scene } from '../scene/scene';

@@ -10,7 +10,7 @@ Hasta H5 los textos se veían como bloques. En H6 se dibujan de verdad, con fuen
 
 ## Decisión
 
-**Motor de texto.** SkParagraph de CanvasKit (HarfBuzz e ICU) en `@oblik/renderer` (`TextEngine`). Verificado:
+**Motor de texto.** SkParagraph de CanvasKit (HarfBuzz e ICU) en `@oblicua-canvas/renderer` (`TextEngine`). Verificado:
 
 - CanvasKit dibuja WOFF2, también variables. El peso se aplica como variación del eje `wght`.
 - El texto bidireccional (árabe, hebreo) se ordena solo, y los caracteres que la fuente principal no tiene salen de las fuentes de reemplazo.
@@ -31,7 +31,7 @@ La escena neutral lleva el texto como tramos (`SceneText.spans`, uno solo en H6)
 **Fuentes: tres orígenes.** La `FontLibrary` del renderer no sabe de dónde vienen los archivos. Los consigue el `FontService` de la app, en este orden de prioridad:
 
 1. **Incluidas:** Manrope, Montserrat y JetBrains Mono (OFL-1.1), las mismas de la interfaz. Ya están en el build: usarlas no suma peso. Manrope es la de reemplazo general.
-2. **Google Fonts, por su API oficial** (decisión del equipo en H6, en lugar de Fontsource). El catálogo (1749 familias, 14 KiB comprimido) va con la app y se carga aparte, al abrir el editor: buscar no hace pedidos. Al usar una fuente se pide su CSS a `fonts.googleapis.com` y los WOFF2 a `fonts.gstatic.com`. **Google ve la IP de quien usa el editor.** El CSS y los archivos quedan en Cache Storage (`oblik-fuentes-v1`) para usarlos sin conexión. De una fuente variable se pide el rango completo del eje `wght`, así un solo archivo sirve para todos los pesos. El catálogo se regenera con `pnpm fonts:catalog` (deja afuera las fuentes de marca de Google, que la API no sirve).
+2. **Google Fonts, por su API oficial** (decisión del equipo en H6, en lugar de Fontsource). El catálogo (1749 familias, 14 KiB comprimido) va con la app y se carga aparte, al abrir el editor: buscar no hace pedidos. Al usar una fuente se pide su CSS a `fonts.googleapis.com` y los WOFF2 a `fonts.gstatic.com`. **Google ve la IP de quien usa el editor.** El CSS y los archivos quedan en Cache Storage (`oblicua-canvas-fuentes-v1`) para usarlos sin conexión. De una fuente variable se pide el rango completo del eje `wght`, así un solo archivo sirve para todos los pesos. El catálogo se regenera con `pnpm fonts:catalog` (deja afuera las fuentes de marca de Google, que la API no sirve).
 3. **Del equipo**, con Local Font Access, solo en Chrome y Edge. El navegador pide permiso la primera vez, con el botón "Usar las fuentes del equipo".
 
 Solo se descargan las partes del alfabeto que usan los textos del documento. La latina se descarga siempre. Si aparece un carácter que ninguna fuente cargada puede dibujar, se busca la fuente Noto de su alfabeto en Google Fonts (árabe, hebreo, devanagari, japonés, coreano, emoji…) y se suma a las de reemplazo.

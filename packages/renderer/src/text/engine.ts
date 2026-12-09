@@ -1,4 +1,4 @@
-import type { Rect } from '@oblik/core';
+import type { Rect } from '@oblicua-canvas/core';
 import type {
   CanvasKit,
   FontCollection,
@@ -351,7 +351,7 @@ export class TextEngine implements TextLayouter {
       for (const face of this.library.facesOf(family)) {
         for (const file of face.files) {
           if (this.registered.has(file.key)) continue;
-          const alias = `oblik-${this.registered.size}`;
+          const alias = `oblicua-canvas-${this.registered.size}`;
           this.provider.registerFont(file.bytes, alias);
           this.registered.set(file.key, alias);
           added = true;

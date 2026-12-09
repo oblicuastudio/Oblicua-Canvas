@@ -1,6 +1,6 @@
-import { invert } from '@oblik/core';
-import type { BlendMode as OblikBlendMode } from '@oblik/format';
-import { ellipsePath } from '@oblik/vector';
+import { invert } from '@oblicua-canvas/core';
+import type { BlendMode as OblicuaBlendMode } from '@oblicua-canvas/format';
+import { ellipsePath } from '@oblicua-canvas/vector';
 import type { CanvasKit, ImageFilter, Paint, Path, RuntimeEffect, Shader } from 'canvaskit-wasm';
 import type { SceneEffect, SceneItem, ScenePaint, SceneShadow, SceneStroke } from '../scene/types';
 import type { TextEngine, TextLayout } from '../text/engine';
@@ -66,7 +66,7 @@ export function buildResources(
   // pintura misma: ahorra una capa, que es lo más caro de dibujar. Las sombras y el
   // desenfoque de la capa siempre necesitan una.
   let alpha = 1;
-  let blend: OblikBlendMode | undefined;
+  let blend: OblicuaBlendMode | undefined;
   let layer: Paint | undefined;
   if (filter || (needsEffect && (paintCount > 0 || hasChildren))) {
     const only =
@@ -306,7 +306,7 @@ function makePaint(
   ck: CanvasKit,
   paint: ScenePaint,
   alpha: number,
-  blend: OblikBlendMode | undefined,
+  blend: OblicuaBlendMode | undefined,
   images?: ImageLibrary,
 ): Paint {
   const result = new ck.Paint();
@@ -360,7 +360,7 @@ function makeStrokePaint(
   paint: ScenePaint,
   stroke: SceneStroke,
   alpha: number,
-  blend: OblikBlendMode | undefined,
+  blend: OblicuaBlendMode | undefined,
   images?: ImageLibrary,
 ): Paint {
   const result = makePaint(ck, paint, alpha, blend, images);

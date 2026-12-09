@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { type NodeId, type Session, updateNodes } from '@oblik/core';
-import type { Interaction, InteractionAction, Transition } from '@oblik/format';
-import { Select, Button as UiButton } from '@oblik/ui';
+import { type NodeId, type Session, updateNodes } from '@oblicua-canvas/core';
+import type { Interaction, InteractionAction, Transition } from '@oblicua-canvas/format';
+import { Select, Button as UiButton } from '@oblicua-canvas/ui';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from 'react-aria-components';
 import { CommitTextField } from './CommitTextField';

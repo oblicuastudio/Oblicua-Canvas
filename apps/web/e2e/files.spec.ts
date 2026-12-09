@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { canvas, collectErrors, createWith, layer, openEditor } from './helpers';
 
 const EJEMPLO = fileURLToPath(
-  new URL('../../../packages/format/fixtures/ejemplo.oblik.json', import.meta.url),
+  new URL('../../../packages/format/fixtures/ejemplo.ocanvas.json', import.meta.url),
 );
 
 /** Sin File System Access: abrir usa un <input type="file"> y guardar descarga. */
@@ -30,7 +30,7 @@ test.describe('archivos', () => {
     errors.check();
   });
 
-  test('guardar descarga un .oblik que se vuelve a abrir igual', async ({ page }) => {
+  test('guardar descarga un .ocanvas que se vuelve a abrir igual', async ({ page }) => {
     await withoutFileSystemAccess(page);
     await openEditor(page);
     await createWith(page, 'r', 120, 120);
@@ -39,12 +39,12 @@ test.describe('archivos', () => {
     const downloading = page.waitForEvent('download');
     await page.keyboard.press('ControlOrMeta+s');
     const download = await downloading;
-    expect(download.suggestedFilename()).toMatch(/\.oblik$/);
+    expect(download.suggestedFilename()).toMatch(/\.ocanvas$/);
     const path = await download.path();
     const bytes = readFileSync(path);
     // Un ZIP que empieza con su tipo, sin comprimir.
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
-    expect(bytes.subarray(38, 71).toString()).toBe('application/vnd.oblicua.oblik+zip');
+    expect(bytes.subarray(38, 72).toString()).toBe('application/vnd.oblicua.canvas+zip');
 
     // Documento nuevo (vacío) y después abrir el archivo guardado.
     await menu(page).click();
@@ -56,7 +56,9 @@ test.describe('archivos', () => {
     await expect(layer(page, 'Rectángulo 1')).toBeVisible();
   });
 
-  test('abrir un .oblik.json y volver al documento anterior desde Recientes', async ({ page }) => {
+  test('abrir un .ocanvas.json y volver al documento anterior desde Recientes', async ({
+    page,
+  }) => {
     await withoutFileSystemAccess(page);
     await openEditor(page);
     await createWith(page, 'o', 150, 150);
@@ -88,7 +90,7 @@ test.describe('archivos', () => {
       (window as unknown as Record<string, unknown>).showSaveFilePicker = async () => {
         state.picks++;
         return {
-          name: 'prueba.oblik',
+          name: 'prueba.ocanvas',
           queryPermission: async () => 'granted',
           createWritable: async () => ({
             write: async (data: Uint8Array) => state.writes.push(data.byteLength),
@@ -100,7 +102,7 @@ test.describe('archivos', () => {
     await openEditor(page);
     await createWith(page, 'r', 120, 120);
     await page.keyboard.press('ControlOrMeta+s');
-    await expect(page.getByText('Guardado en «prueba.oblik»')).toBeVisible();
+    await expect(page.getByText('Guardado en «prueba.ocanvas»')).toBeVisible();
     await page.keyboard.press('ControlOrMeta+s');
     await expect
       .poll(() =>
@@ -159,7 +161,7 @@ test.describe('archivos', () => {
     const json = readFileSync(EJEMPLO, 'utf8');
     await page.evaluate((text) => {
       const data = new DataTransfer();
-      data.items.add(new File([text], 'ejemplo.oblik.json', { type: 'application/json' }));
+      data.items.add(new File([text], 'ejemplo.ocanvas.json', { type: 'application/json' }));
       const target = document.querySelector('.editor') as Element;
       target.dispatchEvent(
         new DragEvent('dragover', { dataTransfer: data, bubbles: true, cancelable: true }),

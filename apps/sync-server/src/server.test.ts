@@ -194,7 +194,7 @@ describe('servidor de sincronización', () => {
   });
 
   it('guarda al irse el último miembro y recupera el estado tras reiniciar', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'oblik-sync-'));
+    const dir = await mkdtemp(join(tmpdir(), 'oblicua-canvas-sync-'));
     tempDirs.push(dir);
 
     const first = await start(new FileStorage(dir));
@@ -395,20 +395,24 @@ describe('servidor de sincronización', () => {
 
 describe('configuración', () => {
   it('exige el secreto salvo en desarrollo', () => {
-    expect(() => readConfig({})).toThrow(/OBLIK_SYNC_SECRET/);
-    expect(() => readConfig({ NODE_ENV: 'production' })).toThrow(/OBLIK_SYNC_SECRET/);
+    expect(() => readConfig({})).toThrow(/OBLICUA_SYNC_SECRET/);
+    expect(() => readConfig({ NODE_ENV: 'production' })).toThrow(/OBLICUA_SYNC_SECRET/);
     expect(readConfig({ NODE_ENV: 'development' }).secret).not.toBe('');
-    expect(readConfig({ OBLIK_SYNC_SECRET: 'abc' }).secret).toBe('abc');
+    expect(readConfig({ OBLICUA_SYNC_SECRET: 'abc' }).secret).toBe('abc');
   });
 
   it('usa valores por defecto y valida el puerto', () => {
-    const config = readConfig({ OBLIK_SYNC_SECRET: 'abc' });
+    const config = readConfig({ OBLICUA_SYNC_SECRET: 'abc' });
     expect(config.port).toBe(8787);
     expect(config.dataDir.endsWith('data')).toBe(true);
     expect(config.allowedOrigin).toBeUndefined();
     expect(
-      readConfig({ OBLIK_SYNC_SECRET: 'abc', PORT: '9000', OBLIK_SYNC_ORIGIN: 'https://x.com' }),
+      readConfig({
+        OBLICUA_SYNC_SECRET: 'abc',
+        PORT: '9000',
+        OBLICUA_SYNC_ORIGIN: 'https://x.com',
+      }),
     ).toMatchObject({ port: 9000, allowedOrigin: 'https://x.com' });
-    expect(() => readConfig({ OBLIK_SYNC_SECRET: 'abc', PORT: 'hola' })).toThrow(/PORT/);
+    expect(() => readConfig({ OBLICUA_SYNC_SECRET: 'abc', PORT: 'hola' })).toThrow(/PORT/);
   });
 });

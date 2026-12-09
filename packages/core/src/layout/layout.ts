@@ -4,7 +4,7 @@ import type { Transaction } from '../model/transaction';
 
 /**
  * Auto-layout (H16, ADR 0033). El núcleo no calcula: le pide las cajas a un motor
- * (`LayoutEngine`, en el editor Taffy vía `@oblik/layout`) y las escribe en el documento,
+ * (`LayoutEngine`, en el editor Taffy vía `@oblicua-canvas/layout`) y las escribe en el documento,
  * en la misma transacción que el cambio que las provocó.
  */
 export interface LayoutBox {

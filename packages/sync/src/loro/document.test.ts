@@ -1,5 +1,5 @@
-import { exampleFile } from '@oblik/core/testing';
-import { jsonEqual } from '@oblik/format';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import { jsonEqual } from '@oblicua-canvas/format';
 import { LoroDoc } from 'loro-crdt';
 import { describe, expect, it } from 'vitest';
 import { aliveChildren, documentRoot, nodesTree, repairDocument } from './document';

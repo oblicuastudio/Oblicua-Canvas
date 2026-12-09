@@ -38,7 +38,7 @@ H17 suma dos cosas:
   - la opacidad de un grupo;
   - textos con caracteres que su fuente no tiene.
 
-  Lo hace un callback `raster`, así `@oblik/export` no depende del lienzo.
+  Lo hace un callback `raster`, así `@oblicua-canvas/export` no depende del lienzo.
 - Si no hay bytes de una fuente, se usa Helvetica. Un texto que Helvetica no puede escribir se rasteriza.
 
 ## Consecuencias

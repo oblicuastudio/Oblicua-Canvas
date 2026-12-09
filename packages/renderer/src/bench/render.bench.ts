@@ -4,8 +4,8 @@
  * rasterizar por CPU. La línea base de fps en el navegador (WebGL) se mide aparte con
  * Playwright (`pnpm bench:fps`, ADR 0020). Se corren con `pnpm bench`.
  */
-import { Session, sequentialIds, translateNodes } from '@oblik/core';
-import { makeSyntheticFile } from '@oblik/core/testing';
+import { Session, sequentialIds, translateNodes } from '@oblicua-canvas/core';
+import { makeSyntheticFile } from '@oblicua-canvas/core/testing';
 import { describe, test } from 'vitest';
 import { fitRect, visibleRect } from '../camera';
 import { loadCanvasKit } from '../canvaskit/load';

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$ref": "#/$defs/OblikFile",
+  "$ref": "#/$defs/OblicuaFile",
   "$defs": {
-    "OblikFile": {
+    "OblicuaFile": {
       "type": "object",
       "properties": {
         "formatVersion": {
@@ -35,14 +35,20 @@
               "data"
             ]
           }
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommentThread"
+          }
         }
       },
       "required": [
         "formatVersion",
         "document"
       ],
-      "title": "Archivo Oblik",
-      "description": "Documento de Oblik en JSON (variante plana .oblik.json, o document.json dentro de un .oblik)."
+      "title": "Archivo Oblicua Canvas",
+      "description": "Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas)."
     },
     "DocumentNode": {
       "type": "object",
@@ -4628,7 +4634,78 @@
         "style"
       ],
       "description": "Tramo de texto con estilo propio: de `start` a `end` (sin incluirlo), en unidades UTF-16."
+    },
+    "CommentThread": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "page": {
+          "$ref": "#/$defs/Id"
+        },
+        "position": {
+          "$ref": "#/$defs/Point"
+        },
+        "node": {
+          "$ref": "#/$defs/Id"
+        },
+        "offset": {
+          "$ref": "#/$defs/Point"
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "messages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommentMessage"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "page",
+        "position",
+        "messages"
+      ],
+      "description": "Hilo de comentarios anclado a un punto de una página o a un nodo."
+    },
+    "CommentMessage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        }
+      },
+      "required": [
+        "id",
+        "author",
+        "body",
+        "createdAt"
+      ],
+      "description": "Un mensaje de un hilo de comentarios."
     }
   },
-  "title": "Archivo Oblik, formato 1.7"
+  "title": "Archivo Oblicua Canvas, formato 1.8"
 }

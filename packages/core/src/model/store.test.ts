@@ -1,4 +1,4 @@
-import { jsonEqual, type NodeProps, parseNodeProps } from '@oblik/format';
+import { jsonEqual, type NodeProps, parseNodeProps } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import { applyToPoint, rotation } from '../geometry/matrix';
 import { exampleFile } from '../testing/fixtures';

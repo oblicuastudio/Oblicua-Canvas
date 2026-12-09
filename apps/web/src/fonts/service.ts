@@ -1,5 +1,5 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
-import type { FontLibrary } from '@oblik/renderer';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
+import type { FontLibrary } from '@oblicua-canvas/renderer';
 import { BUNDLED_FACES } from './bundled';
 import { type GoogleFamily, googleFace, loadGoogleCatalog } from './google';
 import { type LocalFace, type LocalFontsState, listLocalFonts, localFontsState } from './local';
@@ -241,7 +241,7 @@ export class FontService {
       if (this.failed.delete(key(family))) this.changed();
       return true;
     } catch (error) {
-      console.warn(`Oblik: no se pudo cargar la fuente "${family}"`, error);
+      console.warn(`Oblicua Canvas: no se pudo cargar la fuente "${family}"`, error);
       if (!this.failed.has(key(family))) {
         this.failed.add(key(family));
         this.changed();

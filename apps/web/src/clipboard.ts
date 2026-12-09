@@ -9,9 +9,9 @@ import {
   pasteNodes,
   rectsIntersect,
   type Session,
-} from '@oblik/core';
-import { i18n } from '@oblik/i18n';
-import { parseSvg, pasteSvg } from '@oblik/vector';
+} from '@oblicua-canvas/core';
+import { i18n } from '@oblicua-canvas/i18n';
+import { parseSvg, pasteSvg } from '@oblicua-canvas/vector';
 import { useEffect } from 'react';
 import type { CanvasController } from './canvas/controller';
 import { isPlaceableImage, placeImageFiles } from './images/place';
@@ -19,7 +19,7 @@ import { NODE_KINDS } from './nodes';
 import { shouldIgnoreShortcut } from './shortcuts';
 
 /** Tipo propio en el portapapeles; además va el mismo JSON como texto. */
-export const CLIPBOARD_MIME = 'application/x-oblik+json';
+export const CLIPBOARD_MIME = 'application/x-oblicua+json';
 
 /**
  * Lo último copiado en esta pestaña. Respaldo para cuando el navegador no entrega los
@@ -73,7 +73,7 @@ function readPayload(text: string | undefined): ClipboardPayload | undefined {
 
 /**
  * Copiar, cortar y pegar con los eventos del navegador: funcionan entre pestañas y entre
- * documentos, y no piden permisos. El contenido es un fragmento `.oblik` en JSON.
+ * documentos, y no piden permisos. El contenido es un fragmento `.ocanvas` en JSON.
  */
 export function useClipboard(
   session: Session | undefined,
@@ -145,7 +145,7 @@ export function useClipboard(
       }
       const text = data?.getData(CLIPBOARD_MIME) || data?.getData('text/plain') || '';
       // Un evento sin datos (algunos navegadores automatizados) deja actuar al respaldo;
-      // si trae otra cosa que no es de Oblik, se ignora.
+      // si trae otra cosa que no es de Oblicua Canvas, se ignora.
       if (text === '') return;
       pending = undefined;
       const payload = readPayload(text);

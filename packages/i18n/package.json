@@ -1,9 +1,9 @@
 {
-  "name": "@oblik/i18n",
+  "name": "@oblicua-canvas/i18n",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Idiomas de Oblik: catálogos de mensajes (Lingui, ICU) y activación del idioma.",
+  "description": "Idiomas de Oblicua Canvas: catálogos de mensajes (Lingui, ICU) y activación del idioma.",
   "exports": {
     ".": "./src/index.ts"
   },

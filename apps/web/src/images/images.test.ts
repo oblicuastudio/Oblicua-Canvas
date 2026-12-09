@@ -1,6 +1,6 @@
-import { placeImages, Session, sequentialIds } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
-import { readOblikAny } from '@oblik/format';
+import { placeImages, Session, sequentialIds } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import { readOblicuaAny } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import { documentBytes, importAssets } from '../files/files';
 import { convertEffect, defaultEffect } from '../panels/properties/EffectsSection';
@@ -94,7 +94,7 @@ describe('panel: imágenes y efectos', () => {
 });
 
 describe('guardar y abrir con imágenes', () => {
-  it('el .oblik lleva los bytes en assets/ y el JSON en base64; al abrir vuelven al almacén', async () => {
+  it('el .ocanvas lleva los bytes en assets/ y el JSON en base64; al abrir vuelven al almacén', async () => {
     const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
     const key = await assetStore.put(bytes, 'image/png');
     const session = Session.fromFile(exampleFile(), { idGenerator: sequentialIds('g') });
@@ -104,12 +104,12 @@ describe('guardar y abrir con imágenes', () => {
     });
     const file = session.toFile('prueba');
 
-    const zip = readOblikAny(await documentBytes(file, 'a.oblik'));
-    if (!zip.ok) throw new Error('el .oblik no se pudo leer');
+    const zip = readOblicuaAny(await documentBytes(file, 'a.ocanvas'));
+    if (!zip.ok) throw new Error('el .ocanvas no se pudo leer');
     expect([...(zip.assets?.keys() ?? [])]).toEqual([`assets/${key}.png`]);
     expect(zip.assets?.get(`assets/${key}.png`)).toEqual(bytes);
 
-    const json = readOblikAny(await documentBytes(file, 'a.oblik.json'));
+    const json = readOblicuaAny(await documentBytes(file, 'a.ocanvas.json'));
     if (!json.ok) throw new Error('el JSON no se pudo leer');
     expect(json.file.assets?.[key]).toEqual({ mime: 'image/png', data: toBase64(bytes) });
     // Al abrirlo, los assets se separan del documento.

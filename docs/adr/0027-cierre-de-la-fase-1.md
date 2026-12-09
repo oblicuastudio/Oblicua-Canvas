@@ -26,16 +26,16 @@ El equipo decidió:
 
 **Resultados en la máquina de referencia** (Ryzen 7 5700G, Radeon integrada y 16 GB, con Chromium en ventana; `tools/bench/fps-base.json`):
 
-| Presupuesto (§5)                         | Medido                                                                                                  |     |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- | --- |
-| Pan y zoom con 10.000 nodos ≥ 60 fps     | 59,8 fps en los tres recorridos (el tope de una pantalla de 60 Hz); intervalo p95 de 16,8 a 17 ms       | ✓   |
-| Abrir un documento de 10.000 nodos < 2 s | Importar el `.oblik.json`: 1,9 s. Volver a abrirlo del dispositivo: 1,6 s (con la espera de Playwright) | ✓   |
-| Memoria con 10.000 nodos < 500 MB        | 161 MiB (heap de JS 33 MiB y WASM de CanvasKit 128 MiB)                                                 | ✓   |
-| Primera carga ≤ 4 MiB con brotli         | 3,5 MiB                                                                                                 | ✓   |
+| Presupuesto (§5)                         | Medido                                                                                                    |     |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- | --- |
+| Pan y zoom con 10.000 nodos ≥ 60 fps     | 59,8 fps en los tres recorridos (el tope de una pantalla de 60 Hz); intervalo p95 de 16,8 a 17 ms         | ✓   |
+| Abrir un documento de 10.000 nodos < 2 s | Importar el `.ocanvas.json`: 1,9 s. Volver a abrirlo del dispositivo: 1,6 s (con la espera de Playwright) | ✓   |
+| Memoria con 10.000 nodos < 500 MB        | 161 MiB (heap de JS 33 MiB y WASM de CanvasKit 128 MiB)                                                   | ✓   |
+| Primera carga ≤ 4 MiB con brotli         | 3,5 MiB                                                                                                   | ✓   |
 
 El intervalo entre cuadros no puede bajar de los 16,7 ms de la pantalla: 16,8 ms de p95 es el ruido del vsync. Con 60 Hz, 59,8 fps es el máximo.
 
-**Abrir un archivo más rápido.** `openDocument` de `@oblik/sync` acepta un archivo (`file`). Lo importa como documento nuevo del dispositivo y abre la sesión con el archivo ya validado, sin repararlo ni volver a leerlo de Loro. Ahorra unos 0,6 s con 10.000 nodos.
+**Abrir un archivo más rápido.** `openDocument` de `@oblicua-canvas/sync` acepta un archivo (`file`). Lo importa como documento nuevo del dispositivo y abre la sesión con el archivo ya validado, sin repararlo ni volver a leerlo de Loro. Ahorra unos 0,6 s con 10.000 nodos.
 
 Escribir menos propiedades en Loro (solo las que no tienen su valor por defecto) bajaría otro segundo, pero cambia lo que ven las otras personas al reconciliar. Queda para cuando se trabaje la colaboración (Fase 3).
 
@@ -53,7 +53,7 @@ Escribir menos propiedades en Loro (solo las que no tienen su valor por defecto)
 
 **Formato 1.0 estable.** Desde `v0.1.0`, todo cambio incompatible sube la versión mayor y trae su migración. Los campos opcionales nuevos suben la menor. La especificación deja el "alfa". Publicarla queda para cuando se decida la licencia.
 
-**Archivo de demostración.** Está en `packages/format/fixtures/demo.oblik.json`, con dos páginas:
+**Archivo de demostración.** Está en `packages/format/fixtures/demo.ocanvas.json`, con dos páginas:
 
 - una portada con marca en gradiente, texto con tramos, estrella, hexágono, rectángulo rotado, onda vectorial, línea punteada, fusión y guías;
 - tres tarjetas.

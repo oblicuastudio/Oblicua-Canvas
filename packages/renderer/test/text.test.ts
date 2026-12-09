@@ -2,8 +2,8 @@
  * Motor de texto: medición (y su caché), reemplazo de fuentes, caracteres sin fuente y la
  * caja de lo que dibuja un texto.
  */
-import { createNode, Session, sequentialIds, updateNodes } from '@oblik/core';
-import { TextStyle } from '@oblik/format';
+import { createNode, Session, sequentialIds, updateNodes } from '@oblicua-canvas/core';
+import { TextStyle } from '@oblicua-canvas/format';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   applyCase,
@@ -56,23 +56,24 @@ describe('medición de texto', () => {
 
   it('el peso, el tamaño, el espaciado y el interlineado cambian la medida', () => {
     const engine = new TextEngine(ck, testFontLibrary());
-    const base = engine.measure(node('Oblik'));
-    expect(engine.measure(node('Oblik', undefined, 0, { fontWeight: 800 })).width).toBeGreaterThan(
-      base.width,
-    );
-    expect(engine.measure(node('Oblik', undefined, 0, { fontSize: 32 })).width).toBeCloseTo(
+    const base = engine.measure(node('Oblicua'));
+    expect(
+      engine.measure(node('Oblicua', undefined, 0, { fontWeight: 800 })).width,
+    ).toBeGreaterThan(base.width);
+    expect(engine.measure(node('Oblicua', undefined, 0, { fontSize: 32 })).width).toBeCloseTo(
       base.width * 2,
       0,
     );
     expect(
-      engine.measure(node('Oblik', undefined, 0, { letterSpacing: { unit: 'px', value: 2 } }))
+      engine.measure(node('Oblicua', undefined, 0, { letterSpacing: { unit: 'px', value: 2 } }))
         .width,
-    ).toBeCloseTo(base.width + 10, 0);
+    ).toBeCloseTo(base.width + 2 * 'Oblicua'.length, 0);
     expect(
-      engine.measure(node('Oblik', undefined, 0, { lineHeight: { unit: 'px', value: 40 } })).height,
+      engine.measure(node('Oblicua', undefined, 0, { lineHeight: { unit: 'px', value: 40 } }))
+        .height,
     ).toBe(40);
     expect(
-      engine.measure(node('Oblik', undefined, 0, { lineHeight: { unit: 'percent', value: 200 } }))
+      engine.measure(node('Oblicua', undefined, 0, { lineHeight: { unit: 'percent', value: 200 } }))
         .height,
     ).toBe(32);
     engine.dispose();

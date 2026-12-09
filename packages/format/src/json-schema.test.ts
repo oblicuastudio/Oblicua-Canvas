@@ -1,7 +1,7 @@
 import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
-import ejemplo from '../fixtures/ejemplo.oblik.json';
-import minimo from '../fixtures/minimo.oblik.json';
+import ejemplo from '../fixtures/ejemplo.ocanvas.json';
+import minimo from '../fixtures/minimo.ocanvas.json';
 import { cloneJson } from './json';
 import { buildJsonSchema } from './json-schema';
 import { FORMAT_VERSION } from './schema/file';
@@ -11,7 +11,7 @@ const schema = buildJsonSchema();
 describe('JSON Schema publicado', () => {
   it('está al día con el esquema Zod (regenerar con `pnpm test -u`)', async () => {
     await expect(`${JSON.stringify(schema, null, 2)}\n`).toMatchFileSnapshot(
-      `../schema/oblik-${FORMAT_VERSION}.schema.json`,
+      `../schema/oblicua-canvas-${FORMAT_VERSION}.schema.json`,
     );
   });
 

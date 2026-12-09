@@ -9,14 +9,14 @@
 H21 suma los comentarios de Figma: hilos anclados a un punto o a una capa, con respuestas, que se resuelven. Hacía falta decidir:
 
 - dónde se guardan, para que viajen con el documento (dispositivo, pestañas, servidor) sin mezclarse con el diseño ni con el historial de deshacer;
-- si van en el archivo `.oblik`;
+- si van en el archivo `.ocanvas`;
 - cómo se anclan, para que sigan a la capa cuando se mueve;
 - quién puede comentar sin cuentas;
 - cómo se ven en el editor.
 
 ## Decisión
 
-**En el mismo documento Loro, en un mapa propio** (`comments`, en `@oblik/sync`):
+**En el mismo documento Loro, en un mapa propio** (`comments`, en `@oblicua-canvas/sync`):
 
 - Cada hilo es un mapa con sus campos y un mapa `messages` (id → mensaje).
 - **Dos respuestas a la vez no chocan:** cada una es su propia clave. Se ordenan por fecha.
@@ -30,7 +30,7 @@ H21 suma los comentarios de Figma: hilos anclados a un punto o a una capa, con r
 
 - Cada hilo tiene `page`, `position` (lugar en la página), y opcionalmente `node` con `offset` (lugar en el espacio propio del nodo), `resolved` y `messages`.
 - Cada mensaje tiene `author`, `body` (de 1 a 10.000 caracteres), `createdAt` y, si se editó, `editedAt`, en ISO 8601.
-- Guardar un `.oblik` los incluye y abrirlo los recupera: si no, guardar en un archivo perdería datos. No se dibujan ni se exportan como imagen, SVG o PDF.
+- Guardar un `.ocanvas` los incluye y abrirlo los recupera: si no, guardar en un archivo perdería datos. No se dibujan ni se exportan como imagen, SVG o PDF.
 - Es un agregado opcional: la migración desde 1.7 solo cambia `formatVersion`.
 
 **Anclaje (como en Figma):**
@@ -70,7 +70,7 @@ H21 suma los comentarios de Figma: hilos anclados a un punto o a una capa, con r
   - comentar, responder y resolver;
   - el marcador que sigue a la capa;
   - ir desde el panel, borrar y recargar;
-  - guardar y abrir el `.oblik`;
+  - guardar y abrir el `.ocanvas`;
   - entre dos equipos y con un enlace para ver;
   - axe.
 
@@ -86,4 +86,4 @@ H21 suma los comentarios de Figma: hilos anclados a un punto o a una capa, con r
 - **Comentarios como nodos del documento:** se dibujarían, se exportarían y entrarían al historial de deshacer.
 - **Una lista en la raíz del documento:** con dos personas a la vez, ganaría la última lista entera.
 - **Un documento Loro aparte para los comentarios:** resolvería el permiso de quien solo ve, pero duplica el guardado, la sincronización entre pestañas y la sala, y complica abrir y guardar el archivo.
-- **No guardarlos en el `.oblik`:** guardar en un archivo perdería los comentarios.
+- **No guardarlos en el `.ocanvas`:** guardar en un archivo perdería los comentarios.

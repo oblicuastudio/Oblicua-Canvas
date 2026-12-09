@@ -1,4 +1,4 @@
-import type { ComponentPropertyDefinition } from '@oblik/format';
+import type { ComponentPropertyDefinition } from '@oblicua-canvas/format';
 import type { NodeId } from '../model/patch';
 import type { DocumentStore } from '../model/store';
 

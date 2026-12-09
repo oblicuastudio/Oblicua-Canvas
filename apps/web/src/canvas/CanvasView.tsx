@@ -1,8 +1,8 @@
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import type { Session } from '@oblik/core';
-import type { RGBA } from '@oblik/renderer';
-import { EmptyState } from '@oblik/ui';
+import type { Session } from '@oblicua-canvas/core';
+import type { RGBA } from '@oblicua-canvas/renderer';
+import { EmptyState } from '@oblicua-canvas/ui';
 import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';

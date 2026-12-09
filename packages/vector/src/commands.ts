@@ -10,8 +10,8 @@ import {
   sceneTargets,
   unionRects,
   type Vec2,
-} from '@oblik/core';
-import type { NodeProps, Paint, VectorNetwork } from '@oblik/format';
+} from '@oblicua-canvas/core';
+import type { NodeProps, Paint, VectorNetwork } from '@oblicua-canvas/format';
 import { exactPathBounds } from './bezier';
 import { booleanResult, type PathBoolean } from './boolean';
 import { normalizeNetwork, pathToNetwork } from './edit';
@@ -20,7 +20,7 @@ import { ellipsePath, polygonPoints, roundedPolyline, roundedRectPath, starPoint
 import { parseSvgColor, type SvgShape } from './svg';
 
 /**
- * Comandos sobre vectores (ADR 0025). Viven en `@oblik/vector` porque necesitan su geometría
+ * Comandos sobre vectores (ADR 0025). Viven en `@oblicua-canvas/vector` porque necesitan su geometría
  * (`core` no depende de este paquete); se registran como cualquier otro comando.
  */
 

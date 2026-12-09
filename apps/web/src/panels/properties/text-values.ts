@@ -1,4 +1,4 @@
-import type { LetterSpacing, LineHeight } from '@oblik/format';
+import type { LetterSpacing, LineHeight } from '@oblicua-canvas/format';
 
 /** Valores del interlineado y del espaciado entre letras como texto del panel, y de vuelta. */
 const trim = (value: number) => String(Math.round(value * 100) / 100);

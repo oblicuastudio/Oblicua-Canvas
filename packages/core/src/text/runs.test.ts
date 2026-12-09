@@ -1,4 +1,4 @@
-import { jsonEqual, type TextRun, TextStyle, type TextStyleOverride } from '@oblik/format';
+import { jsonEqual, type TextRun, TextStyle, type TextStyleOverride } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { createNode } from '../commands/nodes';

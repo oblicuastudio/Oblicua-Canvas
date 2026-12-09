@@ -190,7 +190,7 @@ test.describe('plugins', () => {
     await openEditor(page);
     await importFiles(page, [
       file('manifest.json', JSON.stringify(MANIFEST)),
-      file('code.js', "oblik.notify('hola'); oblik.closePlugin();", 'text/javascript'),
+      file('code.js', "oblicua.notify('hola'); oblicua.closePlugin();", 'text/javascript'),
     ]);
     await expect(toast(page, 'Plugin «Hola plugin» instalado')).toBeVisible();
 
@@ -229,7 +229,7 @@ test.describe('plugins', () => {
 
   test('importar el mismo id otra vez lo actualiza', async ({ page }) => {
     await openEditor(page);
-    const code = (text: string) => file('code.js', `oblik.notify('${text}');`, 'text/javascript');
+    const code = (text: string) => file('code.js', `oblicua.notify('${text}');`, 'text/javascript');
     await importFiles(page, [file('manifest.json', JSON.stringify(MANIFEST)), code('uno')]);
     await expect(toast(page, 'Plugin «Hola plugin» instalado')).toBeVisible();
     await importFiles(page, [
@@ -257,7 +257,7 @@ test.describe('plugins', () => {
     await expect(errorToast(page, /Falta el archivo code\.js/)).toBeVisible();
 
     await importFiles(page, [
-      file('manifest.json', JSON.stringify({ ...MANIFEST, id: 'oblik.ejemplo-grilla' })),
+      file('manifest.json', JSON.stringify({ ...MANIFEST, id: 'oblicua.ejemplo-grilla' })),
       file('code.js', '1', 'text/javascript'),
     ]);
     await expect(errorToast(page, /plugin incluido/)).toBeVisible();
@@ -272,7 +272,7 @@ test.describe('plugins', () => {
       file('manifest.json', JSON.stringify({ ...MANIFEST, id: 'prueba.roto', name: 'Roto' })),
       file(
         'code.js',
-        "oblik.create('rectangle', { name: 'Fantasma' }); throw new Error('algo salió mal');",
+        "oblicua.create('rectangle', { name: 'Fantasma' }); throw new Error('algo salió mal');",
         'text/javascript',
       ),
     ]);

@@ -1,4 +1,4 @@
-import type { Session } from '@oblik/core';
+import type { Session } from '@oblicua-canvas/core';
 import { useEffect } from 'react';
 import { pluginActions } from './actions';
 import { PluginPanel } from './PluginPanel';

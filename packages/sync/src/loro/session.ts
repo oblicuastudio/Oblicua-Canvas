@@ -1,5 +1,5 @@
-import { Session, type SessionOptions } from '@oblik/core';
-import { type Issue, type OblikFile, parseOblik } from '@oblik/format';
+import { Session, type SessionOptions } from '@oblicua-canvas/core';
+import { type Issue, type OblicuaFile, parseOblicua } from '@oblicua-canvas/format';
 import { LoroDoc } from 'loro-crdt';
 import { LoroBackend, type LoroBackendOptions } from './backend';
 import { readFile, repairDocument, writeFile } from './document';
@@ -21,21 +21,21 @@ export interface LoroSession {
 }
 
 /** Documento Loro nuevo con el contenido de un archivo. */
-export function loroFromFile(file: OblikFile): LoroDoc {
+export function loroFromFile(file: OblicuaFile): LoroDoc {
   const doc = new LoroDoc();
   writeFile(doc, file);
   return doc;
 }
 
 /** Lee el documento Loro como archivo validado. */
-export function fileFromLoro(doc: LoroDoc): OblikFile {
+export function fileFromLoro(doc: LoroDoc): OblicuaFile {
   const raw = readFile(doc);
   if (!raw) {
     throw new DocumentLoadError([
       { code: 'invalid-structure', path: [], message: 'El documento no tiene contenido' },
     ]);
   }
-  const result = parseOblik(raw);
+  const result = parseOblicua(raw);
   if (!result.ok) throw new DocumentLoadError(result.issues);
   return result.file;
 }
@@ -49,7 +49,7 @@ export function openLoroSession(
        * El archivo con el que se acaba de crear `doc` (`loroFromFile`): ya está validado, así
        * que no hace falta repararlo ni volver a leerlo de Loro.
        */
-      file?: OblikFile;
+      file?: OblicuaFile;
     } = {},
 ): LoroSession {
   let file = options.file;

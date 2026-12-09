@@ -1,8 +1,14 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
-import { DocumentStore } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
-import { FORMAT_VERSION, OblikFile } from '@oblik/format';
-import { type CanvasKit, encodePng, loadCanvasKit, Scene, TextEngine } from '@oblik/renderer';
+import { DocumentStore } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import { FORMAT_VERSION, OblicuaFile } from '@oblicua-canvas/format';
+import {
+  type CanvasKit,
+  encodePng,
+  loadCanvasKit,
+  Scene,
+  TextEngine,
+} from '@oblicua-canvas/renderer';
 import { unzlibSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { testFontLibrary } from '../../renderer/test/fonts';
@@ -59,7 +65,7 @@ describe('PDF', () => {
   });
 
   it('lo que PDF no dibuja igual va rasterizado, solo ese nodo', async () => {
-    const file = OblikFile.parse({
+    const file = OblicuaFile.parse({
       formatVersion: FORMAT_VERSION,
       document: {
         id: 'doc',

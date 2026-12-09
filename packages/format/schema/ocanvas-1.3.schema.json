@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$ref": "#/$defs/OblikFile",
+  "$ref": "#/$defs/OblicuaFile",
   "$defs": {
-    "OblikFile": {
+    "OblicuaFile": {
       "type": "object",
       "properties": {
         "formatVersion": {
@@ -41,8 +41,8 @@
         "formatVersion",
         "document"
       ],
-      "title": "Archivo Oblik",
-      "description": "Documento de Oblik en JSON (variante plana .oblik.json, o document.json dentro de un .oblik)."
+      "title": "Archivo Oblicua Canvas",
+      "description": "Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas)."
     },
     "DocumentNode": {
       "type": "object",
@@ -65,27 +65,6 @@
             "srgb",
             "display-p3"
           ]
-        },
-        "variableCollections": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/VariableCollection"
-          }
-        },
-        "variables": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Variable"
-          }
-        },
-        "styles": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Style"
-          }
         },
         "pluginData": {
           "default": {},
@@ -111,113 +90,69 @@
       "pattern": "^[0-9A-Za-z_-]{1,64}$",
       "description": "Identificador único del nodo dentro del documento."
     },
-    "VariableCollection": {
+    "PluginData": {
       "type": "object",
-      "properties": {
-        "id": {
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
           "type": "string"
         },
-        "name": {
-          "type": "string"
-        },
-        "modes": {
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/VariableMode"
-          }
-        },
-        "defaultModeId": {
+        "additionalProperties": {
           "type": "string"
         }
       },
-      "required": [
-        "id",
-        "name",
-        "modes",
-        "defaultModeId"
-      ],
-      "description": "Colección de variables con sus modos; el primero es el de por defecto."
+      "description": "Datos de plugins, separados por identificador de plugin."
     },
-    "VariableMode": {
+    "PageNode": {
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ],
-      "description": "Modo de una colección (\"Claro\")."
-    },
-    "Variable": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "collectionId": {
-          "type": "string"
+          "$ref": "#/$defs/Id"
         },
         "type": {
           "type": "string",
-          "enum": [
-            "color",
-            "number",
-            "string",
-            "boolean"
-          ]
+          "const": "page"
         },
-        "valuesByMode": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/VariableValue"
-          }
-        },
-        "description": {
+        "name": {
           "default": "",
           "type": "string"
+        },
+        "background": {
+          "default": {
+            "r": 0.10196078431372549,
+            "g": 0.09411764705882353,
+            "b": 0.12549019607843137,
+            "a": 1
+          },
+          "$ref": "#/$defs/Color"
+        },
+        "guides": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Guide"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
         }
       },
       "required": [
         "id",
-        "name",
-        "collectionId",
-        "type",
-        "valuesByMode"
+        "type"
       ],
-      "description": "Variable de diseño."
-    },
-    "VariableValue": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Color"
-        },
-        {
-          "type": "number"
-        },
-        {
-          "type": "string"
-        },
-        {
-          "type": "boolean"
-        },
-        {
-          "$ref": "#/$defs/VariableAlias"
-        }
-      ],
-      "description": "Valor de una variable en un modo: color, número, texto, booleano o alias."
+      "description": "Página del documento."
     },
     "Color": {
       "type": "object",
@@ -251,124 +186,88 @@
       ],
       "description": "Color RGBA con canales de 0 a 1, en el espacio de color del documento."
     },
-    "VariableAlias": {
+    "Guide": {
       "type": "object",
       "properties": {
-        "alias": {
-          "type": "string"
+        "axis": {
+          "type": "string",
+          "enum": [
+            "x",
+            "y"
+          ]
+        },
+        "offset": {
+          "type": "number"
         }
       },
       "required": [
-        "alias"
+        "axis",
+        "offset"
       ],
-      "description": "Apunta a otra variable (por id)."
+      "description": "Guía de la página: una línea vertical (`axis: \"x\"`) u horizontal (`axis: \"y\"`) en la coordenada `offset`."
     },
-    "Style": {
+    "SceneNode": {
+      "description": "Nodo de escena.",
       "oneOf": [
         {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "type": {
-              "type": "string",
-              "const": "paint"
-            },
-            "paints": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/Paint"
-              }
-            }
-          },
-          "required": [
-            "id",
-            "name",
-            "type",
-            "paints"
-          ]
+          "$ref": "#/$defs/FrameNode"
         },
         {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "type": {
-              "type": "string",
-              "const": "text"
-            },
-            "style": {
-              "$ref": "#/$defs/TextStyleOverride"
-            }
-          },
-          "required": [
-            "id",
-            "name",
-            "type",
-            "style"
-          ]
+          "$ref": "#/$defs/ComponentNode"
         },
         {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "type": {
-              "type": "string",
-              "const": "effect"
-            },
-            "effects": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/Effect"
-              }
-            }
-          },
-          "required": [
-            "id",
-            "name",
-            "type",
-            "effects"
-          ]
+          "$ref": "#/$defs/InstanceNode"
+        },
+        {
+          "$ref": "#/$defs/GroupNode"
+        },
+        {
+          "$ref": "#/$defs/BooleanNode"
+        },
+        {
+          "$ref": "#/$defs/RectangleNode"
+        },
+        {
+          "$ref": "#/$defs/EllipseNode"
+        },
+        {
+          "$ref": "#/$defs/PolygonNode"
+        },
+        {
+          "$ref": "#/$defs/StarNode"
+        },
+        {
+          "$ref": "#/$defs/LineNode"
+        },
+        {
+          "$ref": "#/$defs/VectorNode"
+        },
+        {
+          "$ref": "#/$defs/TextNode"
         }
-      ],
-      "description": "Estilo local: pinturas, un estilo de texto o efectos, con nombre."
+      ]
     },
-    "Paint": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/SolidPaint"
-        },
-        {
-          "$ref": "#/$defs/GradientPaint"
-        },
-        {
-          "$ref": "#/$defs/ImagePaint"
-        }
-      ],
-      "description": "Pintura de relleno o de trazo."
-    },
-    "SolidPaint": {
+    "FrameNode": {
       "type": "object",
       "properties": {
         "type": {
           "type": "string",
-          "const": "solid"
+          "const": "frame"
         },
-        "color": {
-          "$ref": "#/$defs/Color"
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
         },
         "opacity": {
           "default": 1,
@@ -376,20 +275,145 @@
           "minimum": 0,
           "maximum": 1
         },
-        "visible": {
-          "default": true,
-          "type": "boolean"
-        },
         "blendMode": {
           "default": "normal",
           "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "$ref": "#/$defs/CornerRadius"
+        },
+        "clipsContent": {
+          "default": true,
+          "type": "boolean"
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
         }
       },
       "required": [
         "type",
-        "color"
+        "id",
+        "size"
       ],
-      "description": "Relleno o trazo de color sólido."
+      "description": "Marco: contenedor con forma propia que puede recortar su contenido."
     },
     "BlendMode": {
       "type": "string",
@@ -413,75 +437,6 @@
         "luminosity"
       ],
       "description": "Modo de fusión."
-    },
-    "GradientPaint": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "linear-gradient",
-            "radial-gradient",
-            "angular-gradient",
-            "diamond-gradient"
-          ]
-        },
-        "stops": {
-          "minItems": 2,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ColorStop"
-          }
-        },
-        "transform": {
-          "default": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          "$ref": "#/$defs/Transform"
-        },
-        "opacity": {
-          "default": 1,
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "visible": {
-          "default": true,
-          "type": "boolean"
-        },
-        "blendMode": {
-          "default": "normal",
-          "$ref": "#/$defs/BlendMode"
-        }
-      },
-      "required": [
-        "type",
-        "stops"
-      ],
-      "description": "Gradiente. `transform` lo ubica en el espacio normalizado del nodo (0..1); con la identidad, un gradiente lineal va de (0, 0,5) a (1, 0,5)."
-    },
-    "ColorStop": {
-      "type": "object",
-      "properties": {
-        "position": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "color": {
-          "$ref": "#/$defs/Color"
-        }
-      },
-      "required": [
-        "position",
-        "color"
-      ],
-      "description": "Parada de color de un gradiente."
     },
     "Transform": {
       "type": "array",
@@ -510,239 +465,31 @@
       "maxItems": 6,
       "description": "Matriz afín [a, b, c, d, e, f] relativa al padre: x′ = a·x + c·y + e, y′ = b·x + d·y + f."
     },
-    "ImagePaint": {
+    "ExportSetting": {
       "type": "object",
       "properties": {
-        "type": {
-          "type": "string",
-          "const": "image"
-        },
-        "asset": {
-          "$ref": "#/$defs/AssetKey"
-        },
-        "imageSize": {
-          "type": "object",
-          "properties": {
-            "width": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "height": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          },
-          "required": [
-            "width",
-            "height"
-          ]
-        },
-        "scaleMode": {
-          "default": "fill",
+        "format": {
           "type": "string",
           "enum": [
-            "fill",
-            "fit",
-            "crop",
-            "tile"
+            "png",
+            "svg",
+            "pdf"
           ]
-        },
-        "transform": {
-          "default": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          "$ref": "#/$defs/Transform"
         },
         "scale": {
           "default": 1,
           "type": "number",
           "exclusiveMinimum": 0
         },
-        "filters": {
-          "default": {},
-          "$ref": "#/$defs/ImageFilters"
-        },
-        "opacity": {
-          "default": 1,
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "visible": {
-          "default": true,
-          "type": "boolean"
-        },
-        "blendMode": {
-          "default": "normal",
-          "$ref": "#/$defs/BlendMode"
+        "suffix": {
+          "default": "",
+          "type": "string"
         }
       },
       "required": [
-        "type",
-        "asset",
-        "imageSize"
+        "format"
       ],
-      "description": "Imagen como relleno. Los bytes están en los assets del archivo, por su SHA-256."
-    },
-    "AssetKey": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$",
-      "description": "SHA-256 (hexadecimal) de los bytes del asset."
-    },
-    "ImageFilters": {
-      "type": "object",
-      "properties": {
-        "exposure": {
-          "default": 0,
-          "type": "number",
-          "minimum": -1,
-          "maximum": 1
-        },
-        "contrast": {
-          "default": 0,
-          "type": "number",
-          "minimum": -1,
-          "maximum": 1
-        },
-        "saturation": {
-          "default": 0,
-          "type": "number",
-          "minimum": -1,
-          "maximum": 1
-        }
-      },
-      "description": "Ajustes de una imagen, de -1 a 1 (0 = sin cambios)."
-    },
-    "TextStyleOverride": {
-      "type": "object",
-      "properties": {
-        "fontFamily": {
-          "type": "string",
-          "minLength": 1
-        },
-        "fontWeight": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000
-        },
-        "fontStyle": {
-          "type": "string",
-          "enum": [
-            "normal",
-            "italic"
-          ]
-        },
-        "fontSize": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "lineHeight": {
-          "$ref": "#/$defs/LineHeight"
-        },
-        "letterSpacing": {
-          "$ref": "#/$defs/LetterSpacing"
-        },
-        "textDecoration": {
-          "type": "string",
-          "enum": [
-            "none",
-            "underline",
-            "strikethrough"
-          ]
-        },
-        "textCase": {
-          "type": "string",
-          "enum": [
-            "original",
-            "upper",
-            "lower",
-            "title"
-          ]
-        },
-        "fills": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Paint"
-          }
-        }
-      },
-      "description": "Campos del estilo que cambia un tramo de texto; el resto sale del estilo del texto."
-    },
-    "LineHeight": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "unit": {
-              "type": "string",
-              "const": "auto"
-            }
-          },
-          "required": [
-            "unit"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "unit": {
-              "type": "string",
-              "const": "px"
-            },
-            "value": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          },
-          "required": [
-            "unit",
-            "value"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "unit": {
-              "type": "string",
-              "const": "percent"
-            },
-            "value": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          },
-          "required": [
-            "unit",
-            "value"
-          ]
-        }
-      ],
-      "description": "Interlineado."
-    },
-    "LetterSpacing": {
-      "type": "object",
-      "properties": {
-        "unit": {
-          "type": "string",
-          "enum": [
-            "px",
-            "percent"
-          ]
-        },
-        "value": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "unit",
-        "value"
-      ],
-      "description": "Espaciado entre letras."
+      "description": "Configuración de exportación."
     },
     "Effect": {
       "oneOf": [
@@ -891,386 +638,6 @@
       ],
       "description": "Desenfoque de la capa (`layer-blur`) o de lo que está detrás de ella (`background-blur`)."
     },
-    "PluginData": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "propertyNames": {
-          "type": "string"
-        },
-        "additionalProperties": {
-          "type": "string"
-        }
-      },
-      "description": "Datos de plugins, separados por identificador de plugin."
-    },
-    "PageNode": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Id"
-        },
-        "type": {
-          "type": "string",
-          "const": "page"
-        },
-        "name": {
-          "default": "",
-          "type": "string"
-        },
-        "background": {
-          "default": {
-            "r": 0.10196078431372549,
-            "g": 0.09411764705882353,
-            "b": 0.12549019607843137,
-            "a": 1
-          },
-          "$ref": "#/$defs/Color"
-        },
-        "guides": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Guide"
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "pluginData": {
-          "default": {},
-          "$ref": "#/$defs/PluginData"
-        },
-        "children": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/SceneNode"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "type"
-      ],
-      "description": "Página del documento."
-    },
-    "Guide": {
-      "type": "object",
-      "properties": {
-        "axis": {
-          "type": "string",
-          "enum": [
-            "x",
-            "y"
-          ]
-        },
-        "offset": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "axis",
-        "offset"
-      ],
-      "description": "Guía de la página: una línea vertical (`axis: \"x\"`) u horizontal (`axis: \"y\"`) en la coordenada `offset`."
-    },
-    "SceneNode": {
-      "description": "Nodo de escena.",
-      "oneOf": [
-        {
-          "$ref": "#/$defs/FrameNode"
-        },
-        {
-          "$ref": "#/$defs/ComponentNode"
-        },
-        {
-          "$ref": "#/$defs/ComponentSetNode"
-        },
-        {
-          "$ref": "#/$defs/InstanceNode"
-        },
-        {
-          "$ref": "#/$defs/GroupNode"
-        },
-        {
-          "$ref": "#/$defs/BooleanNode"
-        },
-        {
-          "$ref": "#/$defs/RectangleNode"
-        },
-        {
-          "$ref": "#/$defs/EllipseNode"
-        },
-        {
-          "$ref": "#/$defs/PolygonNode"
-        },
-        {
-          "$ref": "#/$defs/StarNode"
-        },
-        {
-          "$ref": "#/$defs/LineNode"
-        },
-        {
-          "$ref": "#/$defs/VectorNode"
-        },
-        {
-          "$ref": "#/$defs/TextNode"
-        }
-      ]
-    },
-    "FrameNode": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "frame"
-        },
-        "id": {
-          "$ref": "#/$defs/Id"
-        },
-        "name": {
-          "default": "",
-          "type": "string"
-        },
-        "visible": {
-          "default": true,
-          "type": "boolean"
-        },
-        "locked": {
-          "default": false,
-          "type": "boolean"
-        },
-        "opacity": {
-          "default": 1,
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "blendMode": {
-          "default": "normal",
-          "$ref": "#/$defs/BlendMode"
-        },
-        "transform": {
-          "default": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          "$ref": "#/$defs/Transform"
-        },
-        "exportSettings": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ExportSetting"
-          }
-        },
-        "effects": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Effect"
-          }
-        },
-        "isMask": {
-          "default": false,
-          "type": "boolean"
-        },
-        "maskType": {
-          "default": "alpha",
-          "type": "string",
-          "enum": [
-            "alpha",
-            "vector",
-            "luminance"
-          ]
-        },
-        "componentRef": {
-          "type": "string"
-        },
-        "overrides": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "pluginData": {
-          "default": {},
-          "$ref": "#/$defs/PluginData"
-        },
-        "size": {
-          "$ref": "#/$defs/Size"
-        },
-        "fills": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Paint"
-          }
-        },
-        "strokes": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Paint"
-          }
-        },
-        "strokeWeight": {
-          "default": 1,
-          "type": "number",
-          "minimum": 0
-        },
-        "strokeAlign": {
-          "default": "center",
-          "type": "string",
-          "enum": [
-            "inside",
-            "center",
-            "outside"
-          ]
-        },
-        "strokeDashes": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "type": "number",
-            "minimum": 0
-          }
-        },
-        "strokeCap": {
-          "default": "none",
-          "type": "string",
-          "enum": [
-            "none",
-            "round",
-            "square"
-          ]
-        },
-        "strokeJoin": {
-          "default": "miter",
-          "type": "string",
-          "enum": [
-            "miter",
-            "round",
-            "bevel"
-          ]
-        },
-        "strokeMiterLimit": {
-          "default": 4,
-          "type": "number",
-          "minimum": 1
-        },
-        "cornerRadius": {
-          "default": 0,
-          "$ref": "#/$defs/CornerRadius"
-        },
-        "clipsContent": {
-          "default": true,
-          "type": "boolean"
-        },
-        "children": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/SceneNode"
-          }
-        }
-      },
-      "required": [
-        "type",
-        "id",
-        "size"
-      ],
-      "description": "Marco: contenedor con forma propia que puede recortar su contenido."
-    },
-    "ExportSetting": {
-      "type": "object",
-      "properties": {
-        "format": {
-          "type": "string",
-          "enum": [
-            "png",
-            "svg",
-            "pdf"
-          ]
-        },
-        "scale": {
-          "default": 1,
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "suffix": {
-          "default": "",
-          "type": "string"
-        }
-      },
-      "required": [
-        "format"
-      ],
-      "description": "Configuración de exportación."
-    },
     "Size": {
       "type": "object",
       "properties": {
@@ -1288,6 +655,228 @@
         "height"
       ],
       "description": "Tamaño en unidades del documento (px)."
+    },
+    "Paint": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SolidPaint"
+        },
+        {
+          "$ref": "#/$defs/GradientPaint"
+        },
+        {
+          "$ref": "#/$defs/ImagePaint"
+        }
+      ],
+      "description": "Pintura de relleno o de trazo."
+    },
+    "SolidPaint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "solid"
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type",
+        "color"
+      ],
+      "description": "Relleno o trazo de color sólido."
+    },
+    "GradientPaint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "linear-gradient",
+            "radial-gradient",
+            "angular-gradient",
+            "diamond-gradient"
+          ]
+        },
+        "stops": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ColorStop"
+          }
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type",
+        "stops"
+      ],
+      "description": "Gradiente. `transform` lo ubica en el espacio normalizado del nodo (0..1); con la identidad, un gradiente lineal va de (0, 0,5) a (1, 0,5)."
+    },
+    "ColorStop": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        }
+      },
+      "required": [
+        "position",
+        "color"
+      ],
+      "description": "Parada de color de un gradiente."
+    },
+    "ImagePaint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "image"
+        },
+        "asset": {
+          "$ref": "#/$defs/AssetKey"
+        },
+        "imageSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ]
+        },
+        "scaleMode": {
+          "default": "fill",
+          "type": "string",
+          "enum": [
+            "fill",
+            "fit",
+            "crop",
+            "tile"
+          ]
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "scale": {
+          "default": 1,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "filters": {
+          "default": {},
+          "$ref": "#/$defs/ImageFilters"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type",
+        "asset",
+        "imageSize"
+      ],
+      "description": "Imagen como relleno. Los bytes están en los assets del archivo, por su SHA-256."
+    },
+    "AssetKey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 (hexadecimal) de los bytes del asset."
+    },
+    "ImageFilters": {
+      "type": "object",
+      "properties": {
+        "exposure": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "contrast": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "saturation": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "description": "Ajustes de una imagen, de -1 a 1 (0 = sin cambios)."
     },
     "CornerRadius": {
       "anyOf": [
@@ -1401,55 +990,6 @@
             "type": "string"
           }
         },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -1527,16 +1067,6 @@
         "description": {
           "default": "",
           "type": "string"
-        },
-        "propertyDefinitions": {
-          "default": {},
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/ComponentPropertyDefinition"
-          }
         },
         "children": {
           "default": [],
@@ -1552,290 +1082,6 @@
         "size"
       ],
       "description": "Componente principal: un marco que se reutiliza en instancias (desde 1.3)."
-    },
-    "ComponentPropertyDefinition": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "boolean"
-            },
-            "defaultValue": {
-              "default": true,
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "text"
-            },
-            "defaultValue": {
-              "default": "",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "instance-swap"
-            },
-            "defaultValue": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "defaultValue"
-          ]
-        }
-      ],
-      "description": "Propiedad de componente con su tipo y su valor por defecto."
-    },
-    "ComponentSetNode": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "componentSet"
-        },
-        "id": {
-          "$ref": "#/$defs/Id"
-        },
-        "name": {
-          "default": "",
-          "type": "string"
-        },
-        "visible": {
-          "default": true,
-          "type": "boolean"
-        },
-        "locked": {
-          "default": false,
-          "type": "boolean"
-        },
-        "opacity": {
-          "default": 1,
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "blendMode": {
-          "default": "normal",
-          "$ref": "#/$defs/BlendMode"
-        },
-        "transform": {
-          "default": [
-            1,
-            0,
-            0,
-            1,
-            0,
-            0
-          ],
-          "$ref": "#/$defs/Transform"
-        },
-        "exportSettings": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ExportSetting"
-          }
-        },
-        "effects": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Effect"
-          }
-        },
-        "isMask": {
-          "default": false,
-          "type": "boolean"
-        },
-        "maskType": {
-          "default": "alpha",
-          "type": "string",
-          "enum": [
-            "alpha",
-            "vector",
-            "luminance"
-          ]
-        },
-        "componentRef": {
-          "type": "string"
-        },
-        "overrides": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "pluginData": {
-          "default": {},
-          "$ref": "#/$defs/PluginData"
-        },
-        "size": {
-          "$ref": "#/$defs/Size"
-        },
-        "fills": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Paint"
-          }
-        },
-        "strokes": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Paint"
-          }
-        },
-        "strokeWeight": {
-          "default": 1,
-          "type": "number",
-          "minimum": 0
-        },
-        "strokeAlign": {
-          "default": "center",
-          "type": "string",
-          "enum": [
-            "inside",
-            "center",
-            "outside"
-          ]
-        },
-        "strokeDashes": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "type": "number",
-            "minimum": 0
-          }
-        },
-        "strokeCap": {
-          "default": "none",
-          "type": "string",
-          "enum": [
-            "none",
-            "round",
-            "square"
-          ]
-        },
-        "strokeJoin": {
-          "default": "miter",
-          "type": "string",
-          "enum": [
-            "miter",
-            "round",
-            "bevel"
-          ]
-        },
-        "strokeMiterLimit": {
-          "default": 4,
-          "type": "number",
-          "minimum": 1
-        },
-        "cornerRadius": {
-          "default": 0,
-          "$ref": "#/$defs/CornerRadius"
-        },
-        "clipsContent": {
-          "default": true,
-          "type": "boolean"
-        },
-        "description": {
-          "default": "",
-          "type": "string"
-        },
-        "propertyDefinitions": {
-          "default": {},
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/ComponentPropertyDefinition"
-          }
-        },
-        "children": {
-          "default": [],
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/SceneNode"
-          }
-        }
-      },
-      "required": [
-        "type",
-        "id",
-        "size"
-      ],
-      "description": "Conjunto de variantes: un marco con componentes como hijos (desde 1.4)."
     },
     "InstanceNode": {
       "type": "object",
@@ -1916,55 +1162,6 @@
             "type": "string"
           }
         },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -2041,18 +1238,6 @@
         },
         "componentId": {
           "type": "string"
-        },
-        "propertyValues": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": [
-              "boolean",
-              "string"
-            ]
-          }
         },
         "children": {
           "default": [],
@@ -2146,55 +1331,6 @@
         "overrides": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
             "type": "string"
           }
         },
@@ -2293,55 +1429,6 @@
         "overrides": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
             "type": "string"
           }
         },
@@ -2516,55 +1603,6 @@
             "type": "string"
           }
         },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -2722,55 +1760,6 @@
             "type": "string"
           }
         },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -2921,55 +1910,6 @@
         "overrides": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
             "type": "string"
           }
         },
@@ -3134,55 +2074,6 @@
         "overrides": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
             "type": "string"
           }
         },
@@ -3356,55 +2247,6 @@
             "type": "string"
           }
         },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -3555,55 +2397,6 @@
         "overrides": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
-        },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
             "type": "string"
           }
         },
@@ -3870,55 +2663,6 @@
             "type": "string"
           }
         },
-        "propertyRefs": {
-          "type": "object",
-          "properties": {
-            "visible": {
-              "type": "string"
-            },
-            "characters": {
-              "type": "string"
-            },
-            "componentId": {
-              "type": "string"
-            }
-          }
-        },
-        "boundVariables": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "styleIds": {
-          "type": "object",
-          "properties": {
-            "fill": {
-              "type": "string"
-            },
-            "stroke": {
-              "type": "string"
-            },
-            "effect": {
-              "type": "string"
-            },
-            "text": {
-              "type": "string"
-            }
-          }
-        },
-        "variableModes": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -4098,6 +2842,77 @@
       },
       "description": "Estilo tipográfico de un texto."
     },
+    "LineHeight": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "const": "auto"
+            }
+          },
+          "required": [
+            "unit"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "const": "px"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "unit",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "const": "percent"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "unit",
+            "value"
+          ]
+        }
+      ],
+      "description": "Interlineado."
+    },
+    "LetterSpacing": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "px",
+            "percent"
+          ]
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "unit",
+        "value"
+      ],
+      "description": "Espaciado entre letras."
+    },
     "TextRun": {
       "type": "object",
       "properties": {
@@ -4121,7 +2936,62 @@
         "style"
       ],
       "description": "Tramo de texto con estilo propio: de `start` a `end` (sin incluirlo), en unidades UTF-16."
+    },
+    "TextStyleOverride": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "fontStyle": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "fontSize": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/LineHeight"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/LetterSpacing"
+        },
+        "textDecoration": {
+          "type": "string",
+          "enum": [
+            "none",
+            "underline",
+            "strikethrough"
+          ]
+        },
+        "textCase": {
+          "type": "string",
+          "enum": [
+            "original",
+            "upper",
+            "lower",
+            "title"
+          ]
+        },
+        "fills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        }
+      },
+      "description": "Campos del estilo que cambia un tramo de texto; el resto sale del estilo del texto."
     }
   },
-  "title": "Archivo Oblik, formato 1.5"
+  "title": "Archivo Oblicua Canvas, formato 1.3"
 }

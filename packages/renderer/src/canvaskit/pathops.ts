@@ -1,5 +1,5 @@
-import type { BooleanOperation } from '@oblik/format';
-import type { PathBoolean, PathCommand, PathData } from '@oblik/vector';
+import type { BooleanOperation } from '@oblicua-canvas/format';
+import type { PathBoolean, PathCommand, PathData } from '@oblicua-canvas/vector';
 import type { CanvasKit, Path } from 'canvaskit-wasm';
 import { toSkPath } from './convert';
 

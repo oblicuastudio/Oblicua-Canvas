@@ -1,9 +1,9 @@
 {
-  "name": "@oblik/format",
+  "name": "@oblicua-canvas/format",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Formato .oblik: esquema, tipos, migraciones y lectura/escritura. Es el SDK público.",
+  "description": "Formato .ocanvas: esquema, tipos, migraciones y lectura/escritura. Es el SDK público.",
   "exports": {
     ".": "./src/index.ts",
     "./fixtures/*": "./fixtures/*",

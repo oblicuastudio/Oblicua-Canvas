@@ -1,4 +1,4 @@
-# ADR 0035: Cierre de la Fase 2 (Oblik 0.2.0)
+# ADR 0035: Cierre de la Fase 2 (Oblicua Canvas 0.2.0)
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-08
@@ -48,7 +48,7 @@ El benchmark está en `packages/core/src/bench/components.bench.ts`, con un pres
 **Formato 1.x.**
 
 - La especificación (`docs/formato/README.md`) documenta todos los agregados de 1.1 a 1.7 y suma un historial de versiones.
-- Cada versión menor tiene su JSON Schema publicado (`oblik-1.0` a `oblik-1.7`) y su migración, que solo sube la versión.
+- Cada versión menor tiene su JSON Schema publicado (`ocanvas-1.0` a `ocanvas-1.7`) y su migración, que solo sube la versión.
 - Todos los cambios fueron agregados compatibles: un lector 1.0 abre un archivo 1.7 con el aviso `newer-version` y conserva lo que no conoce.
 
 **Demostración.** El archivo de demostración suma una página "Fase 2" con:

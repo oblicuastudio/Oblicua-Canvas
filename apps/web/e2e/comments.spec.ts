@@ -99,7 +99,7 @@ test.describe('comentarios', () => {
     await expect(panel(page)).not.toContainText('Este se borra');
   });
 
-  test('viajan dentro del .oblik al guardar y abrir', async ({ page }) => {
+  test('viajan dentro del .ocanvas al guardar y abrir', async ({ page }) => {
     // Sin File System Access: Guardar descarga el archivo.
     await page.addInitScript(() => {
       const w = window as unknown as Record<string, unknown>;

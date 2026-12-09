@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import minimo from '../fixtures/minimo.oblik.json';
-import { parseOblik } from './io';
+import minimo from '../fixtures/minimo.ocanvas.json';
+import { parseOblicua } from './io';
 import { cloneJson } from './json';
 
 const message = (id: string, body = 'Hola') => ({
@@ -21,7 +21,7 @@ const page = () =>
 
 describe('comentarios (1.8)', () => {
   it('lee hilos sueltos y anclados a un nodo, con respuestas', () => {
-    const result = parseOblik(
+    const result = parseOblicua(
       withComments([
         { id: 'c1', page: page(), position: { x: 10, y: 20 }, messages: [message('m1')] },
         {
@@ -44,18 +44,19 @@ describe('comentarios (1.8)', () => {
 
   it('un hilo necesita un mensaje, y uno anclado a un nodo, su lugar en el nodo', () => {
     expect(
-      parseOblik(withComments([{ id: 'c', page: page(), position: { x: 0, y: 0 }, messages: [] }]))
-        .ok,
+      parseOblicua(
+        withComments([{ id: 'c', page: page(), position: { x: 0, y: 0 }, messages: [] }]),
+      ).ok,
     ).toBe(false);
     expect(
-      parseOblik(
+      parseOblicua(
         withComments([
           { id: 'c', page: page(), position: { x: 0, y: 0 }, node: 'n', messages: [message('m')] },
         ]),
       ).ok,
     ).toBe(false);
     expect(
-      parseOblik(
+      parseOblicua(
         withComments([
           {
             id: 'c',
@@ -84,7 +85,7 @@ describe('componentes de código (1.9)', () => {
         },
       ];
     }
-    return parseOblik(file);
+    return parseOblicua(file);
   };
 
   it('acepta un paquete, un export y el nombre de cada prop', () => {
@@ -115,7 +116,7 @@ describe('prototipado (1.10)', () => {
         interactions,
       },
     ];
-    return parseOblik(file);
+    return parseOblicua(file);
   };
 
   it('acepta ir a un marco con transición, volver y abrir un enlace', () => {
@@ -125,7 +126,7 @@ describe('prototipado (1.10)', () => {
       {
         trigger: 'after-delay',
         delay: 1000,
-        action: { type: 'open-url', url: 'https://oblik.app' },
+        action: { type: 'open-url', url: 'https://oblicua.app' },
       },
     ]);
     expect(result.ok).toBe(true);

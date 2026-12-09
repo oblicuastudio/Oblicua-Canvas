@@ -1,4 +1,8 @@
-import { type ComponentPropertyDefinition, cloneJson, type SceneNodeType } from '@oblik/format';
+import {
+  type ComponentPropertyDefinition,
+  cloneJson,
+  type SceneNodeType,
+} from '@oblicua-canvas/format';
 import { sceneTargets } from '../commands/helpers';
 import { type Matrix, multiply, translation } from '../geometry/matrix';
 import { type Rect, transformRect, unionRects } from '../geometry/rect';

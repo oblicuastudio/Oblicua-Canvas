@@ -1,4 +1,4 @@
-# ADR 0026: Archivos `.oblik` y exportación PNG y SVG
+# ADR 0026: Archivos `.ocanvas` y exportación PNG y SVG
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-07
@@ -10,17 +10,17 @@ Hasta H8 los documentos vivían solo en el dispositivo (IndexedDB, ADR 0019). En
 
 ## Decisión
 
-**Contenedor `.oblik`** (en el SDK, `@oblik/format`, con `fflate` 0.8.3, MIT). Es el ZIP que describe §4.4:
+**Contenedor `.ocanvas`** (en el SDK, `@oblicua-canvas/format`, con `fflate` 0.8.3, MIT). Es el ZIP que describe §4.4:
 
 - `mimetype` va primero y sin comprimir, para reconocer el archivo;
 - después `manifest.json`, con la versión, el generador, la fecha, las páginas y los assets con su SHA-256;
-- después `document.json`, el mismo JSON que la variante plana `.oblik.json`;
+- después `document.json`, el mismo JSON que la variante plana `.ocanvas.json`;
 - después `assets/<sha256>.<ext>`, sin repetir (se usan desde la Fase 2);
 - y `thumbnail.png`, una miniatura de la página actual de hasta 480 px de lado.
 
 Detalles de la lectura y la escritura:
 
-- `writeOblik`, `readOblik` y `readOblikAny` leen y escriben las dos variantes. Abrir reconoce el ZIP por sus primeros bytes (`PK`); si no es un ZIP, lo lee como JSON.
+- `writeOblicua`, `readOblicua` y `readOblicuaAny` leen y escriben las dos variantes. Abrir reconoce el ZIP por sus primeros bytes (`PK`); si no es un ZIP, lo lee como JSON.
 - `document.json` manda: un manifiesto roto no impide abrir el archivo.
 - El estado CRDT (`state/document.loro`) no se escribe todavía. El historial vive en el dispositivo, y el archivo es una copia limpia del documento.
 - Se usa `fflate` 0.8.3 y no la 0.8.4, porque esa salió el mismo día y el repositorio exige una antigüedad mínima de versiones.
@@ -36,7 +36,7 @@ Detalles de la lectura y la escritura:
 - **Soltar un archivo** sobre el editor lo abre.
 - La barra de estado avisa qué se guardó, qué se abrió y qué falló. Un archivo inválido no cambia nada.
 
-**Exportar** (`@oblik/export`):
+**Exportar** (`@oblicua-canvas/export`):
 
 - **PNG:** con el mismo motor que la pantalla (`rasterizeNodes`). Se dibuja solo la capa y sus hijos, sin lo que tienen alrededor ni el recorte de sus contenedores, sobre fondo transparente. El recuadro es el de lo que dibujan, con trazos, redondeado a píxeles enteros.
 - **SVG semántico, desde el modelo:**
@@ -49,7 +49,7 @@ Detalles de la lectura y la escritura:
 - **Configuración por capa:** cada capa guarda sus exportaciones en `exportSettings` (formato, escala y sufijo), como la sección Export de Figma. "Exportar" descarga un archivo por configuración, o un PNG a 1× si la capa no tiene ninguna. Ctrl/⌘+Mayús+E exporta la selección.
 - **Nombres de archivo** como Figma: el nombre de la capa, el sufijo o "@2x", y la extensión.
 
-**Límite de paquetes:** `@oblik/export` deja la lista de paquetes sin DOM. Usa el renderer, que declara los tipos del `<canvas>`. Los dos siguen corriendo en Node, y las pruebas de exportación corren ahí.
+**Límite de paquetes:** `@oblicua-canvas/export` deja la lista de paquetes sin DOM. Usa el renderer, que declara los tipos del `<canvas>`. Los dos siguen corriendo en Node, y las pruebas de exportación corren ahí.
 
 ## Consecuencias
 

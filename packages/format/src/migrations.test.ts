@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import minimo from '../fixtures/minimo.oblik.json';
-import { parseOblik } from './io';
+import minimo from '../fixtures/minimo.ocanvas.json';
+import { parseOblicua } from './io';
 import type { JsonObject } from './json';
 import {
   compareVersions,
@@ -21,14 +21,14 @@ const realSteps = MIGRATIONS.map((step) => `${step.from}→${step.to}`);
 
 describe('migraciones reales', () => {
   it('un archivo 1.0 se abre en la versión actual sin cambios en el contenido', () => {
-    const result = parseOblik({ ...minimo, formatVersion: '1.0' });
+    const result = parseOblicua({ ...minimo, formatVersion: '1.0' });
     expect(result.ok && result.migrations).toEqual(realSteps);
   });
 });
 
 describe('ejemplo de la especificación', () => {
   it('la red vectorial de docs/formato es válida', () => {
-    const result = parseOblik({
+    const result = parseOblicua({
       formatVersion: '1.0',
       document: {
         id: 'd',
@@ -100,14 +100,14 @@ describe('migrate', () => {
     expect(() => migrate({ formatVersion: '0.9' }, '1.0', broken)).toThrow(/dejó la versión/);
   });
 
-  it('parseOblik migra archivos viejos e informa los pasos', () => {
+  it('parseOblicua migra archivos viejos e informa los pasos', () => {
     const old: JsonObject = { ...minimo, formatVersion: '0.8' };
-    const result = parseOblik(old, { migrations: toCurrent });
+    const result = parseOblicua(old, { migrations: toCurrent });
     expect(result.ok && result.migrations).toEqual(['0.8→0.9', '0.9→1.0', ...realSteps]);
   });
 
-  it('parseOblik informa una migración imposible sin lanzar', () => {
-    const result = parseOblik({ ...minimo, formatVersion: '0.5' }, { migrations: chain });
+  it('parseOblicua informa una migración imposible sin lanzar', () => {
+    const result = parseOblicua({ ...minimo, formatVersion: '0.5' }, { migrations: chain });
     expect(!result.ok && result.issues[0]?.code).toBe('migration-failed');
   });
 });

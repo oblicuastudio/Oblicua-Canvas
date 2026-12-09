@@ -1,7 +1,13 @@
 import { msg } from '@lingui/core/macro';
-import type { Session } from '@oblik/core';
-import { type OblikFile, readOblikAny, serializeOblikJson, writeOblik } from '@oblik/format';
-import { i18n } from '@oblik/i18n';
+import type { Session } from '@oblicua-canvas/core';
+import {
+  OBLICUA_MIME,
+  type OblicuaFile,
+  readOblicuaAny,
+  serializeOblicuaJson,
+  writeOblicua,
+} from '@oblicua-canvas/format';
+import { i18n } from '@oblicua-canvas/i18n';
 import { create } from 'zustand';
 import { currentDocument, openDocumentTarget } from '../document';
 import {
@@ -15,7 +21,7 @@ import {
 } from '../images/assets';
 
 /**
- * Archivos `.oblik` (ADR 0026). El documento vive en el dispositivo (IndexedDB, ADR 0019);
+ * Archivos `.ocanvas` (ADR 0026). El documento vive en el dispositivo (IndexedDB, ADR 0019);
  * un archivo es una copia que se abre (se importa) y se guarda:
  *
  * - En Chrome y Edge, con File System Access: abrir recuerda el archivo y Guardar escribe
@@ -23,11 +29,15 @@ import {
  * - En Firefox y Safari, abrir usa un `<input type="file">` y guardar descarga el archivo.
  */
 
-export const GENERATOR = 'Oblik 0.2.0';
+export const GENERATOR = 'Oblicua Canvas 0.2.0';
 const FILE_TYPES = [
   {
-    description: 'Oblik',
-    accept: { 'application/vnd.oblicua.oblik+zip': ['.oblik'], 'application/json': ['.json'] },
+    description: 'Oblicua Canvas',
+    accept: {
+      // `.oblik`: archivos de cuando el editor se llamaba Oblik.
+      'application/vnd.oblicua.canvas+zip': ['.ocanvas', '.oblik'],
+      'application/json': ['.json'],
+    },
   },
 ];
 
@@ -73,6 +83,7 @@ const pickers = () => globalThis as unknown as FilePickers;
 
 // ── Archivo de cada documento (IndexedDB) ──────────────────────────────────────
 
+// Las claves locales conservan el nombre viejo (Oblik) para no perder lo guardado en el equipo.
 const HANDLES_DB = 'oblik-archivos';
 const HANDLES_STORE = 'archivos';
 
@@ -125,7 +136,7 @@ async function handleFor(documentId: string): Promise<Handle | undefined> {
 
 /** Bytes del documento en la variante que pide el nombre del archivo. */
 export async function documentBytes(
-  file: OblikFile,
+  file: OblicuaFile,
   fileName: string,
   thumbnail?: Uint8Array,
 ): Promise<Uint8Array> {
@@ -140,9 +151,9 @@ export async function documentBytes(
       assets.map((asset) => [asset.key, { mime: asset.mime, data: toBase64(asset.bytes) }]),
     );
     const withAssets = assets.length > 0 ? { ...file, assets: inline } : file;
-    return new TextEncoder().encode(serializeOblikJson(withAssets));
+    return new TextEncoder().encode(serializeOblicuaJson(withAssets));
   }
-  return writeOblik(file, {
+  return writeOblicua(file, {
     ...(thumbnail ? { thumbnail } : {}),
     assets: assets.map((asset) => ({ bytes: asset.bytes, extension: extensionOf(asset.mime) })),
   });
@@ -153,9 +164,9 @@ export async function documentBytes(
  * en `assets` del JSON) y devuelve el archivo sin ellas.
  */
 export async function importAssets(
-  file: OblikFile,
+  file: OblicuaFile,
   zipped: ReadonlyMap<string, Uint8Array> | undefined,
-): Promise<OblikFile> {
+): Promise<OblicuaFile> {
   for (const [path, bytes] of zipped ?? []) {
     const extension = path.split('.').pop() ?? '';
     await assetStore.put(bytes, sniffImageType(bytes) ?? mimeOfExtension(extension));
@@ -182,7 +193,7 @@ export async function saveDocument(
   // Los comentarios no están en la sesión (no son parte del diseño): van aparte (H21).
   const comments = document.comments?.toFile();
   if (comments) file.comments = comments;
-  const name = `${(file.document.name || i18n._(msg`Sin título`)).replace(/[\\/:*?"<>|]+/g, '-')}.oblik`;
+  const name = `${(file.document.name || i18n._(msg`Sin título`)).replace(/[\\/:*?"<>|]+/g, '-')}.ocanvas`;
   const thumbnail = options.thumbnail?.();
   try {
     let handle = options.saveAs ? undefined : await handleFor(document.id);
@@ -200,12 +211,12 @@ export async function saveDocument(
       notify('info', i18n._(msg`Guardado en «${handle.name}»`));
       return handle.name;
     }
-    download(await documentBytes(file, name, thumbnail), name, 'application/vnd.oblicua.oblik+zip');
+    download(await documentBytes(file, name, thumbnail), name, OBLICUA_MIME);
     notify('info', i18n._(msg`Descargado «${name}»`));
     return name;
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return undefined;
-    console.error('Oblik: no se pudo guardar el archivo', error);
+    console.error('Oblicua Canvas: no se pudo guardar el archivo', error);
     notify('error', i18n._(msg`No se pudo guardar el archivo`));
     return undefined;
   }
@@ -246,7 +257,7 @@ export async function pickAndOpen(): Promise<void> {
   }
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = '.oblik,.json,application/json';
+  input.accept = '.ocanvas,.oblik,.json,application/json';
   input.style.display = 'none';
   document.body.append(input);
   await new Promise<void>((resolve) => {
@@ -266,14 +277,14 @@ export async function pickAndOpen(): Promise<void> {
 
 /**
  * Abre un archivo (elegido, soltado sobre el editor o recibido de otro lado). Si no es un
- * documento de Oblik, avisa y no cambia nada.
+ * documento de Oblicua Canvas, avisa y no cambia nada.
  */
 export async function openFile(file: Blob & { name?: string }, handle?: Handle): Promise<boolean> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const result = readOblikAny(bytes);
+  const result = readOblicuaAny(bytes);
   if (!result.ok) {
-    console.warn('Oblik: el archivo no se pudo abrir', result.issues);
-    notify('error', i18n._(msg`«${file.name ?? ''}» no es un documento de Oblik válido`));
+    console.warn('Oblicua Canvas: el archivo no se pudo abrir', result.issues);
+    notify('error', i18n._(msg`«${file.name ?? ''}» no es un documento de Oblicua Canvas válido`));
     return false;
   }
   const opened = await openDocumentTarget({

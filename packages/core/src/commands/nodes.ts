@@ -3,7 +3,7 @@ import {
   isGroupLike,
   type NodeInputOf,
   type SceneNodeType,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 import {
   createComponent,
   createInstance,

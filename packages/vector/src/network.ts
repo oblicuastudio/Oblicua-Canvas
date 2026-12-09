@@ -1,4 +1,4 @@
-import type { VectorNetwork, VectorSegment, VectorVertex } from '@oblik/format';
+import type { VectorNetwork, VectorSegment, VectorVertex } from '@oblicua-canvas/format';
 import type { PathCommand, PathData } from './path';
 
 /**

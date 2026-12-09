@@ -1,4 +1,4 @@
-import type { Effect, GradientPaint } from '@oblik/format';
+import type { Effect, GradientPaint } from '@oblicua-canvas/format';
 import type { CodeFile } from './generators';
 import { pascalIdentifier, type UiNode, type UiTree } from './ir';
 import {
@@ -336,7 +336,7 @@ function widget(
       depth,
     );
     if (node.element === 'component' && node.component) {
-      result = `${result} /* Oblik: componente de código ${node.component.name} (${node.component.package}) */`;
+      result = `${result} /* Oblicua Canvas: componente de código ${node.component.name} (${node.component.package}) */`;
     }
     if (mainFill) result = call('Expanded', [`child: ${result}`], depth);
   }
@@ -360,7 +360,7 @@ export function exportFlutter(tree: UiTree): CodeFile[] {
   const body = widget(tree.root, 2, uses);
   const file = name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
   const lines = [
-    `// ${name}: widget generado por Oblik.`,
+    `// ${name}: widget generado por Oblicua Canvas.`,
     "import 'package:flutter/material.dart';",
     ...(uses.has('svg') ? ["import 'package:flutter_svg/flutter_svg.dart';"] : []),
     '',

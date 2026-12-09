@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { type CreateNodeArgs, createNode, type NodeId, type Session } from '@oblik/core';
-import type { NodeType } from '@oblik/format';
+import { type CreateNodeArgs, createNode, type NodeId, type Session } from '@oblicua-canvas/core';
+import type { NodeType } from '@oblicua-canvas/format';
 import {
   Circle,
   Component,

@@ -1,4 +1,4 @@
-import { createNode, createPage, type NodeId, Session, sequentialIds } from '@oblik/core';
+import { createNode, createPage, type NodeId, Session, sequentialIds } from '@oblicua-canvas/core';
 import { describe, expect, it } from 'vitest';
 import { gridExample, renameExample } from './examples';
 import { PluginApiHost, type PluginEnvironment } from './host';
@@ -74,11 +74,11 @@ describe('manifiesto', () => {
   it('arma el plugin a partir de sus archivos', () => {
     const files = new Map([
       ['manifest.json', JSON.stringify({ id: 'a.b', name: 'X', main: 'code.js', ui: 'ui.html' })],
-      ['code.js', 'oblik.closePlugin()'],
+      ['code.js', 'oblicua.closePlugin()'],
       ['ui.html', '<p>Hola</p>'],
     ]);
     expect(bundleFromFiles(files)).toMatchObject({
-      code: 'oblik.closePlugin()',
+      code: 'oblicua.closePlugin()',
       ui: '<p>Hola</p>',
     });
     files.delete('ui.html');
@@ -258,7 +258,7 @@ describe('sandbox QuickJS', () => {
   it('corta un bucle infinito y deshace el turno', async () => {
     const s = session();
     const plugin = bundle(`
-      oblik.ui.onmessage = () => { oblik.create('rectangle'); while (true) {} };
+      oblicua.ui.onmessage = () => { oblicua.create('rectangle'); while (true) {} };
     `);
     const events = env();
     const sandbox = await PluginSandbox.start(s, plugin, events, { turnMs: 50 });
@@ -275,10 +275,10 @@ describe('sandbox QuickJS', () => {
   it('si el código principal falla, no queda nada y el error sale', async () => {
     const s = session();
     await expect(
-      PluginSandbox.start(s, bundle(`oblik.create('rectangle'); throw new Error('mal');`)),
+      PluginSandbox.start(s, bundle(`oblicua.create('rectangle'); throw new Error('mal');`)),
     ).rejects.toThrow('mal');
     expect(s.doc.childrenOf(s.currentPage)).toHaveLength(0);
-    await expect(PluginSandbox.start(s, bundle(`oblik.getNode(`))).rejects.toThrow();
+    await expect(PluginSandbox.start(s, bundle(`oblicua.getNode(`))).rejects.toThrow();
   });
 
   it('los errores de la API llegan al plugin como excepciones que puede atrapar', async () => {
@@ -287,14 +287,14 @@ describe('sandbox QuickJS', () => {
     await PluginSandbox.start(
       s,
       bundle(`
-        try { oblik.getPages(); } catch (e) { console.warn('atrapado', e.message); }
-        console.log({ a: 1 }, oblik.apiVersion, oblik.pluginId);
-        oblik.closePlugin('listo');
+        try { oblicua.getPages(); } catch (e) { console.warn('atrapado', e.message); }
+        console.log({ a: 1 }, oblicua.apiVersion, oblicua.pluginId);
+        oblicua.closePlugin('listo');
       `),
       events,
     );
     expect(events.logs).toEqual([
-      'warn: atrapado oblik.getPages necesita "access": "document" en el manifiesto',
+      'warn: atrapado oblicua.getPages necesita "access": "document" en el manifiesto',
       'log: {"a":1} 1 test.plugin',
     ]);
     expect(events.closed).toEqual(['listo']);
@@ -306,9 +306,9 @@ describe('sandbox QuickJS', () => {
     await PluginSandbox.start(
       s,
       bundle(`
-        console.log(typeof __oblik_host, typeof globalThis.fetch, typeof setTimeout, typeof require);
-        try { oblik.foo = 1; } catch (e) { console.log('congelado'); }
-        oblik.closePlugin();
+        console.log(typeof __oblicua_host, typeof globalThis.fetch, typeof setTimeout, typeof require);
+        try { oblicua.foo = 1; } catch (e) { console.log('congelado'); }
+        oblicua.closePlugin();
       `),
       events,
     );
@@ -323,12 +323,12 @@ describe('sandbox QuickJS', () => {
       s,
       bundle(
         `
-        oblik.on('selectionchange', () => console.log('sel', oblik.selection.length));
-        oblik.on('pagechange', (d) => console.log('página'));
-        oblik.on('close', () => console.log('adiós'));
-        oblik.ui.onmessage = async (m) => {
+        oblicua.on('selectionchange', () => console.log('sel', oblicua.selection.length));
+        oblicua.on('pagechange', (d) => console.log('página'));
+        oblicua.on('close', () => console.log('adiós'));
+        oblicua.ui.onmessage = async (m) => {
           await null;
-          oblik.create('ellipse', { name: m });
+          oblicua.create('ellipse', { name: m });
         };
       `,
         { access: 'document' },
@@ -359,7 +359,7 @@ describe('sandbox QuickJS', () => {
     const sandbox = await PluginSandbox.start(
       s,
       bundle(
-        `oblik.ui.onmessage = () => { const a = []; while (true) a.push(new Array(1e5).fill(1)); };`,
+        `oblicua.ui.onmessage = () => { const a = []; while (true) a.push(new Array(1e5).fill(1)); };`,
       ),
       events,
       { memoryBytes: 8 * 1024 * 1024, turnMs: 5000 },

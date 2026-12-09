@@ -1,5 +1,5 @@
 {
-  "name": "@oblik/export",
+  "name": "@oblicua-canvas/export",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,11 +19,11 @@
   "dependencies": {
     "@cantoo/fontkit": "2.0.12",
     "@cantoo/pdf-lib": "2.11.1",
-    "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*",
-    "@oblik/layout": "workspace:*",
-    "@oblik/renderer": "workspace:*",
-    "@oblik/vector": "workspace:*",
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*",
+    "@oblicua-canvas/layout": "workspace:*",
+    "@oblicua-canvas/renderer": "workspace:*",
+    "@oblicua-canvas/vector": "workspace:*",
     "fflate": "0.8.3"
   },
   "devDependencies": {

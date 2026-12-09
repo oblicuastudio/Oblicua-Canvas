@@ -1,5 +1,5 @@
 {
-  "name": "@oblik/layout",
+  "name": "@oblicua-canvas/layout",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*",
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*",
     "taffy-layout": "4.1.1"
   },
   "devDependencies": {

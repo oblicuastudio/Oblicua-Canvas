@@ -1,5 +1,5 @@
-import type { DocumentStore, NodeId, Patch, Rect } from '@oblik/core';
-import type { PathBoolean } from '@oblik/vector';
+import type { DocumentStore, NodeId, Patch, Rect } from '@oblicua-canvas/core';
+import type { PathBoolean } from '@oblicua-canvas/vector';
 import { SpatialIndex } from '../spatial/index';
 import type { TextLayouter } from '../text/engine';
 import { buildItem } from './build';

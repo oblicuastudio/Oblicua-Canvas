@@ -1,9 +1,9 @@
 /**
  * Exportación: el PNG es el mismo render que la pantalla y el SVG es válido y semántico.
  */
-import { DocumentStore } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
-import { FORMAT_VERSION, OblikFile } from '@oblik/format';
+import { DocumentStore } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
+import { FORMAT_VERSION, OblicuaFile } from '@oblicua-canvas/format';
 import {
   type CanvasKit,
   CanvasKitRenderer,
@@ -11,7 +11,7 @@ import {
   loadCanvasKit,
   Scene,
   TextEngine,
-} from '@oblik/renderer';
+} from '@oblicua-canvas/renderer';
 import pixelmatch from 'pixelmatch';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { testFontLibrary } from '../../renderer/test/fonts';
@@ -108,7 +108,7 @@ describe('SVG', () => {
 
   it('imágenes como patrones incrustados y efectos como filtros', () => {
     const key = 'd'.repeat(64);
-    const file = OblikFile.parse({
+    const file = OblicuaFile.parse({
       formatVersion: FORMAT_VERSION,
       document: {
         id: 'doc',
@@ -168,7 +168,7 @@ describe('SVG', () => {
   });
 
   it('máscaras como <mask> o <clipPath>; las booleanas, como un path con su forma', () => {
-    const file = OblikFile.parse({
+    const file = OblicuaFile.parse({
       formatVersion: FORMAT_VERSION,
       document: {
         id: 'doc',

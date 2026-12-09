@@ -2,8 +2,8 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { createNode, type Session, updateNodes } from '@oblik/core';
-import { visibleRect } from '@oblik/renderer/camera';
+import { createNode, type Session, updateNodes } from '@oblicua-canvas/core';
+import { visibleRect } from '@oblicua-canvas/renderer/camera';
 import {
   ChevronRight,
   Monitor,

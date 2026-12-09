@@ -1,10 +1,16 @@
-import type { NodeId, Patch, Rect, Session, Vec2 } from '@oblik/core';
+import type { NodeId, Patch, Rect, Session, Vec2 } from '@oblicua-canvas/core';
 // El PDF (pdf-lib y fontkit) se carga recién al exportar en PDF: no entra en la carga inicial.
-import { exportFileName } from '@oblik/export/names';
-import { exportPng } from '@oblik/export/png';
-import { exportSvg, subtreeBounds } from '@oblik/export/svg';
-import { type ExportSetting, isFrameLike } from '@oblik/format';
-import type { CanvasKitRenderer, FrameStats, OverlayLabel, RGBA, Scene } from '@oblik/renderer';
+import { exportFileName } from '@oblicua-canvas/export/names';
+import { exportPng } from '@oblicua-canvas/export/png';
+import { exportSvg, subtreeBounds } from '@oblicua-canvas/export/svg';
+import { type ExportSetting, isFrameLike } from '@oblicua-canvas/format';
+import type {
+  CanvasKitRenderer,
+  FrameStats,
+  OverlayLabel,
+  RGBA,
+  Scene,
+} from '@oblicua-canvas/renderer';
 import {
   type Camera,
   centerOn,
@@ -18,7 +24,7 @@ import {
   zoomAt,
   zoomBy,
   zoomStep,
-} from '@oblik/renderer/camera';
+} from '@oblicua-canvas/renderer/camera';
 import { assetStore, toBase64 } from '../images/assets';
 import { Interaction, type PointerInfo } from '../interaction/interaction';
 import { PenTool } from '../interaction/pen';
@@ -233,7 +239,7 @@ export class CanvasController {
           this.renderer.update(this.scene.apply(session.doc, event.patches));
           this.updateOverlay();
         } catch (error) {
-          console.error('Oblik: no se pudo actualizar el lienzo', error);
+          console.error('Oblicua Canvas: no se pudo actualizar el lienzo', error);
         }
         const texts = textsTouched(session, event.patches);
         if (texts.length > 0) void engine.fonts.ensureDocument(session.doc, texts);
@@ -320,7 +326,7 @@ export class CanvasController {
   }
 
   /**
-   * Miniatura de la página actual (PNG de hasta 480 px de lado), para el archivo `.oblik`.
+   * Miniatura de la página actual (PNG de hasta 480 px de lado), para el archivo `.ocanvas`.
    * `undefined` si la página está vacía.
    */
   thumbnail(): Uint8Array | undefined {
@@ -363,7 +369,7 @@ export class CanvasController {
     }
     if (setting.format === 'pdf') {
       const library = this.engine.fonts.library;
-      const { exportPdf } = await import('@oblik/export/pdf');
+      const { exportPdf } = await import('@oblicua-canvas/export/pdf');
       const bytes = await exportPdf(this.scene, ids, {
         text: this.engine.text,
         title: doc.require(first).name || undefined,

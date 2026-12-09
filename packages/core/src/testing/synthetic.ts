@@ -1,11 +1,11 @@
-import { FORMAT_VERSION, OblikFile } from '@oblik/format';
+import { FORMAT_VERSION, OblicuaFile } from '@oblicua-canvas/format';
 
 /**
  * Documento sintético de aproximadamente `count` nodos para benchmarks: una página con
  * marcos en grilla, cada uno con 99 rectángulos (y algunas elipses y textos).
  * Los ids son deterministas (`s1`, `s2`, …).
  */
-export function makeSyntheticFile(count: number): OblikFile {
+export function makeSyntheticFile(count: number): OblicuaFile {
   let next = 0;
   const id = () => `s${++next}`;
   const perFrame = 99;
@@ -38,7 +38,7 @@ export function makeSyntheticFile(count: number): OblikFile {
     };
   });
 
-  return OblikFile.parse({
+  return OblicuaFile.parse({
     formatVersion: FORMAT_VERSION,
     document: {
       id: id(),

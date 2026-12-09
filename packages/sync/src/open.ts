@@ -1,5 +1,5 @@
-import { createId, type Session, type SessionOptions } from '@oblik/core';
-import { FORMAT_VERSION, OblikFile } from '@oblik/format';
+import { createId, type Session, type SessionOptions } from '@oblicua-canvas/core';
+import { FORMAT_VERSION, OblicuaFile } from '@oblicua-canvas/format';
 import * as loro from 'loro-crdt';
 import type { LoroBackend } from './loro/backend';
 import { CommentStore } from './loro/comments';
@@ -40,7 +40,7 @@ export interface OpenDocumentOptions {
    * Archivo a importar (Abrir…): se guarda como un documento nuevo del dispositivo y se abre.
    * Si ya hay uno con el mismo id, la copia recibe otro.
    */
-  file?: OblikFile;
+  file?: OblicuaFile;
   newDocument: NewDocumentNames;
   session?: SessionOptions;
   persistence?: Omit<PersistenceOptions, 'getName'>;
@@ -158,8 +158,8 @@ async function downloadRoom(
 }
 
 /** Archivo de un documento nuevo con una página vacía. */
-export function newDocumentFile(names: NewDocumentNames): OblikFile {
-  return OblikFile.parse({
+export function newDocumentFile(names: NewDocumentNames): OblicuaFile {
+  return OblicuaFile.parse({
     formatVersion: FORMAT_VERSION,
     document: {
       id: createId(),
@@ -202,7 +202,7 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
     documentId && !options.file && !downloaded ? await repository.load(documentId) : undefined;
   let doc: loro.LoroDoc;
   let id: string;
-  let known: OblikFile | undefined;
+  let known: OblicuaFile | undefined;
   if (downloaded) {
     id = downloaded.id;
     doc = downloaded.doc;

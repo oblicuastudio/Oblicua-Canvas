@@ -2,24 +2,24 @@
 #
 # Qué completar antes de `wrangler deploy`:
 #   1. `wrangler login` (o CLOUDFLARE_API_TOKEN) con la cuenta donde va a vivir el servicio.
-#   2. `wrangler secret put OBLIK_SYNC_SECRET` para el secreto de los tokens (no va en este archivo).
-#   3. Opcional: OBLIK_SYNC_ORIGIN en [vars] con el origen del editor, para CORS.
+#   2. `wrangler secret put OBLICUA_SYNC_SECRET` para el secreto de los tokens (no va en este archivo).
+#   3. Opcional: OBLICUA_SYNC_ORIGIN en [vars] con el origen del editor, para CORS.
 #   4. Opcional: una ruta o dominio propio en [[routes]] (por defecto queda en *.workers.dev).
 # No hace falta `account_id` si se usa `wrangler login`; si se despliega desde CI, se define con
 # la variable CLOUDFLARE_ACCOUNT_ID.
 
-name = "oblik-sync"
+name = "oblicua-canvas-sync"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-# OBLIK_SYNC_ORIGIN = "https://editor.ejemplo.com"
+# OBLICUA_SYNC_ORIGIN = "https://editor.ejemplo.com"
 
 [[durable_objects.bindings]]
-name = "OBLIK_ROOM"
-class_name = "OblikRoom"
+name = "OBLICUA_ROOM"
+class_name = "OblicuaRoom"
 
 [[migrations]]
 tag = "v1"
 # Con SQLite el almacenamiento de los objetos es el que se ofrece en el plan gratuito.
-new_sqlite_classes = ["OblikRoom"]
+new_sqlite_classes = ["OblicuaRoom"]

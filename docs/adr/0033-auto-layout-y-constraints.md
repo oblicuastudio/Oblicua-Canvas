@@ -31,7 +31,7 @@ El ADR 0008 eligió Taffy, vía `taffy-layout` 4.1.1 (MIT), detrás de una inter
   - Se aplican con la misma recursión que escala los grupos, así un grupo con una constraint se estira con sus hijos.
   - Un hijo rotado solo se traslada.
 
-**`@oblik/layout` (`TaffyLayoutEngine`):**
+**`@oblicua-canvas/layout` (`TaffyLayoutEngine`):**
 
 - Traduce el modelo de diseñador a Flexbox:
 

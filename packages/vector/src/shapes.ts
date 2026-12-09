@@ -1,4 +1,4 @@
-import type { Vec2 } from '@oblik/core';
+import type { Vec2 } from '@oblicua-canvas/core';
 import { fitRadii } from './hit';
 import type { PathCommand } from './path';
 

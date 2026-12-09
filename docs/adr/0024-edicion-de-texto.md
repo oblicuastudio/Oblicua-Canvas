@@ -74,6 +74,6 @@ El overlay dibuja la selección, el cursor (parpadea cada 530 ms) y el subrayado
 - Las pruebas de punta a punta cubren escritura, selección, IME, portapapeles, deshacer, doble clic y estilos por tramo en Chromium, Firefox y WebKit.
   - En Chromium el IME es real (protocolo de Chrome). En Firefox y WebKit se simulan sus eventos sobre el campo.
   - El portapapeles no se prueba en WebKit, porque Playwright no deja leerlo.
-- Pegar desde otra aplicación trae solo texto plano. Pegar con estilos (entre textos de Oblik) queda para más adelante.
+- Pegar desde otra aplicación trae solo texto plano. Pegar con estilos (entre textos de Oblicua Canvas) queda para más adelante.
 - Las mayúsculas y minúsculas se aplican sin cambiar el largo (ADR 0023), así cada posición del cursor corresponde al texto guardado.
-- Los textos con tramos se dibujan bien en cualquier lector de `.oblik`, aunque sea anterior a este cambio: sin los tramos, se ven con el estilo del texto.
+- Los textos con tramos se dibujan bien en cualquier lector de `.ocanvas`, aunque sea anterior a este cambio: sin los tramos, se ven con el estilo del texto.

@@ -17,7 +17,7 @@ H22 dejó `nodeCss`, el CSS de una capa sola.
 
 ## Decisión
 
-**Representación intermedia** (`buildUi` en `@oblik/export/code`). Un árbol de `UiNode` con:
+**Representación intermedia** (`buildUi` en `@oblicua-canvas/export/code`). Un árbol de `UiNode` con:
 
 - **Clase:** el nombre de la capa en camelCase sin acentos, única en el árbol ("Botón principal" pasa a `botonPrincipal`).
 - **Elemento:** `div`, `text`, `svg`, `img` o `component`.

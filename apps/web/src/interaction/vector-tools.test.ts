@@ -1,6 +1,6 @@
-import { createNode, type NodeId, Session, sequentialIds } from '@oblik/core';
-import type { NodePropsOf } from '@oblik/format';
-import { pathToNetwork } from '@oblik/vector';
+import { createNode, type NodeId, Session, sequentialIds } from '@oblicua-canvas/core';
+import type { NodePropsOf } from '@oblicua-canvas/format';
+import { pathToNetwork } from '@oblicua-canvas/vector';
 import { describe, expect, it } from 'vitest';
 import { constrain, PenTool } from './pen';
 import { VectorEditor } from './vector-edit';

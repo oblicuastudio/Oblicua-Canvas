@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import minimo from '../fixtures/minimo.oblik.json';
-import { parseOblik } from './io';
+import minimo from '../fixtures/minimo.ocanvas.json';
+import { parseOblicua } from './io';
 import type { JsonObject } from './json';
 
 const KEY = 'f'.repeat(64);
@@ -14,7 +14,7 @@ function withRectangle(props: JsonObject, extra: JsonObject = {}): JsonObject {
 
 describe('formato 1.1: imágenes y efectos', () => {
   it('un relleno de imagen completa sus valores por defecto', () => {
-    const result = parseOblik(
+    const result = parseOblicua(
       withRectangle({ fills: [{ type: 'image', asset: KEY, imageSize: { width: 4, height: 2 } }] }),
     );
     if (!result.ok) throw new Error(JSON.stringify(result.issues));
@@ -35,7 +35,7 @@ describe('formato 1.1: imágenes y efectos', () => {
   });
 
   it('rechaza una clave que no es un SHA-256 y ajustes fuera de rango', () => {
-    const bad = (paint: JsonObject) => parseOblik(withRectangle({ fills: [paint] })).ok;
+    const bad = (paint: JsonObject) => parseOblicua(withRectangle({ fills: [paint] })).ok;
     const size = { width: 1, height: 1 };
     expect(bad({ type: 'image', asset: 'foto.png', imageSize: size })).toBe(false);
     expect(bad({ type: 'image', asset: KEY, imageSize: size, filters: { exposure: 2 } })).toBe(
@@ -45,7 +45,7 @@ describe('formato 1.1: imágenes y efectos', () => {
   });
 
   it('los efectos completan sus valores como Figma (sombra negra al 25 %, 4 px abajo)', () => {
-    const result = parseOblik(
+    const result = parseOblicua(
       withRectangle({ effects: [{ type: 'drop-shadow' }, { type: 'background-blur' }] }),
     );
     if (!result.ok) throw new Error(JSON.stringify(result.issues));
@@ -63,11 +63,11 @@ describe('formato 1.1: imágenes y efectos', () => {
         { type: 'background-blur', radius: 4, visible: true },
       ],
     });
-    expect(parseOblik(withRectangle({ effects: [{ type: 'glow' }] })).ok).toBe(false);
+    expect(parseOblicua(withRectangle({ effects: [{ type: 'glow' }] })).ok).toBe(false);
   });
 
   it('la variante JSON puede llevar los assets en base64', () => {
-    const result = parseOblik(
+    const result = parseOblicua(
       withRectangle({}, { assets: { [KEY]: { mime: 'image/png', data: 'AAAA' } } }),
     );
     expect(result.ok && result.file.assets?.[KEY]?.mime).toBe('image/png');

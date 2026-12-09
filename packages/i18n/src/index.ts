@@ -1,6 +1,6 @@
 /// <reference path="./po.d.ts" />
 /**
- * @oblik/i18n
+ * @oblicua-canvas/i18n
  *
  * Catálogos de mensajes (Lingui, formato ICU) y activación del idioma.
  * El español es el idioma fuente; portugués de Brasil e inglés se traducen

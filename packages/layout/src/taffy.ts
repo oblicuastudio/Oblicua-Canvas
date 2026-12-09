@@ -1,5 +1,5 @@
-import type { DocumentStore, LayoutBox, LayoutEngine, NodeId } from '@oblik/core';
-import type { AutoLayout, GridTrack, LayoutChild } from '@oblik/format';
+import type { DocumentStore, LayoutBox, LayoutEngine, NodeId } from '@oblicua-canvas/core';
+import type { AutoLayout, GridTrack, LayoutChild } from '@oblicua-canvas/format';
 import type * as Taffy from 'taffy-layout';
 
 /**

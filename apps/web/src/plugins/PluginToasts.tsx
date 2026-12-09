@@ -1,7 +1,7 @@
 import { usePlugins } from './store';
 
 /**
- * Avisos de los plugins (`oblik.notify` y los mensajes de `closePlugin`): abajo en el centro
+ * Avisos de los plugins (`oblicua.notify` y los mensajes de `closePlugin`): abajo en el centro
  * del lienzo, el de error en rojo. Cada uno se va solo.
  */
 export function PluginToasts() {

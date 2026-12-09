@@ -24,7 +24,7 @@ export interface ChangeEvent {
 export type RemoteChange = (tx: Transaction) => void;
 
 /**
- * Puerto hacia la capa de sincronización (CRDT). `core` no conoce Loro: `@oblik/sync`
+ * Puerto hacia la capa de sincronización (CRDT). `core` no conoce Loro: `@oblicua-canvas/sync`
  * implementa esta interfaz.
  */
 export interface DocBackend {

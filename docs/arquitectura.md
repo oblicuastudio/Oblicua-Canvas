@@ -1,45 +1,45 @@
-# Oblik: documento de arquitectura
+# Oblicua Canvas: documento de arquitectura
 
 |              |                                                                                                                                                                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Versión**  | 0.2                                                                                                                                                                        |
 | **Fecha**    | 4 de diciembre de 2026                                                                                                                                                     |
-| **Producto** | Oblik, editor de diseño de interfaces de Oblicua Core                                                                                                                      |
+| **Producto** | Oblicua Canvas, editor de diseño de interfaces de Oblicua Core                                                                                                             |
 | **Estado**   | Aprobada el 4 de diciembre de 2026. Las decisiones abiertas de la sección 10 siguen pendientes. Las decisiones están registradas como ADR en [`docs/adr/`](adr/README.md). |
 
 ---
 
 ## 0. Resumen
 
-Oblik es un editor de interfaces **local-first**, con **formato abierto**, **render nativo vía WebAssembly** y **colaboración CRDT desde el primer día**. Lo construyen tres personas, sin presupuesto, con lanzamiento en 2028. La arquitectura se elige para esas restricciones: TypeScript para la lógica del producto, y WebAssembly ya existente y probado para las partes pesadas (render, CRDT, layout). Así evitamos escribir motores propios antes de tiempo.
+Oblicua Canvas es un editor de interfaces **local-first**, con **formato abierto**, **render nativo vía WebAssembly** y **colaboración CRDT desde el primer día**. Lo construyen tres personas, sin presupuesto, con lanzamiento en 2028. La arquitectura se elige para esas restricciones: TypeScript para la lógica del producto, y WebAssembly ya existente y probado para las partes pesadas (render, CRDT, layout). Así evitamos escribir motores propios antes de tiempo.
 
 ### Decisiones clave
 
-| Área            | Decisión                                                                                 | Alternativa descartada (por ahora)     | Por qué, en una línea                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Lenguaje        | TypeScript estricto; Rust solo si un benchmark lo exige                                  | Núcleo en Rust/C++ como Figma o Penpot | Tres personas iteran más rápido en TS; lo pesado ya viene en WASM.                             |
-| CRDT            | **Loro** (`loro-crdt` 1.20, MIT)                                                         | Yjs 13/14, Automerge 3                 | Trae un árbol con movimiento concurrente seguro, que es justo el problema de las capas.        |
-| Modelo vs. CRDT | El modelo en memoria vive en `core` (JS); el CRDT es un adaptador en `sync`              | Usar el CRDT como modelo               | Lecturas rápidas sin cruzar a WASM; `core` puro, testeable y cambiable.                        |
-| Render          | **CanvasKit** (Skia, 0.42, BSD-3) sobre WebGL2                                           | Vello, WebGPU propio                   | Motor completo y probado (texto, filtros, PathOps); corre en Node para tests y exportación.    |
-| WebGPU          | Línea de investigación en 2027; WebGL2 es el render de lanzamiento                       | Arrancar en WebGPU                     | CanvasKit no publica build WebGPU y Linux todavía no tiene WebGPU estable.                     |
-| Layout          | **Taffy** (Flexbox + Grid + Block) vía WASM                                              | Yoga 3                                 | Implementa Grid y se testea contra Chrome, así lo diseñado coincide con el HTML/CSS exportado. |
-| Vectores        | Modelo de **red vectorial** desde la v1 del formato; booleanas con Skia PathOps          | Paths SVG y migrar después             | Un path es un caso particular de red: evitamos una migración del formato.                      |
-| Formato         | `.oblik` = ZIP con JSON documentado (JSON Schema) + assets; variante `.oblik.json` plana | JSON único con imágenes en base64      | Abierto y legible, sin inflar el archivo con imágenes.                                         |
-| Plugins         | Sandbox **QuickJS-WASM** + UI en iframe aislado; se confirma con un spike en Fase 4      | SES (Penpot), Worker con API asíncrona | Mayor aislamiento con API síncrona; es el camino al que llegó Figma.                           |
-| Escritorio      | **Tauri 2** con spike temprano en las 3 plataformas                                      | Electron                               | Binarios chicos. El riesgo de WebKitGTK en Linux se mide temprano.                             |
-| UI              | React 19 + Vite 8 + React Aria Components + Lingui (ICU)                                 | Radix + i18next                        | La mejor base gratuita de accesibilidad e internacionalización.                                |
+| Área            | Decisión                                                                                     | Alternativa descartada (por ahora)     | Por qué, en una línea                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Lenguaje        | TypeScript estricto; Rust solo si un benchmark lo exige                                      | Núcleo en Rust/C++ como Figma o Penpot | Tres personas iteran más rápido en TS; lo pesado ya viene en WASM.                             |
+| CRDT            | **Loro** (`loro-crdt` 1.20, MIT)                                                             | Yjs 13/14, Automerge 3                 | Trae un árbol con movimiento concurrente seguro, que es justo el problema de las capas.        |
+| Modelo vs. CRDT | El modelo en memoria vive en `core` (JS); el CRDT es un adaptador en `sync`                  | Usar el CRDT como modelo               | Lecturas rápidas sin cruzar a WASM; `core` puro, testeable y cambiable.                        |
+| Render          | **CanvasKit** (Skia, 0.42, BSD-3) sobre WebGL2                                               | Vello, WebGPU propio                   | Motor completo y probado (texto, filtros, PathOps); corre en Node para tests y exportación.    |
+| WebGPU          | Línea de investigación en 2027; WebGL2 es el render de lanzamiento                           | Arrancar en WebGPU                     | CanvasKit no publica build WebGPU y Linux todavía no tiene WebGPU estable.                     |
+| Layout          | **Taffy** (Flexbox + Grid + Block) vía WASM                                                  | Yoga 3                                 | Implementa Grid y se testea contra Chrome, así lo diseñado coincide con el HTML/CSS exportado. |
+| Vectores        | Modelo de **red vectorial** desde la v1 del formato; booleanas con Skia PathOps              | Paths SVG y migrar después             | Un path es un caso particular de red: evitamos una migración del formato.                      |
+| Formato         | `.ocanvas` = ZIP con JSON documentado (JSON Schema) + assets; variante `.ocanvas.json` plana | JSON único con imágenes en base64      | Abierto y legible, sin inflar el archivo con imágenes.                                         |
+| Plugins         | Sandbox **QuickJS-WASM** + UI en iframe aislado; se confirma con un spike en Fase 4          | SES (Penpot), Worker con API asíncrona | Mayor aislamiento con API síncrona; es el camino al que llegó Figma.                           |
+| Escritorio      | **Tauri 2** con spike temprano en las 3 plataformas                                          | Electron                               | Binarios chicos. El riesgo de WebKitGTK en Linux se mide temprano.                             |
+| UI              | React 19 + Vite 8 + React Aria Components + Lingui (ICU)                                     | Radix + i18next                        | La mejor base gratuita de accesibilidad e internacionalización.                                |
 
 ### Qué necesito que aprueben
 
 1. Las decisiones de la tabla (o sus cambios).
 2. El plan de hitos de la Fase 1 (sección 9).
-3. Las decisiones abiertas de la sección 10, sobre todo **la licencia de Oblik** y **si el repositorio es público desde el principio**.
+3. Las decisiones abiertas de la sección 10, sobre todo **la licencia de Oblicua Canvas** y **si el repositorio es público desde el principio**.
 
 ---
 
 ## 1. Contexto y restricciones
 
-**Visión** (resumida del encargo): local-first y offline; formato `.oblik` abierto con SDK; 60 fps con más de 10.000 nodos; diseño = código (exportar a React/HTML+CSS, Flutter, Roblox Luau, Unity); colaboración en tiempo real con CRDT; API de plugins estable; sin cobro por asiento, con foco en Latinoamérica.
+**Visión** (resumida del encargo): local-first y offline; formato `.ocanvas` abierto con SDK; 60 fps con más de 10.000 nodos; diseño = código (exportar a React/HTML+CSS, Flutter, Roblox Luau, Unity); colaboración en tiempo real con CRDT; API de plugins estable; sin cobro por asiento, con foco en Latinoamérica.
 
 **Restricciones que condicionan todo:**
 
@@ -62,7 +62,7 @@ Oblik es un editor de interfaces **local-first**, con **formato abierto**, **ren
 2. **`core` no conoce el mundo.** Sin DOM, sin CanvasKit, sin Loro. Define _puertos_ (interfaces) que implementan otros paquetes: layout, geometría, almacenamiento. Corre igual en el navegador, en Node, en un Worker y en tests.
 3. **El documento es la verdad; lo demás se deriva.** Render, índices espaciales y cachés se reconstruyen desde el modelo. Los resultados de auto-layout sí se escriben en el documento, para que el archivo se pueda leer sin un motor de layout.
 4. **Local primero, red después.** La app funciona entera sin conexión; el servidor solo retransmite y guarda copias.
-5. **Formato estable, implementación libre.** El formato `.oblik` se versiona y documenta por separado. Lo interno puede cambiar sin romper archivos.
+5. **Formato estable, implementación libre.** El formato `.ocanvas` se versiona y documenta por separado. Lo interno puede cambiar sin romper archivos.
 6. **Medir antes de optimizar.** Los benchmarks existen desde el hito H1 y tienen presupuesto. Rust/WASM propio entra solo cuando un benchmark lo pide.
 7. **Accesible e internacional desde el principio.** Ningún texto fijo en el código, y ningún control que solo funcione con mouse.
 
@@ -73,13 +73,13 @@ Oblik es un editor de interfaces **local-first**, con **formato abierto**, **ren
 ### 3.1 Estructura del monorepo
 
 ```
-oblik/
+oblicua/
 ├─ apps/
 │  ├─ web/            Editor (React + Vite). Herramientas, paneles, atajos.
 │  ├─ desktop/        Envoltorio Tauri 2 (spike en H10, release en Fase 4).
 │  └─ sync-server/    Servidor del protocolo Loro (Fase 3).
 ├─ packages/
-│  ├─ format/         @oblik/format: esquema, tipos, migraciones y lectura/escritura .oblik. Es el SDK público.
+│  ├─ format/         @oblicua-canvas/format: esquema, tipos, migraciones y lectura/escritura .ocanvas. Es el SDK público.
 │  ├─ core/           Modelo, comandos, transacciones, parches, historial, selección, consultas de escena.
 │  ├─ sync/           Adaptador CRDT (Loro), persistencia local, proveedores (pestañas, WebSocket).
 │  ├─ renderer/       Interfaz Renderer + backend CanvasKit (WebGPU en el futuro).
@@ -89,12 +89,12 @@ oblik/
 │  ├─ plugin-api/     Tipos públicos de la API + runtime del sandbox.
 │  ├─ ui/             Sistema de diseño de Oblicua: tokens + componentes accesibles.
 │  └─ i18n/           Catálogos de mensajes y utilidades (Lingui).
-├─ fixtures/          Documentos de prueba (.oblik.json), incluidos los de 1k, 10k y 50k nodos.
+├─ fixtures/          Documentos de prueba (.ocanvas.json), incluidos los de 1k, 10k y 50k nodos.
 ├─ tools/             Scripts: verificación de licencias, benchmarks, generación de esquemas.
 └─ docs/              Arquitectura, ADRs (decisiones) y especificación del formato.
 ```
 
-Se agregan dos paquetes que no estaban en el encargo: **`format`**, para que terceros lean archivos `.oblik` sin cargar el editor (es el SDK prometido), y **`ui`** / **`i18n`**, para que la identidad visual y los textos no queden atados a `apps/web`.
+Se agregan dos paquetes que no estaban en el encargo: **`format`**, para que terceros lean archivos `.ocanvas` sin cargar el editor (es el SDK prometido), y **`ui`** / **`i18n`**, para que la identidad visual y los textos no queden atados a `apps/web`.
 
 ### 3.2 Dependencias permitidas
 
@@ -220,13 +220,13 @@ El problema central de un editor de diseño no es el texto, es el **árbol de ca
 - _Tamaño del WASM y costo de cruzar JS↔WASM._ Mitigación: Loro se descarga una vez y queda en caché (PWA); el modelo de lectura vive en JS y a Loro solo le llegan deltas.
 - **Plan B:** un adaptador Yjs con padre + índice fraccionario + reparación de ciclos. El puerto `DocBackend` hace posible el cambio, aunque costaría.
 
-### 4.4 Formato `.oblik`
+### 4.4 Formato `.ocanvas`
 
 **Contenedor:** ZIP (con `fflate`, MIT), como `.docx`, `.sketch` o `.penpot`:
 
 ```
-mi-diseño.oblik
-├─ mimetype              "application/vnd.oblicua.oblik+zip" (primera entrada, sin comprimir)
+mi-diseño.ocanvas
+├─ mimetype              "application/vnd.oblicua.ocanvas+zip" (primera entrada, sin comprimir)
 ├─ manifest.json         formatVersion, generador, fechas, páginas, assets con hash
 ├─ document.json         árbol del documento (es lo que define el formato)
 ├─ assets/<sha256>.<ext> imágenes y fuentes embebidas (deduplicadas por hash)
@@ -235,17 +235,17 @@ mi-diseño.oblik
 ```
 
 - **`document.json` manda.** Si alguien edita el JSON a mano (es un formato abierto), el hash ya no coincide, se descarta el estado CRDT y se reconstruye desde el JSON. Se pierde el historial, nunca el contenido.
-- **Variante plana `.oblik.json`:** el mismo esquema, con assets en línea. Sirve para fixtures, tests, diffs en git y archivos chicos.
+- **Variante plana `.ocanvas.json`:** el mismo esquema, con assets en línea. Sirve para fixtures, tests, diffs en git y archivos chicos.
 - **Árbol anidado** (`children: [...]`) en el JSON porque es lo más legible para humanos y para el SDK. Internamente `core` usa un mapa plano.
 
 **Esquema y versionado:**
 
-- El esquema se escribe en **Zod 4** (MIT) como fuente única, y de ahí salen tipos TypeScript y un **JSON Schema publicado por versión** (`schemas/oblik-1.0.schema.json`), para que cualquier lenguaje pueda validar.
-- `formatVersion` tiene la forma mayor.menor. Un cambio de menor solo agrega campos opcionales; uno de mayor rompe compatibilidad y trae una migración (cadena de funciones puras `vN → vN+1` en `@oblik/format`).
-- **Compatibilidad hacia adelante:** los campos desconocidos se conservan al leer y escribir. Una versión vieja de Oblik no borra datos de una nueva.
+- El esquema se escribe en **Zod 4** (MIT) como fuente única, y de ahí salen tipos TypeScript y un **JSON Schema publicado por versión** (`schemas/ocanvas-1.0.schema.json`), para que cualquier lenguaje pueda validar.
+- `formatVersion` tiene la forma mayor.menor. Un cambio de menor solo agrega campos opcionales; uno de mayor rompe compatibilidad y trae una migración (cadena de funciones puras `vN → vN+1` en `@oblicua-canvas/format`).
+- **Compatibilidad hacia adelante:** los campos desconocidos se conservan al leer y escribir. Una versión vieja de Oblicua Canvas no borra datos de una nueva.
 - La especificación legible (`docs/formato/`) se genera desde el esquema y se completa a mano con ejemplos.
 
-**SDK (`@oblik/format`):** leer, validar, migrar, recorrer y escribir `.oblik` desde Node, Deno, Bun o el navegador, sin dependencias del editor. Esto entrega la promesa de formato abierto desde la Fase 1.
+**SDK (`@oblicua-canvas/format`):** leer, validar, migrar, recorrer y escribir `.ocanvas` desde Node, Deno, Bun o el navegador, sin dependencias del editor. Esto entrega la promesa de formato abierto desde la Fase 1.
 
 ### 4.5 Render: CanvasKit hoy, WebGPU como investigación
 
@@ -289,7 +289,7 @@ El backend recibe una **escena neutral**: geometría con paths en coordenadas pr
 Es el riesgo técnico más subestimado en editores sobre canvas.
 
 - **Forma y layout:** SkParagraph de CanvasKit (HarfBuzz para shaping, ICU para cortes de línea y texto bidireccional). Cubre español y escrituras complejas sin trabajo propio.
-- **Fuentes:** las incluidas en la interfaz (Manrope, Montserrat y JetBrains Mono, OFL); el catálogo de Google Fonts bajo demanda, por su API oficial y con caché para usar sin conexión; fuentes locales con Local Font Access (solo Chromium) o desde el sistema en la app de escritorio. CanvasKit decodifica WOFF2, también variables (verificado en H6). El documento referencia familia y estilo, y puede embeber la fuente en `.oblik` solo si su licencia lo permite. Detalle en el [ADR 0023](adr/0023-texto-render-y-fuentes.md).
+- **Fuentes:** las incluidas en la interfaz (Manrope, Montserrat y JetBrains Mono, OFL); el catálogo de Google Fonts bajo demanda, por su API oficial y con caché para usar sin conexión; fuentes locales con Local Font Access (solo Chromium) o desde el sistema en la app de escritorio. CanvasKit decodifica WOFF2, también variables (verificado en H6). El documento referencia familia y estilo, y puede embeber la fuente en `.ocanvas` solo si su licencia lo permite. Detalle en el [ADR 0023](adr/0023-texto-render-y-fuentes.md).
 - **Tamaño automático:** el renderer mide con caché y la sesión guarda el tamaño de los textos automáticos en el documento, en el mismo paso del historial (puerto `TextMeasurer` de `core`).
 - **Edición en el lienzo:** un `<textarea>` oculto recibe teclado, IME y portapapeles en todos los navegadores; cada cambio se traduce en un comando. **EditContext** (Chromium) queda como mejora posible: el campo ya cubre los tres navegadores (H7, [ADR 0024](adr/0024-edicion-de-texto.md)). El cursor y la selección se dibujan con las consultas de posición de SkParagraph. Los estilos por tramo se guardan en `styleRuns`.
 - **Al exportar:** en SVG, `<text>` con referencias de fuente o la opción de convertir a contornos; en PNG, el mismo motor que en pantalla.
@@ -341,7 +341,7 @@ Cada generador lleva tests de snapshot y, cuando hay compilador gratuito, una ve
 
 ### 4.10 Plugins
 
-**API:** una fachada versionada (`oblik.*`) sobre los comandos. Un plugin nunca toca el modelo directamente, así que todo lo que hace queda en el historial y se sincroniza. El manifiesto declara permisos (dominios de red, alcance de página o documento, acceso a la selección).
+**API:** una fachada versionada (`oblicua.*`) sobre los comandos. Un plugin nunca toca el modelo directamente, así que todo lo que hace queda en el historial y se sincroniza. El manifiesto declara permisos (dominios de red, alcance de página o documento, acceso a la selección).
 
 | Opción                                              | Aislamiento                                 | API            | Rendimiento                               | Referencia                                |
 | --------------------------------------------------- | ------------------------------------------- | -------------- | ----------------------------------------- | ----------------------------------------- |
@@ -353,7 +353,7 @@ Cada generador lleva tests de snapshot y, cuando hay compilador gratuito, una ve
 
 ### 4.11 Local-first, persistencia y sincronización
 
-- **En el navegador:** el estado Loro (snapshot más actualizaciones incrementales) se guarda en IndexedDB en cada transacción (autoguardado). Hay una biblioteca local de archivos y recientes. Guardar y abrir `.oblik` usa la **File System Access API** en Chromium, que guarda el _handle_ para volver a guardar en el mismo archivo; en Firefox y Safari se descarga y se sube. La app es una **PWA** (`vite-plugin-pwa`, MIT) instalable que funciona offline, con los WASM en caché.
+- **En el navegador:** el estado Loro (snapshot más actualizaciones incrementales) se guarda en IndexedDB en cada transacción (autoguardado). Hay una biblioteca local de archivos y recientes. Guardar y abrir `.ocanvas` usa la **File System Access API** en Chromium, que guarda el _handle_ para volver a guardar en el mismo archivo; en Firefox y Safari se descarga y se sube. La app es una **PWA** (`vite-plugin-pwa`, MIT) instalable que funciona offline, con los WASM en caché.
 - **Entre pestañas (Fase 1):** un proveedor con `BroadcastChannel`. Es una primera demostración real de convergencia CRDT sin servidor.
 - **Servidor (Fase 3):** Loro Protocol sobre WebSocket. En desarrollo, el `SimpleServer` de `loro-websocket`; en producción, un servidor propio chico (retransmitir, guardar snapshots y autorizar por sala). Dos destinos con costo cero:
   - **Cloudflare Workers + Durable Objects** (plan gratuito con Durable Objects respaldados por SQLite: 5 GB por cuenta y 1 GB por objeto). Un objeto por documento encaja naturalmente.
@@ -466,7 +466,7 @@ Tamaño relativo: **S** (chico), **M** (mediano), **L** (grande). Cada hito cier
 | Hito                                  | Qué entrega                                                                                                                                                                                                                                                                                      | Criterio de aceptación                                                                                                                  | Tam. |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | **H0. Fundaciones**                   | Monorepo pnpm, TS estricto, Biome, Vitest, Playwright, CI, control de licencias y de dependencias entre paquetes, esqueletos de paquetes, ADRs. App web vacía con tema oscuro, i18n en español y primeras piezas de `ui`. Medición del peso de CanvasKit y Loro. Dirección visual en una página. | `pnpm test`, `typecheck` y `lint` en verde; prueba de humo E2E en los 3 navegadores; presupuesto de carga definido.                     | M    |
-| **H1. Formato y modelo**              | `@oblik/format` v1.0-alpha (esquema Zod → JSON Schema, tipos, ida y vuelta de `.oblik.json`). `core`: nodos de la Fase 1, ids, transacciones, parches, comandos, historial con agrupación, selección, transformaciones globales y cajas envolventes.                                             | Tests de propiedades (hacer y deshacer; ida y vuelta); benchmark de 10k nodos dentro del presupuesto.                                   | L    |
+| **H1. Formato y modelo**              | `@oblicua-canvas/format` v1.0-alpha (esquema Zod → JSON Schema, tipos, ida y vuelta de `.ocanvas.json`). `core`: nodos de la Fase 1, ids, transacciones, parches, comandos, historial con agrupación, selección, transformaciones globales y cajas envolventes.                                  | Tests de propiedades (hacer y deshacer; ida y vuelta); benchmark de 10k nodos dentro del presupuesto.                                   | L    |
 | **H2. Sync local (CRDT)**             | Adaptador Loro (`DocBackend`), mapeo de parches a Loro y de vuelta, autoguardado y restauración en IndexedDB, sincronización entre pestañas.                                                                                                                                                     | Fuzzing de convergencia (3 pares, movimientos concurrentes) en verde; recargar la página conserva el documento; dos pestañas convergen. | M    |
 | **H3. Lienzo y render**               | Renderer CanvasKit: lienzo infinito (pan y zoom con mouse, trackpad y teclado; ajustar a selección), frames y formas con rellenos sólidos y gradientes, trazos, radios, opacidad, fusión y recorte; descarte con rbush; bucle por cambios; densidad de píxeles.                                  | Snapshots de render en Node; línea base de fps con 10k nodos registrada.                                                                | L    |
 | **H4. Selección y transformación**    | Herramientas de selección (clic, Shift, rectángulo, selección profunda), mover, redimensionar (manijas, proporción, desde el centro), rotar, crear frames y formas, hit-testing, snapping y guías inteligentes, empujar con flechas, duplicar, borrar, copiar y pegar, sistema de atajos.        | E2E de cada herramienta; todo pasa por comandos y se puede deshacer.                                                                    | L    |
@@ -474,7 +474,7 @@ Tamaño relativo: **S** (chico), **M** (mediano), **L** (grande). Cada hito cier
 | **H6. Texto I: render y propiedades** | SkParagraph, carga de fuentes (incluidas, Google Fonts, locales), familia, peso, tamaño, interlineado, espaciado, alineación, ancho automático, alto automático o fijo.                                                                                                                          | Snapshots de texto (incluidos acentos, ñ y texto bidireccional); medición de texto cacheada.                                            | M    |
 | **H7. Texto II: edición**             | Edición en el lienzo: cursor, selección, IME, portapapeles, estilos mixtos por rango; accesibilidad de la edición.                                                                                                                                                                               | E2E de escritura, IME y deshacer en los 3 navegadores.                                                                                  | L    |
 | **H8. Vectores con pluma**            | Modelo de red vectorial (paths), pluma, edición de puntos y manijas, convertir formas a vector, pegar paths SVG.                                                                                                                                                                                 | Tests de geometría (bounds, hit-testing de curvas); E2E de la pluma.                                                                    | L    |
-| **H9. Archivos y exportación**        | `.oblik` ZIP y `.oblik.json`; abrir, guardar y guardar como (File System Access con respaldo); recientes; migraciones; exportar PNG (escalas) y SVG (semántico); configuración de exportación por nodo.                                                                                          | Ida y vuelta de fixtures; SVG válido; PNG idéntico al render en pantalla dentro de la tolerancia.                                       | M    |
+| **H9. Archivos y exportación**        | `.ocanvas` ZIP y `.ocanvas.json`; abrir, guardar y guardar como (File System Access con respaldo); recientes; migraciones; exportar PNG (escalas) y SVG (semántico); configuración de exportación por nodo.                                                                                      | Ida y vuelta de fixtures; SVG válido; PNG idéntico al render en pantalla dentro de la tolerancia.                                       | M    |
 | **H10. Cierre de la Fase 1**          | Rendimiento (tiles y LOD si hacen falta) hasta cumplir 10k nodos a 60 fps; auditorías de accesibilidad e i18n (circuito pt-BR/en listo); **spike de Tauri** en Windows, macOS y Linux; especificación del formato v1.0 publicada; archivo de demostración. Tag `v0.1.0`.                         | Todos los presupuestos de la sección 5 en verde en la máquina de referencia; informe del spike de Tauri.                                | M    |
 
 ### 9.2 Fase 2: producto serio (objetivo: julio a diciembre de 2027)
@@ -512,12 +512,12 @@ H26 runtime de plugins + API v1 y documentación · H27 importación de Figma (A
 
 ## 10. Decisiones abiertas (las necesito de ustedes)
 
-1. **Licencia de Oblik.** Recomiendo **MIT** para `@oblik/format`, el SDK y los tipos de `plugin-api` (el formato tiene que poder adoptarlo cualquiera), y **MPL-2.0** para el editor y el servidor. Con MPL-2.0, quien modifique archivos de Oblik y los distribuya tiene que publicar esos cambios, pero se puede combinar con software comercial. Es la elección de Penpot. Alternativas: Apache-2.0 en todo (máxima adopción, pero cualquiera puede cerrar un fork) o AGPL para el servidor (protege contra que un tercero lo ofrezca como servicio, aunque espanta a empresas). Para contribuciones externas: DCO (firma por commit), sin CLA. Hay que decidirlo antes de publicar el repositorio.
+1. **Licencia de Oblicua Canvas.** Recomiendo **MIT** para `@oblicua-canvas/format`, el SDK y los tipos de `plugin-api` (el formato tiene que poder adoptarlo cualquiera), y **MPL-2.0** para el editor y el servidor. Con MPL-2.0, quien modifique archivos de Oblicua Canvas y los distribuya tiene que publicar esos cambios, pero se puede combinar con software comercial. Es la elección de Penpot. Alternativas: Apache-2.0 en todo (máxima adopción, pero cualquiera puede cerrar un fork) o AGPL para el servidor (protege contra que un tercero lo ofrezca como servicio, aunque espanta a empresas). Para contribuciones externas: DCO (firma por commit), sin CLA. Hay que decidirlo antes de publicar el repositorio.
 2. **¿Repositorio público desde H0?** Recomiendo que sí: CI ilimitado y gratuito, transparencia y comunidad temprana. La alternativa es privado hasta la v0.1.0.
 3. **Dedicación del equipo** (horas por semana de cada uno), para calibrar el calendario de la sección 9.
 4. **Plataformas objetivo:** propongo las últimas dos versiones de Chrome, Edge, Firefox y Safari en escritorio, con WebGL2 como mínimo. Tablet y móvil solo como visor después de 2028.
 5. **Idiomas:** español como fuente, después pt-BR e inglés. ¿Confirman el orden?
-6. **Scope de npm** (`@oblik` o `@oblicua`) y dominio: verificar disponibilidad y registrarlos temprano.
+6. **Scope de npm** (`@oblicua` o `@oblicua`) y dominio: verificar disponibilidad y registrarlos temprano.
 7. ~~**Excepción de licencias** para herramientas de desarrollo no distribuidas (por ejemplo, `axe-core`, MPL-2.0).~~ Resuelta en H5: `axe-core` aprobado solo como dependencia de desarrollo (ADR 0022).
 
 ---

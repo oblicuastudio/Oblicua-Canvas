@@ -1,5 +1,5 @@
-import type { Vec2 } from '@oblik/core';
-import type { VectorNetwork, VectorRegion } from '@oblik/format';
+import type { Vec2 } from '@oblicua-canvas/core';
+import type { VectorNetwork, VectorRegion } from '@oblicua-canvas/format';
 import { cubicPoint } from './bezier';
 import { segmentCurve } from './edit';
 import { pointInPath } from './hit';

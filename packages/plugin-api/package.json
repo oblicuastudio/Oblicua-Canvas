@@ -1,5 +1,5 @@
 {
-  "name": "@oblik/plugin-api",
+  "name": "@oblicua-canvas/plugin-api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*",
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*",
     "quickjs-emscripten-core": "0.32.0"
   },
   "devDependencies": {

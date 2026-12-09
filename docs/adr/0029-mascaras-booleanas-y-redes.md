@@ -23,7 +23,7 @@ El formato ya representaba redes con ramas y regiones desde H1. Faltaban las má
   - es un contenedor como el grupo, sin `size`; su caja es la de sus hijos y nunca está vacío;
   - tiene `booleanOperation`, más rellenos, trazos y las propiedades del trazo.
 - La migración 1.1 → 1.2 solo cambia la versión. El JSON Schema 1.2 se publica junto a los anteriores.
-- `isGroupLike` (en `@oblik/format`) agrupa lo que comparten grupos y booleanas:
+- `isGroupLike` (en `@oblicua-canvas/format`) agrupa lo que comparten grupos y booleanas:
   - la caja es la de los hijos;
   - al escalar, se escalan los hijos;
   - si se vacía, se borra (también en la reparación de Loro);
@@ -31,7 +31,7 @@ El formato ya representaba redes con ramas y regiones desde H1. Faltaban las má
 
 **Booleanas vivas:**
 
-- La forma se calcula en la escena, no se guarda. `@oblik/vector` define el puerto `PathBoolean` y cómo se juntan las áreas (`nodeAreas`, `booleanResult`):
+- La forma se calcula en la escena, no se guarda. `@oblicua-canvas/vector` define el puerto `PathBoolean` y cómo se juntan las áreas (`nodeAreas`, `booleanResult`):
   - las formas aportan su contorno;
   - los vectores, sus regiones;
   - los grupos, las de sus hijos;

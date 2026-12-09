@@ -38,7 +38,7 @@ export default defineConfig({
       env: {
         NODE_ENV: 'development',
         PORT: '8787',
-        OBLIK_SYNC_DATA: join(tmpdir(), 'oblik-e2e-sync'),
+        OBLICUA_SYNC_DATA: join(tmpdir(), 'oblicua-canvas-e2e-sync'),
       },
     },
   ],

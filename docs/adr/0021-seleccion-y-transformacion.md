@@ -12,13 +12,13 @@ En el hito H4 el lienzo dejó de ser solo de lectura: hay que elegir, mover, red
 
 **Dónde vive cada parte.**
 
-| Parte                                                                                                                                    | Paquete           |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Geometría para el hit-testing: punto dentro de un path, distancia al contorno, rectángulos redondeados y elipses                         | `@oblik/vector`   |
-| Hit-testing sobre la escena (`hitTest`): candidatos del índice `rbush`, después la geometría real en el espacio local de cada nodo       | `@oblik/renderer` |
-| Comandos `transformNodes` y `pasteNodes`, y las funciones `copyNodes`, `parseClipboard` y `clipboardBounds`                              | `@oblik/core`     |
-| Herramientas (`Interaction`): una máquina de estados sobre el puntero, sin DOM, que se prueba en Node con una sesión y una escena reales | `apps/web`        |
-| Snapping, cálculo de manijas y reglas de selección                                                                                       | `apps/web`        |
+| Parte                                                                                                                                    | Paquete                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Geometría para el hit-testing: punto dentro de un path, distancia al contorno, rectángulos redondeados y elipses                         | `@oblicua-canvas/vector`   |
+| Hit-testing sobre la escena (`hitTest`): candidatos del índice `rbush`, después la geometría real en el espacio local de cada nodo       | `@oblicua-canvas/renderer` |
+| Comandos `transformNodes` y `pasteNodes`, y las funciones `copyNodes`, `parseClipboard` y `clipboardBounds`                              | `@oblicua-canvas/core`     |
+| Herramientas (`Interaction`): una máquina de estados sobre el puntero, sin DOM, que se prueba en Node con una sesión y una escena reales | `apps/web`                 |
+| Snapping, cálculo de manijas y reglas de selección                                                                                       | `apps/web`                 |
 
 **Redimensionar cambia el tamaño, no la escala.** `transformNodes` recibe una transformación de la página y la aplica a cada nodo de primer nivel de la selección. La escala nueva pasa a `size`, así los trazos y los radios no se deforman:
 
@@ -80,7 +80,7 @@ Todo se dibuja con grosor constante en pantalla.
 **Portapapeles.**
 
 - Se usan los eventos `copy`, `cut` y `paste` del navegador.
-- El contenido es un fragmento `.oblik`: los nodos completos, con la transformación de primer nivel en coordenadas de la página. Va con un tipo propio (`application/x-oblik+json`) y también como texto, así funciona entre pestañas, entre documentos y en los tres navegadores, sin pedir permisos.
+- El contenido es un fragmento `.ocanvas`: los nodos completos, con la transformación de primer nivel en coordenadas de la página. Va con un tipo propio (`application/x-oblicua+json`) y también como texto, así funciona entre pestañas, entre documentos y en los tres navegadores, sin pedir permisos.
 - Al pegar se valida con el esquema del formato.
 - Lo pegado va dentro del marco seleccionado, o en la página. Si su lugar original se ve, queda ahí; si no, queda centrado en la vista.
 - Si el navegador no entrega el evento, o lo entrega vacío, se usa lo último que se copió en esa pestaña. Lo necesitan las pruebas automatizadas y algunos navegadores.
@@ -94,7 +94,7 @@ Todo se dibuja con grosor constante en pantalla.
 - **El lienzo no atrapa el teclado.** Sin selección, Tab mueve el foco como siempre, y Esc quita la selección.
 - Esc en medio de un arrastre lo cancela y deja el documento como estaba.
 
-**Pruebas de propiedades.** Las intenciones aleatorias de `@oblik/core/testing` ahora también transforman y pegan. Por eso el fuzzing de convergencia de tres pares (ADR 0019) y la propiedad "deshacer todo vuelve al principio" (ADR 0017) cubren los comandos nuevos.
+**Pruebas de propiedades.** Las intenciones aleatorias de `@oblicua-canvas/core/testing` ahora también transforman y pegan. Por eso el fuzzing de convergencia de tres pares (ADR 0019) y la propiedad "deshacer todo vuelve al principio" (ADR 0017) cubren los comandos nuevos.
 
 ## Consecuencias
 

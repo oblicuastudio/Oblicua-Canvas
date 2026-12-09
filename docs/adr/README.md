@@ -7,7 +7,7 @@
 | 0003 | [Monorepo con pnpm, TypeScript 7, Biome, Vitest y Playwright](0003-monorepo-y-herramientas.md)                          | Aceptada                                                  |
 | 0004 | [Modelo en `core` con comandos, transacciones y parches](0004-modelo-comandos-y-parches.md)                             | Aceptada                                                  |
 | 0005 | [Loro como CRDT, detrás del puerto `DocBackend`](0005-loro-como-crdt.md)                                                | Aceptada                                                  |
-| 0006 | [Formato `.oblik`: ZIP con JSON documentado](0006-formato-oblik.md)                                                     | Aceptada                                                  |
+| 0006 | [Formato `.ocanvas`: ZIP con JSON documentado](0006-formato-oblicua.md)                                                 | Aceptada                                                  |
 | 0007 | [CanvasKit sobre WebGL2; WebGPU como investigación](0007-canvaskit-webgl2.md)                                           | Aceptada                                                  |
 | 0008 | [Taffy para el auto-layout](0008-taffy-auto-layout.md)                                                                  | Aceptada                                                  |
 | 0009 | [Redes vectoriales en el formato; booleanas con PathOps](0009-redes-vectoriales.md)                                     | Aceptada                                                  |
@@ -27,7 +27,7 @@
 | 0023 | [Texto I: render, fuentes y tamaño automático](0023-texto-render-y-fuentes.md)                                          | Aceptada                                                  |
 | 0024 | [Texto II: edición en el lienzo y estilos por tramo](0024-edicion-de-texto.md)                                          | Aceptada                                                  |
 | 0025 | [Vectores: pluma, edición de puntos, aplanar y pegar SVG](0025-vectores-y-pluma.md)                                     | Aceptada                                                  |
-| 0026 | [Archivos `.oblik` y exportación PNG y SVG](0026-archivos-y-exportacion.md)                                             | Aceptada                                                  |
+| 0026 | [Archivos `.ocanvas` y exportación PNG y SVG](0026-archivos-y-exportacion.md)                                           | Aceptada                                                  |
 | 0027 | [Cierre de la Fase 1: rendimiento, auditorías, formato estable y spike de escritorio](0027-cierre-de-la-fase-1.md)      | Aceptada                                                  |
 | 0028 | [Imágenes, assets y efectos (formato 1.1)](0028-imagenes-y-efectos.md)                                                  | Aceptada                                                  |
 | 0029 | [Máscaras, operaciones booleanas vivas y redes vectoriales completas (formato 1.2)](0029-mascaras-booleanas-y-redes.md) | Aceptada                                                  |
@@ -36,7 +36,7 @@
 | 0032 | [Variables y estilos locales (formato 1.5)](0032-variables-y-estilos.md)                                                | Aceptada                                                  |
 | 0033 | [Auto-layout con Taffy y constraints (formato 1.6)](0033-auto-layout-y-constraints.md)                                  | Aceptada                                                  |
 | 0034 | [Grilla y exportación PDF (formato 1.7)](0034-grilla-y-pdf.md)                                                          | Aceptada                                                  |
-| 0035 | [Cierre de la Fase 2 (Oblik 0.2.0)](0035-cierre-de-la-fase-2.md)                                                        | Aceptada                                                  |
+| 0035 | [Cierre de la Fase 2 (Oblicua Canvas 0.2.0)](0035-cierre-de-la-fase-2.md)                                               | Aceptada                                                  |
 | 0036 | [Servidor de sync y compartir con enlaces](0036-servidor-de-sync-y-compartir.md)                                        | Aceptada                                                  |
 | 0037 | [Presencia: cursores, selección ajena y seguir a alguien](0037-presencia.md)                                            | Aceptada                                                  |
 | 0038 | [Comentarios anclados, con hilos (formato 1.8)](0038-comentarios.md)                                                    | Aceptada                                                  |

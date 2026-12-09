@@ -1,4 +1,4 @@
-import type { NodePropsOf, Size } from '@oblik/format';
+import type { NodePropsOf, Size } from '@oblicua-canvas/format';
 import type { NodeId } from '../model/patch';
 import type { Transaction } from '../model/transaction';
 

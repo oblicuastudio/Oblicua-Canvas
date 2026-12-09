@@ -1,5 +1,5 @@
-import type { NodeId } from '@oblik/core';
-import type { TextStyleOverride } from '@oblik/format';
+import type { NodeId } from '@oblicua-canvas/core';
+import type { TextStyleOverride } from '@oblicua-canvas/format';
 import { create } from 'zustand';
 
 /** Texto que se está editando en el lienzo y su selección (estado de la interfaz). */

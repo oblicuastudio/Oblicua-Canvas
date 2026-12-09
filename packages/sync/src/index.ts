@@ -1,5 +1,5 @@
 /**
- * @oblik/sync
+ * @oblicua-canvas/sync
  *
  * Sincronización del documento sobre Loro (CRDT): adaptador `DocBackend` para `core`,
  * persistencia local en IndexedDB y sincronización entre pestañas.

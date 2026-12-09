@@ -10,7 +10,7 @@ La app tiene que funcionar entera sin conexión y los archivos son de quien los 
 
 ## Decisión
 
-Autoguardado del estado Loro en IndexedDB; abrir y guardar `.oblik` con File System Access en Chromium y descarga/subida en Firefox y Safari; PWA instalable. Entre pestañas, `BroadcastChannel`. En la Fase 3, servidor propio sobre Loro Protocol, desplegable en Cloudflare Durable Objects (plan gratuito) o autohospedado con SQLite.
+Autoguardado del estado Loro en IndexedDB; abrir y guardar `.ocanvas` con File System Access en Chromium y descarga/subida en Firefox y Safari; PWA instalable. Entre pestañas, `BroadcastChannel`. En la Fase 3, servidor propio sobre Loro Protocol, desplegable en Cloudflare Durable Objects (plan gratuito) o autohospedado con SQLite.
 
 ## Consecuencias
 

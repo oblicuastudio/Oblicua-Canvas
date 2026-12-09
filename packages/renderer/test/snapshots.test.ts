@@ -4,13 +4,19 @@
  * así que el resultado es igual en Windows, macOS, Linux y CI.
  *
  * Para regenerar las referencias después de un cambio intencional:
- *   $env:OBLIK_UPDATE_SNAPSHOTS = '1'; pnpm exec vitest run --project @oblik/renderer
+ *   $env:OBLICUA_UPDATE_SNAPSHOTS = '1'; pnpm exec vitest run --project @oblicua-canvas/renderer
  * Si un caso falla, la diferencia queda en `__snapshots__/__diff__/` (ignorado por git).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DocumentStore, type Rect, Session, sequentialIds, updateNodes } from '@oblik/core';
-import { exampleFile, makeSyntheticFile } from '@oblik/core/testing';
+import {
+  DocumentStore,
+  type Rect,
+  Session,
+  sequentialIds,
+  updateNodes,
+} from '@oblicua-canvas/core';
+import { exampleFile, makeSyntheticFile } from '@oblicua-canvas/core/testing';
 import pixelmatch from 'pixelmatch';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -31,7 +37,7 @@ import { testFontLibrary } from './fonts';
 
 const DIR = join(import.meta.dirname, '__snapshots__');
 const DIFF_DIR = join(DIR, '__diff__');
-const UPDATE = process.env.OBLIK_UPDATE_SNAPSHOTS === '1';
+const UPDATE = process.env.OBLICUA_UPDATE_SNAPSHOTS === '1';
 const CI = Boolean(process.env.CI);
 /** Fracción de píxeles que puede diferir (pixelmatch ya ignora el antialiasing). */
 const TOLERANCE = 0.001;
@@ -70,7 +76,7 @@ function expectSnapshot(name: string, image: RasterImage): void {
     return;
   }
   if (!existsSync(file)) {
-    throw new Error(`Falta el snapshot ${name}.png: generalo con OBLIK_UPDATE_SNAPSHOTS=1`);
+    throw new Error(`Falta el snapshot ${name}.png: generalo con OBLICUA_UPDATE_SNAPSHOTS=1`);
   }
   const expected = decodeImage(ck, readFileSync(file));
   expect({ width: image.width, height: image.height }).toEqual({

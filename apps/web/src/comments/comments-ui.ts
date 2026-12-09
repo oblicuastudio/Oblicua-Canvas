@@ -5,9 +5,9 @@ import {
   rectContainsPoint,
   type Session,
   type Vec2,
-} from '@oblik/core';
-import type { CommentThread } from '@oblik/format';
-import type { CommentStore } from '@oblik/sync';
+} from '@oblicua-canvas/core';
+import type { CommentThread } from '@oblicua-canvas/format';
+import type { CommentStore } from '@oblicua-canvas/sync';
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { useViewStore } from '../canvas/view-store';

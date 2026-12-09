@@ -4,7 +4,7 @@ import { aliveChildren } from './document';
 /**
  * Ids repetidos (ADR 0019).
  *
- * Deshacer un borrado recrea los nodos con el mismo id de Oblik, pero como nodos nuevos de
+ * Deshacer un borrado recrea los nodos con el mismo id de Oblicua Canvas, pero como nodos nuevos de
  * Loro (Loro no permite mover un nodo borrado). Si dos personas deshacen el mismo borrado a
  * la vez, al juntarse quedan dos nodos vivos con el mismo id. Regla determinista: queda el
  * que aparece primero en el orden del documento (preorden) y los demás se borran con su

@@ -1,5 +1,5 @@
-import { createNode, type NodeId, Session, sequentialIds, updateNodes } from '@oblik/core';
-import { exampleFile } from '@oblik/core/testing';
+import { createNode, type NodeId, Session, sequentialIds, updateNodes } from '@oblicua-canvas/core';
+import { exampleFile } from '@oblicua-canvas/core/testing';
 import { describe, expect, it } from 'vitest';
 import { hitTest } from './hit';
 import { Scene } from './scene';
@@ -149,7 +149,7 @@ describe('máscaras y operaciones booleanas', () => {
 
   it('los hijos de una booleana solo se tocan donde se ve el resultado', async () => {
     const { session, scene, mask, content } = masked();
-    const { booleanNodes } = await import('@oblik/core');
+    const { booleanNodes } = await import('@oblicua-canvas/core');
     const id = session.execute(booleanNodes, {
       ids: [mask, content],
       operation: 'subtract',

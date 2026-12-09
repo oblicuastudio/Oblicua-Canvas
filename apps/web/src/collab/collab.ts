@@ -1,15 +1,15 @@
-import type { Session } from '@oblik/core';
-import type { RemoteConnection, RemoteStatus } from '@oblik/sync';
+import type { Session } from '@oblicua-canvas/core';
+import type { RemoteConnection, RemoteStatus } from '@oblicua-canvas/sync';
 import { create } from 'zustand';
 import { useDevMode } from '../devmode/devmode';
 import { useToolStore } from '../tools';
 import { startPresence } from './presence';
 
 /**
- * URL del servidor de sync (H19). Se fija al compilar con `VITE_OBLIK_SYNC_URL`; sin ella, el
- * servidor de desarrollo local (`pnpm --filter @oblik/sync-server start`).
+ * URL del servidor de sync (H19). Se fija al compilar con `VITE_OBLICUA_SYNC_URL`; sin ella, el
+ * servidor de desarrollo local (`pnpm --filter @oblicua-canvas/sync-server start`).
  */
-export const SYNC_URL: string = import.meta.env.VITE_OBLIK_SYNC_URL || 'ws://localhost:8787';
+export const SYNC_URL: string = import.meta.env.VITE_OBLICUA_SYNC_URL || 'ws://localhost:8787';
 
 interface CollabState {
   /** Conexión del documento abierto con su sala, si está compartido. */
@@ -47,7 +47,7 @@ useDevMode.subscribe(applyReadOnly);
 /** Sigue la conexión del documento abierto (o ninguna, al cerrarlo), con su presencia. */
 export function trackRemote(remote: RemoteConnection | undefined, session?: Session): void {
   void startPresence(remote, session).catch((error: unknown) => {
-    console.error('Oblik: no se pudo empezar la presencia', error);
+    console.error('Oblicua Canvas: no se pudo empezar la presencia', error);
   });
   stopStatus?.();
   stopStatus = undefined;

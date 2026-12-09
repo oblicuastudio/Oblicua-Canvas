@@ -1,4 +1,4 @@
-import { canContain, isContainerType, isGroupLike } from '@oblik/format';
+import { canContain, isContainerType, isGroupLike } from '@oblicua-canvas/format';
 import { matricesClose } from '../geometry/matrix';
 import { rectsClose } from '../geometry/rect';
 import type { NodeId } from '../model/patch';

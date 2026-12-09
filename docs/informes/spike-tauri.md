@@ -6,7 +6,7 @@
 
 ## Qué se probó
 
-El editor web de Oblik, sin cambios, empaquetado como app de escritorio con **Tauri 2** (Rust 1.100.1 y WebView2) en la máquina de referencia:
+El editor web de Oblicua Canvas, sin cambios, empaquetado como app de escritorio con **Tauri 2** (Rust 1.100.1 y WebView2) en la máquina de referencia:
 
 - Ryzen 7 5700G, Radeon integrada y 16 GB;
 - Windows 11, compilación 26300;
@@ -15,13 +15,13 @@ El editor web de Oblik, sin cambios, empaquetado como app de escritorio con **Ta
 El proyecto está en [`spikes/tauri/`](../../spikes/tauri/), fuera del workspace de pnpm, así no toca los controles del monorepo. Toma el build de `apps/web/dist` y lo empaqueta dentro del ejecutable.
 
 - Sin argumentos, abre el editor normal.
-- Con `--medir`, abre la escena sintética de 10.000 nodos y corre los mismos recorridos de pan y zoom que `pnpm bench:fps`. Después escribe `oblik-medicion.json` y se cierra.
+- Con `--medir`, abre la escena sintética de 10.000 nodos y corre los mismos recorridos de pan y zoom que `pnpm bench:fps`. Después escribe `oblicua-canvas-medicion.json` y se cierra.
 
 Para reproducirlo:
 
 ```powershell
 pnpm build
-cd spikes/tauri/src-tauri; cargo build --release; .\target\release\oblik-escritorio.exe --medir
+cd spikes/tauri/src-tauri; cargo build --release; .\target\release\oblicua-canvas-escritorio.exe --medir
 ```
 
 ## Resultados
@@ -39,7 +39,7 @@ cd spikes/tauri/src-tauri; cargo build --release; .\target\release\oblik-escrito
 Otras comprobaciones:
 
 - El backend es WebGL2 sobre Direct3D 11 (ANGLE): la misma GPU y el mismo camino que en Chrome.
-- El arranque normal abre el editor, y WebView2 crea su propia base IndexedDB (`%LOCALAPPDATA%\com.oblicuacore.oblik`): el guardado local funciona igual que en el navegador.
+- El arranque normal abre el editor, y WebView2 crea su propia base IndexedDB (`%LOCALAPPDATA%\com.oblicuacore.ocanvas`): el guardado local funciona igual que en el navegador.
 
 ## Conclusiones
 

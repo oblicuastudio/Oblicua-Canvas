@@ -1,5 +1,5 @@
 /**
- * Fuentes para las pruebas de texto: Manrope variable (la de reemplazo de Oblik) y Noto Sans
+ * Fuentes para las pruebas de texto: Manrope variable (la de reemplazo de Oblicua Canvas) y Noto Sans
  * Arabic y Hebrew como reemplazo de esos alfabetos. Todas OFL-1.1, solo de desarrollo.
  */
 import { readFileSync } from 'node:fs';

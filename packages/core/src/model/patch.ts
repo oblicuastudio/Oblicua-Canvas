@@ -1,4 +1,4 @@
-import type { NodeProps } from '@oblik/format';
+import type { NodeProps } from '@oblicua-canvas/format';
 
 export type NodeId = string;
 

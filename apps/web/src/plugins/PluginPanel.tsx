@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { Button } from '@oblik/ui';
+import { Button } from '@oblicua-canvas/ui';
 import { X } from 'lucide-react';
 import { type PointerEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { type RunningPlugin, usePlugins } from './store';

@@ -16,10 +16,10 @@ import {
   unionRects,
   updateNodes,
   type Vec2,
-} from '@oblik/core';
-import type { Guide as PageGuide } from '@oblik/format';
-import { isFrameLike, isGroupLike } from '@oblik/format';
-import { hitTest, outlineOf, type Scene } from '@oblik/renderer';
+} from '@oblicua-canvas/core';
+import type { Guide as PageGuide } from '@oblicua-canvas/format';
+import { isFrameLike, isGroupLike } from '@oblicua-canvas/format';
+import { hitTest, outlineOf, type Scene } from '@oblicua-canvas/renderer';
 import {
   CREATION_TOOLS,
   type CreatableKind,

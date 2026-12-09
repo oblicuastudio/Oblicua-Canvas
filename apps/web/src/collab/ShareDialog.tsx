@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import type { RemotePermission, RemoteStatus } from '@oblik/sync';
-import { Button, Select } from '@oblik/ui';
+import type { RemotePermission, RemoteStatus } from '@oblicua-canvas/sync';
+import { Button, Select } from '@oblicua-canvas/ui';
 import { Check, Copy, Link2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
@@ -78,7 +78,7 @@ export function ShareDialog() {
     setBusy(true);
     setError(undefined);
     try {
-      const { createRoom } = await import('@oblik/sync');
+      const { createRoom } = await import('@oblicua-canvas/sync');
       const room = await createRoom(SYNC_URL);
       trackRemote(document.connect(room), document.session);
     } catch (caught) {
@@ -105,7 +105,7 @@ export function ShareDialog() {
     setBusy(true);
     setError(undefined);
     try {
-      const { createShareToken } = await import('@oblik/sync');
+      const { createShareToken } = await import('@oblicua-canvas/sync');
       const expiresInSeconds = EXPIRY_SECONDS[expiry];
       const token = await createShareToken(remote, {
         permission,

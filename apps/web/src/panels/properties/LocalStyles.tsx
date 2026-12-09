@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { type Session, stylesOf, updateStyle } from '@oblik/core';
-import type { Style } from '@oblik/format';
+import { type Session, stylesOf, updateStyle } from '@oblicua-canvas/core';
+import type { Style } from '@oblicua-canvas/format';
 import { Trash2 } from 'lucide-react';
 import { Button } from 'react-aria-components';
 import { CommitTextField } from './CommitTextField';

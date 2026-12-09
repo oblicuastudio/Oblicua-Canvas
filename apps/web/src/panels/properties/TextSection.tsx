@@ -11,9 +11,14 @@ import {
   setTextStyle,
   stylesInRange,
   updateNodes,
-} from '@oblik/core';
-import { jsonEqual, type NodePropsOf, type TextStyle, type TextStyleOverride } from '@oblik/format';
-import { Select } from '@oblik/ui';
+} from '@oblicua-canvas/core';
+import {
+  jsonEqual,
+  type NodePropsOf,
+  type TextStyle,
+  type TextStyleOverride,
+} from '@oblicua-canvas/format';
+import { Select } from '@oblicua-canvas/ui';
 import {
   ArrowDownToLine,
   ArrowUpToLine,

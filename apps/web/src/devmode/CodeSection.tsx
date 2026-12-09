@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import type { NodeId, Session } from '@oblik/core';
-import type { CodeFile, UiTree } from '@oblik/export/code';
-import { Button, Select } from '@oblik/ui';
+import type { NodeId, Session } from '@oblicua-canvas/core';
+import type { CodeFile, UiTree } from '@oblicua-canvas/export/code';
+import { Button, Select } from '@oblicua-canvas/ui';
 import { Check, Copy, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useViewStore } from '../canvas/view-store';
@@ -10,7 +10,7 @@ import { download } from '../files/files';
 import { assetStore, extensionOf } from '../images/assets';
 
 type Language = 'css' | 'html' | 'react' | 'roblox' | 'unity' | 'flutter';
-type CodeModule = typeof import('@oblik/export/code');
+type CodeModule = typeof import('@oblicua-canvas/export/code');
 
 /** Los archivos de un lenguaje (todos menos CSS, que es de la capa sola). */
 function generate(code: CodeModule, language: Exclude<Language, 'css'>, tree: UiTree) {
@@ -60,7 +60,7 @@ export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSect
   useEffect(() => {
     if (language === 'css') return;
     let cancelled = false;
-    void import('@oblik/export/code').then((code) => {
+    void import('@oblicua-canvas/export/code').then((code) => {
       if (cancelled || !session.doc.has(id)) return;
       const pathOps = useViewStore.getState().controller?.pathOps;
       const tree = code.buildUi(session.doc, id, {
@@ -76,7 +76,7 @@ export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSect
 
   const downloadZip = async () => {
     if (language === 'css') return;
-    const code = await import('@oblik/export/code');
+    const code = await import('@oblicua-canvas/export/code');
     const pathOps = useViewStore.getState().controller?.pathOps;
     const tree = code.buildUi(session.doc, id, { assetFileName, ...(pathOps ? { pathOps } : {}) });
     const generated = generate(code, language, tree);

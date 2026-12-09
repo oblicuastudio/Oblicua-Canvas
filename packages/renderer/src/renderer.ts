@@ -5,8 +5,8 @@ import {
   type Rect,
   rectCorners,
   type Vec2,
-} from '@oblik/core';
-import type { PathCommand } from '@oblik/vector';
+} from '@oblicua-canvas/core';
+import type { PathCommand } from '@oblicua-canvas/vector';
 import type { Camera } from './camera';
 import type { RGBA, SceneChanges } from './scene/types';
 

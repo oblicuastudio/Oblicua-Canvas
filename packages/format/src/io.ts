@@ -9,13 +9,13 @@ import {
   migrate,
   parseVersion,
 } from './migrations';
-import { FORMAT_VERSION, OblikFile } from './schema/file';
+import { FORMAT_VERSION, OblicuaFile } from './schema/file';
 import { validateReferences } from './validate';
 
 export type ParseResult =
   | {
       ok: true;
-      file: OblikFile;
+      file: OblicuaFile;
       /** Avisos que no impiden abrir el archivo (por ejemplo, versión menor más nueva). */
       warnings: Issue[];
       /** Migraciones aplicadas, por ejemplo `["0.9→1.0"]`. */
@@ -35,7 +35,7 @@ function failure(code: Issue['code'], message: string, path: Issue['path'] = [])
 }
 
 /** Lee un documento ya decodificado de JSON: versión, migraciones, esquema y referencias. */
-export function parseOblik(data: unknown, options: ParseOptions = {}): ParseResult {
+export function parseOblicua(data: unknown, options: ParseOptions = {}): ParseResult {
   if (!isPlainObject(data)) {
     return failure('invalid-structure', 'El archivo tiene que ser un objeto JSON');
   }
@@ -51,7 +51,7 @@ export function parseOblik(data: unknown, options: ParseOptions = {}): ParseResu
   if (version.major > SUPPORTED.major) {
     return failure(
       'unsupported-version',
-      `Este archivo usa la versión ${String(data.formatVersion)} del formato; esta versión de Oblik lee hasta la ${FORMAT_VERSION}. Actualiza Oblik para abrirlo.`,
+      `Este archivo usa la versión ${String(data.formatVersion)} del formato; esta versión de Oblicua Canvas lee hasta la ${FORMAT_VERSION}. Actualiza Oblicua Canvas para abrirlo.`,
       ['formatVersion'],
     );
   }
@@ -76,7 +76,7 @@ export function parseOblik(data: unknown, options: ParseOptions = {}): ParseResu
     }
   }
 
-  const result = OblikFile.safeParse(input, { error: spanish.localeError });
+  const result = OblicuaFile.safeParse(input, { error: spanish.localeError });
   if (!result.success) {
     return {
       ok: false,
@@ -95,8 +95,8 @@ export function parseOblik(data: unknown, options: ParseOptions = {}): ParseResu
   return { ok: true, file, warnings, migrations: applied };
 }
 
-/** Lee el texto de un archivo `.oblik.json` (o el `document.json` de un `.oblik`). */
-export function parseOblikJson(text: string, options: ParseOptions = {}): ParseResult {
+/** Lee el texto de un archivo `.ocanvas.json` (o el `document.json` de un `.ocanvas`). */
+export function parseOblicuaJson(text: string, options: ParseOptions = {}): ParseResult {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -104,14 +104,14 @@ export function parseOblikJson(text: string, options: ParseOptions = {}): ParseR
     const detail = error instanceof Error ? error.message : String(error);
     return failure('invalid-json', `El archivo no es JSON válido: ${detail}`);
   }
-  return parseOblik(data, options);
+  return parseOblicua(data, options);
 }
 
 /**
  * Escribe un documento como JSON legible (2 espacios, salto de línea final).
  * Conserva la versión del archivo si es una versión menor más nueva que la del SDK.
  */
-export function serializeOblikJson(file: OblikFile): string {
+export function serializeOblicuaJson(file: OblicuaFile): string {
   const version = parseVersion(file.formatVersion);
   const keepNewer =
     version && version.major === SUPPORTED.major && compareVersions(version, SUPPORTED) > 0;

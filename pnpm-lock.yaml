@@ -239,34 +239,34 @@ importers:
       '@lingui/react':
         specifier: 6.12.0
         version: 6.12.0(@babel/core@7.29.17(supports-color@7.2.0))(react@19.3.1)
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@oblik/export':
+      '@oblicua-canvas/export':
         specifier: workspace:*
         version: link:../../packages/export
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../../packages/format
-      '@oblik/i18n':
+      '@oblicua-canvas/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@oblik/layout':
+      '@oblicua-canvas/layout':
         specifier: workspace:*
         version: link:../../packages/layout
-      '@oblik/plugin-api':
+      '@oblicua-canvas/plugin-api':
         specifier: workspace:*
         version: link:../../packages/plugin-api
-      '@oblik/renderer':
+      '@oblicua-canvas/renderer':
         specifier: workspace:*
         version: link:../../packages/renderer
-      '@oblik/sync':
+      '@oblicua-canvas/sync':
         specifier: workspace:*
         version: link:../../packages/sync
-      '@oblik/ui':
+      '@oblicua-canvas/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@oblik/vector':
+      '@oblicua-canvas/vector':
         specifier: workspace:*
         version: link:../../packages/vector
       canvaskit-wasm:
@@ -327,7 +327,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
     devDependencies:
@@ -346,19 +346,19 @@ importers:
       '@cantoo/pdf-lib':
         specifier: 2.11.1
         version: 2.11.1(html-entities@2.6.0)
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
-      '@oblik/layout':
+      '@oblicua-canvas/layout':
         specifier: workspace:*
         version: link:../layout
-      '@oblik/renderer':
+      '@oblicua-canvas/renderer':
         specifier: workspace:*
         version: link:../renderer
-      '@oblik/vector':
+      '@oblicua-canvas/vector':
         specifier: workspace:*
         version: link:../vector
       fflate:
@@ -409,10 +409,10 @@ importers:
 
   packages/layout:
     dependencies:
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
       taffy-layout:
@@ -428,10 +428,10 @@ importers:
       '@jitl/quickjs-wasmfile-release-sync':
         specifier: 0.32.0
         version: 0.32.0
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
       quickjs-emscripten-core:
@@ -444,13 +444,13 @@ importers:
 
   packages/renderer:
     dependencies:
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
-      '@oblik/vector':
+      '@oblicua-canvas/vector':
         specifier: workspace:*
         version: link:../vector
       canvaskit-wasm:
@@ -487,10 +487,10 @@ importers:
 
   packages/sync:
     dependencies:
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
       loro-adaptors:
@@ -564,10 +564,10 @@ importers:
 
   packages/vector:
     dependencies:
-      '@oblik/core':
+      '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
-      '@oblik/format':
+      '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
     devDependencies:

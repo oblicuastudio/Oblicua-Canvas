@@ -1,4 +1,4 @@
-import { createId } from '@oblik/core';
+import { createId } from '@oblicua-canvas/core';
 import type { EphemeralStore } from 'loro-crdt';
 
 /**
@@ -79,7 +79,7 @@ export function presenceTextColor(color: string): string {
 
 const MAX_NAME = 64;
 const MAX_SELECTION = 500;
-const PREFIX = 'oblik:';
+const PREFIX = 'oblicua-canvas:';
 
 const finite = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);

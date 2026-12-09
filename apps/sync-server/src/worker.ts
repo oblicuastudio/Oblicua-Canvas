@@ -27,9 +27,9 @@ import type {
 declare const WebSocketPair: WebSocketPairConstructor;
 
 export interface Env {
-  OBLIK_ROOM: DurableObjectNamespace;
-  OBLIK_SYNC_SECRET: string;
-  OBLIK_SYNC_ORIGIN?: string;
+  OBLICUA_ROOM: DurableObjectNamespace;
+  OBLICUA_SYNC_SECRET: string;
+  OBLICUA_SYNC_ORIGIN?: string;
 }
 
 /** Cloudflare limita cada valor de `storage` a 128 KiB: los snapshots se guardan en trozos. */
@@ -111,7 +111,7 @@ export class DurableObjectSnapshotStorage implements Storage {
 }
 
 /** Un objeto por sala: guarda su documento y la presencia de quienes están conectados. */
-export class OblikRoom {
+export class OblicuaRoom {
   private readonly hub: RoomHub;
   private roomId: string | undefined;
 
@@ -121,7 +121,7 @@ export class OblikRoom {
       // Un objeto atiende una sola sala, y el token tiene que ser de esa sala.
       authenticate: async (roomId, _crdt, auth) => {
         if (roomId !== this.roomId) return null;
-        const payload = await verifyToken(env.OBLIK_SYNC_SECRET, new TextDecoder().decode(auth));
+        const payload = await verifyToken(env.OBLICUA_SYNC_SECRET, new TextDecoder().decode(auth));
         return payload !== null && payload.roomId === roomId ? payload.permission : null;
       },
       // Con la última persona se guarda y se descarga: el objeto no necesita sostener la sala.
@@ -160,8 +160,8 @@ export class OblikRoom {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const api = createHttpHandler({
-      secret: env.OBLIK_SYNC_SECRET,
-      ...(env.OBLIK_SYNC_ORIGIN === undefined ? {} : { allowedOrigin: env.OBLIK_SYNC_ORIGIN }),
+      secret: env.OBLICUA_SYNC_SECRET,
+      ...(env.OBLICUA_SYNC_ORIGIN === undefined ? {} : { allowedOrigin: env.OBLICUA_SYNC_ORIGIN }),
     });
     const response = await api(request);
     if (response !== undefined) return response;
@@ -169,7 +169,7 @@ export default {
     if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
       const room = new URL(request.url).searchParams.get('room');
       if (room === null || room === '') return new Response('Falta ?room=', { status: 400 });
-      return env.OBLIK_ROOM.get(env.OBLIK_ROOM.idFromName(room)).fetch(request);
+      return env.OBLICUA_ROOM.get(env.OBLICUA_ROOM.idFromName(room)).fetch(request);
     }
     return new Response('No existe', { status: 404 });
   },

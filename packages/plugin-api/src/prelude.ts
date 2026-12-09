@@ -1,13 +1,13 @@
 /**
- * Código que corre dentro del sandbox antes que el plugin: arma el objeto `oblik` y
- * `console` sobre la función nativa `__oblik_host`, y después la esconde.
+ * Código que corre dentro del sandbox antes que el plugin: arma el objeto `oblicua` y
+ * `console` sobre la función nativa `__oblicua_host`, y después la esconde.
  */
 export const PRELUDE = `
 (() => {
-  const host = globalThis.__oblik_host;
-  const pluginId = globalThis.__oblik_plugin_id;
-  delete globalThis.__oblik_host;
-  delete globalThis.__oblik_plugin_id;
+  const host = globalThis.__oblicua_host;
+  const pluginId = globalThis.__oblicua_plugin_id;
+  delete globalThis.__oblicua_host;
+  delete globalThis.__oblicua_plugin_id;
 
   const call = (name, ...args) => {
     const reply = JSON.parse(host(name, JSON.stringify(args)));
@@ -27,7 +27,7 @@ export const PRELUDE = `
     get onmessage() { return onmessage; },
     set onmessage(handler) {
       if (handler !== null && typeof handler !== 'function') {
-        throw new TypeError('oblik.ui.onmessage tiene que ser una función o null');
+        throw new TypeError('oblicua.ui.onmessage tiene que ser una función o null');
       }
       onmessage = handler;
     },
@@ -38,7 +38,7 @@ export const PRELUDE = `
     if (typeof handler !== 'function') throw new TypeError('El manejador tiene que ser una función');
   };
 
-  const oblik = Object.freeze({
+  const oblicua = Object.freeze({
     apiVersion: '1',
     pluginId,
     getNode: (id) => call('getNode', id),
@@ -84,9 +84,9 @@ export const PRELUDE = `
     error: log('error'),
   });
 
-  Object.defineProperty(globalThis, 'oblik', { value: oblik, enumerable: true });
+  Object.defineProperty(globalThis, 'oblicua', { value: oblicua, enumerable: true });
   Object.defineProperty(globalThis, 'console', { value: console, enumerable: true });
-  Object.defineProperty(globalThis, '__oblik_dispatch', {
+  Object.defineProperty(globalThis, '__oblicua_dispatch', {
     value: (kind, json) => {
       const data = JSON.parse(json);
       if (kind === 'message') {

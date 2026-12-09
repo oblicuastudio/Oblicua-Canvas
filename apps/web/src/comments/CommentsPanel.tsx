@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import type { Session } from '@oblik/core';
-import type { CommentStore } from '@oblik/sync';
-import { EmptyState } from '@oblik/ui';
+import type { Session } from '@oblicua-canvas/core';
+import type { CommentStore } from '@oblicua-canvas/sync';
+import { EmptyState } from '@oblicua-canvas/ui';
 import { MessageCircle } from 'lucide-react';
 import { Checkbox } from 'react-aria-components';
 import { useDocumentVersion } from '../document';

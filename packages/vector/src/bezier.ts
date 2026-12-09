@@ -1,4 +1,4 @@
-import { type Rect, rectFromPoints, type Vec2 } from '@oblik/core';
+import { type Rect, rectFromPoints, type Vec2 } from '@oblicua-canvas/core';
 import type { PathCommand } from './path';
 
 /** Curva cúbica: inicio, dos controles y fin. Una recta tiene los controles en sus extremos. */

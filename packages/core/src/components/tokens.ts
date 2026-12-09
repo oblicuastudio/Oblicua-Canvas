@@ -7,7 +7,7 @@ import {
   type Variable,
   type VariableCollection,
   type VariableValue,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 import type { NodeId, Patch } from '../model/patch';
 import type { DocumentStore } from '../model/store';
 import type { Transaction } from '../model/transaction';

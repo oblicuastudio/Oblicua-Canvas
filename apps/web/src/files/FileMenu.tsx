@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import type { StoredDocument } from '@oblik/sync';
+import type { StoredDocument } from '@oblicua-canvas/sync';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import {

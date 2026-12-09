@@ -1,9 +1,9 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
-import type { OblikFile, Paint } from '@oblik/format';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
+import type { OblicuaFile, Paint } from '@oblicua-canvas/format';
 
 /**
  * Assets (por ahora, imágenes) por su SHA-256: en memoria y en IndexedDB, así un documento
- * guardado en el dispositivo vuelve a mostrar sus imágenes al abrirse. Los archivos `.oblik`
+ * guardado en el dispositivo vuelve a mostrar sus imágenes al abrirse. Los archivos `.ocanvas`
  * los llevan adentro; al abrir uno, sus assets se copian acá.
  */
 export interface StoredAsset {
@@ -81,7 +81,7 @@ export class AssetStore {
       });
     } catch (error) {
       // Sin IndexedDB (modo privado, cuota llena) la imagen sigue en memoria esta sesión.
-      console.warn('Oblik: no se pudo guardar la imagen en el dispositivo', error);
+      console.warn('Oblicua Canvas: no se pudo guardar la imagen en el dispositivo', error);
     }
     return key;
   }
@@ -144,7 +144,7 @@ export function imageKeysOf(doc: DocumentStore, ids?: Iterable<NodeId>): Set<str
 }
 
 /** Claves de las imágenes de un archivo (para guardarlas con él). */
-export function imageKeysOfFile(file: OblikFile): Set<string> {
+export function imageKeysOfFile(file: OblicuaFile): Set<string> {
   const keys = new Set<string>();
   const visit = (node: unknown) => {
     if (!node || typeof node !== 'object') return;

@@ -15,5 +15,5 @@ Monorepo con pnpm 12 (workspaces) y Node 26 LTS. TypeScript 7 (compilador nativo
 ## Consecuencias
 
 - No hay paso de build entre paquetes internos: Vite y Vitest consumen el código fuente.
-- Para publicar `@oblik/format` en npm hará falta un build propio (se resuelve en H1 o cuando se publique).
+- Para publicar `@oblicua-canvas/format` en npm hará falta un build propio (se resuelve en H1 o cuando se publique).
 - Turborepo queda afuera hasta que los tiempos de CI lo justifiquen.

@@ -1,4 +1,4 @@
-import { jsonEqual } from '@oblik/format';
+import { jsonEqual } from '@oblicua-canvas/format';
 import { ModelError } from './errors';
 import type { NodeId, Patch } from './patch';
 import type { Transaction } from './transaction';

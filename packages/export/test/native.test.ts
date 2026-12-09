@@ -68,7 +68,7 @@ describe('Roblox (Luau)', () => {
     // La foto y la estrella van como ImageLabel, con la nota de subirlas.
     expect(code).toContain('local foto = Instance.new("ImageLabel")');
     expect(code).toContain('local estrella = Instance.new("ImageLabel")');
-    expect(code).toContain('-- Oblik: Roblox no dibuja vectores');
+    expect(code).toContain('-- Oblicua Canvas: Roblox no dibuja vectores');
     expect(code).toContain('_screen.Parent = _playerGui');
   });
 

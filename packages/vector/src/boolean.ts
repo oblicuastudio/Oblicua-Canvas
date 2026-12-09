@@ -1,5 +1,5 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
-import type { BooleanOperation, NodeProps } from '@oblik/format';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
+import type { BooleanOperation, NodeProps } from '@oblicua-canvas/format';
 import { shapeOutline } from './commands';
 import { networkRegions } from './network';
 import { type PathData, transformPath } from './path';
@@ -8,7 +8,7 @@ import { roundedRectPath } from './shapes';
 /**
  * Operación booleana entre áreas (PathOps). Cada operando es una lista de áreas; el
  * resultado, otra. El núcleo no la implementa: la da quien tiene un motor de geometría (en el
- * editor, CanvasKit; ver `canvasKitPathBoolean` en `@oblik/renderer`).
+ * editor, CanvasKit; ver `canvasKitPathBoolean` en `@oblicua-canvas/renderer`).
  *
  * Como en Figma: `subtract` le resta al primer operando (el de más abajo) todos los demás;
  * `exclude` deja lo que cubre una cantidad impar de operandos.

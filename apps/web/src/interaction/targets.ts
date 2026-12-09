@@ -1,4 +1,4 @@
-import type { DocumentStore, NodeId } from '@oblik/core';
+import type { DocumentStore, NodeId } from '@oblicua-canvas/core';
 
 /**
  * Qué se elige al hacer clic sobre un nodo (ADR 0021):

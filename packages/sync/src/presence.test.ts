@@ -23,11 +23,11 @@ describe('presencia', () => {
     expect(ana.peers.map((peer) => peer.name)).toEqual(['Beto']);
     expect(beto.peers.map((peer) => peer.name)).toEqual(['Ana']);
     expect(beto.peers[0]).toMatchObject({
-      id: 'oblik:ana',
+      id: 'oblicua-canvas:ana',
       page: 'p1',
       cursor: null,
       selection: [],
-      color: presenceColor('oblik:ana'),
+      color: presenceColor('oblicua-canvas:ana'),
     });
   });
 
@@ -89,7 +89,7 @@ describe('presencia', () => {
     expect(peer?.color).toBe(presenceColor('x'));
   });
 
-  it('ignora las claves que no son de Oblik', () => {
+  it('ignora las claves que no son de Oblicua Canvas', () => {
     const { a, b } = pair();
     b.set('otra-cosa', { name: 'Intrusa' });
     const ana = new Presence(a, { name: 'Ana' }, { key: 'ana' });

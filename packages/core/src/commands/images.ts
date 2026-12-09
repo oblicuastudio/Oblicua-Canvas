@@ -1,4 +1,4 @@
-import type { Paint } from '@oblik/format';
+import type { Paint } from '@oblicua-canvas/format';
 import { applyToPoint, invert, type Matrix, type Vec2 } from '../geometry/matrix';
 import type { NodeId } from '../model/patch';
 import { defineCommand } from '../session/command';

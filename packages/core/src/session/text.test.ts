@@ -1,4 +1,4 @@
-import type { NodePropsOf } from '@oblik/format';
+import type { NodePropsOf } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import { createNode, updateNodes } from '../commands/nodes';
 import { transformNodes } from '../commands/transform';

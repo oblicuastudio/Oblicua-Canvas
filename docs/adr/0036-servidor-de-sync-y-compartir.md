@@ -31,7 +31,7 @@ Hacía falta decidir:
 - `POST /api/rooms` crea una sala y devuelve su token de edición sin vencimiento, que es la llave de la sala. `POST /api/rooms/:id/links` crea enlaces nuevos con esa llave.
 - Un enlace de lectura recibe todo, pero el servidor rechaza sus cambios y su presencia.
 
-**Cliente (`@oblik/sync`):**
+**Cliente (`@oblicua-canvas/sync`):**
 
 - `openRemote(doc, link)` conecta el mismo `LoroDoc` de la sesión con la sala y devuelve la conexión enseguida, sin esperar. Lo ajeno entra por Loro y la sesión lo convierte en parches, igual que entre pestañas: no pasa por el historial propio.
 - Estados: `connecting`, `connected`, `disconnected` (el cliente reintenta solo y manda lo pendiente al volver) y `denied` (el servidor rechazó el enlace; no reintenta).
@@ -65,7 +65,7 @@ Se eligió no tirar un error para no tener que proteger cada uno de los lugares 
   - el panel de propiedades se ve, pero deshabilitado.
 - **Barra de estado:** Conectado, Conectando…, Sin conexión (los cambios se envían al volver) o El enlace no es válido.
 - **Un enlace que no se puede abrir** lo explica y ofrece volver a los documentos propios.
-- **Servidor:** `VITE_OBLIK_SYNC_URL` al compilar; sin ella, `ws://localhost:8787`. La API HTTP está en la misma dirección, con `http(s)`.
+- **Servidor:** `VITE_OBLICUA_SYNC_URL` al compilar; sin ella, `ws://localhost:8787`. La API HTTP está en la misma dirección, con `http(s)`.
 
 **Pruebas:**
 
@@ -77,7 +77,7 @@ Se eligió no tirar un error para no tener que proteger cada uno de los lugares 
 
 ## Consecuencias
 
-- Oblik ya se puede usar entre varias personas con un servidor propio (Node o Docker). Sin conexión se sigue editando, y al volver se mezcla.
+- Oblicua Canvas ya se puede usar entre varias personas con un servidor propio (Node o Docker). Sin conexión se sigue editando, y al volver se mezcla.
 - Cualquiera puede crear salas en el servidor: antes de exponerlo públicamente hacen falta cuentas, cuotas y límites (ver el README del servidor).
 - Un enlace no se puede revocar uno por uno. Si hace falta, el camino es una lista de tokens revocados en el servidor, o cuentas.
 - La interfaz de solo lectura deshabilita todo el panel de propiedades, incluida la exportación. El modo desarrollador (H22) va a dar a quien solo ve una vista para inspeccionar y exportar.
@@ -86,7 +86,7 @@ Se eligió no tirar un error para no tener que proteger cada uno de los lugares 
 
 ## Alternativas descartadas
 
-- **y-websocket o Hocuspocus:** Oblik ya está sobre Loro (ADR 0005); habría que traducir entre CRDT.
+- **y-websocket o Hocuspocus:** Oblicua Canvas ya está sobre Loro (ADR 0005); habría que traducir entre CRDT.
 - **Liveblocks u otro servicio pago:** depende de un tercero y cuesta dinero; el proyecto no tiene presupuesto.
 - **Cuentas desde el principio:** es mucho trabajo, y con tokens firmados alcanza para empezar. Las cuentas se suman sin cambiar el protocolo: el servidor va a verificar una sesión además del token.
 - **Token en la consulta (`?token=`):** el servidor del editor lo vería en sus registros.

@@ -1,5 +1,5 @@
-import { createNode, Session, sequentialIds } from '@oblik/core';
-import { VectorNetwork } from '@oblik/format';
+import { createNode, Session, sequentialIds } from '@oblicua-canvas/core';
+import { VectorNetwork } from '@oblicua-canvas/format';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {

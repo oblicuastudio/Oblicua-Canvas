@@ -74,7 +74,9 @@ export function parseManifest(input: unknown): PluginManifest {
   }
   const api = raw.api === undefined ? PLUGIN_API_VERSION : String(raw.api);
   if (api !== PLUGIN_API_VERSION) {
-    throw new ManifestError(`El plugin pide la API ${api}; esta versión de Oblik tiene la 1`);
+    throw new ManifestError(
+      `El plugin pide la API ${api}; esta versión de Oblicua Canvas tiene la 1`,
+    );
   }
   const access = raw.access ?? 'page';
   if (access !== 'page' && access !== 'document') {

@@ -1,39 +1,41 @@
-# Oblik
+# Oblicua Canvas
 
 Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato abierto, render nativo vía WebAssembly y colaboración en tiempo real basada en CRDT.
 
+Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se siguen abriendo; los nuevos son `.ocanvas`. Repositorio privado: [oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas).
+
 ## Estado
 
-| Hito | Contenido                                                           | Estado                 |
-| ---- | ------------------------------------------------------------------- | ---------------------- |
-| H0   | Fundaciones del monorepo, sistema de diseño, idiomas, CI            | ✓ `424fd64`            |
-| H1   | Formato `.oblik` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`            |
-| H2   | Sincronización local con Loro, guardado en el dispositivo, pestañas | ✓ `14e3a8b`            |
-| H3   | Lienzo y render con CanvasKit                                       | ✓ `99d35f7`            |
-| H4   | Selección y transformación                                          | ✓ `dabd524`            |
-| H5   | Paneles, alineación y guías                                         | ✓ `72da8ca`            |
-| H6   | Texto I: render y propiedades                                       | ✓ `d5b83a9`            |
-| H7   | Texto II: edición en el lienzo                                      | ✓ `c2bd4dc`            |
-| H8   | Vectores con pluma                                                  | ✓ `3516072`            |
-| H9   | Archivos y exportación                                              | ✓ `c6db6b6`            |
-| H10  | Cierre de la Fase 1                                                 | ✓ tag `v0.1.0` (local) |
-| H11  | Imágenes y efectos (formato 1.1)                                    | ✓ `412b884`            |
-| H12  | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)         | ✓ `cf7531e`            |
-| H13  | Componentes e instancias (formato 1.3)                              | ✓ `947e6a9`            |
-| H14  | Variantes y propiedades de componente (formato 1.4)                 | ✓ `afefd50`            |
-| H15  | Variables y estilos locales (formato 1.5)                           | ✓ `e1981b4`, `656bda3` |
-| H16  | Auto-layout con Taffy y constraints (formato 1.6)                   | ✓ `183a5f6`, `36def9e` |
-| H17  | Grilla y exportación PDF (formato 1.7)                              | ✓ `fb4cb3f`, `36def9e` |
-| H18  | Cierre de la Fase 2                                                 | ✓ tag `v0.2.0` (local) |
-| H19  | Servidor de sync y compartir con enlaces                            | ✓ `05f01de`, `93bf9ed` |
-| H20  | Presencia: cursores, selección ajena y seguir a alguien             | ✓ `bfac780`            |
-| H21  | Comentarios anclados, con hilos (formato 1.8)                       | ✓ `85dd2e4`            |
-| H22  | Modo desarrollador: inspección, medidas, CSS y tokens, assets       | ✓ `db1cc1a`            |
-| H23  | Exportación a React y HTML + CSS, `codeBindings` (formato 1.9)      | ✓ `fe96de0`            |
-| H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter             | ✓ `6a5b310`            |
-| H25  | Prototipado: interacciones, transiciones y vista previa (1.10)      | ✓ `59f8c5d`            |
-| —    | Cierre de la Fase 3                                                 | ✓ tag `v0.3.0` (local) |
-| H26  | Runtime de plugins y API v1                                         | ✓                      |
+| Hito | Contenido                                                             | Estado                 |
+| ---- | --------------------------------------------------------------------- | ---------------------- |
+| H0   | Fundaciones del monorepo, sistema de diseño, idiomas, CI              | ✓ `424fd64`            |
+| H1   | Formato `.ocanvas` (esquema, JSON Schema, SDK) y modelo del documento | ✓ `533055f`            |
+| H2   | Sincronización local con Loro, guardado en el dispositivo, pestañas   | ✓ `14e3a8b`            |
+| H3   | Lienzo y render con CanvasKit                                         | ✓ `99d35f7`            |
+| H4   | Selección y transformación                                            | ✓ `dabd524`            |
+| H5   | Paneles, alineación y guías                                           | ✓ `72da8ca`            |
+| H6   | Texto I: render y propiedades                                         | ✓ `d5b83a9`            |
+| H7   | Texto II: edición en el lienzo                                        | ✓ `c2bd4dc`            |
+| H8   | Vectores con pluma                                                    | ✓ `3516072`            |
+| H9   | Archivos y exportación                                                | ✓ `c6db6b6`            |
+| H10  | Cierre de la Fase 1                                                   | ✓ tag `v0.1.0` (local) |
+| H11  | Imágenes y efectos (formato 1.1)                                      | ✓ `412b884`            |
+| H12  | Máscaras, booleanas vivas y redes vectoriales (formato 1.2)           | ✓ `cf7531e`            |
+| H13  | Componentes e instancias (formato 1.3)                                | ✓ `947e6a9`            |
+| H14  | Variantes y propiedades de componente (formato 1.4)                   | ✓ `afefd50`            |
+| H15  | Variables y estilos locales (formato 1.5)                             | ✓ `e1981b4`, `656bda3` |
+| H16  | Auto-layout con Taffy y constraints (formato 1.6)                     | ✓ `183a5f6`, `36def9e` |
+| H17  | Grilla y exportación PDF (formato 1.7)                                | ✓ `fb4cb3f`, `36def9e` |
+| H18  | Cierre de la Fase 2                                                   | ✓ tag `v0.2.0` (local) |
+| H19  | Servidor de sync y compartir con enlaces                              | ✓ `05f01de`, `93bf9ed` |
+| H20  | Presencia: cursores, selección ajena y seguir a alguien               | ✓ `bfac780`            |
+| H21  | Comentarios anclados, con hilos (formato 1.8)                         | ✓ `85dd2e4`            |
+| H22  | Modo desarrollador: inspección, medidas, CSS y tokens, assets         | ✓ `db1cc1a`            |
+| H23  | Exportación a React y HTML + CSS, `codeBindings` (formato 1.9)        | ✓ `fe96de0`            |
+| H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter               | ✓ `6a5b310`            |
+| H25  | Prototipado: interacciones, transiciones y vista previa (1.10)        | ✓ `59f8c5d`            |
+| —    | Cierre de la Fase 3                                                   | ✓ tag `v0.3.0` (local) |
+| H26  | Runtime de plugins y API v1                                           | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -55,7 +57,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
 - Panel de capas: árbol accesible y virtualizado que se despliega hasta la selección, reordenar arrastrando (o con Ctrl/⌘+[ y ]), renombrar (doble clic o F2), ocultar y bloquear. Páginas: agregar, elegir, renombrar, eliminar y reordenar.
 - Panel de propiedades: alinear y distribuir, posición, tamaño y rotación, opacidad, modo de fusión, recorte, radios (también por esquina), rellenos y trazos con gradientes e imágenes, efectos, y valores "Mixto" con varias capas. Los campos aceptan flechas y arrastrar su etiqueta.
-- Imágenes: pegarlas o soltarlas sobre el editor (o Archivo → "Colocar una imagen…", Ctrl/⌘+Mayús+K) crea un rectángulo con la imagen a su tamaño. Como relleno, con los modos rellenar, ajustar, recortar y mosaico, y exposición, contraste y saturación. Quedan en el dispositivo y viajan dentro del `.oblik`.
+- Imágenes: pegarlas o soltarlas sobre el editor (o Archivo → "Colocar una imagen…", Ctrl/⌘+Mayús+K) crea un rectángulo con la imagen a su tamaño. Como relleno, con los modos rellenar, ajustar, recortar y mosaico, y exposición, contraste y saturación. Quedan en el dispositivo y viajan dentro del `.ocanvas`.
 - Efectos: sombra exterior e interior (con desplazamiento, desenfoque, propagación y color), desenfoque de capa y de fondo; también en PNG y en SVG (como filtros).
 - Operaciones booleanas vivas: unión, resta, intersección y exclusión (Alt+Mayús+U, S, I y E, o el panel). Se recalculan al editar sus hijos y se aplanan con Ctrl/⌘+E.
 - Máscaras: Ctrl/⌘+Alt+M usa la capa de abajo como máscara de las demás (por alfa, por forma o por luminancia).
@@ -70,13 +72,13 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - Compartir (botón arriba a la derecha): sube el documento al servidor de colaboración y crea enlaces para ver o para editar, con vencimiento opcional. Quien abre un enlace recibe el documento, que queda también en su dispositivo, y los cambios van y vienen en tiempo real. Sin conexión se sigue editando y, al volver, se mezcla. Con un enlace para ver, el editor queda en solo lectura. La barra de estado muestra la conexión.
 - Presencia: los avatares de quienes están en el documento, sus punteros con su nombre y lo que eligió cada uno, en su color. Un clic en un avatar sigue a esa persona (su página y lo que tiene a la vista) hasta mover la vista propia. Desde el avatar propio se elige el nombre con el que te ven.
-- Comentarios (C): un clic en el lienzo deja un comentario anclado a la capa que está debajo (se mueve con ella); los hilos tienen respuestas y se resuelven, y el panel derecho los lista. Viajan con el documento (dispositivo, pestañas, servidor) y dentro del `.oblik`.
+- Comentarios (C): un clic en el lienzo deja un comentario anclado a la capa que está debajo (se mueve con ella); los hilos tienen respuestas y se resuelven, y el panel derecho los lista. Viajan con el documento (dispositivo, pestañas, servidor) y dentro del `.ocanvas`.
 - Modo desarrollador (Mayús+D o el botón "Desarrollo"): el lienzo queda en solo lectura y el panel Inspeccionar muestra las medidas, los colores con sus variables, la tipografía y el CSS de la capa (con `var(--token)` donde hay variables) para copiar, y exporta en PNG, SVG o PDF. Con una capa elegida, el puntero mide la distancia a otra (en el modo diseño, con Alt). Quien solo puede ver también lo usa.
 - Código (en el modo desarrollador): la capa con todo lo que tiene adentro en HTML + CSS, React (TSX + CSS Modules), Roblox (un LocalScript de Luau), Unity (UXML + USS) o Flutter (Dart), para copiar o descargar en un `.zip` con sus imágenes. Lo que un destino no puede dibujar queda anotado en el código. Un componente puede vincularse a un componente de código (paquete y export, en su panel): sus instancias se exportan a React como ese componente, con sus propiedades como props.
 - Prototipo: en la sección Prototipo del panel, cada capa puede llevar a otro marco (al hacer clic, al pasar el puntero o después de una espera, con una transición), volver o abrir un enlace. "Presentar" muestra el prototipo a pantalla completa.
 - Plugins: el menú Plugins trae dos ejemplos (Grilla de rectángulos y Renombrar en secuencia), importa plugins propios desde sus archivos (`manifest.json`, código e interfaz) y repite el último con Ctrl/⌘+Alt+P. Cada plugin corre aislado y lo que hace se deshace de una vez. Cómo escribir uno: [docs/plugins](docs/plugins/README.md).
-- Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
-- Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
+- Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.ocanvas` o `.ocanvas.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
+- Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
 - La interfaz está en español, portugués de Brasil e inglés.
@@ -88,44 +90,44 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 
 ## Comandos
 
-| Comando                                  | Qué hace                                                                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`                           | Instala las dependencias                                                                                                  |
-| `pnpm dev`                               | Levanta el editor en <http://localhost:5173>                                                                              |
-| `pnpm --filter @oblik/sync-server start` | Levanta el servidor de colaboración en `ws://localhost:8787` (con `NODE_ENV=development` o `OBLIK_SYNC_SECRET`)           |
-| `pnpm build`                             | Compila el editor para producción                                                                                         |
-| `pnpm test`                              | Tests unitarios y de integración (Vitest)                                                                                 |
-| `pnpm test:coverage`                     | Tests con cobertura (mínimos exigidos en `format`, `core` y `sync`)                                                       |
-| `pnpm test:e2e`                          | Tests de punta a punta en Chromium, Firefox y WebKit (la primera vez: `pnpm --filter @oblik/web exec playwright install`) |
-| `pnpm bench`                             | Benchmarks del modelo y del render con 10.000 nodos                                                                       |
-| `pnpm bench:fps`                         | Mide los fps del lienzo con 10.000 nodos en Chromium (con `OBLIK_FPS_HEADED=1`, con la GPU real)                          |
-| `pnpm lint` / `pnpm fix`                 | Lint y formato con Biome                                                                                                  |
-| `pnpm typecheck`                         | Tipos estrictos en todos los paquetes                                                                                     |
-| `pnpm check`                             | Lint, tipos, tests, límites y licencias juntos                                                                            |
-| `pnpm check:boundaries`                  | Verifica que cada paquete dependa solo de lo permitido                                                                    |
-| `pnpm check:licenses`                    | Verifica la política de licencias de las dependencias                                                                     |
-| `pnpm check:i18n`                        | Verifica que los catálogos de idiomas estén al día (compara contra el último commit)                                      |
-| `pnpm check:size`                        | Controla el peso del build contra el presupuesto de carga (requiere `pnpm build`)                                         |
-| `pnpm i18n:extract`                      | Extrae los textos nuevos a los catálogos                                                                                  |
-| `pnpm measure:wasm`                      | Mide el peso de los módulos WASM                                                                                          |
-| `pnpm fonts:catalog`                     | Regenera el catálogo de Google Fonts que trae el editor (hace un pedido a fonts.google.com)                               |
+| Comando                                           | Qué hace                                                                                                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                                    | Instala las dependencias                                                                                                           |
+| `pnpm dev`                                        | Levanta el editor en <http://localhost:5173>                                                                                       |
+| `pnpm --filter @oblicua-canvas/sync-server start` | Levanta el servidor de colaboración en `ws://localhost:8787` (con `NODE_ENV=development` o `OBLICUA_SYNC_SECRET`)                  |
+| `pnpm build`                                      | Compila el editor para producción                                                                                                  |
+| `pnpm test`                                       | Tests unitarios y de integración (Vitest)                                                                                          |
+| `pnpm test:coverage`                              | Tests con cobertura (mínimos exigidos en `format`, `core` y `sync`)                                                                |
+| `pnpm test:e2e`                                   | Tests de punta a punta en Chromium, Firefox y WebKit (la primera vez: `pnpm --filter @oblicua-canvas/web exec playwright install`) |
+| `pnpm bench`                                      | Benchmarks del modelo y del render con 10.000 nodos                                                                                |
+| `pnpm bench:fps`                                  | Mide los fps del lienzo con 10.000 nodos en Chromium (con `OBLICUA_FPS_HEADED=1`, con la GPU real)                                 |
+| `pnpm lint` / `pnpm fix`                          | Lint y formato con Biome                                                                                                           |
+| `pnpm typecheck`                                  | Tipos estrictos en todos los paquetes                                                                                              |
+| `pnpm check`                                      | Lint, tipos, tests, límites y licencias juntos                                                                                     |
+| `pnpm check:boundaries`                           | Verifica que cada paquete dependa solo de lo permitido                                                                             |
+| `pnpm check:licenses`                             | Verifica la política de licencias de las dependencias                                                                              |
+| `pnpm check:i18n`                                 | Verifica que los catálogos de idiomas estén al día (compara contra el último commit)                                               |
+| `pnpm check:size`                                 | Controla el peso del build contra el presupuesto de carga (requiere `pnpm build`)                                                  |
+| `pnpm i18n:extract`                               | Extrae los textos nuevos a los catálogos                                                                                           |
+| `pnpm measure:wasm`                               | Mide el peso de los módulos WASM                                                                                                   |
+| `pnpm fonts:catalog`                              | Regenera el catálogo de Google Fonts que trae el editor (hace un pedido a fonts.google.com)                                        |
 
 Prueba de estrés de la sincronización (5.000 escenarios de tres pares, unos minutos):
 
 ```powershell
-$env:OBLIK_FUZZ_RUNS = '5000'; pnpm exec vitest run --project @oblik/sync -t 'tres pares'; $env:OBLIK_FUZZ_RUNS = $null
+$env:OBLICUA_FUZZ_RUNS = '5000'; pnpm exec vitest run --project @oblicua-canvas/sync -t 'tres pares'; $env:OBLICUA_FUZZ_RUNS = $null
 ```
 
 Regenerar las imágenes de referencia del render después de un cambio intencional (revisalas antes de hacer commit):
 
 ```powershell
-$env:OBLIK_UPDATE_SNAPSHOTS = '1'; pnpm exec vitest run --project @oblik/renderer; $env:OBLIK_UPDATE_SNAPSHOTS = $null
+$env:OBLICUA_UPDATE_SNAPSHOTS = '1'; pnpm exec vitest run --project @oblicua-canvas/renderer; $env:OBLICUA_UPDATE_SNAPSHOTS = $null
 ```
 
 Actualizar la línea base de fps en la máquina de referencia (abre una ventana de Chromium):
 
 ```powershell
-$env:OBLIK_FPS_HEADED = '1'; $env:OBLIK_FPS_BASE = '1'; pnpm bench:fps; $env:OBLIK_FPS_HEADED = $null; $env:OBLIK_FPS_BASE = $null
+$env:OBLICUA_FPS_HEADED = '1'; $env:OBLICUA_FPS_BASE = '1'; pnpm bench:fps; $env:OBLICUA_FPS_HEADED = $null; $env:OBLICUA_FPS_BASE = $null
 ```
 
 El editor también abre un documento sintético en memoria, que no se guarda, para probar el rendimiento a mano: <http://localhost:5173/?escena=sintetica&nodos=10000>.
@@ -135,7 +137,7 @@ El editor también abre un documento sintético en memoria, que no se guarda, pa
 ```
 apps/web             Editor (React + Vite)                     en uso desde H0
 apps/sync-server     Servidor de sync (Loro, Docker, Workers)    H19
-packages/format      Formato .oblik y SDK público               ✓ H1
+packages/format      Formato .ocanvas y SDK público               ✓ H1
 packages/core        Modelo, comandos, historial, selección     ✓ H1
 packages/sync        CRDT (Loro), guardado local, pestañas, red ✓ H2, H19
 packages/renderer    Escena, cámara, render, texto, imágenes     ✓ H3, H6, H11
@@ -149,7 +151,7 @@ tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
 ```
 
-## Fase 1 cerrada: Oblik 0.1.0
+## Fase 1 cerrada: Oblicua Canvas 0.1.0
 
 El tag `v0.1.0` marca el cierre de la Fase 1 (en local: publicarlo depende de la licencia y de si el repositorio es público). Lo que quedó medido y auditado está en el [ADR 0027](docs/adr/0027-cierre-de-la-fase-1.md); el editor como app de escritorio, en el [informe del spike de Tauri](docs/informes/spike-tauri.md) (solo Windows por ahora).
 
@@ -159,40 +161,40 @@ Pendientes del cierre:
 - Push: el repositorio todavía no tiene remoto.
 - Publicar la especificación del formato 1.0 y el tag, cuando se decida la licencia.
 
-## Fase 2 cerrada: Oblik 0.2.0
+## Fase 2 cerrada: Oblicua Canvas 0.2.0
 
 El tag `v0.2.0` (local) marca el cierre de la Fase 2: imágenes y efectos, máscaras y booleanas vivas, componentes, variantes y propiedades, variables y estilos, auto-layout con grilla, y exportación PDF. El formato llegó a 1.7 con agregados compatibles. Cambiar un componente con 500 instancias cuesta 1,4 ms. Ver el [ADR 0035](docs/adr/0035-cierre-de-la-fase-2.md) y los ADR 0028 a 0034.
 
-## Fase 3 cerrada: Oblik 0.3.0
+## Fase 3 cerrada: Oblicua Canvas 0.3.0
 
 El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo real con enlaces, presencia, comentarios, modo desarrollador, exportación de código (HTML, React, Roblox, Unity y Flutter) y prototipado. El formato llegó a 1.10. Ver los ADR 0036 a 0042.
 
 **H19, servidor de sync y compartir** (ver el [ADR 0036](docs/adr/0036-servidor-de-sync-y-compartir.md)):
 
 - **Servidor** (`apps/sync-server`, ver su [README](apps/sync-server/README.md)): salas con el protocolo de Loro, enlaces firmados (lectura o edición, con vencimiento), API HTTP y guardado en disco, con imagen Docker. La versión para Cloudflare Durable Objects compila, pero no está desplegada porque falta la cuenta.
-- **Cliente** (`@oblik/sync`): `openRemote` conecta el documento sin bloquear y reintenta solo; `openDocument({ room })` abre un enlace (la copia del dispositivo o, si no hay, la baja del servidor); el dispositivo recuerda la sala de cada documento compartido.
-- **Editor:** botón Compartir, enlaces `#sala=…&token=…` (el token no llega al servidor del editor), modo solo lectura, estado de la conexión y `VITE_OBLIK_SYNC_URL` (por defecto `ws://localhost:8787`).
+- **Cliente** (`@oblicua-canvas/sync`): `openRemote` conecta el documento sin bloquear y reintenta solo; `openDocument({ room })` abre un enlace (la copia del dispositivo o, si no hay, la baja del servidor); el dispositivo recuerda la sala de cada documento compartido.
+- **Editor:** botón Compartir, enlaces `#sala=…&token=…` (el token no llega al servidor del editor), modo solo lectura, estado de la conexión y `VITE_OBLICUA_SYNC_URL` (por defecto `ws://localhost:8787`).
 - **Pruebas:** unitarias en `core` y `sync`, y E2E en los tres motores con el servidor de Node levantado por Playwright.
 
-**H20, presencia** (ver el [ADR 0037](docs/adr/0037-presencia.md)): `Presence` en `@oblik/sync` (estado por pestaña, agrupado cada 40 ms, renovado cada 4 s y validado), el servidor borra la presencia de quien se desconecta y deja mandarla a quien solo ve, y en el editor hay avatares, cursores, selección ajena y seguir a alguien.
+**H20, presencia** (ver el [ADR 0037](docs/adr/0037-presencia.md)): `Presence` en `@oblicua-canvas/sync` (estado por pestaña, agrupado cada 40 ms, renovado cada 4 s y validado), el servidor borra la presencia de quien se desconecta y deja mandarla a quien solo ve, y en el editor hay avatares, cursores, selección ajena y seguir a alguien.
 
-**H21, comentarios** (ver el [ADR 0038](docs/adr/0038-comentarios.md)): `CommentStore` en `@oblik/sync`, en un mapa propio del documento Loro (fuera del árbol y del historial); formato 1.8 con `comments`; herramienta Comentar, marcadores, hilos y panel en el editor. Quien solo ve lee los comentarios, pero no comenta (hace falta un permiso "puede comentar").
+**H21, comentarios** (ver el [ADR 0038](docs/adr/0038-comentarios.md)): `CommentStore` en `@oblicua-canvas/sync`, en un mapa propio del documento Loro (fuera del árbol y del historial); formato 1.8 con `comments`; herramienta Comentar, marcadores, hilos y panel en el editor. Quien solo ve lee los comentarios, pero no comenta (hace falta un permiso "puede comentar").
 
-**H22, modo desarrollador** (ver el [ADR 0039](docs/adr/0039-modo-desarrollador.md)): `nodeCss` en `@oblik/export/css` (CSS de una capa con tokens), medidas entre capas, y en el editor el interruptor Diseño/Desarrollo, el panel Inspeccionar y la exportación rápida.
+**H22, modo desarrollador** (ver el [ADR 0039](docs/adr/0039-modo-desarrollador.md)): `nodeCss` en `@oblicua-canvas/export/css` (CSS de una capa con tokens), medidas entre capas, y en el editor el interruptor Diseño/Desarrollo, el panel Inspeccionar y la exportación rápida.
 
-**H23, código** (ver el [ADR 0040](docs/adr/0040-codigo-react-y-html.md)): representación intermedia (`buildUi` en `@oblik/export/code`), generadores de HTML + CSS y React verificados con el parser de Rolldown, `codeBindings` (formato 1.9) y la sección Código del panel Inspeccionar.
+**H23, código** (ver el [ADR 0040](docs/adr/0040-codigo-react-y-html.md)): representación intermedia (`buildUi` en `@oblicua-canvas/export/code`), generadores de HTML + CSS y React verificados con el parser de Rolldown, `codeBindings` (formato 1.9) y la sección Código del panel Inspeccionar.
 
-**H24, Roblox, Unity y Flutter** (ver el [ADR 0041](docs/adr/0041-roblox-unity-flutter.md)): `exportRoblox`, `exportUnity` y `exportFlutter` en `@oblik/export/code`, sobre la representación intermedia, que ahora también lleva la caja y las propiedades de cada nodo. Pendiente: compilar la salida con `luau-analyze`, `dart analyze` y Unity en CI.
+**H24, Roblox, Unity y Flutter** (ver el [ADR 0041](docs/adr/0041-roblox-unity-flutter.md)): `exportRoblox`, `exportUnity` y `exportFlutter` en `@oblicua-canvas/export/code`, sobre la representación intermedia, que ahora también lleva la caja y las propiedades de cada nodo. Pendiente: compilar la salida con `luau-analyze`, `dart analyze` y Unity en CI.
 
 **H25, prototipado** (ver el [ADR 0042](docs/adr/0042-prototipado.md)): formato 1.10 (`interactions`, `prototypeStart`), sección Prototipo del panel y vista previa con transiciones. Con esto termina la Fase 3.
 
 ## Fase 4 (en curso)
 
-**H26, plugins** (ver el [ADR 0043](docs/adr/0043-plugins.md) y la [guía para escribir plugins](docs/plugins/README.md)): sandbox QuickJS-WASM con presupuesto de tiempo (2 s por turno) y de memoria (64 MB); API `oblik.*` v1 sobre los comandos del núcleo, donde cada turno del plugin es un paso del historial; manifiesto con permisos (`access` de página o documento, `network` para la interfaz); interfaz en un iframe de origen nulo con CSP. En el editor: menú Plugins, importar y administrar, panel flotante y avisos. QuickJS (194 KiB con Brotli) se baja recién al usar un plugin.
+**H26, plugins** (ver el [ADR 0043](docs/adr/0043-plugins.md) y la [guía para escribir plugins](docs/plugins/README.md)): sandbox QuickJS-WASM con presupuesto de tiempo (2 s por turno) y de memoria (64 MB); API `oblicua.*` v1 sobre los comandos del núcleo, donde cada turno del plugin es un paso del historial; manifiesto con permisos (`access` de página o documento, `network` para la interfaz); interfaz en un iframe de origen nulo con CSP. En el editor: menú Plugins, importar y administrar, panel flotante y avisos. QuickJS (194 KiB con Brotli) se baja recién al usar un plugin.
 
 **Prioridades del equipo (2026-12-08):** antes de seguir con funciones, pulir el diseño de la interfaz, cambiarle el nombre al producto y subir el código a un repositorio privado de GitHub.
 
-- H27 (importación de Figma) está en pausa: el núcleo (`@oblik/import`) y el diálogo están escritos y probados, guardados en `git stash` ("H27 en pausa").
+- H27 (importación de Figma) está en pausa: el núcleo (`@oblicua-canvas/import`) y el diálogo están escritos y probados, guardados en `git stash` ("H27 en pausa").
 - H28 (Penpot) se saltea. H29 (bibliotecas compartidas) queda para después. H30 (app de escritorio) y H31 (formato compartido) se hacen cuando el editor esté probado.
 
 **Pendiente de la colaboración:** las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que pasarlos a un mapa por id en Loro, como los comentarios.
@@ -201,11 +203,13 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
-- **Estado del repositorio (2026-12-08):** todo está commiteado en `main` menos H27, que está en `git stash` ("H27 en pausa"). Último tag: `v0.3.0` (local, sin push porque no hay remoto). H26 (plugins) está terminado; lo próximo es pulir la interfaz, el nombre nuevo y el repositorio.
-  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 381 KiB de carga inicial (63 %); el WASM de QuickJS se informa aparte, en diferido.
-  - 598 tests unitarios en verde; los E2E suman los de plugins (12 por navegador). Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+- **Estado del repositorio (2026-12-08):** todo está commiteado en `main` y subido a `origin` ([oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas), privado), menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
+  - Hecho después de H26: pulido de la interfaz (opciones con íconos, ventanas y comentarios arrastrables, tamaños de marco), Alt + arrastrar en capas chicas y el renombrado a **Oblicua Canvas** (paquetes `@oblicua-canvas/*`, archivos `.ocanvas`, API de plugins `oblicua.*`, variables `OBLICUA_*`). Las claves locales del navegador (IndexedDB, localStorage) conservan el nombre `oblik` a propósito, para no perder lo guardado.
+  - Lo próximo: la integración con OBLICUA AI.
+  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
+  - 600 tests unitarios y 119 E2E por navegador en verde. `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
-- **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblik/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblik/sync-server start`).
+- **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblicua-canvas/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
 - **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3, 0043 para los plugins). El formato está documentado en `docs/formato/README.md` (versión 1.10).
 
@@ -221,7 +225,7 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 
-- Licencia de Oblik.
+- Licencia de Oblicua Canvas.
 - Si el repositorio es público.
 - Cuántas horas por semana tiene cada integrante, para calibrar el calendario.
 - Aprobar las tres excepciones de licencia de herramientas de build que siguen pendientes (`tools/license-exceptions.json`). La de axe, solo para pruebas, se aprobó en H5.
@@ -230,7 +234,7 @@ Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 ## Documentación
 
 - [Arquitectura](docs/arquitectura.md)
-- [Especificación del formato `.oblik`](docs/formato/README.md)
+- [Especificación del formato `.ocanvas`](docs/formato/README.md)
 - [Decisiones (ADR)](docs/adr/README.md)
 - [Dirección visual](docs/identidad-visual.md)
 

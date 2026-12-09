@@ -1,4 +1,10 @@
-import { type NodeId, type Rect, rectContainsPoint, type Session, type Vec2 } from '@oblik/core';
+import {
+  type NodeId,
+  type Rect,
+  rectContainsPoint,
+  type Session,
+  type Vec2,
+} from '@oblicua-canvas/core';
 
 /**
  * Medidas entre capas (H22, ADR 0039), como en Figma: con una capa elegida y el puntero sobre

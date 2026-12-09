@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import { i18n } from '@oblik/i18n';
+import { i18n } from '@oblicua-canvas/i18n';
 import { currentDocument } from '../document';
 import { useToolStore } from '../tools';
 import { pickPluginFiles } from './files';
@@ -18,7 +18,7 @@ async function withRuntime<T>(
   try {
     return await work(await loadRuntime());
   } catch (error) {
-    console.error('Oblik: falló el motor de plugins', error);
+    console.error('Oblicua Canvas: falló el motor de plugins', error);
     pushToast(i18n._(msg`No se pudo cargar el motor de plugins`), { error: true });
     return undefined;
   }

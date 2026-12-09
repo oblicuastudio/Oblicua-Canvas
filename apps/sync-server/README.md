@@ -1,6 +1,6 @@
-# @oblik/sync-server
+# @oblicua-canvas/sync-server
 
-Servidor de sincronización de Oblik (H19). Mantiene los documentos de cada sala con Loro (CRDT), los retransmite entre quienes están conectados, los guarda, y reparte permisos con enlaces firmados. Corre en Node (o Docker) y, con otra entrada, en Cloudflare Workers.
+Servidor de sincronización de Oblicua Canvas (H19). Mantiene los documentos de cada sala con Loro (CRDT), los retransmite entre quienes están conectados, los guarda, y reparte permisos con enlaces firmados. Corre en Node (o Docker) y, con otra entrada, en Cloudflare Workers.
 
 Habla el protocolo `loro-protocol` 0.3.0, el mismo que el cliente oficial `loro-websocket` 0.6.2 (`LoroWebsocketClient`) con los adaptadores de `loro-adaptors` 0.6.1: `LoroAdaptor` para el documento y `LoroEphemeralAdaptor` para la presencia (cursores, selección). Todo MIT.
 
@@ -16,17 +16,17 @@ Se parece al `SimpleServer` que trae `loro-websocket`, pero ese está pensado pa
 | `src/tokens.ts`       | Tokens de los enlaces, firmados con HMAC-SHA256 (Web Crypto).                                   |
 | `src/http.ts`         | API HTTP sobre `Request`/`Response`, compartida por Node y Workers.                             |
 | `src/node.ts`         | Entrada de Node/Docker: HTTP + WebSocket (`ws`) en un solo puerto. Exporta `startServer`.       |
-| `src/worker.ts`       | Entrada de Cloudflare: Worker + Durable Object `OblikRoom`.                                     |
+| `src/worker.ts`       | Entrada de Cloudflare: Worker + Durable Object `OblicuaRoom`.                                   |
 | `src/worker-types.ts` | Los pocos tipos de Workers que se usan, declarados a mano.                                      |
 
 ## Variables de entorno (Node y Docker)
 
-| Variable            | Por defecto | Descripción                                                                                                                |
-| ------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`              | `8787`      | Puerto HTTP y WebSocket.                                                                                                   |
-| `OBLIK_SYNC_SECRET` | (ninguno)   | Secreto con el que se firman los tokens. **Obligatorio**: el servidor no arranca sin él, salvo con `NODE_ENV=development`. |
-| `OBLIK_SYNC_DATA`   | `./data`    | Carpeta donde se guarda cada sala. En Docker es `/data`.                                                                   |
-| `OBLIK_SYNC_ORIGIN` | `*`         | Origen permitido por CORS para el navegador (por ejemplo `https://editor.ejemplo.com`).                                    |
+| Variable              | Por defecto | Descripción                                                                                                                |
+| --------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                | `8787`      | Puerto HTTP y WebSocket.                                                                                                   |
+| `OBLICUA_SYNC_SECRET` | (ninguno)   | Secreto con el que se firman los tokens. **Obligatorio**: el servidor no arranca sin él, salvo con `NODE_ENV=development`. |
+| `OBLICUA_SYNC_DATA`   | `./data`    | Carpeta donde se guarda cada sala. En Docker es `/data`.                                                                   |
+| `OBLICUA_SYNC_ORIGIN` | `*`         | Origen permitido por CORS para el navegador (por ejemplo `https://editor.ejemplo.com`).                                    |
 
 El secreto tiene que ser largo y aleatorio (32 caracteres o más, por ejemplo `openssl rand -base64 32`). Quien lo conozca puede fabricar enlaces de cualquier sala; si se cambia, todos los enlaces existentes dejan de valer.
 
@@ -36,9 +36,9 @@ Desde la raíz del monorepo:
 
 ```bash
 pnpm install
-NODE_ENV=development pnpm --filter @oblik/sync-server start      # secreto de desarrollo
-OBLIK_SYNC_SECRET=<secreto> pnpm --filter @oblik/sync-server start
-pnpm --filter @oblik/sync-server dev                             # reinicia al editar (necesita OBLIK_SYNC_SECRET o NODE_ENV=development)
+NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start      # secreto de desarrollo
+OBLICUA_SYNC_SECRET=<secreto> pnpm --filter @oblicua-canvas/sync-server start
+pnpm --filter @oblicua-canvas/sync-server dev                             # reinicia al editar (necesita OBLICUA_SYNC_SECRET o NODE_ENV=development)
 ```
 
 Node 26 ejecuta los `.ts` directamente, sin compilar. Para probar:
@@ -51,8 +51,8 @@ curl -X POST http://localhost:8787/api/rooms
 Tests y chequeos:
 
 ```bash
-pnpm exec vitest run --project @oblik/sync-server
-pnpm --filter @oblik/sync-server typecheck
+pnpm exec vitest run --project @oblicua-canvas/sync-server
+pnpm --filter @oblicua-canvas/sync-server typecheck
 ```
 
 Los tests de integración levantan el servidor real en un puerto libre y lo usan con el cliente oficial (convergencia entre dos clientes, solo lectura, persistencia tras reiniciar, presencia, documentos grandes en fragmentos).
@@ -62,11 +62,11 @@ Los tests de integración levantan el servidor real en un puerto libre y lo usan
 El contexto del build es la raíz del monorepo, porque necesita el lockfile:
 
 ```bash
-docker build -f apps/sync-server/Dockerfile -t oblik-sync .
-docker run -d --name oblik-sync -p 8787:8787 \
-  -e OBLIK_SYNC_SECRET=<secreto largo> \
-  -v oblik-data:/data \
-  oblik-sync
+docker build -f apps/sync-server/Dockerfile -t oblicua-canvas-sync .
+docker run -d --name oblicua-canvas-sync -p 8787:8787 \
+  -e OBLICUA_SYNC_SECRET=<secreto largo> \
+  -v oblicua-canvas-data:/data \
+  oblicua-canvas-sync
 curl http://localhost:8787/health
 ```
 
@@ -76,13 +76,13 @@ Delante conviene poner un proxy con TLS (Caddy, nginx, Traefik) para que el edit
 
 ## Cloudflare Workers (pendiente: falta la cuenta)
 
-`src/worker.ts` y `wrangler.toml` están escritos y pasan el typecheck, pero **no se desplegaron**: todavía no hay una cuenta de Cloudflare. Hay un Durable Object (`OblikRoom`) por sala; el Worker manda cada WebSocket al objeto que corresponde con `idFromName(roomId)`, y el objeto guarda el snapshot en su `state.storage` (partido en trozos de 120 KiB por el límite de 128 KiB por valor).
+`src/worker.ts` y `wrangler.toml` están escritos y pasan el typecheck, pero **no se desplegaron**: todavía no hay una cuenta de Cloudflare. Hay un Durable Object (`OblicuaRoom`) por sala; el Worker manda cada WebSocket al objeto que corresponde con `idFromName(roomId)`, y el objeto guarda el snapshot en su `state.storage` (partido en trozos de 120 KiB por el límite de 128 KiB por valor).
 
 Para desplegarlo:
 
 1. `wrangler login` (o `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en CI). No hace falta `account_id` en `wrangler.toml`.
-2. `wrangler secret put OBLIK_SYNC_SECRET` desde `apps/sync-server`.
-3. Opcional: `OBLIK_SYNC_ORIGIN` en `[vars]`, y un dominio propio en `wrangler.toml`.
+2. `wrangler secret put OBLICUA_SYNC_SECRET` desde `apps/sync-server`.
+3. Opcional: `OBLICUA_SYNC_ORIGIN` en `[vars]`, y un dominio propio en `wrangler.toml`.
 4. `wrangler deploy`.
 
 Diferencia con Node: el cliente tiene que **agregar la sala a la URL**, porque el Worker la necesita para elegir el objeto antes de que llegue el primer mensaje: `wss://<host>/?room=<roomId>`. En Node el parámetro se ignora.
@@ -98,7 +98,7 @@ v1.<payload en base64url>.<firma en base64url>
 ```
 
 - `payload` es JSON: `{ "roomId": "...", "permission": "read" | "write", "expiresAt": 1767225600000 }`. `expiresAt` (milisegundos desde la época) es opcional; sin él no vence.
-- `firma` es HMAC-SHA256, con `OBLIK_SYNC_SECRET`, del texto `v1.<payload en base64url>`.
+- `firma` es HMAC-SHA256, con `OBLICUA_SYNC_SECRET`, del texto `v1.<payload en base64url>`.
 - Se verifica con `crypto.subtle.verify` (comparación en tiempo constante). Una firma alterada, un token mal formado, vencido o de otra sala se rechaza.
 
 El cliente manda el token como `auth` al unirse a una sala (`auth: new TextEncoder().encode(token)`). El servidor verifica la firma, que el `roomId` del token sea el de la sala a la que se une, y le da el permiso del token:
@@ -110,7 +110,7 @@ El token se revisa al unirse. Un enlace que vence mientras la conexión sigue ab
 
 ## API HTTP
 
-Todas las respuestas son JSON y llevan cabeceras CORS (`Access-Control-Allow-Origin` según `OBLIK_SYNC_ORIGIN`, `*` por defecto). Las peticiones `OPTIONS` se contestan con 204.
+Todas las respuestas son JSON y llevan cabeceras CORS (`Access-Control-Allow-Origin` según `OBLICUA_SYNC_ORIGIN`, `*` por defecto). Las peticiones `OPTIONS` se contestan con 204.
 
 | Método y ruta               | Autorización                                        | Respuesta                                                              |
 | --------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |

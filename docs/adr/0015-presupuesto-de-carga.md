@@ -26,6 +26,6 @@ Desde ahora:
 
 - **Mide la carga inicial:** lo que pide `index.html` y lo que esos módulos importan de forma estática.
 - **Lo que va en diferido se informa aparte, sin presupuesto:** PDF, idiomas, sync, el catálogo de fuentes.
-- **El PDF se carga recién al exportar en PDF** (`@oblik/export/pdf`, con `import()`).
+- **El PDF se carga recién al exportar en PDF** (`@oblicua-canvas/export/pdf`, con `import()`).
 
 Con eso, la app inicial pesa 368 KiB (61 %), el total con WASM 3.714 KiB (91 %) y lo que va en diferido 381 KiB. Los números del presupuesto no cambian.

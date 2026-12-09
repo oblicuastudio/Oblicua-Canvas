@@ -1,7 +1,7 @@
 /**
- * @oblik/ui
+ * @oblicua-canvas/ui
  *
- * Sistema de diseño de Oblicua: tokens (en `@oblik/ui/styles.css`) y componentes
+ * Sistema de diseño de Oblicua: tokens (en `@oblicua-canvas/ui/styles.css`) y componentes
  * accesibles sobre React Aria. No contiene textos propios: la app pasa las etiquetas
  * ya traducidas, así el paquete no depende del sistema de idiomas.
  */

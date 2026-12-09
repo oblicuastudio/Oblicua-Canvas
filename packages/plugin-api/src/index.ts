@@ -1,7 +1,7 @@
 /**
- * @oblik/plugin-api
+ * @oblicua-canvas/plugin-api
  *
- * API de plugins v1 (fachada `oblik.*` sobre los comandos), sandbox QuickJS-WASM e interfaz
+ * API de plugins v1 (fachada `oblicua.*` sobre los comandos), sandbox QuickJS-WASM e interfaz
  * en iframe aislado. Arquitectura: docs/arquitectura.md §4.10 y ADR 0043. Documentación para
  * quien escribe plugins: docs/plugins/README.md.
  */
@@ -31,7 +31,7 @@ export {
   type SandboxLimits,
 } from './sandbox';
 export type {
-  OblikPluginApi,
+  OblicuaPluginApi,
   PluginCreatableType,
   PluginCreateOptions,
   PluginEvent,

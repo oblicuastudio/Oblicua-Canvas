@@ -3,7 +3,7 @@
  * Presupuestos (docs/arquitectura.md §5): transacción de 1.000 parches < 8 ms (mediana).
  * Vitest los corre aparte de los tests: `pnpm bench`.
  */
-import { parseOblikJson, serializeOblikJson } from '@oblik/format';
+import { parseOblicuaJson, serializeOblicuaJson } from '@oblicua-canvas/format';
 import { describe, expect, test } from 'vitest';
 import { translateNodes, updateNodes } from '../commands/nodes';
 import { sequentialIds } from '../ids';
@@ -12,7 +12,7 @@ import { Session } from '../session/session';
 import { makeSyntheticFile } from '../testing/synthetic';
 
 const file = makeSyntheticFile(10_000);
-const json = serializeOblikJson(file);
+const json = serializeOblicuaJson(file);
 
 function editableSession() {
   const session = Session.fromFile(file, { idGenerator: sequentialIds('b'), historyLimit: 100 });
@@ -24,8 +24,8 @@ function editableSession() {
 
 describe('documento de 10.000 nodos', () => {
   test('leer y validar el JSON', async ({ bench }) => {
-    await bench('parseOblikJson', () => {
-      parseOblikJson(json);
+    await bench('parseOblicuaJson', () => {
+      parseOblicuaJson(json);
     }).run();
   });
 
@@ -67,8 +67,8 @@ describe('documento de 10.000 nodos', () => {
 
   test('guardar el modelo como JSON', async ({ bench }) => {
     const { session } = editableSession();
-    await bench('toFile + serializeOblikJson', () => {
-      serializeOblikJson(session.toFile());
+    await bench('toFile + serializeOblicuaJson', () => {
+      serializeOblicuaJson(session.toFile());
     }).run();
   });
 });

@@ -7,7 +7,7 @@ import { type PluginBundle, parseManifest } from './manifest';
 /** Grilla de rectángulos: con interfaz (filas, columnas, tamaño y separación). */
 export const gridExample: PluginBundle = {
   manifest: parseManifest({
-    id: 'oblik.ejemplo-grilla',
+    id: 'oblicua.ejemplo-grilla',
     name: 'Grilla de rectángulos',
     version: '1.0.0',
     description: 'Crea una grilla de rectángulos dentro de un marco.',
@@ -16,9 +16,9 @@ export const gridExample: PluginBundle = {
     ui: 'ui.html',
   }),
   code: `
-oblik.ui.resize(260, 280);
-oblik.ui.onmessage = (message) => {
-  if (message.type === 'cancel') return oblik.closePlugin();
+oblicua.ui.resize(260, 280);
+oblicua.ui.onmessage = (message) => {
+  if (message.type === 'cancel') return oblicua.closePlugin();
   if (message.type !== 'create') return;
   const rows = Math.max(1, Math.min(50, Math.round(message.rows)));
   const cols = Math.max(1, Math.min(50, Math.round(message.cols)));
@@ -26,10 +26,10 @@ oblik.ui.onmessage = (message) => {
   const gap = Math.max(0, message.gap);
   const width = cols * size + (cols - 1) * gap;
   const height = rows * size + (rows - 1) * gap;
-  const frame = oblik.create('frame', { name: 'Grilla', x: 0, y: 0, width, height });
+  const frame = oblicua.create('frame', { name: 'Grilla', x: 0, y: 0, width, height });
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      oblik.create('rectangle', {
+      oblicua.create('rectangle', {
         name: 'Celda ' + (r + 1) + '-' + (c + 1),
         x: c * (size + gap),
         y: r * (size + gap),
@@ -39,9 +39,9 @@ oblik.ui.onmessage = (message) => {
       }, { parent: frame.id });
     }
   }
-  oblik.setSelection([frame.id]);
-  oblik.notify('Grilla de ' + rows + ' × ' + cols + ' creada');
-  oblik.closePlugin();
+  oblicua.setSelection([frame.id]);
+  oblicua.notify('Grilla de ' + rows + ' × ' + cols + ' creada');
+  oblicua.closePlugin();
 };
 `,
   ui: `
@@ -72,7 +72,7 @@ oblik.ui.onmessage = (message) => {
 /** Renombrar en secuencia: sin interfaz; renombra la selección como "Nombre 1", "Nombre 2"… */
 export const renameExample: PluginBundle = {
   manifest: parseManifest({
-    id: 'oblik.ejemplo-renombrar',
+    id: 'oblicua.ejemplo-renombrar',
     name: 'Renombrar en secuencia',
     version: '1.0.0',
     description:
@@ -81,16 +81,16 @@ export const renameExample: PluginBundle = {
     main: 'code.js',
   }),
   code: `
-const selection = oblik.selection;
+const selection = oblicua.selection;
 if (selection.length === 0) {
-  oblik.notify('Primero selecciona las capas a renombrar', { error: true });
+  oblicua.notify('Primero selecciona las capas a renombrar', { error: true });
 } else {
   const sorted = [...selection].sort((a, b) => (a.y - b.y) || (a.x - b.x));
   const base = sorted[0].name.replace(/\\s*\\d+$/, '') || 'Capa';
-  sorted.forEach((node, i) => oblik.update(node.id, { name: base + ' ' + (i + 1) }));
-  oblik.notify(sorted.length + ' capas renombradas');
+  sorted.forEach((node, i) => oblicua.update(node.id, { name: base + ' ' + (i + 1) }));
+  oblicua.notify(sorted.length + ' capas renombradas');
 }
-oblik.closePlugin();
+oblicua.closePlugin();
 `,
 };
 

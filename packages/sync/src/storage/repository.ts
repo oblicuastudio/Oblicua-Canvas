@@ -68,6 +68,7 @@ export class DocumentRepository {
   static async open(options: RepositoryOptions = {}): Promise<DocumentRepository> {
     const factory = options.indexedDB ?? globalThis.indexedDB;
     if (!factory) throw new Error('Este entorno no tiene IndexedDB');
+    // Nombre de cuando el editor se llamaba Oblik: se conserva para no perder los documentos.
     const opening = factory.open(options.databaseName ?? 'oblik', 1);
     opening.onupgradeneeded = () => {
       const db = opening.result;

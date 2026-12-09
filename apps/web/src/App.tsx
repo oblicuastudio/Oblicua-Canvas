@@ -8,8 +8,8 @@ import {
   LOCALES,
   type Locale,
   rememberLocale,
-} from '@oblik/i18n';
-import { Button, EmptyState, Panel, Select, ToolRail } from '@oblik/ui';
+} from '@oblicua-canvas/i18n';
+import { Button, EmptyState, Panel, Select, ToolRail } from '@oblicua-canvas/ui';
 import { CodeXml, Eye, Keyboard, LoaderCircle, Play, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
@@ -75,12 +75,12 @@ function Editor() {
   useClipboard(session, currentController);
 
   useEffect(() => {
-    document.title = name ? t`${name} — Oblik` : 'Oblik';
+    document.title = name ? t`${name} — Oblicua Canvas` : 'Oblicua Canvas';
   }, [name, t]);
 
   return (
     <AriaI18nProvider locale={locale}>
-      {/* Soltar un archivo .oblik sobre el editor lo abre. */}
+      {/* Soltar un archivo .ocanvas sobre el editor lo abre. */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: soltar archivos es un atajo; Abrir está en el menú y en Ctrl/⌘+O. */}
       <div
         className="editor"
@@ -132,7 +132,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
     <header className="topbar">
       <div className="topbar__brand">
         <img src="/oblicua-core-192.png" alt="" width={22} height={22} />
-        <h1 className="topbar__name">Oblik</h1>
+        <h1 className="topbar__name">Oblicua Canvas</h1>
       </div>
       <FileMenu />
       <PluginsMenu />

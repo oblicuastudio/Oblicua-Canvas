@@ -1,4 +1,4 @@
-import { cloneJson, type NodeProps, type SceneNodeType } from '@oblik/format';
+import { cloneJson, type NodeProps, type SceneNodeType } from '@oblicua-canvas/format';
 import type { Matrix } from '../geometry/matrix';
 import { ModelError } from '../model/errors';
 import type { NodeId, Patch } from '../model/patch';

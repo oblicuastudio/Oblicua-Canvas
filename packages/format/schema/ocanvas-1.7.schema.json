@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$ref": "#/$defs/OblikFile",
+  "$ref": "#/$defs/OblicuaFile",
   "$defs": {
-    "OblikFile": {
+    "OblicuaFile": {
       "type": "object",
       "properties": {
         "formatVersion": {
@@ -35,20 +35,14 @@
               "data"
             ]
           }
-        },
-        "comments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CommentThread"
-          }
         }
       },
       "required": [
         "formatVersion",
         "document"
       ],
-      "title": "Archivo Oblik",
-      "description": "Documento de Oblik en JSON (variante plana .oblik.json, o document.json dentro de un .oblik)."
+      "title": "Archivo Oblicua Canvas",
+      "description": "Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas)."
     },
     "DocumentNode": {
       "type": "object",
@@ -952,9 +946,6 @@
             "type": "string"
           }
         },
-        "prototypeStart": {
-          "$ref": "#/$defs/Id"
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -1187,12 +1178,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -1392,129 +1377,6 @@
         }
       },
       "description": "Cómo sigue un hijo al marco cuando este cambia de tamaño (desde 1.6)."
-    },
-    "Interaction": {
-      "type": "object",
-      "properties": {
-        "trigger": {
-          "default": "click",
-          "type": "string",
-          "enum": [
-            "click",
-            "hover",
-            "after-delay"
-          ]
-        },
-        "delay": {
-          "default": 800,
-          "type": "number",
-          "minimum": 0,
-          "maximum": 60000
-        },
-        "action": {
-          "$ref": "#/$defs/InteractionAction"
-        }
-      },
-      "required": [
-        "action"
-      ],
-      "description": "Interacción de prototipo de una capa (desde 1.10)."
-    },
-    "InteractionAction": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "navigate"
-            },
-            "destination": {
-              "$ref": "#/$defs/Id"
-            },
-            "transition": {
-              "default": {},
-              "$ref": "#/$defs/Transition"
-            }
-          },
-          "required": [
-            "type",
-            "destination"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "back"
-            }
-          },
-          "required": [
-            "type"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "open-url"
-            },
-            "url": {
-              "type": "string",
-              "format": "uri"
-            }
-          },
-          "required": [
-            "type",
-            "url"
-          ]
-        }
-      ],
-      "description": "Qué hace una interacción."
-    },
-    "Transition": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "default": "instant",
-          "type": "string",
-          "enum": [
-            "instant",
-            "dissolve",
-            "slide-in",
-            "push"
-          ]
-        },
-        "direction": {
-          "default": "left",
-          "type": "string",
-          "enum": [
-            "left",
-            "right",
-            "top",
-            "bottom"
-          ]
-        },
-        "duration": {
-          "default": 300,
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "easing": {
-          "default": "ease-out",
-          "type": "string",
-          "enum": [
-            "linear",
-            "ease-in",
-            "ease-out",
-            "ease-in-out"
-          ]
-        }
-      },
-      "description": "Transición entre marcos (desde 1.10)."
     },
     "Size": {
       "type": "object",
@@ -1844,12 +1706,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -1941,9 +1797,6 @@
             "$ref": "#/$defs/ComponentPropertyDefinition"
           }
         },
-        "codeBindings": {
-          "$ref": "#/$defs/CodeBindings"
-        },
         "children": {
           "default": [],
           "type": "array",
@@ -2011,35 +1864,6 @@
         }
       ],
       "description": "Propiedad de componente con su tipo y su valor por defecto."
-    },
-    "CodeBindings": {
-      "type": "object",
-      "properties": {
-        "package": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "export": {
-          "type": "string",
-          "pattern": "^[A-Za-z_$][\\w$]*$"
-        },
-        "props": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "string",
-            "pattern": "^[A-Za-z_$][\\w$]*$"
-          }
-        }
-      },
-      "required": [
-        "package",
-        "export"
-      ],
-      "description": "Componente de código al que corresponde un componente (desde 1.9)."
     },
     "ComponentSetNode": {
       "type": "object",
@@ -2191,12 +2015,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -2287,9 +2105,6 @@
           "additionalProperties": {
             "$ref": "#/$defs/ComponentPropertyDefinition"
           }
-        },
-        "codeBindings": {
-          "$ref": "#/$defs/CodeBindings"
         },
         "children": {
           "default": [],
@@ -2455,12 +2270,6 @@
         },
         "constraints": {
           "$ref": "#/$defs/Constraints"
-        },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
         },
         "pluginData": {
           "default": {},
@@ -2720,12 +2529,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -2894,12 +2697,6 @@
         },
         "constraints": {
           "$ref": "#/$defs/Constraints"
-        },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
         },
         "pluginData": {
           "default": {},
@@ -3143,12 +2940,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -3377,12 +3168,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -3606,12 +3391,6 @@
         },
         "constraints": {
           "$ref": "#/$defs/Constraints"
-        },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
         },
         "pluginData": {
           "default": {},
@@ -3847,12 +3626,6 @@
         },
         "constraints": {
           "$ref": "#/$defs/Constraints"
-        },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
         },
         "pluginData": {
           "default": {},
@@ -4095,12 +3868,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -4324,12 +4091,6 @@
         },
         "constraints": {
           "$ref": "#/$defs/Constraints"
-        },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
         },
         "pluginData": {
           "default": {},
@@ -4665,12 +4426,6 @@
         "constraints": {
           "$ref": "#/$defs/Constraints"
         },
-        "interactions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Interaction"
-          }
-        },
         "pluginData": {
           "default": {},
           "$ref": "#/$defs/PluginData"
@@ -4873,78 +4628,7 @@
         "style"
       ],
       "description": "Tramo de texto con estilo propio: de `start` a `end` (sin incluirlo), en unidades UTF-16."
-    },
-    "CommentThread": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Id"
-        },
-        "page": {
-          "$ref": "#/$defs/Id"
-        },
-        "position": {
-          "$ref": "#/$defs/Point"
-        },
-        "node": {
-          "$ref": "#/$defs/Id"
-        },
-        "offset": {
-          "$ref": "#/$defs/Point"
-        },
-        "resolved": {
-          "type": "boolean"
-        },
-        "messages": {
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CommentMessage"
-          }
-        }
-      },
-      "required": [
-        "id",
-        "page",
-        "position",
-        "messages"
-      ],
-      "description": "Hilo de comentarios anclado a un punto de una página o a un nodo."
-    },
-    "CommentMessage": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/Id"
-        },
-        "author": {
-          "type": "string",
-          "maxLength": 64
-        },
-        "body": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 10000
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        },
-        "editedAt": {
-          "type": "string",
-          "format": "date-time",
-          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-        }
-      },
-      "required": [
-        "id",
-        "author",
-        "body",
-        "createdAt"
-      ],
-      "description": "Un mensaje de un hilo de comentarios."
     }
   },
-  "title": "Archivo Oblik, formato 1.10"
+  "title": "Archivo Oblicua Canvas, formato 1.7"
 }

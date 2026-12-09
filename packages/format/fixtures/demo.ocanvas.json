@@ -1,10 +1,10 @@
 {
   "formatVersion": "1.10",
-  "generator": "Oblik 0.2.0 (demostración)",
+  "generator": "Oblicua Canvas 0.2.0 (demostración)",
   "document": {
     "id": "demo-documento",
     "type": "document",
-    "name": "Demostración de Oblik 0.2",
+    "name": "Demostración de Oblicua Canvas 0.2",
     "colorSpace": "srgb",
     "variableCollections": [
       {
@@ -309,7 +309,7 @@
                 "strokeCap": "none",
                 "strokeJoin": "miter",
                 "strokeMiterLimit": 4,
-                "characters": "Oblik",
+                "characters": "Oblicua Canvas",
                 "style": {
                   "fontFamily": "Montserrat",
                   "fontWeight": 800,
@@ -1325,7 +1325,7 @@
                 "strokeCap": "none",
                 "strokeJoin": "miter",
                 "strokeMiterLimit": 4,
-                "characters": "Un .oblik es un ZIP con JSON documentado y un esquema.",
+                "characters": "Un .ocanvas es un ZIP con JSON documentado y un esquema.",
                 "style": {
                   "fontFamily": "Manrope",
                   "fontWeight": 400,

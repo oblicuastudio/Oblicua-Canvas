@@ -1,4 +1,4 @@
-import { VectorNetwork } from '@oblik/format';
+import { VectorNetwork } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import { faceAt, networkFaces, toggleFaceFill } from './faces';
 
@@ -81,8 +81,10 @@ describe('caras de una red', () => {
 
 describe('aplanar una operación booleana', () => {
   it('queda un vector con su forma, en su lugar y con su estilo', async () => {
-    const { Session, sequentialIds, createNode, booleanNodes } = await import('@oblik/core');
-    const { exampleFile } = await import('@oblik/core/testing');
+    const { Session, sequentialIds, createNode, booleanNodes } = await import(
+      '@oblicua-canvas/core'
+    );
+    const { exampleFile } = await import('@oblicua-canvas/core/testing');
     const { flattenNodes } = await import('./commands');
     const { booleanResult } = await import('./boolean');
     const session = Session.fromFile(exampleFile(), { idGenerator: sequentialIds('f') });

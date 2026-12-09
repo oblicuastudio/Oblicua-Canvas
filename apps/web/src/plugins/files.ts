@@ -3,7 +3,7 @@
  * relacionan por nombre (en el manifiesto, `main` y `ui` son nombres simples).
  */
 
-/** Tamaño máximo de un archivo del plugin (igual que en `@oblik/plugin-api`). */
+/** Tamaño máximo de un archivo del plugin (igual que en `@oblicua-canvas/plugin-api`). */
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 const ACCEPTED = /\.(json|js|html?)$/i;

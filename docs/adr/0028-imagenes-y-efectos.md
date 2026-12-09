@@ -6,7 +6,7 @@
 
 ## Contexto
 
-H11 abre la Fase 2. Hacen falta imágenes como relleno y los cuatro efectos de Figma: sombra exterior, sombra interior, desenfoque de capa y desenfoque de fondo. Las imágenes tienen que viajar con el documento sin repetirse y abrirse igual en el `.oblik` (ZIP), en el `.oblik.json` y en el dispositivo.
+H11 abre la Fase 2. Hacen falta imágenes como relleno y los cuatro efectos de Figma: sombra exterior, sombra interior, desenfoque de capa y desenfoque de fondo. Las imágenes tienen que viajar con el documento sin repetirse y abrirse igual en el `.ocanvas` (ZIP), en el `.ocanvas.json` y en el dispositivo.
 
 Desde H10 el formato es estable: lo nuevo tiene que entrar como agregado compatible.
 
@@ -22,13 +22,13 @@ Desde H10 el formato es estable: lo nuevo tiene que entrar como agregado compati
   - `scale`: se usa con `tile`;
   - `filters`: exposición, contraste y saturación, de -1 a 1.
 - `effects` en todos los nodos de escena. Los valores por defecto son los de Figma: sombra negra al 25 %, 4 px abajo y desenfoque 4.
-- `assets` opcional en la raíz del `.oblik.json`, con el tipo y los bytes en base64. En el ZIP los assets siguen en `assets/<sha256>.<ext>`, como preveía el contenedor desde H9.
+- `assets` opcional en la raíz del `.ocanvas.json`, con el tipo y los bytes en base64. En el ZIP los assets siguen en `assets/<sha256>.<ext>`, como preveía el contenedor desde H9.
 - La migración 1.0 → 1.1 solo cambia la versión.
-- El JSON Schema se publica por versión: `oblik-1.0.schema.json` queda como estaba y se suma `oblik-1.1.schema.json`.
+- El JSON Schema se publica por versión: `ocanvas-1.0.schema.json` queda como estaba y se suma `ocanvas-1.1.schema.json`.
 
 **Assets en el editor:**
 
-- El almacén guarda los bytes por su hash, en memoria y en una base IndexedDB aparte (`oblik-assets`). Así no pasan por Loro: el CRDT solo lleva la clave.
+- El almacén guarda los bytes por su hash, en memoria y en una base IndexedDB aparte (`oblicua-canvas-assets`). Así no pasan por Loro: el CRDT solo lleva la clave.
 - Una misma imagen pegada en varios documentos se guarda una sola vez.
 - Al guardar, se juntan las imágenes que usa el documento y van al ZIP o al JSON.
 - Al abrir, los assets del archivo se copian al almacén y el documento queda sin ellos.

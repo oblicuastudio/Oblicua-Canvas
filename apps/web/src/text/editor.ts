@@ -9,9 +9,9 @@ import {
   setTextRangeStyle,
   stylesInRange,
   type Vec2,
-} from '@oblik/core';
-import type { NodePropsOf, TextStyleOverride } from '@oblik/format';
-import type { Scene, TextGeometry } from '@oblik/renderer';
+} from '@oblicua-canvas/core';
+import type { NodePropsOf, TextStyleOverride } from '@oblicua-canvas/format';
+import type { Scene, TextGeometry } from '@oblicua-canvas/renderer';
 import type { RenderEngine } from '../canvas/engine';
 import { diffText } from './diff';
 import { useTextEditStore } from './edit-store';

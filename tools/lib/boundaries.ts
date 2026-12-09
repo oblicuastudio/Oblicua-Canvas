@@ -3,25 +3,29 @@
  * Cada paquete solo puede depender de los que figuran en su lista. `*` = sin restricción.
  */
 export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
-  '@oblik/format': [],
-  '@oblik/core': ['@oblik/format'],
-  '@oblik/sync': ['@oblik/core', '@oblik/format'],
-  '@oblik/layout': ['@oblik/core', '@oblik/format'],
-  '@oblik/vector': ['@oblik/core', '@oblik/format'],
-  '@oblik/renderer': ['@oblik/core', '@oblik/format', '@oblik/vector'],
-  '@oblik/export': [
-    '@oblik/core',
-    '@oblik/format',
-    '@oblik/layout',
-    '@oblik/renderer',
-    '@oblik/vector',
+  '@oblicua-canvas/format': [],
+  '@oblicua-canvas/core': ['@oblicua-canvas/format'],
+  '@oblicua-canvas/sync': ['@oblicua-canvas/core', '@oblicua-canvas/format'],
+  '@oblicua-canvas/layout': ['@oblicua-canvas/core', '@oblicua-canvas/format'],
+  '@oblicua-canvas/vector': ['@oblicua-canvas/core', '@oblicua-canvas/format'],
+  '@oblicua-canvas/renderer': [
+    '@oblicua-canvas/core',
+    '@oblicua-canvas/format',
+    '@oblicua-canvas/vector',
   ],
-  '@oblik/plugin-api': ['@oblik/core', '@oblik/format'],
-  '@oblik/ui': [],
-  '@oblik/i18n': [],
-  '@oblik/web': '*',
+  '@oblicua-canvas/export': [
+    '@oblicua-canvas/core',
+    '@oblicua-canvas/format',
+    '@oblicua-canvas/layout',
+    '@oblicua-canvas/renderer',
+    '@oblicua-canvas/vector',
+  ],
+  '@oblicua-canvas/plugin-api': ['@oblicua-canvas/core', '@oblicua-canvas/format'],
+  '@oblicua-canvas/ui': [],
+  '@oblicua-canvas/i18n': [],
+  '@oblicua-canvas/web': '*',
   // El servidor de sincronización es independiente: no usa nada del editor.
-  '@oblik/sync-server': [],
+  '@oblicua-canvas/sync-server': [],
 };
 
 /**
@@ -29,15 +33,15 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
  * está: usa el renderer, que declara los tipos del `<canvas>` (aunque los dos corren en Node).
  */
 export const DOM_FREE: readonly string[] = [
-  '@oblik/format',
-  '@oblik/core',
-  '@oblik/sync',
-  '@oblik/layout',
-  '@oblik/vector',
-  '@oblik/plugin-api',
+  '@oblicua-canvas/format',
+  '@oblicua-canvas/core',
+  '@oblicua-canvas/sync',
+  '@oblicua-canvas/layout',
+  '@oblicua-canvas/vector',
+  '@oblicua-canvas/plugin-api',
 ];
 
-const INTERNAL_SCOPE = '@oblik/';
+const INTERNAL_SCOPE = '@oblicua-canvas/';
 
 export interface ImportRef {
   file: string;

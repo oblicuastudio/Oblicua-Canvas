@@ -8,7 +8,7 @@ import {
   transformRect,
   translation,
   unionRects,
-} from '@oblik/core';
+} from '@oblicua-canvas/core';
 import {
   type Color,
   type CornerRadius,
@@ -19,7 +19,7 @@ import {
   type NodeProps,
   type Paint,
   type SceneNodeType,
-} from '@oblik/format';
+} from '@oblicua-canvas/format';
 import {
   booleanResult,
   networkOutline,
@@ -30,7 +30,7 @@ import {
   polygonPoints,
   roundedPolyline,
   starPoints,
-} from '@oblik/vector';
+} from '@oblicua-canvas/vector';
 import { sceneTextOf } from '../text/content';
 import type { TextLayouter } from '../text/engine';
 import type { RGBA, SceneEffect, SceneGeometry, SceneItem, ScenePaint, SceneStroke } from './types';

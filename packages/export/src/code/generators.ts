@@ -106,7 +106,7 @@ function htmlNode(node: UiNode, depth: number): string {
 
 /** `index.html` y `styles.css` de la capa. */
 export function exportHtml(tree: UiTree, options: { lang?: string } = {}): CodeFile[] {
-  const title = escapeHtml(tree.root.name || 'Oblik');
+  const title = escapeHtml(tree.root.name || 'Oblicua Canvas');
   const html = [
     '<!doctype html>',
     `<html lang="${options.lang ?? 'es'}">`,

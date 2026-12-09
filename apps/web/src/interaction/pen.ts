@@ -9,9 +9,9 @@ import {
   type NodeId,
   type Session,
   type Vec2,
-} from '@oblik/core';
-import type { VectorNetwork } from '@oblik/format';
-import type { OverlayVectorEdit } from '@oblik/renderer';
+} from '@oblicua-canvas/core';
+import type { VectorNetwork } from '@oblicua-canvas/format';
+import type { OverlayVectorEdit } from '@oblicua-canvas/renderer';
 import {
   addRegion,
   addSegment,
@@ -20,7 +20,7 @@ import {
   type SetVectorNetworkArgs,
   setVectorNetwork,
   transformPath,
-} from '@oblik/vector';
+} from '@oblicua-canvas/vector';
 
 /** Lo que la pluma necesita del lienzo. */
 export interface PenHost {

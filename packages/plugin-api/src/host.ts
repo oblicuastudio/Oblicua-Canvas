@@ -1,5 +1,5 @@
 /**
- * Lado del editor de la API de plugins: la fachada `oblik.*` sobre los comandos del núcleo.
+ * Lado del editor de la API de plugins: la fachada `oblicua.*` sobre los comandos del núcleo.
  *
  * El plugin nunca toca el modelo: cada operación ejecuta un comando (`createNode`,
  * `updateNodes`, `groupNodes`…) dentro de un **turno**. Un turno es una ejecución del plugin
@@ -20,7 +20,7 @@ import {
   type Session,
   ungroupNodes,
   updateNodes,
-} from '@oblik/core';
+} from '@oblicua-canvas/core';
 import type { PluginManifest } from './manifest';
 import type { PluginCreatableType, PluginNode, PluginNotifyOptions } from './types';
 
@@ -143,7 +143,7 @@ export class PluginApiHost {
    */
   call(name: string, args: readonly unknown[]): unknown {
     const op = this.operations[name];
-    if (op === undefined) throw new PluginApiError(`oblik.${name} no existe en la API 1`);
+    if (op === undefined) throw new PluginApiError(`oblicua.${name} no existe en la API 1`);
     try {
       return op(args);
     } catch (error) {
@@ -191,7 +191,7 @@ export class PluginApiHost {
     },
     currentPage: () => this.snapshot(this.current().page),
     getPages: () => {
-      this.requireDocumentAccess('oblik.getPages');
+      this.requireDocumentAccess('oblicua.getPages');
       const { doc } = this.current().ctx;
       return doc.pages().map((page) => this.snapshot(page));
     },
@@ -271,7 +271,7 @@ export class PluginApiHost {
     group: ([ids, name]) => {
       const turn = this.writing();
       const list = idList(ids).map((id) => this.writableId(id));
-      if (list.length === 0) throw new PluginApiError('oblik.group necesita al menos una capa');
+      if (list.length === 0) throw new PluginApiError('oblicua.group necesita al menos una capa');
       const groupId = groupNodes.run(turn.inner, {
         ids: list,
         ...(typeof name === 'string' ? { name } : {}),
@@ -284,13 +284,13 @@ export class PluginApiHost {
     },
     createPage: ([name]) => {
       const turn = this.writing();
-      this.requireDocumentAccess('oblik.createPage');
+      this.requireDocumentAccess('oblicua.createPage');
       const id = createPage.run(turn.inner, typeof name === 'string' ? { name } : undefined);
       return this.snapshot(id);
     },
     setCurrentPage: ([id]) => {
       const turn = this.current();
-      this.requireDocumentAccess('oblik.setCurrentPage');
+      this.requireDocumentAccess('oblicua.setCurrentPage');
       const pageId = stringArg(id, 'id');
       if (!turn.ctx.doc.has(pageId) || turn.ctx.doc.typeOf(pageId) !== 'page') {
         throw new PluginApiError(`No existe la página "${pageId}"`);

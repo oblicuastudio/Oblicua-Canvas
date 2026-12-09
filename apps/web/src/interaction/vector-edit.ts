@@ -9,9 +9,9 @@ import {
   type Rect,
   type Session,
   type Vec2,
-} from '@oblik/core';
-import type { VectorNetwork } from '@oblik/format';
-import type { OverlayVectorEdit } from '@oblik/renderer';
+} from '@oblicua-canvas/core';
+import type { VectorNetwork } from '@oblicua-canvas/format';
+import type { OverlayVectorEdit } from '@oblicua-canvas/renderer';
 import {
   deleteVertices,
   faceAt,
@@ -28,7 +28,7 @@ import {
   toggleFaceFill,
   toggleVertexCurve,
   transformPath,
-} from '@oblik/vector';
+} from '@oblicua-canvas/vector';
 
 export interface VectorEditHost {
   readonly session: Session;

@@ -1,18 +1,18 @@
-import { createId } from '@oblik/core';
+import { createId } from '@oblicua-canvas/core';
 import {
   type AnyNode,
   FORMAT_VERSION,
   isContainerType,
   isNodeType,
-  type OblikFile,
-} from '@oblik/format';
+  type OblicuaFile,
+} from '@oblicua-canvas/format';
 import type { LoroDoc, LoroMap, LoroTree, LoroTreeNode, Value } from 'loro-crdt';
 import { readComments, writeComments } from './comments';
 import { removeAllDuplicates } from './duplicates';
 
 /**
  * Representación del documento en Loro (docs/arquitectura.md §4.3, ADR 0005):
- * - Árbol movible `nodes`: un nodo de Loro por cada nodo de Oblik, en orden de pintado.
+ * - Árbol movible `nodes`: un nodo de Loro por cada nodo de Oblicua Canvas, en orden de pintado.
  * - El mapa de datos de cada nodo guarda sus propiedades, una clave por propiedad
  *   (último escritor gana por propiedad), incluidos `id` y `type`.
  * - Mapa `file`: datos del archivo (`formatVersion`, `generator`).
@@ -52,7 +52,7 @@ export function documentRoot(doc: LoroDoc): LoroTreeNode | undefined {
 }
 
 /** Escribe un archivo completo en un documento Loro vacío, en un solo cambio. */
-export function writeFile(doc: LoroDoc, file: OblikFile): void {
+export function writeFile(doc: LoroDoc, file: OblicuaFile): void {
   if (documentRoot(doc)) throw new Error('El documento Loro ya tiene contenido');
   const tree = nodesTree(doc);
   const write = (node: AnyNode, parent: LoroTreeNode | undefined): void => {
@@ -66,11 +66,11 @@ export function writeFile(doc: LoroDoc, file: OblikFile): void {
   meta.set('formatVersion', file.formatVersion);
   if (file.generator) meta.set('generator', file.generator);
   if (file.comments) writeComments(doc, file.comments);
-  doc.commit({ origin: 'oblik:crear' });
+  doc.commit({ origin: 'oblicua-canvas:crear' });
 }
 
 /**
- * Lee el documento de Loro como un archivo del formato, sin validar (para eso, `parseOblik`).
+ * Lee el documento de Loro como un archivo del formato, sin validar (para eso, `parseOblicua`).
  * Devuelve `undefined` si no hay raíz de documento.
  */
 export function readFile(doc: LoroDoc): Record<string, unknown> | undefined {
@@ -124,6 +124,6 @@ export function repairDocument(doc: LoroDoc): boolean {
     page.data.set('name', '');
     changed = true;
   }
-  if (changed) doc.commit({ origin: 'oblik:reparar' });
+  if (changed) doc.commit({ origin: 'oblicua-canvas:reparar' });
   return changed;
 }

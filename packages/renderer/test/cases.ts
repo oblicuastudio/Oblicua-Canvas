@@ -2,13 +2,13 @@
  * Documentos de prueba para los snapshots de render. Cada caso ejercita una capacidad del
  * renderer; los PNG de referencia están en `__snapshots__/`.
  */
-import type { Rect } from '@oblik/core';
-import { FORMAT_VERSION, OblikFile, type SceneNodeType } from '@oblik/format';
+import type { Rect } from '@oblicua-canvas/core';
+import { FORMAT_VERSION, OblicuaFile, type SceneNodeType } from '@oblicua-canvas/format';
 
 export interface RenderCase {
   name: string;
   description: string;
-  file: OblikFile;
+  file: OblicuaFile;
   rect: Rect;
   scale?: number;
 }
@@ -48,7 +48,7 @@ const STOPS = [
 let counter = 0;
 const id = (prefix: string) => `${prefix}${(++counter).toString().padStart(4, '0')}`;
 
-/** Nodo sin id: `OblikFile.parse` valida el resto al armar el archivo. */
+/** Nodo sin id: `OblicuaFile.parse` valida el resto al armar el archivo. */
 interface NodeSpec {
   type: SceneNodeType;
   children?: NodeSpec[];
@@ -61,8 +61,8 @@ function withIds(node: NodeSpec): Record<string, unknown> {
   return { ...node, id: id(node.type), ...(children ? { children } : {}) };
 }
 
-function file(children: NodeSpec[], background = WHITE): OblikFile {
-  return OblikFile.parse({
+function file(children: NodeSpec[], background = WHITE): OblicuaFile {
+  return OblicuaFile.parse({
     formatVersion: FORMAT_VERSION,
     document: {
       id: id('doc'),
@@ -515,7 +515,7 @@ export const CASES: RenderCase[] = [
         transform: at(20, 20),
         size: { width: 260, height: 100 },
         fills: [INK],
-        characters: 'Hola, Oblik\nUn texto de varias líneas\nfin',
+        characters: 'Hola, Oblicua Canvas\nUn texto de varias líneas\nfin',
         style: { fontSize: 20 },
       },
       {

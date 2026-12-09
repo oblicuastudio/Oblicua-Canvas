@@ -1,5 +1,5 @@
 /**
- * @oblik/core/testing
+ * @oblicua-canvas/core/testing
  *
  * Utilidades para tests y benchmarks de cualquier paquete. No usar en producción.
  */

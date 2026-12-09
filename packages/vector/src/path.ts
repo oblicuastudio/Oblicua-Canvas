@@ -1,4 +1,4 @@
-import { type Matrix, type Rect, rectFromPoints, type Vec2 } from '@oblik/core';
+import { type Matrix, type Rect, rectFromPoints, type Vec2 } from '@oblicua-canvas/core';
 
 /**
  * Comando de un path, en coordenadas locales del nodo. Es la representación neutral que

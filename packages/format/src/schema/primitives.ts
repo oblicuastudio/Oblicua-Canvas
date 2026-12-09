@@ -12,7 +12,7 @@ export const finite = z.number();
 /** Valor entre 0 y 1. */
 export const unit = z.number().min(0).max(1);
 
-/** Identificador de nodo. Oblik genera 12 caracteres base62; se aceptan otros para importar. */
+/** Identificador de nodo. Oblicua Canvas genera 12 caracteres base62; se aceptan otros para importar. */
 export const Id = z
   .string()
   .regex(/^[0-9A-Za-z_-]{1,64}$/, 'Identificador inválido: de 1 a 64 caracteres [0-9A-Za-z_-]')

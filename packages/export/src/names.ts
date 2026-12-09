@@ -1,4 +1,4 @@
-import type { ExportSetting } from '@oblik/format';
+import type { ExportSetting } from '@oblicua-canvas/format';
 
 /**
  * Nombre del archivo exportado, como en Figma: el nombre de la capa, el sufijo y, si no hay

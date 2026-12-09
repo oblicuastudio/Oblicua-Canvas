@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FORMAT_VERSION, OblikFile } from './schema/file';
+import { FORMAT_VERSION, OblicuaFile } from './schema/file';
 import { registry } from './schema/primitives';
 
 /**
@@ -8,7 +8,7 @@ import { registry } from './schema/primitives';
  * Se publica en `packages/format/schema/` para validar archivos desde cualquier lenguaje.
  */
 export function buildJsonSchema(): Record<string, unknown> {
-  const schema = z.toJSONSchema(OblikFile, {
+  const schema = z.toJSONSchema(OblicuaFile, {
     metadata: registry,
     target: 'draft-2020-12',
     io: 'input',
@@ -17,6 +17,6 @@ export function buildJsonSchema(): Record<string, unknown> {
   }) as Record<string, unknown>;
   return {
     ...schema,
-    title: `Archivo Oblik, formato ${FORMAT_VERSION}`,
+    title: `Archivo Oblicua Canvas, formato ${FORMAT_VERSION}`,
   };
 }

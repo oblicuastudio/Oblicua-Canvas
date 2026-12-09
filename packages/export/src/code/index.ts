@@ -1,6 +1,6 @@
 /**
  * Exportación de código (H23, ADR 0040): representación intermedia de interfaz y generadores de
- * HTML + CSS y React. Se importa aparte (`@oblik/export/code`) para no cargarlo con el editor.
+ * HTML + CSS y React. Se importa aparte (`@oblicua-canvas/export/code`) para no cargarlo con el editor.
  */
 export { exportFlutter } from './flutter';
 export {

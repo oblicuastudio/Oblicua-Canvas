@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import type { Peer } from '@oblik/sync';
-import { Button } from '@oblik/ui';
+import type { Peer } from '@oblicua-canvas/sync';
+import { Button } from '@oblicua-canvas/ui';
 import { type CSSProperties, useState } from 'react';
 import {
   Button as AriaButton,

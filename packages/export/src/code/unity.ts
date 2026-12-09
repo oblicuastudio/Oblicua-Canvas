@@ -163,7 +163,7 @@ function rules(node: UiNode, parent: UiNode | undefined, index: number): string[
   if (source.clipsContent === true) add('overflow', 'hidden');
   if (effects(node).length > 0) notes.push('USS no tiene sombras ni desenfoques.');
 
-  const comments = [...new Set(notes)].map((note) => `  /* Oblik: ${note} */`);
+  const comments = [...new Set(notes)].map((note) => `  /* Oblicua Canvas: ${note} */`);
   return [`.${node.className} {`, ...out, ...comments, '}'];
 }
 
