@@ -321,6 +321,10 @@ msgid "Aplanar (convertir a vector)"
 msgstr "Aplanar (convertir a vector)"
 
 #: apps/web/src/home/templates.ts
+msgid "App de delivery"
+msgstr "App de delivery"
+
+#: apps/web/src/home/templates.ts
 msgid "App móvil"
 msgstr "App móvil"
 
@@ -1375,6 +1379,10 @@ msgstr "Incluido"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Inicio — Oblicua Canvas"
 msgstr "Inicio — Oblicua Canvas"
+
+#: apps/web/src/home/templates.ts
+msgid "Inicio, restaurante, carrito y seguimiento, con el prototipo armado."
+msgstr "Inicio, restaurante, carrito y seguimiento, con el prototipo armado."
 
 #: apps/web/src/App.tsx
 msgid "Inspeccionar"
