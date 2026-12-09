@@ -1,4 +1,4 @@
-import { type NodeId, Session, sequentialIds } from '@oblik/core';
+import { createNode, type NodeId, Session, sequentialIds } from '@oblik/core';
 import { exampleFile } from '@oblik/core/testing';
 import { Scene } from '@oblik/renderer';
 import { describe, expect, it } from 'vitest';
@@ -241,6 +241,21 @@ describe('mover', () => {
     expect(session.doc.childrenOf('page00000001')).toHaveLength(before + 1);
     expect(session.selection).not.toContain('vector000001');
     expect(bounds(session, 'vector000001')?.y).toBe(360);
+  });
+
+  it('con Alt duplica una capa chica (un texto) aunque las manijas estén cerca', () => {
+    // A 50 % de zoom, una capa de 40 × 20 mide 20 × 10 px: las manijas tapaban el cuerpo.
+    const { session, drag, click } = setup(0.5);
+    const id = session.execute(createNode, {
+      type: 'text',
+      props: { name: 'Chico', transform: [1, 0, 0, 1, 600, 600], size: { width: 40, height: 20 } },
+    });
+    click(620, 610);
+    expect(session.selection).toEqual([id]);
+    const before = session.doc.childrenOf('page00000001').length;
+    drag([612, 606], [700, 700], { alt: true });
+    expect(session.doc.childrenOf('page00000001')).toHaveLength(before + 1);
+    expect(bounds(session, id)).toMatchObject({ x: 600, y: 600, width: 40, height: 20 });
   });
 
   it('soltar sobre un marco lo mete adentro sin moverlo en pantalla; sacarlo lo devuelve', () => {

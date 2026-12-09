@@ -104,17 +104,21 @@ export function frameTargetAt(
     const at = framePoint(frame, ...(HANDLES[handle] as [number, number]));
     return Math.hypot(at.x - point.x, at.y - point.y) * zoom;
   };
+  const toFrame = invert(frame.toPage);
+  const local = toFrame ? applyToPoint(toFrame, point) : undefined;
+  const outside =
+    !local || local.x < 0 || local.y < 0 || local.x > frame.width || local.y > frame.height;
+  // Adentro de una selección chica, las manijas se achican hacia la esquina: así queda cuerpo
+  // para arrastrar (y duplicar con Alt) un texto o un ícono chicos, como en Figma.
+  const shortSide = Math.min(screenLength(frame, 'x', zoom), screenLength(frame, 'y', zoom));
+  const reach = outside ? HANDLE_REACH : Math.min(HANDLE_REACH, shortSide / 4);
   const handles = visibleHandles(frame, zoom);
   const nearest = [...handles].sort((a, b) => distance(a) - distance(b))[0];
-  if (nearest !== undefined && distance(nearest) <= HANDLE_REACH) {
+  if (nearest !== undefined && distance(nearest) <= reach) {
     return { kind: 'resize', handle: nearest };
   }
   // Cerca de una esquina pero afuera del marco: rotar.
-  const toFrame = invert(frame.toPage);
-  if (!toFrame) return undefined;
-  const local = applyToPoint(toFrame, point);
-  const outside = local.x < 0 || local.y < 0 || local.x > frame.width || local.y > frame.height;
-  if (!outside) return undefined;
+  if (!toFrame || !outside) return undefined;
   const corner = [...CORNERS].sort((a, b) => distance(a) - distance(b))[0];
   return corner !== undefined && distance(corner) <= ROTATE_REACH
     ? { kind: 'rotate', corner }
