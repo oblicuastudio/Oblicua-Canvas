@@ -208,9 +208,47 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
+**Próxima sesión (2026-12-10): lo que falta y el MCP de Oblicua Canvas.**
+
+Lo que falta:
+
+1. **OBLICUA AI:** probarlo con una clave real; quitar fondo (falta el motor en OBLICUA AI); video, audio y 3D; variar imágenes propias (el MCP de OBLICUA todavía no deja subirlas).
+2. **Importar de Figma (H27):** el núcleo y el diálogo están en `git stash` ("H27 en pausa"). Falta pasarlo por el renombrado (`@oblik/*` → `@oblicua-canvas/*`), conectarlo al menú Archivo y probarlo con un token real.
+3. **Bibliotecas compartidas (H29):** componentes, estilos y variables publicados y usados en otros archivos, con avisos de actualización.
+4. **Colaboración:** variables, estilos y propiedades de componente como mapas por id en Loro (hoy gana la última lista entera).
+5. **Publicar:** el editor en un dominio, y el servidor (sync y puente de OBLICUA AI) con TLS, en Docker o Cloudflare; cuentas y cuotas para crear salas.
+6. **Inicio:** renombrar y duplicar archivos, carpetas o proyectos, y más plantillas en la comunidad.
+7. **Calidad:**
+   - correr los E2E en Firefox y WebKit (los últimos fueron solo en Chromium);
+   - la prueba intermitente de guardar y abrir;
+   - compilar las exportaciones de Roblox, Unity y Flutter en CI;
+   - revisar que el CI de GitHub corra en el repositorio privado.
+8. **Decisiones del equipo:** licencia, logo en SVG, excepciones de licencias de build. Después: app de escritorio (H30) y formato compartido con la suite (H31).
+
+El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor, como el MCP de Figma):
+
+- **Leer:**
+  - documentos del dispositivo o de una sala, páginas y árbol de capas;
+  - propiedades de una capa;
+  - captura PNG de un marco o una selección;
+  - componentes, variables y estilos.
+- **Editar:**
+  - crear, cambiar, mover, agrupar y borrar capas, y escribir textos;
+  - auto-layout, estilos y variables;
+  - componentes e instancias.
+
+  Todo por los comandos del núcleo, reutilizando la fachada de la API de plugins v1. Cada pedido es un paso del historial y se sincroniza.
+- **Código:** exportar a React, HTML + CSS, Flutter, Roblox y Unity; CSS y tokens de una capa (de diseño a código), y crear capas a partir de una descripción o de HTML (de código a diseño).
+- **Crear:**
+  - documentos desde una idea o una plantilla;
+  - pantallas con tamaños de dispositivo;
+  - imágenes con OBLICUA AI.
+- **Colaborar:** leer y responder comentarios; leer los flujos del prototipo.
+- **Cómo se conecta:** MCP por HTTP en el servidor de Oblicua Canvas, con un enlace o token de la sala como permiso (lectura o edición), y una habilidad para Claude Code.
+
 - **Estado del repositorio (2026-12-08):** todo está commiteado en `main` y subido a `origin` ([oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas), privado), menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
   - Hecho después de H26: pulido de la interfaz (opciones con íconos, ventanas y comentarios arrastrables, tamaños de marco), Alt + arrastrar en capas chicas y el renombrado a **Oblicua Canvas** (paquetes `@oblicua-canvas/*`, archivos `.ocanvas`, API de plugins `oblicua.*`, variables `OBLICUA_*`). Las claves locales del navegador (IndexedDB, localStorage) conservan el nombre `oblik` a propósito, para no perder lo guardado.
-  - Lo próximo: la integración con OBLICUA AI.
+  - Después: Inicio con comunidad de plantillas (`f27f0c8`, `84b4b8a`) e integración con OBLICUA AI (`c434c76`, ADR 0045).
   - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
   - 600 tests unitarios y 119 E2E por navegador en verde. `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
