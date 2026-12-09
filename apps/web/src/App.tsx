@@ -13,6 +13,7 @@ import { Button, EmptyState, Panel, Select, ToolRail } from '@oblicua-canvas/ui'
 import { CodeXml, Eye, Keyboard, LoaderCircle, Play, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
+import { OblicuaPanel } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
 import { useViewStore } from './canvas/view-store';
@@ -125,6 +126,7 @@ function Editor() {
         {session ? <PrototypePlayer session={session} /> : null}
         {session ? <VariablesDialog session={session} /> : null}
         <PluginsHost session={session} />
+        {session ? <OblicuaPanel session={session} /> : null}
       </div>
     </AriaI18nProvider>
   );

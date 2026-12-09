@@ -15,6 +15,10 @@ msgstr "Delete file?"
 msgid "¿Qué vamos a diseñar hoy?"
 msgstr "What are we designing today?"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "· quedan {remaining} hoy con esta clave"
+msgstr "· {remaining} left today with this key"
+
 #. placeholder {0}: file.name ?? ''
 #: apps/web/src/files/files.ts
 msgid "«{0}» no es un documento de Oblicua Canvas válido"
@@ -33,6 +37,11 @@ msgstr "{0} layers"
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "{0} capas elegidas: se muestra la primera"
 msgstr "{0} layers selected: showing the first one"
+
+#. placeholder {0}: balance.disponibles
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "{0} créditos"
+msgstr "{0} credits"
 
 #. placeholder {0}: toHex(background)
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
@@ -140,6 +149,11 @@ msgstr "Access"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Acción de la interacción {number}"
 msgstr "Action of interaction {number}"
+
+#. placeholder {0}: cost.creditos
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Acepto gastar {0} créditos en este pedido"
+msgstr "I agree to spend {0} credits on this request"
 
 #: apps/web/src/shortcuts.ts
 msgid "Acercar y alejar"
@@ -420,6 +434,10 @@ msgstr "Search files"
 msgid "Buscar una fuente"
 msgstr "Search fonts"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Calculando el costo…"
+msgstr "Calculating the cost…"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Cambiar el tamaño del marco"
 msgstr "Resize frame"
@@ -428,9 +446,14 @@ msgstr "Resize frame"
 msgid "Cambiar la imagen"
 msgstr "Change image"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Cancelar"
 msgstr "Cancel"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Cantidad de variantes"
+msgstr "Number of variants"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Capa"
@@ -512,6 +535,14 @@ msgstr "Close the plugin {name}"
 msgid "Cerrar la vista previa"
 msgstr "Close the preview"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Cerrar OBLICUA AI"
+msgstr "Close OBLICUA AI"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Clave de OBLICUA AI"
+msgstr "OBLICUA AI key"
+
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "clic"
 msgstr "click"
@@ -532,6 +563,10 @@ msgstr "Collections"
 #: apps/web/src/collab/presence.ts
 msgid "Colibrí"
 msgstr "Hummingbird"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Colocar en el lienzo"
+msgstr "Place on canvas"
 
 #: apps/web/src/shortcuts.ts
 msgid "Colocar una imagen"
@@ -658,9 +693,14 @@ msgstr "Condor"
 msgid "Conectado"
 msgstr "Connected"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Conectando…"
 msgstr "Connecting…"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Conectar"
+msgstr "Connect"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentSection.tsx
@@ -698,6 +738,10 @@ msgstr "Copy link"
 msgid "Copiar, cortar y pegar"
 msgstr "Copy, cut and paste"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Créala en"
+msgstr "Create it in"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Crear colección"
 msgstr "Create collection"
@@ -733,6 +777,12 @@ msgstr "Grid"
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "Cuando alguien comente, lo verás aquí."
 msgstr "When someone comments, you'll see it here."
+
+#. placeholder {0}: cost.creditos
+#. placeholder {1}: cost.modelo
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Cuesta {0} créditos con {1}."
+msgstr "Costs {0} credits with {1}."
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "De {author}"
@@ -786,6 +836,14 @@ msgstr "Downloaded “{name}”"
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Descargar .zip"
 msgstr "Download .zip"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Desconectar esta clave"
+msgstr "Disconnect this key"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Describe la imagen"
+msgstr "Describe the image"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Describe lo que quieres diseñar"
@@ -978,6 +1036,10 @@ msgstr "The prototype starts here"
 msgid "El servidor de colaboración no responde. Recarga la página para intentarlo de nuevo."
 msgstr "The collaboration server is not responding. Reload the page to try again."
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "El trabajo no terminó. No se cobró."
+msgstr "The job didn't finish. You weren't charged."
+
 #: apps/web/src/shortcuts.ts
 msgid "Elegir dentro de grupos y marcos"
 msgstr "Select inside groups and frames"
@@ -1062,6 +1124,10 @@ msgstr "In 7 days"
 msgid "En blanco"
 msgstr "Blank"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "En cola…"
+msgstr "Queued…"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Enlace"
 msgstr "Link"
@@ -1090,6 +1156,10 @@ msgstr "Scale"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Escala del mosaico"
 msgstr "Tile scale"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Escribe qué imagen quieres para ver cuánto cuesta."
+msgstr "Describe the image you want to see its cost."
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Escribe tu idea o elige por dónde empezar."
@@ -1235,9 +1305,14 @@ msgstr "Page background"
 msgid "Forma"
 msgstr "Vector"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Formato"
 msgstr "Format"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Formato de la imagen"
+msgstr "Image format"
 
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/FontPicker.tsx
@@ -1247,6 +1322,18 @@ msgstr "Font"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Fuente no disponible: se muestra con otra."
 msgstr "Font not available: shown with another one."
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Genera imágenes con tu cuenta de OBLICUA AI y úsalas en el diseño. Cada generación gasta créditos de tu cuenta; antes de generar ves cuánto cuesta."
+msgstr "Generate images with your OBLICUA AI account and use them in your design. Each generation spends credits from your account; you see the cost before generating."
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Generando…"
+msgstr "Generating…"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Generar"
+msgstr "Generate"
 
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Gradiente"
@@ -1356,6 +1443,10 @@ msgstr "Language"
 msgid "Imagen"
 msgstr "Image"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Imágenes generadas"
+msgstr "Generated images"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Importar"
 msgstr "Import"
@@ -1442,6 +1533,14 @@ msgstr "Justify text"
 msgid "la capa"
 msgstr "the layer"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "La capa elegida salió de OBLICUA AI."
+msgstr "The selected layer came from OBLICUA AI."
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "La clave empieza con obl_. Cópiala de OBLICUA → Cuenta."
+msgstr "The key starts with obl_. Copy it from OBLICUA → Account."
+
 #: apps/web/src/home/templates.ts
 msgid "Landing web"
 msgstr "Landing page"
@@ -1457,6 +1556,10 @@ msgstr "The layers have different exports."
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Lenguaje"
 msgstr "Language"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Leyendo tu saldo…"
+msgstr "Reading your balance…"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Lienzo"
@@ -1579,6 +1682,10 @@ msgstr "Lowercase"
 msgid "Mixto"
 msgstr "Mixed"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Modelo"
+msgstr "Model"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Modo {n}"
 msgstr "Mode {n}"
@@ -1699,6 +1806,10 @@ msgstr "Could not load the plugin engine"
 msgid "No se pudo conectar con el servidor de colaboración."
 msgstr "Couldn't connect to the collaboration server."
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "No se pudo conectar con el servidor de Oblicua Canvas. ¿Está corriendo?"
+msgstr "Couldn't reach the Oblicua Canvas server. Is it running?"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo crear el enlace. Inténtalo de nuevo."
 msgstr "Couldn't create the link. Try again."
@@ -1788,6 +1899,14 @@ msgstr "Never"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "o"
 msgstr "or"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "OBLICUA → Cuenta"
+msgstr "OBLICUA → Account"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "OBLICUA rechazó la clave. Crea otra en OBLICUA → Cuenta."
+msgstr "OBLICUA rejected the key. Create a new one in OBLICUA → Account."
 
 #: apps/web/src/panels/LayersPanel.tsx
 #: apps/web/src/panels/properties/EffectsSection.tsx
@@ -1987,6 +2106,10 @@ msgstr "Properties"
 msgid "Prototipo"
 msgstr "Prototype"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Prueba (no es un modelo real)"
+msgstr "Test (not a real model)"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Publicación"
 msgstr "Post"
@@ -2010,6 +2133,10 @@ msgstr "Can view"
 #: apps/web/src/collab/presence.ts
 msgid "Puma"
 msgstr "Puma"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Qué cambiar (opcional)"
+msgstr "What to change (optional)"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Quien tenga el enlace"
@@ -2096,6 +2223,14 @@ msgstr "Reload the page to try again."
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Recientes"
 msgstr "Recent"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Recomendado"
+msgstr "Recommended"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Recordar en este dispositivo"
+msgstr "Remember on this device"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Recortar"
@@ -2507,6 +2642,10 @@ msgstr "A tour of what you can do in Oblicua Canvas."
 msgid "Una app de delivery, una presentación, un post para Instagram…"
 msgstr "A delivery app, a presentation, an Instagram post…"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Una empanada salteña dorada sobre una mesa de madera, luz cálida"
+msgstr "A golden empanada on a wooden table, warm light"
+
 #: apps/web/src/shortcuts.ts
 msgid "Unión"
 msgstr "Union"
@@ -2532,6 +2671,10 @@ msgstr "Stroke joins"
 msgid "Usar como máscara"
 msgstr "Use as mask"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Usar como relleno de la selección"
+msgstr "Use as fill for the selection"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Usar la plantilla {name}"
 msgstr "Use the {name} template"
@@ -2539,6 +2682,10 @@ msgstr "Use the {name} template"
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Usar las fuentes del equipo"
 msgstr "Use fonts on this computer"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Usar OBLICUA AI"
+msgstr "Use OBLICUA AI"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Usar otra variable como valor de {label}"
@@ -2561,13 +2708,26 @@ msgstr "Variables"
 msgid "Variables locales"
 msgstr "Local variables"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Variando la imagen elegida. Describe el cambio o déjalo vacío para variaciones libres."
+msgstr "Varying the selected image. Describe the change or leave it empty for free variations."
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Variante"
 msgstr "Variant"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Variantes"
 msgstr "Variants"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Variar"
+msgstr "Vary"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Variar esta imagen"
+msgstr "Vary this image"
 
 #: apps/web/src/clipboard.ts
 #: apps/web/src/nodes.ts
@@ -2603,6 +2763,10 @@ msgstr "Development build"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Vertical"
 msgstr "Vertical"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Viaja solo a OBLICUA, a través del servidor de Oblicua Canvas, que no la guarda."
+msgstr "It only goes to OBLICUA, through the Oblicua Canvas server, which doesn't store it."
 
 #: apps/web/src/collab/presence.ts
 msgid "Vicuña"
@@ -2647,6 +2811,10 @@ msgstr "Back"
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Volver a abrir"
 msgstr "Reopen"
+
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Volver a crear desde cero"
+msgstr "Create from scratch instead"
 
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "X"

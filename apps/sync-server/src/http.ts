@@ -5,10 +5,13 @@
  *   GET  /health                  -> { ok: true }
  *   POST /api/rooms               -> { roomId, token }   (token de escritura de una sala nueva)
  *   POST /api/rooms/:id/links     -> { token }           (requiere el token de escritura de :id)
+ *   POST /api/oblicua             -> puente con OBLICUA AI (ver oblicua.ts)
+ *   GET  /api/oblicua/archivo     -> descarga de un resultado de OBLICUA AI
  *
  * Por ahora cualquiera puede crear una sala: no hay cuentas ni cuotas. Cuando haya cuentas, este
  * es el punto donde exigir sesión y limitar la cantidad de salas por persona.
  */
+import { createOblicuaBridge, type OblicuaBridgeOptions } from './oblicua.ts';
 import { createToken, type RoomPermission, verifyToken } from './tokens.ts';
 
 export interface HttpHandlerOptions {
@@ -18,6 +21,8 @@ export interface HttpHandlerOptions {
   allowedOrigin?: string;
   /** Hora actual en milisegundos; se inyecta en las pruebas. */
   now?: () => number;
+  /** Puente con OBLICUA AI (dirección del MCP y `fetch`, para pruebas). */
+  oblicua?: OblicuaBridgeOptions;
 }
 
 /** Devuelve `undefined` cuando la ruta no es de esta API, para que el llamador siga con otra cosa. */
@@ -45,6 +50,7 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
       headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8' },
     });
   const fail = (status: number, error: string): Response => json(status, { error });
+  const oblicua = createOblicuaBridge(options.oblicua ?? {}, corsHeaders, json);
 
   async function readJson(request: Request): Promise<Record<string, unknown> | null> {
     const length = Number(request.headers.get('Content-Length') ?? 0);
@@ -120,6 +126,8 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
         return fail(405, 'Método no permitido');
       return json(200, { ok: true });
     }
+    if (path === '/api/oblicua') return oblicua.call(request);
+    if (path === '/api/oblicua/archivo') return oblicua.file(request, url);
     if (path === '/api/rooms') {
       if (request.method !== 'POST') return fail(405, 'Método no permitido');
       return createRoom();

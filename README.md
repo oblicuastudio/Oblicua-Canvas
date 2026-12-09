@@ -192,6 +192,11 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 **H26, plugins** (ver el [ADR 0043](docs/adr/0043-plugins.md) y la [guía para escribir plugins](docs/plugins/README.md)): sandbox QuickJS-WASM con presupuesto de tiempo (2 s por turno) y de memoria (64 MB); API `oblicua.*` v1 sobre los comandos del núcleo, donde cada turno del plugin es un paso del historial; manifiesto con permisos (`access` de página o documento, `network` para la interfaz); interfaz en un iframe de origen nulo con CSP. En el editor: menú Plugins, importar y administrar, panel flotante y avisos. QuickJS (194 KiB con Brotli) se baja recién al usar un plugin.
 
+**Inicio y OBLICUA AI (2026-12-09):**
+
+- Pantalla de Inicio como la de Figma: "¿Qué vamos a diseñar hoy?" (la idea escrita elige el tamaño y nombra el documento), recientes con miniaturas y una comunidad de plantillas, entre ellas una app de delivery completa con su prototipo.
+- **OBLICUA AI** (ver el [ADR 0045](docs/adr/0045-oblicua-ai.md)): botón "Usar OBLICUA AI" abajo en el centro del lienzo. Con la clave de la cuenta se generan imágenes (con el costo a la vista y confirmación por encima de 50 créditos), se colocan o se usan como relleno, y se varían. Pasa por el servidor de Oblicua Canvas, que tiene que estar corriendo. Quitar fondo espera a que OBLICUA AI tenga ese motor.
+
 **Prioridades del equipo (2026-12-08):** antes de seguir con funciones, pulir el diseño de la interfaz, cambiarle el nombre al producto y subir el código a un repositorio privado de GitHub.
 
 - H27 (importación de Figma) está en pausa: el núcleo (`@oblicua-canvas/import`) y el diálogo están escritos y probados, guardados en `git stash` ("H27 en pausa").

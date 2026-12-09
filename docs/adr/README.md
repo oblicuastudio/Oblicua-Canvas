@@ -45,5 +45,6 @@
 | 0041 | [Exportación a Roblox (Luau), Unity UI Toolkit y Flutter](0041-roblox-unity-flutter.md)                                 | Aceptada                                                  |
 | 0042 | [Prototipado: interacciones, transiciones y vista previa (formato 1.10)](0042-prototipado.md)                           | Aceptada                                                  |
 | 0043 | [Runtime de plugins y API v1](0043-plugins.md)                                                                          | Aceptada                                                  |
+| 0045 | [Integración con OBLICUA AI](0045-oblicua-ai.md)                                                                        | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

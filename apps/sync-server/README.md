@@ -8,16 +8,17 @@ Se parece al `SimpleServer` que trae `loro-websocket`, pero ese está pensado pa
 
 ## Estructura
 
-| Archivo               | Qué hace                                                                                        |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| `src/hub.ts`          | `RoomHub`: salas, permisos, relevo, fragmentos, guardado y descarga. No depende del transporte. |
-| `src/storage.ts`      | Interfaz `Storage` y `MemoryStorage`.                                                           |
-| `src/storage-file.ts` | `FileStorage`: un archivo por sala en una carpeta (solo Node).                                  |
-| `src/tokens.ts`       | Tokens de los enlaces, firmados con HMAC-SHA256 (Web Crypto).                                   |
-| `src/http.ts`         | API HTTP sobre `Request`/`Response`, compartida por Node y Workers.                             |
-| `src/node.ts`         | Entrada de Node/Docker: HTTP + WebSocket (`ws`) en un solo puerto. Exporta `startServer`.       |
-| `src/worker.ts`       | Entrada de Cloudflare: Worker + Durable Object `OblicuaRoom`.                                   |
-| `src/worker-types.ts` | Los pocos tipos de Workers que se usan, declarados a mano.                                      |
+| Archivo               | Qué hace                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| `src/hub.ts`          | `RoomHub`: salas, permisos, relevo, fragmentos, guardado y descarga. No depende del transporte.   |
+| `src/storage.ts`      | Interfaz `Storage` y `MemoryStorage`.                                                             |
+| `src/storage-file.ts` | `FileStorage`: un archivo por sala en una carpeta (solo Node).                                    |
+| `src/tokens.ts`       | Tokens de los enlaces, firmados con HMAC-SHA256 (Web Crypto).                                     |
+| `src/http.ts`         | API HTTP sobre `Request`/`Response`, compartida por Node y Workers.                               |
+| `src/oblicua.ts`      | Puente con OBLICUA AI (ADR 0045): reenvía `tools/call` permitidos y descarga resultados firmados. |
+| `src/node.ts`         | Entrada de Node/Docker: HTTP + WebSocket (`ws`) en un solo puerto. Exporta `startServer`.         |
+| `src/worker.ts`       | Entrada de Cloudflare: Worker + Durable Object `OblicuaRoom`.                                     |
+| `src/worker-types.ts` | Los pocos tipos de Workers que se usan, declarados a mano.                                        |
 
 ## Variables de entorno (Node y Docker)
 
@@ -161,3 +162,10 @@ await client.join({ roomId, crdtAdaptor: new LoroEphemeralAdaptor(store), auth }
 - No hay límite de salas, conexiones ni de tamaño total por sala; hay que ponerlos junto con las cuentas.
 - No hay historial: se guarda solo el estado actual de cada sala.
 - Un documento Loro se mantiene entero en memoria mientras la sala está cargada.
+
+## Puente con OBLICUA AI
+
+El MCP de OBLICUA AI no acepta pedidos del navegador, así que el editor pasa por acá (ver el [ADR 0045](../../docs/adr/0045-oblicua-ai.md)):
+
+- `POST /api/oblicua`: JSON-RPC `tools/call` de una herramienta habilitada (saldo, modelos, estimar, generar imagen, trabajo, trabajos y cancelar). La clave `obl_…` de la persona va en `Authorization` y se reenvía sin guardarla.
+- `GET /api/oblicua/archivo?url=…`: descarga un resultado. Solo acepta URLs firmadas del almacenamiento de OBLICUA.
