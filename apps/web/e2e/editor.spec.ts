@@ -12,7 +12,7 @@ function collectErrors(page: Page): string[] {
 test.describe('estructura del editor', () => {
   test('carga en español, sin errores y con las regiones accesibles', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('/');
+    await page.goto('/?editor');
 
     await expect(page).toHaveTitle('Sin título — Oblicua Canvas');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
@@ -31,7 +31,7 @@ test.describe('estructura del editor', () => {
 
 test.describe('herramientas', () => {
   test('se eligen con atajos de una tecla', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?editor');
     await page.getByRole('main', { name: 'Lienzo' }).click();
 
     await page.keyboard.press('r');
@@ -44,14 +44,14 @@ test.describe('herramientas', () => {
   });
 
   test('se eligen con el puntero', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?editor');
     await page.getByRole('radio', { name: 'Pluma' }).click();
     await expect(page.getByRole('radio', { name: 'Pluma' })).toBeChecked();
     await expect(page.getByRole('contentinfo')).toContainText('Herramienta: Pluma');
   });
 
   test('se recorren con el teclado dentro del grupo', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?editor');
     await page.getByRole('radio', { name: 'Mover' }).focus();
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('radio', { name: 'Marco' })).toBeFocused();
@@ -62,7 +62,7 @@ test.describe('herramientas', () => {
 
 test.describe('idiomas', () => {
   test('cambia de idioma y lo recuerda al recargar', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?editor');
     await page.getByRole('button', { name: /Idioma/ }).click();
     await page.getByRole('option', { name: 'English' }).click();
 
@@ -77,7 +77,7 @@ test.describe('idiomas', () => {
   });
 
   test('las letras de la lista de idiomas no cambian la herramienta', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?editor');
     await page.getByRole('button', { name: /Idioma/ }).click();
     await expect(page.getByRole('listbox')).toBeVisible();
     await page.keyboard.press('p');
@@ -89,7 +89,7 @@ test.describe('detección del idioma del navegador', () => {
   test.use({ locale: 'pt-BR' });
 
   test('usa portugués si el navegador lo prefiere', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?editor');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
     await expect(page.getByRole('complementary', { name: 'Camadas' })).toBeVisible();
   });

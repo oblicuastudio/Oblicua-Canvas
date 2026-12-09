@@ -8,6 +8,7 @@ import type {
 } from '@oblicua-canvas/sync';
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
+import { useAppView } from './app-view';
 import { type BenchConfig, benchConfig } from './bench';
 import { SYNC_URL, trackRemote } from './collab/collab';
 import { clearRoomLink, type RoomLinkParams, readRoomLink } from './collab/link';
@@ -66,6 +67,8 @@ export type OpenTarget =
  * Loro se cargan en segundo plano: la interfaz ya se ve mientras tanto (ADR 0015).
  */
 export function openDocumentTarget(target: OpenTarget): Promise<EditorDocument> {
+  // Abrir un documento siempre lleva al editor (desde el Inicio, un enlace o un archivo).
+  useAppView.getState().setView('editor');
   const run = async () => {
     const store = useDocumentStore.getState();
     const previous = store.state;
@@ -161,7 +164,8 @@ export function DocumentProvider({
   useEffect(() => {
     if (started) return;
     started = true;
-    void openFromLocation().catch(() => undefined);
+    // En el Inicio no se abre nada hasta que se elige un archivo.
+    if (useAppView.getState().view === 'editor') void openFromLocation().catch(() => undefined);
     // Pegar otro enlace en la barra de direcciones lo abre sin recargar.
     window.addEventListener('hashchange', () => {
       if (readRoomLink(window.location)) void openFromLocation().catch(() => undefined);
@@ -188,6 +192,24 @@ function openFromLocation(): Promise<unknown> {
 export function leaveRoomLink(): Promise<unknown> {
   clearRoomLink();
   return openDocumentTarget({ kind: 'last' });
+}
+
+/**
+ * Cierra el documento abierto, guardando lo pendiente (por ejemplo, antes de borrarlo desde el
+ * Inicio). El editor queda esperando el próximo.
+ */
+export function closeCurrentDocument(): Promise<void> {
+  const run = async () => {
+    const store = useDocumentStore.getState();
+    const previous = store.state;
+    if (previous.status !== 'ready') return;
+    store.set({ status: 'loading' });
+    trackRemote(undefined);
+    await previous.document.close().catch(() => undefined);
+  };
+  const next = queue.then(run, run);
+  queue = next.catch(() => undefined);
+  return next;
 }
 
 /** El documento abierto (fuera de React: atajos, menús). */

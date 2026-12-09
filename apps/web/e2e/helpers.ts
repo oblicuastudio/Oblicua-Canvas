@@ -11,7 +11,7 @@ export function canvas(page: Page): Locator {
 }
 
 export async function openEditor(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?editor');
   await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
   await expect(canvas(page)).toHaveAttribute('data-ready', '');
 }

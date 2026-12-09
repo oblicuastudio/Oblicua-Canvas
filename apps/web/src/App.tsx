@@ -13,6 +13,7 @@ import { Button, EmptyState, Panel, Select, ToolRail } from '@oblicua-canvas/ui'
 import { CodeXml, Eye, Keyboard, LoaderCircle, Play, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
+import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
@@ -32,6 +33,8 @@ import {
 } from './document';
 import { FileMenu } from './files/FileMenu';
 import { openFile, useFileNotice } from './files/files';
+import { goHome, useThumbnailAutosave } from './home/actions';
+import { HomeScreen } from './home/HomeScreen';
 import { isPlaceableImage, placeImageFiles } from './images/place';
 import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
@@ -52,11 +55,17 @@ export function App() {
   );
 }
 
+/** El Inicio o el editor (como en Figma). */
+function Screens() {
+  const view = useAppView((state) => state.view);
+  return view === 'home' ? <HomeScreen /> : <Editor />;
+}
+
 function WithDocument() {
   const { t } = useLingui();
   return (
     <DocumentProvider names={{ document: t`Sin título`, page: t`Página 1` }}>
-      <Editor />
+      <Screens />
     </DocumentProvider>
   );
 }
@@ -72,6 +81,7 @@ function Editor() {
   const name = session ? session.doc.require(session.doc.rootId).name : '';
 
   useShortcuts({ session, controller: currentController, openHelp });
+  useThumbnailAutosave(session);
   useClipboard(session, currentController);
 
   useEffect(() => {
@@ -130,10 +140,20 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
 
   return (
     <header className="topbar">
-      <div className="topbar__brand">
-        <img src="/oblicua-core-192.png" alt="" width={22} height={22} />
-        <h1 className="topbar__name">Oblicua Canvas</h1>
-      </div>
+      <h1 className="topbar__heading">
+        <Button
+          variant="ghost"
+          className="topbar__brand"
+          onPress={() => void goHome()}
+          aria-describedby="topbar-home-hint"
+        >
+          <img src="/oblicua-core-192.png" alt="" width={22} height={22} />
+          <span className="topbar__name">Oblicua Canvas</span>
+        </Button>
+      </h1>
+      <span id="topbar-home-hint" className="visually-hidden">
+        {t`Ir al inicio`}
+      </span>
       <FileMenu />
       <PluginsMenu />
       <p className="topbar__document">{documentName}</p>

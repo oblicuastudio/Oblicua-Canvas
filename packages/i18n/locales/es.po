@@ -7,10 +7,22 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: es\n"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "¿Eliminar el archivo?"
+msgstr "¿Eliminar el archivo?"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "¿Qué vamos a diseñar hoy?"
+msgstr "¿Qué vamos a diseñar hoy?"
+
 #. placeholder {0}: file.name ?? ''
 #: apps/web/src/files/files.ts
 msgid "«{0}» no es un documento de Oblicua Canvas válido"
 msgstr "«{0}» no es un documento de Oblicua Canvas válido"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "«{deletingName}» se borra de este dispositivo y no se puede recuperar. Si está compartido, la copia del servidor sigue disponible con su enlace."
+msgstr "«{deletingName}» se borra de este dispositivo y no se puede recuperar. Si está compartido, la copia del servidor sigue disponible con su enlace."
 
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -85,9 +97,21 @@ msgstr "Abajo al centro"
 msgid "abierto"
 msgstr "abierto"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Abierto · {when}"
+msgstr "Abierto · {when}"
+
 #: apps/web/src/App.tsx
 msgid "Abriendo documento…"
 msgstr "Abriendo documento…"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Abrir"
+msgstr "Abrir"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Abrir {name}"
+msgstr "Abrir {name}"
 
 #: apps/web/src/files/FileMenu.tsx
 msgid "Abrir la demostración"
@@ -296,10 +320,18 @@ msgstr "Ancho automático"
 msgid "Aplanar (convertir a vector)"
 msgstr "Aplanar (convertir a vector)"
 
+#: apps/web/src/home/templates.ts
+msgid "App móvil"
+msgstr "App móvil"
+
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Archivo"
 msgstr "Archivo"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Archivos recientes"
+msgstr "Archivos recientes"
 
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "arrastrar"
@@ -376,6 +408,10 @@ msgstr "Booleano"
 msgid "Booleano {n}"
 msgstr "Booleano {n}"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Buscar archivos"
+msgstr "Buscar archivos"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Buscar una fuente"
 msgstr "Buscar una fuente"
@@ -387,6 +423,10 @@ msgstr "Cambiar el tamaño del marco"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Cambiar la imagen"
 msgstr "Cambiar la imagen"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Cancelar"
+msgstr "Cancelar"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Capa"
@@ -417,6 +457,10 @@ msgstr "Cargando…"
 #: apps/web/src/collab/presence.ts
 msgid "Carpincho"
 msgstr "Carpincho"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Celular"
+msgstr "Celular"
 
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Celulares"
@@ -558,6 +602,10 @@ msgstr "Cómo te ven los demás"
 msgid "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
 msgstr "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Compartido"
+msgstr "Compartido"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Compartiendo…"
 msgstr "Compartiendo…"
@@ -585,6 +633,10 @@ msgstr "Componente principal"
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Computadoras"
 msgstr "Computadoras"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Comunidad"
+msgstr "Comunidad"
 
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Con permiso para ver no se puede comentar."
@@ -695,6 +747,10 @@ msgstr "Dejar de seguir"
 msgid "Dejar de seguir a {0}"
 msgstr "Dejar de seguir a {0}"
 
+#: apps/web/src/home/templates.ts
+msgid "Demostración"
+msgstr "Demostración"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Derecha"
 msgstr "Derecha"
@@ -726,6 +782,10 @@ msgstr "Descargado «{name}»"
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Descargar .zip"
 msgstr "Descargar .zip"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Describe lo que quieres diseñar"
+msgstr "Describe lo que quieres diseñar"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desenfoque"
@@ -779,6 +839,10 @@ msgstr "Desvincular"
 msgid "Desvincular el estilo {name}"
 msgstr "Desvincular el estilo {name}"
 
+#: apps/web/src/home/templates.ts
+msgid "Diapositivas 16:9 con portada, agenda y resultados."
+msgstr "Diapositivas 16:9 con portada, agenda y resultados."
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Diferencia"
 msgstr "Diferencia"
@@ -831,6 +895,10 @@ msgstr "Duración de la interacción {number}"
 #: apps/web/src/shortcuts.ts
 msgid "Edición"
 msgstr "Edición"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Editado {when}"
+msgstr "Editado {when}"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Editar {name}"
@@ -914,6 +982,7 @@ msgstr "Elegir dentro de grupos y marcos"
 msgid "Elige una capa para ver sus medidas, sus colores y su CSS."
 msgstr "Elige una capa para ver sus medidas, sus colores y su CSS."
 
+#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Eliminar"
 msgstr "Eliminar"
@@ -944,10 +1013,22 @@ msgstr "Eliminar la colección {0}"
 msgid "Eliminar la variable {name}"
 msgstr "Eliminar la variable {name}"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Eliminar…"
+msgstr "Eliminar…"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Elipse"
 msgstr "Elipse"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Empezar"
+msgstr "Empezar"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Empezar con un tamaño"
+msgstr "Empezar con un tamaño"
 
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Empezar el prototipo aquí"
@@ -972,6 +1053,10 @@ msgstr "En 30 días"
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "En 7 días"
 msgstr "En 7 días"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "En blanco"
+msgstr "En blanco"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Enlace"
@@ -1001,6 +1086,14 @@ msgstr "Escala"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Escala del mosaico"
 msgstr "Escala del mosaico"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Escribe tu idea o elige por dónde empezar."
+msgstr "Escribe tu idea o elige por dónde empezar."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Escritorio"
+msgstr "Escritorio"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Espaciado entre letras"
@@ -1249,6 +1342,7 @@ msgid "Hornero"
 msgstr "Hornero"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/home/HomeScreen.tsx
 msgid "Idioma"
 msgstr "Idioma"
 
@@ -1257,6 +1351,10 @@ msgstr "Idioma"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Imagen"
 msgstr "Imagen"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Importar"
+msgstr "Importar"
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Importar desde archivos…"
@@ -1273,6 +1371,10 @@ msgstr "Incluida"
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Incluido"
 msgstr "Incluido"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Inicio — Oblicua Canvas"
+msgstr "Inicio — Oblicua Canvas"
 
 #: apps/web/src/App.tsx
 msgid "Inspeccionar"
@@ -1312,6 +1414,10 @@ msgstr "Ir a"
 msgid "Ir al componente principal"
 msgstr "Ir al componente principal"
 
+#: apps/web/src/App.tsx
+msgid "Ir al inicio"
+msgstr "Ir al inicio"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Izquierda"
 msgstr "Izquierda"
@@ -1327,6 +1433,10 @@ msgstr "Justificar el texto"
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "la capa"
 msgstr "la capa"
+
+#: apps/web/src/home/templates.ts
+msgid "Landing web"
+msgstr "Landing web"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Las capas que crees aparecerán aquí."
@@ -1417,6 +1527,10 @@ msgstr "Margen interno vertical"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Márgenes independientes"
 msgstr "Márgenes independientes"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Más opciones para {name}"
+msgstr "Más opciones para {name}"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Matiz"
@@ -1529,9 +1643,17 @@ msgstr "Nada seleccionado"
 msgid "Ñandú"
 msgstr "Ñandú"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Navegación del inicio"
+msgstr "Navegación del inicio"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Ninguna"
 msgstr "Ninguna"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "No hay archivos con ese nombre."
+msgstr "No hay archivos con ese nombre."
 
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "No hay comentarios"
@@ -1639,6 +1761,10 @@ msgstr "Nombre del modo {0}"
 msgid "Normal"
 msgstr "Normal"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Nuevo diseño"
+msgstr "Nuevo diseño"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Número"
 msgstr "Número"
@@ -1703,6 +1829,10 @@ msgstr "Página {0}"
 msgid "Página 1"
 msgstr "Página 1"
 
+#: apps/web/src/home/templates.ts
+msgid "Página de producto para escritorio, lista para adaptar."
+msgstr "Página de producto para escritorio, lista para adaptar."
+
 #: apps/web/src/panels/PagesList.tsx
 msgid "Páginas"
 msgstr "Páginas"
@@ -1743,6 +1873,14 @@ msgstr "Peso"
 #: apps/web/src/collab/presence.ts
 msgid "Pingüino"
 msgstr "Pingüino"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Plantillas de la comunidad"
+msgstr "Plantillas de la comunidad"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Plantillas para empezar rápido. Abrir una crea tu propia copia."
+msgstr "Plantillas para empezar rápido. Abrir una crea tu propia copia."
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Plegar"
@@ -1803,6 +1941,11 @@ msgstr "Posición X"
 msgid "Posición Y"
 msgstr "Posición Y"
 
+#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/templates.ts
+msgid "Presentación"
+msgstr "Presentación"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Presentaciones"
 msgstr "Presentaciones"
@@ -1835,6 +1978,14 @@ msgstr "Propiedades"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Prototipo"
 msgstr "Prototipo"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Publicación"
+msgstr "Publicación"
+
+#: apps/web/src/home/templates.ts
+msgid "Publicación, historia y miniatura de YouTube."
+msgstr "Publicación, historia y miniatura de YouTube."
 
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Publicar"
@@ -1934,6 +2085,7 @@ msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Recarga la página para intentarlo de nuevo."
 
 #: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/home/HomeScreen.tsx
 msgid "Recientes"
 msgstr "Recientes"
 
@@ -1953,6 +2105,10 @@ msgstr "Rectángulo"
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Red"
 msgstr "Red"
+
+#: apps/web/src/home/templates.ts
+msgid "Redes sociales"
+msgstr "Redes sociales"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Redimensionar"
@@ -2050,6 +2206,13 @@ msgstr "Saturación"
 msgid "Saturación y brillo"
 msgstr "Saturación y brillo"
 
+#. placeholder {0}: guess.name
+#. placeholder {1}: guess.width
+#. placeholder {2}: guess.height
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Se abre con un marco {0} · {1} × {2}"
+msgstr "Se abre con un marco {0} · {1} × {2}"
+
 #. placeholder {0}: file.name ?? ''
 #: apps/web/src/files/files.ts
 msgid "Se abrió «{0}»"
@@ -2113,6 +2276,7 @@ msgstr "Sin marcos para mostrar"
 #: apps/web/src/App.tsx
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/files/files.ts
+#: apps/web/src/home/HomeScreen.tsx
 msgid "Sin título"
 msgstr "Sin título"
 
@@ -2258,6 +2422,10 @@ msgstr "Tipografía"
 msgid "Todavía no ejecutaste ningún plugin"
 msgstr "Todavía no ejecutaste ningún plugin"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Todavía no hay archivos. Crea uno o empieza con una plantilla de la comunidad."
+msgstr "Todavía no hay archivos. Crea uno o empieza con una plantilla de la comunidad."
+
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Todavía no hay estilos de este tipo."
 msgstr "Todavía no hay estilos de este tipo."
@@ -2307,6 +2475,10 @@ msgstr "Transición de la interacción {number}"
 msgid "Trazo"
 msgstr "Trazo"
 
+#: apps/web/src/home/templates.ts
+msgid "Tres pantallas para iPhone: bienvenida, inicio y perfil."
+msgstr "Tres pantallas para iPhone: bienvenida, inicio y perfil."
+
 #: apps/web/src/collab/Avatars.tsx
 msgid "Tu nombre"
 msgstr "Tu nombre"
@@ -2318,6 +2490,14 @@ msgstr "Tu nombre: {name}"
 #: apps/web/src/collab/presence.ts
 msgid "Tucán"
 msgstr "Tucán"
+
+#: apps/web/src/home/templates.ts
+msgid "Un recorrido por lo que se puede hacer en Oblicua Canvas."
+msgstr "Un recorrido por lo que se puede hacer en Oblicua Canvas."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Una app de delivery, una presentación, un post para Instagram…"
+msgstr "Una app de delivery, una presentación, un post para Instagram…"
 
 #: apps/web/src/shortcuts.ts
 msgid "Unión"
@@ -2343,6 +2523,10 @@ msgstr "Uniones del trazo"
 #: apps/web/src/shortcuts.ts
 msgid "Usar como máscara"
 msgstr "Usar como máscara"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Usar la plantilla {name}"
+msgstr "Usar la plantilla {name}"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Usar las fuentes del equipo"

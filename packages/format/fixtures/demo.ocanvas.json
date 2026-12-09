@@ -254,8 +254,8 @@
                 "maskType": "alpha",
                 "pluginData": {},
                 "size": {
-                  "width": 600,
-                  "height": 157
+                  "width": 820,
+                  "height": 124
                 },
                 "fills": [
                   {
@@ -314,7 +314,7 @@
                   "fontFamily": "Montserrat",
                   "fontWeight": 800,
                   "fontStyle": "normal",
-                  "fontSize": 112,
+                  "fontSize": 88,
                   "lineHeight": {
                     "unit": "auto"
                   },
