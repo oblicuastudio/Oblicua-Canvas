@@ -35,6 +35,7 @@ import { fileActions } from './files/actions';
 import { addAutoLayout } from './interaction/commands';
 import { CREATION_TOOLS, nextName } from './nodes';
 import { usePanelStore } from './panels/panel-store';
+import { pluginActions } from './plugins/actions';
 import { TOOLS, type ToolId, useToolStore } from './tools';
 
 /**
@@ -101,7 +102,8 @@ export type ShortcutAction =
   | { type: 'rulers' }
   | { type: 'devmode' }
   | { type: 'layout'; action: 'add' | 'remove' }
-  | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' };
+  | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' }
+  | { type: 'plugin'; action: 'run-last' };
 
 export type ArrangeAction =
   | 'group'
@@ -169,6 +171,7 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyM') return { type: 'arrange', action: 'mask' };
     if (event.code === 'KeyK') return { type: 'arrange', action: 'component' };
     if (event.code === 'KeyB') return { type: 'arrange', action: 'detach' };
+    if (event.code === 'KeyP') return { type: 'plugin', action: 'run-last' };
   }
   if (command && !event.altKey) {
     const key = event.key.toLowerCase();
@@ -340,6 +343,10 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: msg`Plugins`,
+    entries: [{ label: msg`Ejecutar el último plugin`, keys: [['mod', 'alt', 'P']] }],
+  },
+  {
     title: msg`Archivo`,
     entries: [
       { label: msg`Abrir un archivo`, keys: [['mod', 'O']] },
@@ -442,6 +449,12 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
           if (session) void fileActions.exportNodes(session.selection);
         } else if (action.action === 'place-image') void fileActions.placeImage();
         else void fileActions.save(action.action === 'save-as');
+        return;
+      }
+      // Ejecutar el último plugin funciona desde cualquier lugar, como en Figma.
+      if (action.type === 'plugin') {
+        event.preventDefault();
+        if (!event.repeat) void pluginActions.runLast();
         return;
       }
       // En listas (páginas) los atajos se ignoran por la búsqueda por tipeo, salvo F2.

@@ -36,6 +36,8 @@ import { isPlaceableImage, placeImageFiles } from './images/place';
 import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
+import { PluginsHost } from './plugins/PluginsHost';
+import { PluginsMenu } from './plugins/PluginsMenu';
 import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
@@ -112,6 +114,7 @@ function Editor() {
         <ShareDialog />
         {session ? <PrototypePlayer session={session} /> : null}
         {session ? <VariablesDialog session={session} /> : null}
+        <PluginsHost session={session} />
       </div>
     </AriaI18nProvider>
   );
@@ -132,6 +135,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
         <h1 className="topbar__name">Oblik</h1>
       </div>
       <FileMenu />
+      <PluginsMenu />
       <p className="topbar__document">{documentName}</p>
       {readOnly ? (
         <span className="topbar__badge" data-testid="solo-lectura">

@@ -2786,3 +2786,204 @@
 .player__hotspot:focus-visible {
   outline: 2px solid var(--ob-focus);
 }
+
+/* Plugins (H26): ventana flotante, avisos y administración */
+.plugin-panel {
+  box-sizing: content-box; /* el ancho es el de la interfaz del plugin, sin el borde */
+  position: fixed;
+  right: calc(var(--ob-panel-width) + var(--ob-space-4));
+  bottom: calc(var(--ob-statusbar-height) + var(--ob-space-4));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 2 * var(--ob-space-2));
+  max-height: calc(100dvh - var(--ob-topbar-height) - var(--ob-statusbar-height));
+  overflow: hidden;
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  background: var(--ob-surface-2);
+  box-shadow: var(--ob-shadow-popover);
+  outline: none;
+}
+
+.plugin-panel[hidden] {
+  display: none;
+}
+
+.plugin-panel:focus-visible {
+  outline: 2px solid var(--ob-focus);
+}
+
+.plugin-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-1) var(--ob-space-1) var(--ob-space-1) var(--ob-space-3);
+  border-bottom: 1px solid var(--ob-border-subtle);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.plugin-panel__header:active {
+  cursor: grabbing;
+}
+
+.plugin-panel__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--ob-text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plugin-panel__frame {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* Avisos: abajo en el centro del lienzo (la misma celda de la grilla), sin tapar clics. */
+.plugin-toasts {
+  grid-area: canvas;
+  z-index: 70;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ob-space-2);
+  max-width: min(520px, 100%);
+  margin-bottom: var(--ob-space-6);
+  pointer-events: none;
+}
+
+.plugin-toast {
+  padding: var(--ob-space-2) var(--ob-space-4);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  background: var(--ob-surface-3);
+  color: var(--ob-text-1);
+  font-size: var(--ob-text-sm);
+  box-shadow: var(--ob-shadow-popover);
+  overflow-wrap: anywhere;
+}
+
+.plugin-toast[data-error] {
+  border-color: var(--ob-danger);
+  background: #4a1522;
+}
+
+.plugins__modal {
+  width: min(640px, calc(100vw - 2 * var(--ob-space-6)));
+  max-height: calc(100dvh - 2 * var(--ob-space-6));
+  overflow: auto;
+  background: var(--ob-surface-2);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  box-shadow: var(--ob-shadow-popover);
+}
+
+.plugins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-3);
+  padding: var(--ob-space-4) var(--ob-space-6) var(--ob-space-6);
+  outline: none;
+}
+
+.plugins .shortcuts__header {
+  margin-bottom: 0;
+}
+
+.plugins__text,
+.plugins__meta {
+  margin: 0;
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-sm);
+  line-height: 1.5;
+}
+
+.plugins__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plugins__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ob-space-4);
+  padding: var(--ob-space-3);
+  border: 1px solid var(--ob-border-subtle);
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-surface-1);
+}
+
+.plugins__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-1);
+  min-width: 0;
+}
+
+.plugins__name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ob-space-2);
+  margin: 0;
+}
+
+.plugins__version {
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+}
+
+.plugins__badge {
+  padding: 0 var(--ob-space-2);
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-accent-soft);
+  color: var(--ob-accent-text);
+  font-size: var(--ob-text-xs);
+}
+
+.plugins__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ob-space-1) var(--ob-space-4);
+  margin: 0;
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-xs);
+}
+
+.plugins__facts div {
+  display: flex;
+  gap: var(--ob-space-1);
+}
+
+.plugins__facts dt {
+  color: var(--ob-text-3);
+}
+
+.plugins__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.plugins__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+}
+
+.plugins__footer {
+  display: flex;
+  justify-content: flex-end;
+}

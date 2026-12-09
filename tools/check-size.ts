@@ -49,7 +49,13 @@ function initialFiles(): Set<string> {
 }
 
 const initial = initialFiles();
-const totals = { app: 0, deferred: 0, wasm: 0, fonts: 0 };
+const totals = { app: 0, deferred: 0, wasm: 0, deferredWasm: 0, fonts: 0 };
+
+/**
+ * WASM que se baja solo al usar una función puntual, no al abrir el editor: QuickJS, al correr
+ * el primer plugin (ADR 0043). Se informa aparte, como el JS diferido.
+ */
+const DEFERRED_WASM = [/^assets\/emscripten-module-[\w-]+\.wasm$/];
 for (const file of walk(dist)) {
   const extension = extname(file);
   if (extension === '.map') continue;
@@ -59,8 +65,10 @@ for (const file of walk(dist)) {
   }
   const { brotli } = compressedSize(readFileSync(file));
   const path = relative(dist, file).split(sep).join('/');
-  if (extension === '.wasm') totals.wasm += brotli;
-  else if (['.js', '.css', '.html'].includes(extension)) {
+  if (extension === '.wasm') {
+    if (DEFERRED_WASM.some((pattern) => pattern.test(path))) totals.deferredWasm += brotli;
+    else totals.wasm += brotli;
+  } else if (['.js', '.css', '.html'].includes(extension)) {
     if (initial.has(path)) totals.app += brotli;
     else totals.deferred += brotli;
   }
@@ -83,6 +91,7 @@ for (const { label, size, budget } of rows) {
   );
 }
 console.log(`  · En diferido (import(): PDF, idiomas, sync…): ${kib(totals.deferred)}`);
+console.log(`  · WASM en diferido (QuickJS de los plugins): ${kib(totals.deferredWasm)}`);
 console.log(`  · Fuentes (woff2, se bajan solo los rangos usados): ${kib(totals.fonts)} en total`);
 
 if (failed) {

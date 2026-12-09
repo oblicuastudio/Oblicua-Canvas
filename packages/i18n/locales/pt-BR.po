@@ -12,6 +12,11 @@ msgstr ""
 msgid "«{0}» no es un documento de Oblik válido"
 msgstr "“{0}” não é um documento Oblik válido"
 
+#. placeholder {0}: file.name
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "«{0}» no es un JSON válido."
+msgstr ""
+
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "{0} capas"
@@ -109,6 +114,10 @@ msgstr "Abrir um link"
 msgid "Abrir…"
 msgstr "Abrir…"
 
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Acceso"
+msgstr "Acesso"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Acción de la interacción {number}"
 msgstr "Ação da interação {number}"
@@ -124,6 +133,10 @@ msgstr "Clarear"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Adentro"
 msgstr "Dentro"
+
+#: apps/web/src/plugins/PluginsMenu.tsx
+msgid "Administrar plugins…"
+msgstr "Gerenciar plugins…"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Afuera"
@@ -348,6 +361,20 @@ msgstr "Automático"
 msgid "Automático ({inheritedName})"
 msgstr "Automático ({inheritedName})"
 
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Avisos de la importación"
+msgstr ""
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Bajando el archivo de Figma…"
+msgstr ""
+
+#. placeholder {0}: step.done ?? 0
+#. placeholder {1}: step.total ?? 0
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Bajando imágenes ({0} de {1})…"
+msgstr ""
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Bloquear {name}"
 msgstr "Bloquear {name}"
@@ -397,6 +424,11 @@ msgstr "Camadas da página"
 msgid "Cargando el lienzo…"
 msgstr "Carregando a tela…"
 
+#: apps/web/src/plugins/PluginsDialog.tsx
+#: apps/web/src/plugins/PluginsMenu.tsx
+msgid "Cargando…"
+msgstr "Carregando…"
+
 #: apps/web/src/collab/presence.ts
 msgid "Carpincho"
 msgstr "Capivara"
@@ -428,10 +460,16 @@ msgstr "Centro à esquerda"
 
 #: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/comments/CommentLayer.tsx
+#: apps/web/src/files/FigmaImportDialog.tsx
+#: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
 msgid "Cerrar"
 msgstr "Fechar"
+
+#: apps/web/src/plugins/PluginPanel.tsx
+msgid "Cerrar el plugin {name}"
+msgstr "Fechar o plugin {name}"
 
 #: apps/web/src/prototype/PrototypePlayer.tsx
 msgid "Cerrar la vista previa"
@@ -588,6 +626,10 @@ msgstr "Contínuo"
 msgid "Contraste"
 msgstr "Contraste"
 
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Convirtiendo…"
+msgstr ""
+
 #: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/devmode/CodeSection.tsx
 #: apps/web/src/devmode/InspectPanel.tsx
@@ -646,6 +688,10 @@ msgstr "Grade"
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "Cuando alguien comente, lo verás aquí."
 msgstr "Quando alguém comentar, você verá aqui."
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "De {author}"
+msgstr "De {author}"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Decoración"
@@ -819,6 +865,26 @@ msgstr "Efeito {0}"
 msgid "Efectos"
 msgstr "Efeitos"
 
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Ejecutar"
+msgstr "Executar"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Ejecutar {name}"
+msgstr "Executar {name}"
+
+#: apps/web/src/plugins/PluginsMenu.tsx
+msgid "Ejecutar el último"
+msgstr "Executar o último"
+
+#: apps/web/src/shortcuts.ts
+msgid "Ejecutar el último plugin"
+msgstr "Executar o último plugin"
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "El archivo se importó. Algunas cosas no tienen equivalente en Oblik:"
+msgstr ""
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "El componente principal ya no existe."
 msgstr "O componente principal não existe mais."
@@ -835,9 +901,17 @@ msgstr "O link é inválido ou expirou"
 msgid "El enlace no es válido o ya venció. Pide uno nuevo a quien lo compartió."
 msgstr "O link é inválido ou expirou. Peça um novo a quem o compartilhou."
 
+#: apps/web/src/plugins/runtime.ts
+msgid "El id «{id}» es de un plugin incluido y no se puede reemplazar"
+msgstr "O id «{id}» é de um plugin incluído e não pode ser substituído"
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 msgstr "O navegador não conseguiu carregar o motor de desenho. Recarregue a página para tentar de novo."
+
+#: apps/web/src/plugins/runtime.ts
+msgid "El plugin «{name}» falló: {reason}"
+msgstr "O plugin «{name}» falhou: {reason}"
 
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "El prototipo empieza aquí"
@@ -921,6 +995,10 @@ msgstr "Link"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Enlace de la interacción {number}"
 msgstr "Link da interação {number}"
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Enlace del archivo"
+msgstr ""
 
 #: apps/web/src/shortcuts.ts
 msgid "Entrar a un grupo o marco"
@@ -1050,6 +1128,18 @@ msgstr "Extremidades do traço"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Falso"
 msgstr "Falso"
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Figma está limitando las consultas. Prueba de nuevo en unos minutos."
+msgstr ""
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Figma no encontró el archivo. Revisa el enlace."
+msgstr ""
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Figma rechazó el token, o el token no tiene acceso a este archivo."
+msgstr ""
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fijo"
@@ -1194,9 +1284,33 @@ msgstr "Idioma"
 msgid "Imagen"
 msgstr "Imagem"
 
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Importando…"
+msgstr ""
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Importar"
+msgstr ""
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Importar de Figma"
+msgstr ""
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Importar desde archivos…"
+msgstr "Importar de arquivos…"
+
+#: apps/web/src/plugins/PluginsMenu.tsx
+msgid "Importar plugin desde archivos…"
+msgstr "Importar plugin de arquivos…"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Incluida"
 msgstr "Incluída"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Incluido"
+msgstr "Incluído"
 
 #: apps/web/src/App.tsx
 msgid "Inspeccionar"
@@ -1272,9 +1386,17 @@ msgstr "Tela"
 msgid "Línea"
 msgstr "Linha"
 
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Listo"
+msgstr ""
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Llenar"
 msgstr "Preencher contêiner"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Los plugins corren aislados del editor y solo hacen lo que su manifiesto declara. Los que importás se guardan en este dispositivo."
+msgstr "Os plugins rodam isolados do editor e só fazem o que o manifesto declara. Os que você importa ficam salvos neste dispositivo."
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Luminancia"
@@ -1465,6 +1587,10 @@ msgstr "Não há nada para exportar"
 msgid "No hay variables de este tipo."
 msgstr "Não há variáveis deste tipo."
 
+#: apps/web/src/plugins/runtime.ts
+msgid "No se encontró el plugin"
+msgstr "Plugin não encontrado"
+
 #: apps/web/src/App.tsx
 msgid "No se pudo abrir el documento"
 msgstr "Não foi possível abrir o documento"
@@ -1473,9 +1599,17 @@ msgstr "Não foi possível abrir o documento"
 msgid "No se pudo abrir el enlace"
 msgstr "Não foi possível abrir o link"
 
+#: apps/web/src/plugins/actions.ts
+msgid "No se pudo cargar el motor de plugins"
+msgstr "Não foi possível carregar o mecanismo de plugins"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo conectar con el servidor de colaboración."
 msgstr "Não foi possível conectar ao servidor de colaboração."
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "No se pudo conectar con Figma. Revisa la conexión o sube el JSON del archivo."
+msgstr ""
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo crear el enlace. Inténtalo de nuevo."
@@ -1489,9 +1623,17 @@ msgstr "Não foi possível salvar"
 msgid "No se pudo guardar el archivo"
 msgstr "Não foi possível salvar o arquivo"
 
+#: apps/web/src/plugins/runtime.ts
+msgid "No se pudo importar el plugin: {reason}"
+msgstr "Não foi possível importar o plugin: {reason}"
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "No se pudo iniciar el lienzo"
 msgstr "Não foi possível iniciar a tela"
+
+#: apps/web/src/plugins/runtime.ts
+msgid "No se pudo quitar el plugin: {reason}"
+msgstr "Não foi possível remover o plugin: {reason}"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Nombre"
@@ -1624,6 +1766,10 @@ msgstr "Paradas do gradiente"
 msgid "Paso directo"
 msgstr "Passagem direta"
 
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Pega el enlace de un archivo de Figma (figma.com/design/…)."
+msgstr ""
+
 #: apps/web/src/collab/Avatars.tsx
 msgid "Personas en el documento"
 msgstr "Pessoas no documento"
@@ -1639,6 +1785,29 @@ msgstr "Pinguim"
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Plegar"
 msgstr "Recolher"
+
+#: apps/web/src/plugins/runtime.ts
+msgid "Plugin «{name}» actualizado"
+msgstr "Plugin «{name}» atualizado"
+
+#: apps/web/src/plugins/runtime.ts
+msgid "Plugin «{name}» instalado"
+msgstr "Plugin «{name}» instalado"
+
+#: apps/web/src/plugins/PluginPanel.tsx
+msgid "Plugin: {name}"
+msgstr "Plugin: {name}"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+#: apps/web/src/plugins/PluginsMenu.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Plugins"
+msgstr "Plugins"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+#: apps/web/src/plugins/PluginsMenu.tsx
+msgid "Plugins instalados"
+msgstr "Plugins instalados"
 
 #: apps/web/src/tools.ts
 msgid "Pluma"
@@ -1721,8 +1890,13 @@ msgstr "Onça-parda"
 msgid "Quien tenga el enlace"
 msgstr "Quem tiver o link"
 
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Quitar"
+msgstr "Remover"
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
+#: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Quitar {name}"
 msgstr "Remover {name}"
 
@@ -1809,6 +1983,10 @@ msgstr "Recortar o conteúdo"
 #: apps/web/src/tools.ts
 msgid "Rectángulo"
 msgstr "Retângulo"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Red"
+msgstr "Rede"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Redimensionar"
@@ -1902,6 +2080,10 @@ msgstr "Saturação"
 msgid "Saturación y brillo"
 msgstr "Saturação e brilho"
 
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Se abre como un documento nuevo, con componentes, auto-layout, estilos y prototipo. Hace falta un token personal de Figma (Configuración → Seguridad → Tokens de acceso personal) con permiso de lectura de archivos. El token solo se envía a Figma y no se guarda."
+msgstr ""
+
 #. placeholder {0}: file.name ?? ''
 #: apps/web/src/files/files.ts
 msgid "Se abrió «{0}»"
@@ -1911,6 +2093,10 @@ msgstr "“{0}” aberto"
 #: apps/web/src/files/files.ts
 msgid "Se abrió «{0}» y se actualizó a la versión actual del formato"
 msgstr "“{0}” aberto e atualizado para a versão atual do formato"
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Se importó «{name}» de Figma"
+msgstr ""
 
 #. placeholder {0}: peer.name
 #: apps/web/src/collab/Avatars.tsx
@@ -1942,6 +2128,10 @@ msgstr "Selecionar tudo"
 msgid "Siguiendo a {0}"
 msgstr "Seguindo {0}"
 
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Sin acceso a la red"
+msgstr "Sem acesso à rede"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Sin conexión: los cambios se envían al volver"
 msgstr "Sem conexão: as alterações serão enviadas ao reconectar"
@@ -1972,6 +2162,10 @@ msgstr "Subexposição de cor"
 msgid "Sólido"
 msgstr "Sólido"
 
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Solo la página actual"
+msgstr "Somente a página atual"
+
 #: apps/web/src/App.tsx
 msgid "Solo lectura"
 msgstr "Somente leitura"
@@ -1987,6 +2181,10 @@ msgstr "Sombra interna"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Subexponer color"
 msgstr "Superexposição de cor"
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Subir JSON de la API…"
+msgstr ""
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Subrayado"
@@ -2090,6 +2288,10 @@ msgstr "Tipo título"
 msgid "Tipografía"
 msgstr "Tipografia"
 
+#: apps/web/src/plugins/actions.ts
+msgid "Todavía no ejecutaste ningún plugin"
+msgstr "Você ainda não executou nenhum plugin"
+
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Todavía no hay estilos de este tipo."
 msgstr "Ainda não há estilos deste tipo."
@@ -2097,6 +2299,18 @@ msgstr "Ainda não há estilos deste tipo."
 #: apps/web/src/files/FileMenu.tsx
 msgid "Todavía no hay otros documentos"
 msgstr "Ainda não há outros documentos"
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Todavía no importaste ningún plugin."
+msgstr "Você ainda não importou nenhum plugin."
+
+#: apps/web/src/plugins/PluginsDialog.tsx
+msgid "Todo el documento"
+msgstr "Documento inteiro"
+
+#: apps/web/src/files/FigmaImportDialog.tsx
+msgid "Token personal"
+msgstr ""
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Tono"

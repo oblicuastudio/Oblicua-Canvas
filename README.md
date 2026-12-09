@@ -33,6 +33,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 | H24  | Exportación a Roblox (Luau), Unity UI Toolkit y Flutter             | ✓ `6a5b310`            |
 | H25  | Prototipado: interacciones, transiciones y vista previa (1.10)      | ✓ `59f8c5d`            |
 | —    | Cierre de la Fase 3                                                 | ✓ tag `v0.3.0` (local) |
+| H26  | Runtime de plugins y API v1                                         | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -73,6 +74,7 @@ Editor de diseño de interfaces de **Oblicua Core**: local-first, con formato ab
 - Modo desarrollador (Mayús+D o el botón "Desarrollo"): el lienzo queda en solo lectura y el panel Inspeccionar muestra las medidas, los colores con sus variables, la tipografía y el CSS de la capa (con `var(--token)` donde hay variables) para copiar, y exporta en PNG, SVG o PDF. Con una capa elegida, el puntero mide la distancia a otra (en el modo diseño, con Alt). Quien solo puede ver también lo usa.
 - Código (en el modo desarrollador): la capa con todo lo que tiene adentro en HTML + CSS, React (TSX + CSS Modules), Roblox (un LocalScript de Luau), Unity (UXML + USS) o Flutter (Dart), para copiar o descargar en un `.zip` con sus imágenes. Lo que un destino no puede dibujar queda anotado en el código. Un componente puede vincularse a un componente de código (paquete y export, en su panel): sus instancias se exportan a React como ese componente, con sus propiedades como props.
 - Prototipo: en la sección Prototipo del panel, cada capa puede llevar a otro marco (al hacer clic, al pasar el puntero o después de una espera, con una transición), volver o abrir un enlace. "Presentar" muestra el prototipo a pantalla completa.
+- Plugins: el menú Plugins trae dos ejemplos (Grilla de rectángulos y Renombrar en secuencia), importa plugins propios desde sus archivos (`manifest.json`, código e interfaz) y repite el último con Ctrl/⌘+Alt+P. Cada plugin corre aislado y lo que hace se deshace de una vez. Cómo escribir uno: [docs/plugins](docs/plugins/README.md).
 - Menú Archivo: documento nuevo, abrir (Ctrl/⌘+O) un `.oblik` o `.oblik.json` (también soltándolo sobre el editor), documentos recientes, guardar (Ctrl/⌘+S; en Chrome y Edge, sobre el mismo archivo) y guardar como (Ctrl/⌘+Mayús+S).
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.oblik.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
@@ -140,7 +142,7 @@ packages/renderer    Escena, cámara, render, texto, imágenes     ✓ H3, H6, H
 packages/vector      Geometría, redes, pluma, SVG, booleanas    ✓ H3, H4, H8, H12
 packages/export      PNG, SVG y PDF (código, más adelante)       ✓ H9, H11, H17
 packages/layout      Auto-layout con Taffy (flex y grilla)      ✓ H16, H17
-packages/plugin-api  API y sandbox de plugins                   Fase 4
+packages/plugin-api  API y sandbox de plugins (QuickJS)         H26
 packages/ui          Sistema de diseño de Oblicua
 packages/i18n        Idiomas (español, portugués, inglés)
 tools/               Controles de CI y mediciones
@@ -184,10 +186,14 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 **H25, prototipado** (ver el [ADR 0042](docs/adr/0042-prototipado.md)): formato 1.10 (`interactions`, `prototypeStart`), sección Prototipo del panel y vista previa con transiciones. Con esto termina la Fase 3.
 
-**Lo que sigue (Fase 4):**
+## Fase 4 (en curso)
 
-- H26: runtime de plugins y API v1.
-- De H27 a H31, ver la §9 de la [arquitectura](docs/arquitectura.md).
+**H26, plugins** (ver el [ADR 0043](docs/adr/0043-plugins.md) y la [guía para escribir plugins](docs/plugins/README.md)): sandbox QuickJS-WASM con presupuesto de tiempo (2 s por turno) y de memoria (64 MB); API `oblik.*` v1 sobre los comandos del núcleo, donde cada turno del plugin es un paso del historial; manifiesto con permisos (`access` de página o documento, `network` para la interfaz); interfaz en un iframe de origen nulo con CSP. En el editor: menú Plugins, importar y administrar, panel flotante y avisos. QuickJS (194 KiB con Brotli) se baja recién al usar un plugin.
+
+**Prioridades del equipo (2026-12-08):** antes de seguir con funciones, pulir el diseño de la interfaz, cambiarle el nombre al producto y subir el código a un repositorio privado de GitHub.
+
+- H27 (importación de Figma) está en pausa: el núcleo (`@oblik/import`) y el diálogo están escritos y probados, guardados en `git stash` ("H27 en pausa").
+- H28 (Penpot) se saltea. H29 (bibliotecas compartidas) queda para después. H30 (app de escritorio) y H31 (formato compartido) se hacen cuando el editor esté probado.
 
 **Pendiente de la colaboración:** las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que pasarlos a un mapa por id en Loro, como los comentarios.
 
@@ -195,13 +201,13 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
-- **Estado del repositorio (2026-12-08):** todo está commiteado en `main`. Último tag: `v0.3.0` (local, sin push porque no hay remoto). La Fase 3 (H19 a H25) está terminada; lo próximo es H26 (plugins).
-  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 376 KiB de carga inicial (63 %).
-  - 564 tests unitarios y 308 E2E en verde. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+- **Estado del repositorio (2026-12-08):** todo está commiteado en `main` menos H27, que está en `git stash` ("H27 en pausa"). Último tag: `v0.3.0` (local, sin push porque no hay remoto). H26 (plugins) está terminado; lo próximo es pulir la interfaz, el nombre nuevo y el repositorio.
+  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 381 KiB de carga inicial (63 %); el WASM de QuickJS se informa aparte, en diferido.
+  - 598 tests unitarios en verde; los E2E suman los de plugins (12 por navegador). Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblik/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblik/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
-- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3). El formato está documentado en `docs/formato/README.md` (versión 1.10).
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3, 0043 para los plugins). El formato está documentado en `docs/formato/README.md` (versión 1.10).
 
 ## Forma de trabajo
 

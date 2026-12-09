@@ -97,6 +97,22 @@ describe('shortcutAction', () => {
     ...overrides,
   });
 
+  it('Ctrl/⌘+Alt+P ejecuta el último plugin, sin chocar con Alt+Mayús ni con Ctrl+P', () => {
+    const run = { type: 'plugin', action: 'run-last' };
+    expect(shortcutAction(press({ key: 'p', code: 'KeyP', ctrlKey: true, altKey: true }))).toEqual(
+      run,
+    );
+    expect(shortcutAction(press({ key: 'p', code: 'KeyP', metaKey: true, altKey: true }))).toEqual(
+      run,
+    );
+    expect(
+      shortcutAction(
+        press({ key: 'p', code: 'KeyP', ctrlKey: true, altKey: true, shiftKey: true }),
+      ),
+    ).toBeUndefined();
+    expect(shortcutAction(press({ key: 'p', code: 'KeyP', ctrlKey: true }))).toBeUndefined();
+  });
+
   it('reúne herramientas, edición, zoom, flechas y navegación de capas', () => {
     expect(shortcutAction(press({ key: 'r' }))).toEqual({ type: 'tool', tool: 'rectangle' });
     expect(shortcutAction(press({ key: 'R', shiftKey: true }))).toBeUndefined();

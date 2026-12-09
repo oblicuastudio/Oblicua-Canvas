@@ -11,7 +11,12 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@oblik/core": "workspace:*",
-    "@oblik/format": "workspace:*"
+    "@oblik/format": "workspace:*",
+    "quickjs-emscripten-core": "0.32.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
   }
 }
