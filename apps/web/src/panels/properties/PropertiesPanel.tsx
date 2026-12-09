@@ -50,11 +50,14 @@ import { useDocumentVersion, useSelection } from '../../document';
 import { rotateEach } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
 import { useTextEditStore } from '../../text/edit-store';
+import { useToolStore } from '../../tools';
 import { BooleanSection } from './BooleanSection';
 import { ColorEditor } from './ColorEditor';
 import { ComponentSection } from './ComponentSection';
 import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
+import { FramePresets } from './FramePresets';
+import { IconChoice, StrokeIcon } from './IconChoice';
 import { AutoLayoutSection, ConstraintsSection, ResizingSection } from './LayoutSections';
 import { LocalStyles } from './LocalStyles';
 import { ModeControls } from './ModeControls';
@@ -64,6 +67,7 @@ import { PrototypeSection } from './PrototypeSection';
 import { TextSection } from './TextSection';
 import { Bindable } from './VariablePicker';
 import { commonValue, MIXED, type Mixed, toHex } from './values';
+import { WindowHeader } from './WindowHeader';
 
 /** Ejecuta un comando si no hay un gesto en curso; los errores del modelo se ignoran. */
 function run<A>(session: Session, command: Command<A, unknown>, args: A): void {
@@ -97,12 +101,15 @@ export function PropertiesPanel({ session }: { session: Session }) {
   const { t } = useLingui();
   useDocumentVersion(session);
   const selection = useSelection(session);
+  const tool = useToolStore((state) => state.active);
   const doc = session.doc;
   const ids = selection.filter((id) => doc.has(id));
 
   const editing = useTextEditStore((state) => state.editing);
   const applyTextStyle = useTextEditStore((state) => state.applyStyle);
 
+  // Con la herramienta Marco, el panel ofrece tamaños predefinidos (como en Figma).
+  if (tool === 'frame' && !session.readOnly) return <FramePresets session={session} />;
   if (ids.length === 0) return <PageProperties session={session} />;
 
   const update = (props: Record<string, unknown>, mergeKey?: string) =>
@@ -261,6 +268,7 @@ function PageProperties({ session }: { session: Session }) {
             <span className="paint-row__label">{toHex(background)}</span>
           </Button>
           <Popover className="paint-popover" placement="left top" offset={8}>
+            <WindowHeader title={t`Fondo de la página`} />
             <Dialog className="paint-popover__dialog" aria-label={t`Color de fondo de la página`}>
               <ColorEditor
                 value={background}
@@ -547,11 +555,6 @@ function StrokeSection({ session, ids }: { session: Session; ids: readonly NodeI
   const dashes = value((node) =>
     'strokeDashes' in node ? node.strokeDashes.join(' ') : undefined,
   );
-  const mixed = { id: 'mixed', label: t`Mixto` } as const;
-  const options = <T extends string>(
-    current: Mixed<T> | undefined,
-    list: { id: T; label: string }[],
-  ) => (current === MIXED ? [mixed, ...list] : list);
 
   return (
     <div className="prop-section prop-section--nested">
@@ -573,38 +576,35 @@ function StrokeSection({ session, ids }: { session: Session; ids: readonly NodeI
             />
           }
         />
-        <Select
+        <IconChoice
           label={t`Alineación del trazo`}
-          hideLabel
-          options={options(align, [
-            { id: 'inside', label: t`Adentro` },
-            { id: 'center', label: t`Centro` },
-            { id: 'outside', label: t`Afuera` },
-          ])}
-          value={align === MIXED || align === undefined ? 'mixed' : align}
-          onChange={(next) => next !== 'mixed' && update({ strokeAlign: next })}
+          options={[
+            { id: 'inside', label: t`Adentro`, icon: <StrokeIcon kind="inside" /> },
+            { id: 'center', label: t`Centro`, icon: <StrokeIcon kind="center" /> },
+            { id: 'outside', label: t`Afuera`, icon: <StrokeIcon kind="outside" /> },
+          ]}
+          value={align === MIXED ? undefined : (align ?? 'center')}
+          onChange={(next) => update({ strokeAlign: next })}
         />
-        <Select
+        <IconChoice
           label={t`Extremos del trazo`}
-          hideLabel
-          options={options(cap, [
-            { id: 'none', label: t`Sin extremo` },
-            { id: 'round', label: t`Extremo redondo` },
-            { id: 'square', label: t`Extremo cuadrado` },
-          ])}
-          value={cap === MIXED || cap === undefined ? 'mixed' : cap}
-          onChange={(next) => next !== 'mixed' && update({ strokeCap: next })}
+          options={[
+            { id: 'none', label: t`Sin extremo`, icon: <StrokeIcon kind="cap-none" /> },
+            { id: 'round', label: t`Extremo redondo`, icon: <StrokeIcon kind="cap-round" /> },
+            { id: 'square', label: t`Extremo cuadrado`, icon: <StrokeIcon kind="cap-square" /> },
+          ]}
+          value={cap === MIXED ? undefined : (cap ?? 'none')}
+          onChange={(next) => update({ strokeCap: next })}
         />
-        <Select
+        <IconChoice
           label={t`Uniones del trazo`}
-          hideLabel
-          options={options(join, [
-            { id: 'miter', label: t`Unión en punta` },
-            { id: 'round', label: t`Unión redonda` },
-            { id: 'bevel', label: t`Unión biselada` },
-          ])}
-          value={join === MIXED || join === undefined ? 'mixed' : join}
-          onChange={(next) => next !== 'mixed' && update({ strokeJoin: next })}
+          options={[
+            { id: 'miter', label: t`Unión en punta`, icon: <StrokeIcon kind="join-miter" /> },
+            { id: 'round', label: t`Unión redonda`, icon: <StrokeIcon kind="join-round" /> },
+            { id: 'bevel', label: t`Unión biselada`, icon: <StrokeIcon kind="join-bevel" /> },
+          ]}
+          value={join === MIXED ? undefined : (join ?? 'miter')}
+          onChange={(next) => update({ strokeJoin: next })}
         />
       </div>
       <DashesInput

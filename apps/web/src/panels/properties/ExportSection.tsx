@@ -6,6 +6,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from 'react-aria-components';
 import { DEFAULT_EXPORT, fileActions } from '../../files/actions';
+import { IconChoice } from './IconChoice';
 import { commonValue, MIXED } from './values';
 
 const SCALES = [0.5, 0.75, 1, 1.5, 2, 3, 4] as const;
@@ -75,9 +76,8 @@ export function ExportSection({ session, ids }: { session: Session; ids: readonl
             label={t`Sufijo del archivo`}
             onChange={(suffix) => replace(index, { suffix })}
           />
-          <Select
+          <IconChoice
             label={t`Formato`}
-            hideLabel
             options={[
               { id: 'png', label: 'PNG' },
               { id: 'svg', label: 'SVG' },

@@ -157,9 +157,9 @@ test.describe('auto-layout', () => {
     await createWith(page, 'r', 120, 120);
     await panel(page).getByRole('button', { name: 'Agregar una exportación' }).click();
     await panel(page)
-      .getByRole('button', { name: /Formato/ })
+      .getByRole('radiogroup', { name: 'Formato' })
+      .getByRole('radio', { name: 'PDF' })
       .click();
-    await page.getByRole('option', { name: 'PDF' }).click();
     // El PDF no tiene escala.
     await expect(panel(page).getByRole('button', { name: /Escala/ })).toHaveCount(0);
 

@@ -77,6 +77,28 @@ describe('comentarios en Loro', () => {
     ).toThrow();
   });
 
+  it('mueve un hilo: suelto o pegado a una capa, y se sincroniza', () => {
+    const { a, b } = pair();
+    const id = a.comments.create({
+      page: PAGE,
+      position: { x: 10, y: 20 },
+      anchor: { node: 'rect00000001', offset: { x: 1, y: 2 } },
+      author: 'Ana',
+      body: 'Acá',
+    });
+    a.comments.move(id, { x: 300, y: 40 });
+    expect(b.comments.thread(id)).toMatchObject({ position: { x: 300, y: 40 } });
+    expect(b.comments.thread(id)?.node).toBeUndefined();
+    a.comments.move(id, { x: 5, y: 6 }, { node: 'rect00000001', offset: { x: 3, y: 4 } });
+    expect(b.comments.thread(id)).toMatchObject({
+      position: { x: 5, y: 6 },
+      node: 'rect00000001',
+      offset: { x: 3, y: 4 },
+    });
+    b.comments.setReadOnly(true);
+    expect(() => b.comments.move(id, { x: 0, y: 0 })).toThrow(CommentsReadOnlyError);
+  });
+
   it('avisa con cada cambio, propio o ajeno', () => {
     const { a, b } = pair();
     let seen = 0;

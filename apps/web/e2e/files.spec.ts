@@ -132,8 +132,11 @@ test.describe('archivos', () => {
 
     // Una configuración en SVG.
     await panel.getByRole('button', { name: 'Agregar una exportación' }).click();
-    await panel.getByRole('button', { name: /Formato/ }).click();
-    await page.getByRole('option', { name: 'SVG' }).click();
+    await panel
+      .getByRole('radiogroup', { name: 'Formato' })
+      .last()
+      .getByRole('radio', { name: 'SVG' })
+      .click();
     downloading = page.waitForEvent('download');
     await panel.getByRole('button', { name: 'Exportar Rectángulo 1' }).click();
     download = await downloading;

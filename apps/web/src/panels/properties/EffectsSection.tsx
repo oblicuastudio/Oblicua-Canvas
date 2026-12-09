@@ -11,6 +11,7 @@ import { ColorEditor } from './ColorEditor';
 import { NumberField } from './NumberField';
 import { appliedStyleId, StyleMenu, StyleRow } from './StylePicker';
 import { MIXED, type Mixed } from './values';
+import { WindowHeader } from './WindowHeader';
 
 export type EffectKind = Effect['type'];
 
@@ -135,6 +136,7 @@ function EffectRow({
           <SlidersHorizontal aria-hidden="true" />
         </Button>
         <Popover className="paint-popover" placement="left top" offset={8}>
+          <WindowHeader title={name} />
           <Dialog className="paint-popover__dialog" aria-label={name}>
             <EffectEditor
               effect={effect}

@@ -12,11 +12,6 @@ msgstr ""
 msgid "«{0}» no es un documento de Oblik válido"
 msgstr "“{0}” is not a valid Oblik document"
 
-#. placeholder {0}: file.name
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "«{0}» no es un JSON válido."
-msgstr ""
-
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "{0} capas"
@@ -361,20 +356,6 @@ msgstr "Auto"
 msgid "Automático ({inheritedName})"
 msgstr "Auto ({inheritedName})"
 
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Avisos de la importación"
-msgstr ""
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Bajando el archivo de Figma…"
-msgstr ""
-
-#. placeholder {0}: step.done ?? 0
-#. placeholder {1}: step.total ?? 0
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Bajando imágenes ({0} de {1})…"
-msgstr ""
-
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Bloquear {name}"
 msgstr "Lock {name}"
@@ -398,6 +379,10 @@ msgstr "Boolean {n}"
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Buscar una fuente"
 msgstr "Search fonts"
+
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Cambiar el tamaño del marco"
+msgstr "Resize frame"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Cambiar la imagen"
@@ -433,6 +418,10 @@ msgstr "Loading…"
 msgid "Carpincho"
 msgstr "Capybara"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Celulares"
+msgstr "Phones"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Centrar el texto"
 msgstr "Center text"
@@ -460,7 +449,7 @@ msgstr "Center left"
 
 #: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/comments/CommentLayer.tsx
-#: apps/web/src/files/FigmaImportDialog.tsx
+#: apps/web/src/panels/properties/WindowHeader.tsx
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
@@ -593,6 +582,10 @@ msgstr "Component"
 msgid "Componente principal"
 msgstr "Main component"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Computadoras"
+msgstr "Computers"
+
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Con permiso para ver no se puede comentar."
 msgstr "With view access you can't comment."
@@ -625,10 +618,6 @@ msgstr "Solid"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Contraste"
 msgstr "Contrast"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Convirtiendo…"
-msgstr ""
 
 #: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/devmode/CodeSection.tsx
@@ -881,10 +870,6 @@ msgstr "Run last plugin"
 msgid "Ejecutar el último plugin"
 msgstr "Run last plugin"
 
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "El archivo se importó. Algunas cosas no tienen equivalente en Oblik:"
-msgstr ""
-
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "El componente principal ya no existe."
 msgstr "The main component no longer exists."
@@ -995,10 +980,6 @@ msgstr "Link"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Enlace de la interacción {number}"
 msgstr "Link of interaction {number}"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Enlace del archivo"
-msgstr ""
 
 #: apps/web/src/shortcuts.ts
 msgid "Entrar a un grupo o marco"
@@ -1129,18 +1110,6 @@ msgstr "Stroke caps"
 msgid "Falso"
 msgstr "False"
 
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Figma está limitando las consultas. Prueba de nuevo en unos minutos."
-msgstr ""
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Figma no encontró el archivo. Revisa el enlace."
-msgstr ""
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Figma rechazó el token, o el token no tiene acceso a este archivo."
-msgstr ""
-
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fijo"
 msgstr "Fixed"
@@ -1160,6 +1129,10 @@ msgstr "Row span"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Flechas"
 msgstr "Arrows"
+
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Fondo de la página"
+msgstr "Page background"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Forma"
@@ -1266,6 +1239,7 @@ msgstr "Canvas tools"
 msgid "Hilo de comentarios"
 msgstr "Comment thread"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Horizontal"
 msgstr "Horizontal"
@@ -1283,18 +1257,6 @@ msgstr "Language"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Imagen"
 msgstr "Image"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Importando…"
-msgstr ""
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Importar"
-msgstr ""
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Importar de Figma"
-msgstr ""
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Importar desde archivos…"
@@ -1385,10 +1347,6 @@ msgstr "Canvas"
 #: apps/web/src/nodes.ts
 msgid "Línea"
 msgstr "Line"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Listo"
-msgstr ""
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Llenar"
@@ -1483,6 +1441,10 @@ msgstr "Measurements"
 #: apps/web/src/shortcuts.ts
 msgid "Medir la distancia a otra capa"
 msgstr "Measure the distance to another layer"
+
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Miniaturas y redes"
+msgstr "Thumbnails and social"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Minúsculas"
@@ -1607,10 +1569,6 @@ msgstr "Could not load the plugin engine"
 msgid "No se pudo conectar con el servidor de colaboración."
 msgstr "Couldn't connect to the collaboration server."
 
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "No se pudo conectar con Figma. Revisa la conexión o sube el JSON del archivo."
-msgstr ""
-
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo crear el enlace. Inténtalo de nuevo."
 msgstr "Couldn't create the link. Try again."
@@ -1724,6 +1682,10 @@ msgstr "Color opacity"
 msgid "Operación booleana"
 msgstr "Boolean operation"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Orientación"
+msgstr "Orientation"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Oscurecer"
 msgstr "Darken"
@@ -1745,6 +1707,10 @@ msgstr "Page 1"
 msgid "Páginas"
 msgstr "Pages"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Papel"
+msgstr "Paper"
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Paquete"
 msgstr "Package"
@@ -1765,10 +1731,6 @@ msgstr "Gradient stops"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Paso directo"
 msgstr "Pass through"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Pega el enlace de un archivo de Figma (figma.com/design/…)."
-msgstr ""
 
 #: apps/web/src/collab/Avatars.tsx
 msgid "Personas en el documento"
@@ -1840,6 +1802,10 @@ msgstr "X position"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Posición Y"
 msgstr "Y position"
+
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Presentaciones"
+msgstr "Presentations"
 
 #: apps/web/src/App.tsx
 msgid "Presentar el prototipo"
@@ -2025,6 +1991,10 @@ msgstr "Fill"
 msgid "Relleno"
 msgstr "Fill"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Relojes"
+msgstr "Watches"
+
 #: apps/web/src/shortcuts.ts
 msgid "Renombrar"
 msgstr "Rename"
@@ -2080,10 +2050,6 @@ msgstr "Saturation"
 msgid "Saturación y brillo"
 msgstr "Saturation and brightness"
 
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Se abre como un documento nuevo, con componentes, auto-layout, estilos y prototipo. Hace falta un token personal de Figma (Configuración → Seguridad → Tokens de acceso personal) con permiso de lectura de archivos. El token solo se envía a Figma y no se guarda."
-msgstr ""
-
 #. placeholder {0}: file.name ?? ''
 #: apps/web/src/files/files.ts
 msgid "Se abrió «{0}»"
@@ -2093,10 +2059,6 @@ msgstr "Opened “{0}”"
 #: apps/web/src/files/files.ts
 msgid "Se abrió «{0}» y se actualizó a la versión actual del formato"
 msgstr "Opened “{0}” and updated it to the current format version"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Se importó «{name}» de Figma"
-msgstr ""
 
 #. placeholder {0}: peer.name
 #: apps/web/src/collab/Avatars.tsx
@@ -2182,10 +2144,6 @@ msgstr "Inner shadow"
 msgid "Subexponer color"
 msgstr "Color burn"
 
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Subir JSON de la API…"
-msgstr ""
-
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Subrayado"
 msgstr "Underline"
@@ -2206,6 +2164,10 @@ msgstr "Overlay"
 msgid "Supr"
 msgstr "Delete"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Tablets"
+msgstr "Tablets"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tachado"
 msgstr "Strikethrough"
@@ -2225,6 +2187,10 @@ msgstr "Font size"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tamaño fijo"
 msgstr "Fixed size"
+
+#: apps/web/src/panels/properties/FramePresets.tsx
+msgid "Tamaños de marco"
+msgstr "Frame sizes"
 
 #: apps/web/src/shortcuts.ts
 msgid "Terminar la forma o salir"
@@ -2307,10 +2273,6 @@ msgstr "You haven't imported any plugins yet."
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Todo el documento"
 msgstr "Entire document"
-
-#: apps/web/src/files/FigmaImportDialog.tsx
-msgid "Token personal"
-msgstr ""
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Tono"
@@ -2445,6 +2407,7 @@ msgstr "True"
 msgid "Versión de desarrollo"
 msgstr "Development build"
 
+#: apps/web/src/panels/properties/FramePresets.tsx
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Vertical"
 msgstr "Vertical"

@@ -65,7 +65,9 @@ test.describe('imágenes', () => {
     await dropImage(page, 300, 250, 'ajustes.png');
     await expect(layer(page, 'ajustes')).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: /^Imagen, editar Relleno 1/ }).click();
-    await expect(page.getByRole('button', { name: /Modo de la imagen/ })).toBeVisible();
+    await expect(page.getByRole('radiogroup', { name: 'Modo de la imagen' })).toBeVisible();
+    await page.getByRole('radio', { name: 'Ajustar' }).click();
+    await expect(page.getByRole('radio', { name: 'Ajustar' })).toBeChecked();
     const saturation = page.getByRole('textbox', { name: 'Saturación', exact: true });
     await saturation.fill('-100');
     await saturation.press('Enter');

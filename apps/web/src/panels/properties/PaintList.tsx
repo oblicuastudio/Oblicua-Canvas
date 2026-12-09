@@ -4,14 +4,28 @@ import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { type NodeId, type Session, variablesOf } from '@oblik/core';
 import type { ImagePaint, Paint } from '@oblik/format';
-import { Select, Button as UiButton } from '@oblik/ui';
-import { Contrast, Droplets, Eye, EyeOff, Minus, Plus, Sun } from 'lucide-react';
+import { Button as UiButton } from '@oblik/ui';
+import {
+  Contrast,
+  Crop,
+  Droplets,
+  Eye,
+  EyeOff,
+  Grid2x2,
+  ImageIcon,
+  Maximize,
+  Minimize,
+  Minus,
+  Plus,
+  Sun,
+} from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { loadRenderEngine } from '../../canvas/engine';
 import { pickImages } from '../../images/place';
 import { useAssetUrl } from '../../images/react';
 import { ColorEditor } from './ColorEditor';
+import { IconChoice, PaintKindIcon } from './IconChoice';
 import { NumberField } from './NumberField';
 import { appliedStyleId, StyleMenu, StyleRow } from './StylePicker';
 import { BindVariable, boundVariableId } from './VariablePicker';
@@ -28,6 +42,7 @@ import {
   toHex,
   toImagePaint,
 } from './values';
+import { WindowHeader } from './WindowHeader';
 
 const KIND_LABELS: Record<PaintKind, MessageDescriptor> = {
   solid: msg`Sólido`,
@@ -192,6 +207,7 @@ function PaintRow({
           <span className="paint-row__label">{visible}</span>
         </Button>
         <Popover className="paint-popover" placement="left top" offset={8}>
+          <WindowHeader title={name} />
           <Dialog className="paint-popover__dialog" aria-label={name}>
             <PaintEditor paint={paint} onChange={(next) => onChange(next, key)} />
           </Dialog>
@@ -238,13 +254,17 @@ function PaintEditor({ paint, onChange }: { paint: Paint; onChange: (paint: Pain
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
   const [stop, setStop] = useState(0);
-  const kinds = PAINT_KINDS.map((id) => ({ id, label: i18n._(KIND_LABELS[id]) }));
+  const kinds = PAINT_KINDS.map((id) => ({
+    id,
+    label: i18n._(KIND_LABELS[id]),
+    icon: id === 'image' ? <ImageIcon aria-hidden="true" /> : <PaintKindIcon kind={id} />,
+  }));
 
   return (
     <div className="paint-editor">
-      <Select
+      <IconChoice
         label={t`Tipo de pintura`}
-        hideLabel
+        className="paint-editor__kinds"
         options={kinds}
         value={paint.type}
         onChange={(kind) => {
@@ -341,9 +361,16 @@ function ImageEditor({ paint, onChange }: { paint: ImagePaint; onChange: (paint:
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
   const url = useAssetUrl(paint.asset);
+  const icons: Record<ImagePaint['scaleMode'], ReactNode> = {
+    fill: <Maximize aria-hidden="true" />,
+    fit: <Minimize aria-hidden="true" />,
+    crop: <Crop aria-hidden="true" />,
+    tile: <Grid2x2 aria-hidden="true" />,
+  };
   const modes = (Object.keys(SCALE_MODES) as ImagePaint['scaleMode'][]).map((id) => ({
     id,
     label: i18n._(SCALE_MODES[id]),
+    icon: icons[id],
   }));
   const filter = (key: keyof ImagePaint['filters'], label: string, icon: ReactNode) => (
     <NumberField
@@ -359,7 +386,7 @@ function ImageEditor({ paint, onChange }: { paint: ImagePaint; onChange: (paint:
 
   return (
     <div className="image-editor">
-      <Select
+      <IconChoice
         label={t`Modo de la imagen`}
         options={modes}
         value={paint.scaleMode}

@@ -79,6 +79,42 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
     (thread) => thread.page === page && (showResolved || !thread.resolved || thread.id === open),
   );
   const toScreen = (point: Vec2) => pageToScreen(camera, point);
+  const [dragging, setDragging] = useState<{ id: string; point: Vec2 }>();
+  const justDragged = useRef(false);
+
+  /**
+   * Arrastrar un marcador lo mueve (como en Figma): pasados 3 px deja de ser un clic. Al
+   * soltarlo, el hilo queda pegado a la capa de arriba en ese punto, o suelto en la página.
+   */
+  const startPinDrag = (event: React.PointerEvent<HTMLButtonElement>, thread: CommentThread) => {
+    event.stopPropagation();
+    if (event.button !== 0 || comments.readOnly) return;
+    const controller = useViewStore.getState().controller;
+    if (!controller) return;
+    const target = event.currentTarget;
+    const originX = event.clientX;
+    const originY = event.clientY;
+    let moved = false;
+    target.setPointerCapture(event.pointerId);
+    const move = (next: globalThis.PointerEvent) => {
+      if (!moved && Math.hypot(next.clientX - originX, next.clientY - originY) < 3) return;
+      moved = true;
+      setDragging({ id: thread.id, point: controller.toPage(next.clientX, next.clientY) });
+    };
+    const end = (last: globalThis.PointerEvent) => {
+      target.removeEventListener('pointermove', move);
+      target.removeEventListener('pointerup', end);
+      target.removeEventListener('pointercancel', end);
+      setDragging(undefined);
+      if (!moved || last.type === 'pointercancel') return;
+      justDragged.current = true;
+      const point = controller.toPage(last.clientX, last.clientY);
+      comments.move(thread.id, point, anchorAt(session, thread.page, point));
+    };
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerup', end);
+    target.addEventListener('pointercancel', end);
+  };
   const opened = visible.find((thread) => thread.id === open);
 
   const startDraft = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -103,7 +139,9 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
     <div className="comments" data-testid="comentarios" data-canvas-ui="">
       <div className="comments__surface" onPointerDown={startDraft} />
       {visible.map((thread) => {
-        const at = toScreen(threadPoint(session, thread));
+        const at = toScreen(
+          dragging?.id === thread.id ? dragging.point : threadPoint(session, thread),
+        );
         const first = thread.messages[0];
         return (
           <button
@@ -112,10 +150,17 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
             className="comment-pin"
             data-resolved={thread.resolved ? '' : undefined}
             data-open={thread.id === open ? '' : undefined}
+            data-dragging={dragging?.id === thread.id ? '' : undefined}
             style={{ transform: `translate(${at.x}px, ${at.y}px)` }}
             aria-label={t`Comentario de ${first?.author ?? ''}: ${first?.body ?? ''}`}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => setOpen(thread.id === open ? undefined : thread.id)}
+            onPointerDown={(event) => startPinDrag(event, thread)}
+            onClick={() => {
+              if (justDragged.current) {
+                justDragged.current = false;
+                return;
+              }
+              setOpen(thread.id === open ? undefined : thread.id);
+            }}
           >
             <span aria-hidden="true">{initialOf(first?.author ?? '')}</span>
           </button>
@@ -142,7 +187,10 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
         </Popover>
       ) : null}
       {opened ? (
-        <Popover at={toScreen(threadPoint(session, opened))} width={viewport.width}>
+        <Popover
+          at={toScreen(dragging?.id === opened.id ? dragging.point : threadPoint(session, opened))}
+          width={viewport.width}
+        >
           <ThreadView thread={opened} comments={comments} />
         </Popover>
       ) : null}

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { runCommand } from './run-command';
 import { colorCss } from './VariablePicker';
+import { WindowHeader } from './WindowHeader';
 
 /** Qué tipo de estilo corresponde a cada clase de propiedad. */
 const STYLE_TYPE: Record<StyleKind, Style['type']> = {
@@ -172,6 +173,7 @@ export function StyleMenu({
         <LayoutGrid aria-hidden="true" />
       </Button>
       <Popover className="paint-popover variable-popover" placement="left top" offset={8}>
+        <WindowHeader title={label} />
         <Dialog className="paint-popover__dialog" aria-label={label}>
           {({ close }) => (
             <div className="variable-list">

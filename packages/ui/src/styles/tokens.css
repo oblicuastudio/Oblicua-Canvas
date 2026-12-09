@@ -17,6 +17,7 @@
   /* Bordes */
   --ob-border-subtle: #262030;
   --ob-border: #3a3146;
+  --ob-hairline: rgb(255 255 255 / 0.06); /* separadores dentro de un panel */
   --ob-border-control: #7d7090; /* ≥ 3:1 sobre todas las superficies: límites de controles */
 
   /* Texto */
@@ -28,7 +29,8 @@
   --ob-accent: #8b2cf5; /* rellenos con texto blanco (5,6:1) */
   --ob-accent-hover: #9b45f7;
   --ob-accent-text: #d49bff; /* texto y trazos de acento sobre oscuro (≥ 7:1) */
-  --ob-accent-soft: rgb(139 44 245 / 0.22);
+  --ob-accent-soft: rgb(139 44 245 / 0.18); /* selección: un tinte, no una franja */
+  --ob-accent-faint: rgb(139 44 245 / 0.1);
   --ob-focus: #d08cff;
 
   /* Estados */
@@ -69,19 +71,28 @@
   /* Radios */
   --ob-radius-sm: 4px;
   --ob-radius-md: 6px;
-  --ob-radius-lg: 10px;
+  --ob-radius-lg: 12px;
 
   /* Medidas del editor */
-  --ob-topbar-height: 44px;
+  --ob-topbar-height: 48px;
   --ob-rail-width: 48px;
   --ob-panel-width: 248px;
   --ob-statusbar-height: 26px;
 
   /* Elevación */
-  --ob-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px var(--ob-border);
+  --ob-shadow-popover:
+    0 0 0 1px rgb(255 255 255 / 0.07), 0 2px 6px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  --ob-shadow-dialog:
+    0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 12px rgb(0 0 0 / 0.3),
+    0 32px 80px -16px rgb(0 0 0 / 0.7);
+
+  /* Interacción sobre superficies oscuras (sin teñir de violeta) */
+  --ob-hover: rgb(255 255 255 / 0.05);
+  --ob-pressed: rgb(255 255 255 / 0.08);
 
   /* Movimiento */
   --ob-duration-fast: 120ms;
+  --ob-duration-base: 180ms;
   --ob-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 

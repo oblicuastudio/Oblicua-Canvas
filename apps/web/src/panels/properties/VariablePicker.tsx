@@ -13,6 +13,7 @@ import { Unlink, Variable as VariableIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { runCommand } from './run-command';
+import { WindowHeader } from './WindowHeader';
 
 type ResolvedValue = NonNullable<ReturnType<typeof resolveVariable>>;
 
@@ -83,6 +84,7 @@ export function VariablePicker({
         </Button>
       )}
       <Popover className="paint-popover variable-popover" placement="left top" offset={8}>
+        <WindowHeader title={label} />
         <Dialog className="paint-popover__dialog" aria-label={label}>
           {({ close }) => (
             <div className="variable-list">

@@ -15,8 +15,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: 0;
   border-radius: var(--ob-radius-md);
   background: transparent;
@@ -28,12 +28,13 @@
 }
 
 .ob-toolrail__tool svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
 }
 
 .ob-toolrail__tool[data-hovered] {
-  background: var(--ob-surface-2);
+  background: var(--ob-hover);
   color: var(--ob-text-1);
 }
 
@@ -47,8 +48,8 @@
   content: "";
   position: absolute;
   left: -7px;
-  top: 7px;
-  bottom: 7px;
+  top: 8px;
+  bottom: 8px;
   width: 3px;
   border-radius: 2px;
   background: var(--ob-core-gradient);
@@ -63,7 +64,7 @@
   display: flex;
   align-items: center;
   gap: var(--ob-space-2);
-  padding: var(--ob-space-1) var(--ob-space-2);
+  padding: 5px var(--ob-space-2);
   border-radius: var(--ob-radius-md);
   background: var(--ob-surface-3);
   box-shadow: var(--ob-shadow-popover);

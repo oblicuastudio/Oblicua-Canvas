@@ -13,7 +13,9 @@
   color: var(--ob-text-1);
   background: transparent;
   cursor: default;
-  transition: background-color var(--ob-duration-fast) var(--ob-ease-out);
+  transition:
+    background-color var(--ob-duration-fast) var(--ob-ease-out),
+    color var(--ob-duration-fast) var(--ob-ease-out);
 }
 
 .ob-button[data-variant="primary"] {
@@ -30,9 +32,17 @@
   border-color: var(--ob-border-control);
 }
 
-.ob-button[data-variant="secondary"][data-hovered],
-.ob-button[data-variant="ghost"][data-hovered] {
+.ob-button[data-variant="secondary"][data-hovered] {
   background: var(--ob-surface-3);
+}
+
+.ob-button[data-variant="ghost"] {
+  color: var(--ob-text-2);
+}
+
+.ob-button[data-variant="ghost"][data-hovered] {
+  background: var(--ob-hover);
+  color: var(--ob-text-1);
 }
 
 .ob-button[data-pressed] {

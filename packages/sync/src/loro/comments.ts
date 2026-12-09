@@ -177,6 +177,28 @@ export class CommentStore {
     this.commit();
   }
 
+  /**
+   * Mueve un hilo a otro punto de su página (arrastrar el marcador, como en Figma). Con
+   * `anchor`, queda pegado a esa capa; sin él, suelto en la página.
+   */
+  move(
+    threadId: string,
+    position: { x: number; y: number },
+    anchor?: { node: string; offset: { x: number; y: number } },
+  ): void {
+    this.assertWritable();
+    const thread = this.threadMap(threadId);
+    thread.set('position', { x: position.x, y: position.y });
+    if (anchor) {
+      thread.set('node', anchor.node);
+      thread.set('offset', { x: anchor.offset.x, y: anchor.offset.y });
+    } else {
+      thread.delete('node');
+      thread.delete('offset');
+    }
+    this.commit();
+  }
+
   setResolved(threadId: string, resolved: boolean): void {
     this.assertWritable();
     const thread = this.threadMap(threadId);

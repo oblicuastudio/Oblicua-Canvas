@@ -34,6 +34,7 @@
 
 .ob-select__trigger[data-hovered] {
   background: var(--ob-surface-3);
+  border-color: var(--ob-text-3);
 }
 
 .ob-select__trigger[data-focus-visible] {
@@ -60,8 +61,8 @@
 }
 
 .ob-select__option {
-  padding: var(--ob-space-1) var(--ob-space-2);
-  border-radius: var(--ob-radius-sm);
+  padding: 6px var(--ob-space-2);
+  border-radius: var(--ob-radius-md);
   color: var(--ob-text-1);
   font-size: var(--ob-text-md);
   outline: none;
