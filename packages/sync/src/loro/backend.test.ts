@@ -1,9 +1,19 @@
 import {
+  collectionsOf,
+  createCollection,
+  createComponent,
   createNode,
+  createStyle,
+  createVariable,
   moveNodes,
   type Session,
   sequentialIds,
+  setComponentProperty,
+  stylesOf,
+  updateCollection,
   updateNodes,
+  updateVariable,
+  variablesOf,
 } from '@oblicua-canvas/core';
 import {
   checkInvariants,
@@ -13,9 +23,10 @@ import {
 } from '@oblicua-canvas/core/testing';
 import { jsonEqual } from '@oblicua-canvas/format';
 import fc from 'fast-check';
-import { LoroDoc } from 'loro-crdt';
+import { isContainer, LoroDoc } from 'loro-crdt';
 import { describe, expect, it, vi } from 'vitest';
 import { LoroBackend } from './backend';
+import { documentRoot } from './document';
 import { fileFromLoro, loroFromFile, openLoroSession } from './session';
 
 /** Corridas del fuzzing de convergencia; OBLICUA_FUZZ_RUNS las aumenta para pruebas de estrés. */
@@ -370,3 +381,186 @@ function runScenario(steps: readonly Step[], peerIds?: readonly bigint[]): void 
   }
   for (const peer of peers) expectMirror(peer);
 }
+
+describe('LoroBackend: variables, estilos y propiedades por id (ADR 0046)', () => {
+  /** Ana crea una colección y la comparte; devuelve los dos pares y el id de la colección. */
+  function withCollection() {
+    const [ana, beto] = network(2);
+    if (!ana || !beto) throw new Error('faltan pares');
+    const collection = ana.session.execute(createCollection, { name: 'Tema', modeName: 'Claro' });
+    deliverAll([ana, beto]);
+    return { ana, beto, collection };
+  }
+
+  function converge(ana: Peer, beto: Peer): void {
+    deliverAll([ana, beto]);
+    expectMirror(ana);
+    expectMirror(beto);
+    expect(differences(ana.session.toFile(), beto.session.toFile())).toEqual([]);
+  }
+
+  const variables = (peer: Peer) => variablesOf(peer.session.doc);
+
+  it('dos personas crean variables a la vez y quedan las dos', () => {
+    const { ana, beto, collection } = withCollection();
+    const rojo = { r: 1, g: 0, b: 0, a: 1 };
+    ana.session.execute(createVariable, {
+      collectionId: collection,
+      name: 'Rojo',
+      type: 'color',
+      value: rojo,
+    });
+    beto.session.execute(createVariable, {
+      collectionId: collection,
+      name: 'Gap',
+      type: 'number',
+      value: 8,
+    });
+    converge(ana, beto);
+    expect(
+      variables(ana)
+        .map((item) => item.name)
+        .sort(),
+    ).toEqual(['Gap', 'Rojo']);
+  });
+
+  it('renombrar y cambiar un valor de la misma variable a la vez conserva las dos cosas', () => {
+    const { ana, beto, collection } = withCollection();
+    const id = ana.session.execute(createVariable, {
+      collectionId: collection,
+      name: 'Gap',
+      type: 'number',
+      value: 8,
+    });
+    deliverAll([ana, beto]);
+    const mode = collectionsOf(ana.session.doc)[0]?.defaultModeId ?? '';
+    ana.session.execute(updateVariable, { variableId: id, name: 'Espacio' });
+    beto.session.execute(updateVariable, { variableId: id, value: { modeId: mode, value: 16 } });
+    converge(ana, beto);
+    expect(variables(beto)[0]).toMatchObject({ name: 'Espacio', valuesByMode: { [mode]: 16 } });
+  });
+
+  it('dos modos agregados a la vez quedan, con los valores de cada uno', () => {
+    const { ana, beto, collection } = withCollection();
+    ana.session.execute(createVariable, {
+      collectionId: collection,
+      name: 'Gap',
+      type: 'number',
+      value: 8,
+    });
+    deliverAll([ana, beto]);
+    ana.session.execute(updateCollection, { collectionId: collection, addMode: 'Oscuro' });
+    beto.session.execute(updateCollection, { collectionId: collection, addMode: 'Alto contraste' });
+    converge(ana, beto);
+    const modes = collectionsOf(ana.session.doc)[0]?.modes ?? [];
+    expect(modes.map((mode) => mode.name).sort()).toEqual(['Alto contraste', 'Claro', 'Oscuro']);
+    expect(Object.keys(variables(ana)[0]?.valuesByMode ?? {}).sort()).toEqual(
+      modes.map((mode) => mode.id).sort(),
+    );
+  });
+
+  it('borrar una variable gana a cambiarla a la vez, y deshacer el borrado la recupera', () => {
+    const { ana, beto, collection } = withCollection();
+    const id = ana.session.execute(createVariable, {
+      collectionId: collection,
+      name: 'Gap',
+      type: 'number',
+      value: 8,
+    });
+    deliverAll([ana, beto]);
+    ana.session.execute(updateVariable, { variableId: id, remove: true });
+    beto.session.execute(updateVariable, { variableId: id, name: 'Espacio' });
+    converge(ana, beto);
+    expect(variables(beto)).toEqual([]);
+    ana.session.undo();
+    converge(ana, beto);
+    expect(variables(beto).map((item) => item.id)).toEqual([id]);
+  });
+
+  it('dos estilos creados a la vez quedan los dos', () => {
+    const [ana, beto] = network(2);
+    if (!ana || !beto) return;
+    ana.session.execute(createStyle, { id: 'rect00000001', kind: 'fill', name: 'Fondo' });
+    beto.session.execute(createStyle, { id: 'rect00000001', kind: 'fill', name: 'Borde' });
+    converge(ana, beto);
+    expect(
+      stylesOf(ana.session.doc)
+        .map((style) => style.name)
+        .sort(),
+    ).toEqual(['Borde', 'Fondo']);
+  });
+
+  it('dos propiedades de componente agregadas a la vez quedan, en orden', () => {
+    const [ana, beto] = network(2);
+    if (!ana || !beto) return;
+    const component = ana.session.execute(createComponent, {
+      ids: ['frame0000001'],
+      name: 'Botón',
+    });
+    ana.session.execute(setComponentProperty, {
+      componentId: component,
+      name: 'Etiqueta',
+      definition: { type: 'text', defaultValue: 'Aceptar' },
+    });
+    deliverAll([ana, beto]);
+    ana.session.execute(setComponentProperty, {
+      componentId: component,
+      name: 'Ícono',
+      definition: { type: 'boolean', defaultValue: true },
+    });
+    beto.session.execute(setComponentProperty, {
+      componentId: component,
+      name: 'Deshabilitado',
+      definition: { type: 'boolean', defaultValue: false },
+    });
+    converge(ana, beto);
+    const node = ana.session.doc.require(component) as { propertyDefinitions: object };
+    const names = Object.keys(node.propertyDefinitions);
+    expect(names[0]).toBe('Etiqueta');
+    expect([...names].sort()).toEqual(['Deshabilitado', 'Etiqueta', 'Ícono']);
+  });
+
+  it('un documento guardado con las listas enteras se lee y pasa a mapas al editarlo', () => {
+    const file = exampleFile();
+    const collection = {
+      id: 'col1',
+      name: 'Tema',
+      modes: [{ id: 'm1', name: 'Claro' }],
+      defaultModeId: 'm1',
+    };
+    const gap = {
+      id: 'v1',
+      name: 'Gap',
+      collectionId: 'col1',
+      type: 'number',
+      valuesByMode: { m1: 8 },
+      description: '',
+    };
+    const legacy = new LoroDoc();
+    legacy.import(loroFromFile(file).export({ mode: 'snapshot' }));
+    const root = documentRoot(legacy);
+    root?.data.set('variableCollections', [collection]);
+    root?.data.set('variables', [gap]);
+    legacy.commit();
+    const snapshot = legacy.export({ mode: 'snapshot' });
+
+    const peers = [new LoroDoc(), new LoroDoc()].map((doc, i) => {
+      doc.import(snapshot);
+      const errors: unknown[] = [];
+      const { session } = openLoroSession(doc, {
+        idGenerator: sequentialIds(`p${i}-`),
+        onError: (error) => errors.push(error),
+      });
+      const outbox: Uint8Array[][] = [[], []];
+      doc.subscribeLocalUpdates((bytes) => outbox[1 - i]?.push(bytes));
+      return { session, doc, errors, outbox } satisfies Peer;
+    });
+    const [ana, beto] = peers;
+    if (!ana || !beto) return;
+    expect(variables(ana)).toEqual([gap]);
+    ana.session.execute(updateVariable, { variableId: 'v1', name: 'Espacio' });
+    expect(isContainer(documentRoot(ana.doc)?.data.get('variables'))).toBe(true);
+    converge(ana, beto);
+    expect(variables(beto)[0]).toMatchObject({ name: 'Espacio', valuesByMode: { m1: 8 } });
+  });
+});

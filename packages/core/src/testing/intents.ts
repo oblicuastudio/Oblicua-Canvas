@@ -17,6 +17,14 @@ import {
 } from '../commands/nodes';
 import { replaceText, setTextRangeStyle } from '../commands/text';
 import { transformNodes } from '../commands/transform';
+import {
+  createCollection,
+  createStyle,
+  createVariable,
+  updateCollection,
+  updateVariable,
+} from '../components/token-commands';
+import { collectionsOf, variablesOf } from '../components/tokens';
 import { multiply, rotation, scaling, translation } from '../geometry/matrix';
 import { ModelError } from '../model/errors';
 import type { Session } from '../session/session';
@@ -81,6 +89,21 @@ export const intentArbitrary = fc.oneof(
   }),
   fc.record({ kind: fc.constant('page' as const), switchTo: fc.option(ratio) }),
   fc.record({ kind: fc.constant('deletePage' as const), pick: ratio }),
+  fc.record({
+    kind: fc.constant('token' as const),
+    action: fc.constantFrom(
+      'collection',
+      'mode',
+      'variable',
+      'rename',
+      'value',
+      'removeVariable',
+      'removeCollection',
+      'style',
+    ),
+    pick: ratio,
+    value: ratio,
+  }),
 );
 
 export type Intent = typeof intentArbitrary extends fc.Arbitrary<infer T> ? T : never;
@@ -222,6 +245,9 @@ export function performIntent(session: Session, step: Intent): IntentResult {
         if (target) session.execute(deleteNodes, { ids: [target] });
         break;
       }
+      case 'token':
+        performTokenIntent(session, step);
+        break;
     }
     return 'accepted';
   } catch (error) {
@@ -230,5 +256,58 @@ export function performIntent(session: Session, step: Intent): IntentResult {
       throw new Error(`El comando "${step.kind}" se rechazó pero dejó cambios a medias`);
     }
     return 'rejected';
+  }
+}
+
+/** Variables y estilos: colecciones, modos, variables y estilos de relleno (ADR 0046). */
+function performTokenIntent(session: Session, step: Extract<Intent, { kind: 'token' }>): void {
+  const doc = session.doc;
+  const collection = choose(collectionsOf(doc), step.pick);
+  const variable = choose(variablesOf(doc), step.pick);
+  const name = `t${step.value.toFixed(3)}`;
+  switch (step.action) {
+    case 'collection':
+      session.execute(createCollection, { name, modeName: 'Modo 1' });
+      break;
+    case 'mode':
+      if (collection)
+        session.execute(updateCollection, { collectionId: collection.id, addMode: name });
+      break;
+    case 'removeCollection':
+      if (collection)
+        session.execute(updateCollection, { collectionId: collection.id, remove: true });
+      break;
+    case 'variable':
+      if (collection) {
+        session.execute(createVariable, {
+          collectionId: collection.id,
+          name,
+          type: 'number',
+          value: step.value,
+        });
+      }
+      break;
+    case 'rename':
+      if (variable) session.execute(updateVariable, { variableId: variable.id, name });
+      break;
+    case 'value': {
+      const modes = collectionsOf(doc).find((item) => item.id === variable?.collectionId)?.modes;
+      const mode = choose(modes ?? [], step.value);
+      if (variable && mode) {
+        session.execute(updateVariable, {
+          variableId: variable.id,
+          value: { modeId: mode.id, value: step.value },
+        });
+      }
+      break;
+    }
+    case 'removeVariable':
+      if (variable) session.execute(updateVariable, { variableId: variable.id, remove: true });
+      break;
+    case 'style': {
+      const node = choose(doc.descendants(session.currentPage), step.pick);
+      if (node) session.execute(createStyle, { id: node, kind: 'fill', name });
+      break;
+    }
   }
 }

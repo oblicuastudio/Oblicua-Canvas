@@ -351,7 +351,11 @@ export class DocumentStore {
     const previous = (node as Readonly<Record<string, unknown>>)[key];
     if (jsonEqual(previous, parsed)) return undefined;
 
-    this.nodes.set(id, { ...node, [key]: parsed } as NodeProps);
+    // Quitar una propiedad opcional (por ejemplo, al deshacer el primer estilo aplicado) borra
+    // la clave: si quedara con `undefined`, el nodo ya no sería igual al de antes.
+    const next: Record<string, unknown> = { ...node, [key]: parsed };
+    if (parsed === undefined) delete next[key];
+    this.nodes.set(id, next as NodeProps);
     this.touch(id);
     if (key === 'transform') {
       this.invalidateSubtree(id);

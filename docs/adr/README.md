@@ -46,5 +46,6 @@
 | 0042 | [Prototipado: interacciones, transiciones y vista previa (formato 1.10)](0042-prototipado.md)                           | Aceptada                                                  |
 | 0043 | [Runtime de plugins y API v1](0043-plugins.md)                                                                          | Aceptada                                                  |
 | 0045 | [Integración con OBLICUA AI](0045-oblicua-ai.md)                                                                        | Aceptada                                                  |
+| 0046 | [Variables, estilos y propiedades de componente como mapas por id en Loro](0046-variables-y-estilos-por-id.md)          | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

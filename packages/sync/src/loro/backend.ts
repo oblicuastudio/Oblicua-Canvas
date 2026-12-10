@@ -7,9 +7,10 @@ import type {
   Transaction,
 } from '@oblicua-canvas/core';
 import type { NodeProps } from '@oblicua-canvas/format';
-import type { LoroDoc, LoroEventBatch, LoroTree, LoroTreeNode, TreeID, Value } from 'loro-crdt';
+import type { LoroDoc, LoroEventBatch, LoroTree, LoroTreeNode, TreeID } from 'loro-crdt';
 import { aliveChildren, documentRoot, nodesTree, TREE_NAME } from './document';
 import { pickSurvivor, removeAllDuplicates } from './duplicates';
+import { readProp, readProps, writeProp } from './keyed';
 
 /** Origen con el que se registran en Loro los cambios hechos en esta sesión. */
 export const LOCAL_ORIGIN = 'oblicua-canvas:local';
@@ -78,7 +79,7 @@ export class LoroBackend implements DocBackend {
     switch (patch.op) {
       case 'create': {
         const node = this.tree.createNode(this.treeIdOf(patch.parent), patch.index);
-        for (const [key, value] of Object.entries(patch.node)) node.data.set(key, value as Value);
+        for (const [key, value] of Object.entries(patch.node)) writeProp(node.data, key, value);
         this.remember(patch.node.id, node.id);
         break;
       }
@@ -90,8 +91,8 @@ export class LoroBackend implements DocBackend {
       }
       case 'set':
         // Quitar una propiedad opcional (`undefined`) es borrar la clave: Loro no guarda `undefined`.
-        if (patch.value === undefined) this.nodeOf(patch.id).data.delete(patch.key);
-        else this.nodeOf(patch.id).data.set(patch.key, patch.value as Value);
+        // Las listas por id (variables, estilos…) escriben solo lo que cambió (ADR 0046).
+        writeProp(this.nodeOf(patch.id).data, patch.key, patch.value);
         break;
       case 'move':
         this.tree.move(this.treeIdOf(patch.id), this.treeIdOf(patch.parent), patch.index);
@@ -104,18 +105,31 @@ export class LoroBackend implements DocBackend {
   private handleBatch(batch: LoroEventBatch): void {
     if (batch.by === 'local') return;
     const targets = new Set<TreeID>();
-    const updates = new Map<TreeID, Record<string, unknown>>();
+    const changedKeys = new Map<TreeID, Set<string>>();
     for (const event of batch.events) {
       if (event.diff.type === 'tree') {
         for (const item of event.diff.diff) targets.add(item.target);
-      } else if (
-        event.diff.type === 'map' &&
-        event.path[0] === TREE_NAME &&
-        event.path.length === 2
-      ) {
-        const treeId = event.path[1] as TreeID;
-        updates.set(treeId, { ...updates.get(treeId), ...event.diff.updated });
+        continue;
       }
+      if (event.path[0] !== TREE_NAME || event.path.length < 2) continue;
+      // Datos de un nodo (`[nodes, nodo]`) o un contenedor dentro de ellos (`[nodes, nodo, clave, …]`,
+      // las listas por id del ADR 0046): lo que cambió es esa propiedad del nodo.
+      const treeId = event.path[1] as TreeID;
+      const keys = changedKeys.get(treeId) ?? new Set<string>();
+      if (event.path.length > 2) keys.add(String(event.path[2]));
+      else if (event.diff.type === 'map')
+        for (const key of Object.keys(event.diff.updated)) keys.add(key);
+      changedKeys.set(treeId, keys);
+    }
+    // Se leen los valores finales (no los del evento): así llegan al modelo como listas y
+    // registros, no como contenedores de Loro.
+    const updates = new Map<TreeID, Record<string, unknown>>();
+    for (const [treeId, keys] of changedKeys) {
+      const node = this.tree.getNodeByID(treeId);
+      if (!node || node.isDeleted()) continue;
+      const values: Record<string, unknown> = {};
+      for (const key of keys) values[key] = readProp(node.data, key);
+      updates.set(treeId, values);
     }
     if (targets.size === 0 && updates.size === 0) return;
     // Loro atrapa las excepciones de sus callbacks: si no se manejan acá, el modelo quedaría
@@ -167,7 +181,7 @@ export class LoroBackend implements DocBackend {
       for (let node = stack.pop(); node; node = stack.pop()) {
         this.indexNode(node);
         targets.add(node.id);
-        updates.set(node.id, node.data.toJSON() as Record<string, unknown>);
+        updates.set(node.id, readProps(node.data));
         stack.push(...aliveChildren(node));
       }
     }
@@ -183,7 +197,7 @@ export class LoroBackend implements DocBackend {
     const updates = new Map<TreeID, Record<string, unknown>>();
     for (const node of this.tree.getNodes({ withDeleted: false })) {
       targets.add(node.id);
-      updates.set(node.id, node.data.toJSON() as Record<string, unknown>);
+      updates.set(node.id, readProps(node.data));
       this.indexNode(node);
     }
     for (const id of tx.doc.ids()) {
@@ -245,7 +259,7 @@ export class LoroBackend implements DocBackend {
         const id = this.idOf(child);
         finalIds.add(id);
         if (!doc.has(id)) {
-          const props = child.data.toJSON() as NodeProps;
+          const props = readProps(child.data) as NodeProps;
           tx.apply({ op: 'create', node: props, parent: parentId, index });
           created.add(id);
           if ((child.children() ?? []).length > 0) pending.set(child.id, depth + 1);

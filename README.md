@@ -202,28 +202,27 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 - H27 (importación de Figma) está en pausa: el núcleo (`@oblicua-canvas/import`) y el diálogo están escritos y probados, guardados en `git stash` ("H27 en pausa").
 - H28 (Penpot) se saltea. H29 (bibliotecas compartidas) queda para después. H30 (app de escritorio) y H31 (formato compartido) se hacen cuando el editor esté probado.
 
-**Pendiente de la colaboración:** las variables, los estilos y las propiedades de componente viven como listas en la raíz del documento. Con dos personas editando a la vez, gana la última lista entera. Hay que pasarlos a un mapa por id en Loro, como los comentarios.
+**Colaboración, mapas por id (2026-12-09, ver el [ADR 0046](docs/adr/0046-variables-y-estilos-por-id.md)):** en Loro, las variables, las colecciones (con sus modos), los estilos y las propiedades de componente se guardan como mapas por id, con el último escritor ganando por elemento y por campo, y una lista movible para el orden. Dos personas que crean variables, modos, estilos o propiedades a la vez conservan las dos cosas, y renombrar una variable no pisa sus valores. El formato no cambia; los documentos guardados antes se pasan solos la primera vez que se editan. El fuzzing ahora también prueba variables y estilos, y encontró un detalle del modelo que quedó arreglado: deshacer el primer estilo aplicado a una capa dejaba la clave `styleIds` vacía.
 
 **Pendientes externos de H19:** desplegar el servidor (cuenta de Cloudflare, o un dominio con TLS para el de Node) y, antes de exponerlo públicamente, cuentas y cuotas para crear salas.
 
 ### Para retomar en otra sesión
 
-**Próxima sesión (2026-12-10): lo que falta y el MCP de Oblicua Canvas.**
+**Lo que sigue: lo que falta y el MCP de Oblicua Canvas.** (Los mapas por id de la colaboración se hicieron el 2026-12-09.)
 
 Lo que falta:
 
 1. **OBLICUA AI:** probarlo con una clave real; quitar fondo (falta el motor en OBLICUA AI); video, audio y 3D; variar imágenes propias (el MCP de OBLICUA todavía no deja subirlas).
 2. **Importar de Figma (H27):** el núcleo y el diálogo están en `git stash` ("H27 en pausa"). Falta pasarlo por el renombrado (`@oblik/*` → `@oblicua-canvas/*`), conectarlo al menú Archivo y probarlo con un token real.
 3. **Bibliotecas compartidas (H29):** componentes, estilos y variables publicados y usados en otros archivos, con avisos de actualización.
-4. **Colaboración:** variables, estilos y propiedades de componente como mapas por id en Loro (hoy gana la última lista entera).
-5. **Publicar:** el editor en un dominio, y el servidor (sync y puente de OBLICUA AI) con TLS, en Docker o Cloudflare; cuentas y cuotas para crear salas.
-6. **Inicio:** renombrar y duplicar archivos, carpetas o proyectos, y más plantillas en la comunidad.
-7. **Calidad:**
+4. **Publicar:** el editor en un dominio, y el servidor (sync y puente de OBLICUA AI) con TLS, en Docker o Cloudflare; cuentas y cuotas para crear salas.
+5. **Inicio:** renombrar y duplicar archivos, carpetas o proyectos, y más plantillas en la comunidad.
+6. **Calidad:**
    - correr los E2E en Firefox y WebKit (los últimos fueron solo en Chromium);
    - la prueba intermitente de guardar y abrir;
    - compilar las exportaciones de Roblox, Unity y Flutter en CI;
    - revisar que el CI de GitHub corra en el repositorio privado.
-8. **Decisiones del equipo:** licencia, logo en SVG, excepciones de licencias de build. Después: app de escritorio (H30) y formato compartido con la suite (H31).
+7. **Decisiones del equipo:** licencia, logo en SVG, excepciones de licencias de build. Después: app de escritorio (H30) y formato compartido con la suite (H31).
 
 El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor, como el MCP de Figma):
 
@@ -249,8 +248,9 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
 - **Estado del repositorio (2026-12-08):** todo está commiteado en `main` y subido a `origin` ([oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas), privado), menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
   - Hecho después de H26: pulido de la interfaz (opciones con íconos, ventanas y comentarios arrastrables, tamaños de marco), Alt + arrastrar en capas chicas y el renombrado a **Oblicua Canvas** (paquetes `@oblicua-canvas/*`, archivos `.ocanvas`, API de plugins `oblicua.*`, variables `OBLICUA_*`). Las claves locales del navegador (IndexedDB, localStorage) conservan el nombre `oblik` a propósito, para no perder lo guardado.
   - Después: Inicio con comunidad de plantillas (`f27f0c8`, `84b4b8a`) e integración con OBLICUA AI (`c434c76`, ADR 0045).
-  - `pnpm check` da los 8 avisos de lint que ya estaban y nada más. `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
-  - 600 tests unitarios y 119 E2E por navegador en verde. `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+  - Después: variables, estilos y propiedades de componente como mapas por id en Loro (ADR 0046).
+  - `pnpm check` da 16 avisos de lint, todos en archivos del editor anteriores a los mapas por id (`home/actions.ts`, `NumberField.tsx`, `PropertiesPanel.tsx`, `shortcuts.ts`…). `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
+  - 622 tests unitarios y 126 E2E en Chromium en verde (2026-12-09). `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblicua-canvas/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.

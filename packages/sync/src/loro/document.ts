@@ -6,15 +6,18 @@ import {
   isNodeType,
   type OblicuaFile,
 } from '@oblicua-canvas/format';
-import type { LoroDoc, LoroMap, LoroTree, LoroTreeNode, Value } from 'loro-crdt';
+import type { LoroDoc, LoroMap, LoroTree, LoroTreeNode } from 'loro-crdt';
 import { readComments, writeComments } from './comments';
 import { removeAllDuplicates } from './duplicates';
+import { readProps, writeProp } from './keyed';
 
 /**
  * Representación del documento en Loro (docs/arquitectura.md §4.3, ADR 0005):
  * - Árbol movible `nodes`: un nodo de Loro por cada nodo de Oblicua Canvas, en orden de pintado.
  * - El mapa de datos de cada nodo guarda sus propiedades, una clave por propiedad
- *   (último escritor gana por propiedad), incluidos `id` y `type`.
+ *   (último escritor gana por propiedad), incluidos `id` y `type`. Las variables, los estilos y
+ *   las propiedades de componente son mapas por id, con el último escritor ganando por elemento
+ *   y por campo (ADR 0046, ver `keyed.ts`).
  * - Mapa `file`: datos del archivo (`formatVersion`, `generator`).
  * - Mapa `comments`: hilos de comentarios (H21, ver `comments.ts`).
  */
@@ -58,7 +61,7 @@ export function writeFile(doc: LoroDoc, file: OblicuaFile): void {
   const write = (node: AnyNode, parent: LoroTreeNode | undefined): void => {
     const target = parent ? parent.createNode() : tree.createNode();
     const { children, ...props } = node as AnyNode & { children?: AnyNode[] };
-    for (const [key, value] of Object.entries(props)) target.data.set(key, value as Value);
+    for (const [key, value] of Object.entries(props)) writeProp(target.data, key, value);
     for (const child of children ?? []) write(child, target);
   };
   write(file.document, undefined);
@@ -77,7 +80,7 @@ export function readFile(doc: LoroDoc): Record<string, unknown> | undefined {
   const root = documentRoot(doc);
   if (!root) return undefined;
   const read = (node: LoroTreeNode): Record<string, unknown> => {
-    const props = node.data.toJSON() as Record<string, unknown>;
+    const props = readProps(node.data);
     const type = props.type;
     if (isNodeType(type) && isContainerType(type)) {
       return { ...props, children: aliveChildren(node).map(read) };
