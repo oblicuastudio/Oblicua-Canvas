@@ -221,23 +221,65 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
-**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar) y H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica). Siguen, un hito por vez: historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
+**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar) y H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev. Siguen, un hito por vez: historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
 
-**Lo que sigue: lo que falta y el MCP de Oblicua Canvas.** (Los mapas por id de la colaboración se hicieron el 2026-12-09.)
+**Lo que falta** (lista completa al 2026-12-10, por prioridad; se actualiza al terminar cada cosa):
 
-Lo que falta:
-
-1. **OBLICUA AI:** probarlo con una clave real; quitar fondo (falta el motor en OBLICUA AI); video, audio y 3D; variar imágenes propias (el MCP de OBLICUA todavía no deja subirlas).
-2. **Importar de Figma (H27):** el núcleo y el diálogo están en `git stash` ("H27 en pausa"). Falta pasarlo por el renombrado (`@oblik/*` → `@oblicua-canvas/*`), conectarlo al menú Archivo y probarlo con un token real.
-3. **Bibliotecas compartidas (H29):** componentes, estilos y variables publicados y usados en otros archivos, con avisos de actualización.
-4. **Publicar:** hecho en Cloudflare (ADR 0054): el editor en https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev y el servidor en un Worker. Faltan un dominio propio, cuentas y cuotas para crear salas, e importar páginas web en lo publicado (necesita un servidor con Chromium).
-5. **Inicio:** renombrar y duplicar archivos, carpetas o proyectos, y más plantillas en la comunidad.
-6. **Calidad:**
+1. **Para usarlo todos los días (urgente):**
+   - **Documentos en la nube, con cuenta.** Hoy cada documento vive en el navegador donde se hizo: si se borran los datos del navegador, o se cambia de computadora sin haberlo compartido, se pierde. Hace falta iniciar sesión, guardar en el servidor y ver los mismos archivos en cualquier lado.
+   - **Rediseño del Inicio.**
+     - Que los archivos sean lo principal y "nuevo" una fila compacta. Hoy el recuadro de "¿Qué vamos a diseñar hoy?" ocupa la primera vista.
+     - Proyectos, carpetas, favoritos y papelera en el costado.
+     - Renombrar, duplicar y eliminar desde la tarjeta.
+     - Más plantillas en la comunidad.
+     - La identidad de OBLICUA: hoy parece cualquier herramienta de IA.
+   - **Dominio propio**, en vez de `oblicua-canvas.oblicua-canvas-sync-server.workers.dev`.
+   - **Términos de uso revisados** antes de compartirlo con otras personas (hoy son un borrador).
+2. **Lo que queda de P1** (un hito cada uno):
+   - historial de versiones con puntos guardados;
+   - secciones en el lienzo y estado por página;
+   - listas e hipervínculos en el texto (formato 1.11, aprobado).
+3. **P2, funciones de editor profesional** ([informe](docs/informes/investigacion-figma.md) §5):
+   - slots en los componentes;
+   - ramas con revisión visual de cambios y fusión;
+   - "listo para desarrollo" con comparación de cambios en el modo desarrollador;
+   - constructor de formas, grosor variable y texto sobre un camino;
+   - revisión de diseños (contraste, tamaños táctiles, uso de variables);
+   - **el MCP de Oblicua Canvas** (detallado más abajo).
+4. **Integraciones a medio hacer:**
+   - **OBLICUA AI:**
+     - probarlo con una clave real;
+     - quitar fondo (falta el motor en OBLICUA AI);
+     - video, audio y 3D;
+     - variar imágenes propias (el MCP de OBLICUA todavía no deja subirlas).
+   - **Importar de Figma (H27):** el núcleo y el diálogo están en `git stash` ("H27 en pausa"). Falta pasarlo por el renombrado (`@oblik/*` → `@oblicua-canvas/*`), conectarlo al menú Archivo y probarlo con un token real.
+   - **Bibliotecas compartidas (H29):** componentes, estilos y variables publicados y usados en otros archivos, con avisos de actualización.
+   - **Importar páginas web en lo publicado:** el Worker no tiene Chromium. Hace falta un servidor con navegador (Docker con Chromium) o el servicio de navegador de Cloudflare.
+   - **Importar páginas web mejor:** inferir auto-layout desde el flex y el grid de CSS, y reconocer componentes que se repiten.
+5. **Errores conocidos:**
+   - "Ver todo" (Mayús+1) cuenta el contenido que un marco recorta. En la landing importada aleja hasta el 2,3 %; Figma lo ignora.
+   - Al abrir un archivo, el editor no recalcula el auto-layout ni el tamaño de los textos, solo al editar.
+   - La barra de estado del editor publicado dice "Versión de desarrollo".
+   - `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite y pasa sola.
+   - 17 avisos de lint en archivos del editor.
+6. **Calidad e infraestructura:**
+   - unir `feat/p1-figma` a `main` (está subida, sin pull request);
+   - publicar desde el CI al unir a `main`, en vez de a mano (ADR 0054);
    - correr los E2E en Firefox y WebKit (los últimos fueron solo en Chromium);
-   - la prueba intermitente de guardar y abrir;
-   - compilar las exportaciones de Roblox, Unity y Flutter en CI;
-   - revisar que el CI de GitHub corra en el repositorio privado.
-7. **Decisiones del equipo:** logo en SVG, excepciones de licencias de build. Después: app de escritorio (H30) y formato compartido con la suite (H31).
+   - compilar las exportaciones de Roblox, Unity y Flutter en el CI;
+   - revisar que el CI de GitHub corra en el repositorio privado;
+   - medir la memoria del servidor publicado con documentos grandes.
+7. **P3, más adelante o como productos aparte:**
+   - línea de tiempo de animación y exportación a video;
+   - modificadores de transformación (repeticiones) y rellenos de patrón;
+   - IA sobre el diseño: renombrar capas, contenido realista, primer borrador;
+   - breakpoints con multi-edición;
+   - pizarra, presentaciones o sitios como tipos de archivo nuevos.
+8. **Decisiones del equipo:**
+   - logo de Oblicua Core en SVG;
+   - las tres excepciones de licencia de herramientas de build;
+   - horas por semana de cada integrante;
+   - después: la app de escritorio (H30) y el formato compartido con la suite (H31).
 
 El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor, como el MCP de Figma):
 
@@ -260,12 +302,12 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
 - **Colaborar:** leer y responder comentarios; leer los flujos del prototipo.
 - **Cómo se conecta:** MCP por HTTP en el servidor de Oblicua Canvas, con un enlace o token de la sala como permiso (lectura o edición), y una habilidad para Claude Code.
 
-- **Estado del repositorio (2026-12-08):** todo está commiteado en `main` y subido a `origin` ([oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas), privado), menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
+- **Estado del repositorio (2026-12-10):** `main` está subido a `origin`, y P1 y la publicación están en la rama `feat/p1-figma`, también subida y sin unir. El repositorio es [oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas) (privado) y todo está ahí, menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
   - Hecho después de H26: pulido de la interfaz (opciones con íconos, ventanas y comentarios arrastrables, tamaños de marco), Alt + arrastrar en capas chicas y el renombrado a **Oblicua Canvas** (paquetes `@oblicua-canvas/*`, archivos `.ocanvas`, API de plugins `oblicua.*`, variables `OBLICUA_*`). Las claves locales del navegador (IndexedDB, localStorage) conservan el nombre `oblik` a propósito, para no perder lo guardado.
   - Después: Inicio con comunidad de plantillas (`f27f0c8`, `84b4b8a`) e integración con OBLICUA AI (`c434c76`, ADR 0045).
   - Después: variables, estilos y propiedades de componente como mapas por id en Loro (ADR 0046).
-  - `pnpm check` da 16 avisos de lint, todos en archivos del editor anteriores a los mapas por id (`home/actions.ts`, `NumberField.tsx`, `PropertiesPanel.tsx`, `shortcuts.ts`…). `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
-  - 622 tests unitarios y 126 E2E en Chromium en verde (2026-12-09). `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+  - `pnpm check` da 17 avisos de lint, en archivos del editor (`home/actions.ts`, `NumberField.tsx`, `PropertiesPanel.tsx`, `shortcuts.ts`…). `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
+  - 657 tests unitarios y 139 E2E en Chromium en verde (2026-12-10). `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblicua-canvas/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
