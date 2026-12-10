@@ -3,6 +3,7 @@ import { type NodeId, pasteNodes, type Session } from '@oblicua-canvas/core';
 import { i18n } from '@oblicua-canvas/i18n';
 import { captureToPayload, type ResolvedImage, type WebCapture } from '@oblicua-canvas/import-web';
 import { create } from 'zustand';
+import { accessToken, useAccount } from '../account/auth';
 import { SYNC_URL } from '../collab/collab';
 import { assetStore, fromBase64 } from '../images/assets';
 
@@ -99,11 +100,16 @@ export async function importWebPage(
   signal?: AbortSignal,
 ): Promise<NodeId | undefined> {
   const url = normalizeAddress(address);
+  // En lo publicado, importar pide la cuenta (el navegador de Cloudflare tiene un cupo diario).
+  const token = await accessToken();
   let response: Response;
   try {
     response = await fetch(captureUrl(), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({ url, width }),
       ...(signal ? { signal } : {}),
     });
@@ -112,6 +118,7 @@ export async function importWebPage(
     throw new WebImportError(i18n._(msg`No se pudo conectar con el servidor de Oblicua Canvas`));
   }
   if (!response.ok) {
+    if (response.status === 401) useAccount.getState().setDialogOpen(true);
     const body = (await response.json().catch(() => ({}))) as { error?: unknown };
     throw new WebImportError(
       typeof body.error === 'string' ? body.error : i18n._(msg`No se pudo importar la página`),

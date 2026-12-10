@@ -196,6 +196,9 @@ importers:
 
   apps/sync-server:
     dependencies:
+      '@cloudflare/playwright':
+        specifier: 1.4.0
+        version: 1.4.0(playwright-core@1.65.2)
       loro-crdt:
         specifier: 1.19.1
         version: 1.19.1
@@ -762,6 +765,14 @@ packages:
     resolution: {integrity: sha512-lYuRJFfXgoP8WVE8HYSeoLfDcnSXmjMLmdZS7YvmYHngbcZfiqDOruHrZBqjYizkrNa4ad1yW4WCrPYyb26T3Q==}
     peerDependencies:
       html-entities: '>=2.3.2'
+
+  '@cloudflare/playwright@1.4.0':
+    resolution: {integrity: sha512-VQa2JawivLEsKutCzY7ctwx/ZeAgorjpr3rLZ3mxnaBJWQawDYGTcUwBi2c24z24/UtKrJrWnrwYqlAfQaYwvw==}
+    peerDependencies:
+      playwright-core: '*'
+    peerDependenciesMeta:
+      playwright-core:
+        optional: true
 
   '@colors/colors@1.5.0':
     resolution: {integrity: sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ==}
@@ -2399,6 +2410,10 @@ snapshots:
       html-entities: 2.6.0
       node-html-better-parser: 1.5.9
       tslib: 2.9.1
+
+  '@cloudflare/playwright@1.4.0(playwright-core@1.65.2)':
+    optionalDependencies:
+      playwright-core: 1.65.2
 
   '@colors/colors@1.5.0':
     optional: true

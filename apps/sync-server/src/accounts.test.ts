@@ -224,3 +224,42 @@ describe('cuentas en disco', () => {
     }
   });
 });
+
+describe('importar páginas con cuenta (Cloudflare)', () => {
+  it('pide la sesión antes de usar el navegador', async () => {
+    let captured = 0;
+    const api = createHttpHandler({
+      secret: SECRET,
+      accounts: {
+        store: new MemoryAccountStore(),
+        verify: createSupabaseVerifier({ url: PROJECT, keys: [publicJwk] }),
+      },
+      webCaptureNeedsAccount: true,
+      webCapture: async () => {
+        captured += 1;
+        return {
+          url: 'https://a.test/',
+          title: 'A',
+          width: 800,
+          height: 600,
+          background: null,
+          nodes: [],
+          images: [],
+        };
+      },
+    });
+    const post = async (headers: Record<string, string>) =>
+      (await api(
+        new Request('http://servidor.test/api/web/capturar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...headers },
+          body: JSON.stringify({ url: 'https://a.test', width: 800 }),
+        }),
+      )) as Response;
+    expect((await post({})).status).toBe(401);
+    expect(captured).toBe(0);
+    const ok = await post({ Authorization: `Bearer ${await sessionToken({ sub: ANA })}` });
+    expect(ok.status).toBe(200);
+    expect(captured).toBe(1);
+  });
+});

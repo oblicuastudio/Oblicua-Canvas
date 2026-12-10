@@ -31,6 +31,11 @@ export interface HttpHandlerOptions {
   oblicua?: OblicuaBridgeOptions;
   /** Captura de páginas web (H37). Sin ella, `/api/web/capturar` responde 501. */
   webCapture?: WebCapture;
+  /**
+   * Pedir una cuenta para capturar (en Cloudflare, ADR 0056): el navegador tiene un cupo
+   * diario y así nadie lo gasta desde afuera.
+   */
+  webCaptureNeedsAccount?: boolean;
   /** Cuentas (H38): quién es cada persona y qué archivos tiene. Sin ellas, `/api/cuenta` da 501. */
   accounts?: { store: AccountStore; verify: VerifyAccount };
 }
@@ -155,6 +160,12 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
     if (path === '/api/web/capturar') {
       if (request.method !== 'POST') return fail(405, 'Método no permitido');
       if (!options.webCapture) return fail(501, 'Este servidor no importa páginas web');
+      if (options.webCaptureNeedsAccount) {
+        const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '');
+        const user =
+          match && options.accounts ? await options.accounts.verify(match[1] as string) : null;
+        if (!user) return fail(401, 'Inicia sesión para importar páginas web');
+      }
       const body = await readJson(request);
       const url = body?.url;
       const width = body?.width;

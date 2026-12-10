@@ -11,6 +11,17 @@
 name = "oblicua-canvas-sync"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
+# nodejs_compat: lo pide @cloudflare/playwright (importar páginas web, ADR 0056).
+compatibility_flags = ["nodejs_compat"]
+
+# Navegador de Cloudflare (Browser Run) para importar páginas web.
+browser = { binding = "BROWSER" }
+
+# El extractor se evalúa dentro de la página: se importa como texto.
+[[rules]]
+type = "Text"
+globs = ["**/web-extract.js"]
+fallthrough = true
 
 # Loro: la versión "bundler" carga su WASM como módulo, que es lo que permite Workers (la
 # "browser", la que elige Wrangler por defecto, lo busca con fetch y falla).

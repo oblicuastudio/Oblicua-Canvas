@@ -115,7 +115,9 @@ export async function uploadCloudThumbnail(roomId: string, png: Uint8Array): Pro
 
 export async function cloudThumbnail(roomId: string): Promise<Blob | undefined> {
   try {
-    return await (await call(`/archivos/${encodeURIComponent(roomId)}/miniatura`)).blob();
+    const response = await call(`/archivos/${encodeURIComponent(roomId)}/miniatura`);
+    if (response.status === 204) return undefined;
+    return await response.blob();
   } catch {
     return undefined;
   }

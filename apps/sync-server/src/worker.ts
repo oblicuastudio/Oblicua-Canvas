@@ -18,6 +18,7 @@ import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
 import type { Storage } from './storage.ts';
 import { verifyToken } from './tokens.ts';
+import { createWorkerCapture } from './web-capture-worker.ts';
 import type {
   DurableObjectNamespace,
   DurableObjectState,
@@ -36,6 +37,8 @@ export interface Env {
   OBLICUA_ACCOUNT: DurableObjectNamespace;
   /** Proyecto de Supabase de las cuentas (el de OBLICUA AI). */
   OBLICUA_AUTH_URL: string;
+  /** Navegador de Cloudflare para importar páginas web (ADR 0056). */
+  BROWSER?: unknown;
 }
 
 /** Cloudflare limita cada valor de `storage` a 128 KiB: los snapshots se guardan en trozos. */
@@ -278,6 +281,9 @@ export default {
         store: new DurableAccountStore(env.OBLICUA_ACCOUNT),
         verify: createSupabaseVerifier({ url: env.OBLICUA_AUTH_URL }),
       },
+      ...(env.BROWSER
+        ? { webCapture: createWorkerCapture(env.BROWSER), webCaptureNeedsAccount: true }
+        : {}),
     });
     const response = await api(request);
     if (response !== undefined) return response;

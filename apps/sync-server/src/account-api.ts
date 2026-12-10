@@ -124,7 +124,8 @@ export function createAccountApi(options: AccountApiOptions) {
     if (!(await store.get(user.id, roomId))) return fail(404, 'Ese archivo no está en tu cuenta');
     if (request.method === 'GET') {
       const png = await store.thumbnail(user.id, roomId);
-      if (!png) return fail(404, 'Sin miniatura');
+      // Sin miniatura todavía: 204, que no es un error (el Inicio muestra la inicial).
+      if (!png) return new Response(null, { status: 204, headers: options.corsHeaders });
       return new Response(png as Uint8Array<ArrayBuffer>, {
         status: 200,
         headers: {
