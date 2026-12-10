@@ -1544,6 +1544,24 @@
   font-size: var(--ob-text-sm);
 }
 
+.context-menu__anchor {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.context-menu {
+  min-width: 240px;
+  overflow: auto;
+}
+
+.context-menu__keys {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+
 .file-menu__separator {
   height: 1px;
   margin: var(--ob-space-1) var(--ob-space-2);

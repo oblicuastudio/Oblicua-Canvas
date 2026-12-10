@@ -21,6 +21,7 @@ import {
   useDragAndDrop,
   Virtualizer,
 } from 'react-aria-components';
+import { useContextMenu } from '../context-menu/store';
 import { useDocumentVersion, useSelection } from '../document';
 import { NODE_KINDS } from '../nodes';
 import { ancestorsToExpand, dropMove, type LayerItem, layerItems } from './layer-tree';
@@ -163,8 +164,16 @@ function LayerRow({ session, id }: { session: Session; id: NodeId }) {
   return (
     <TreeItemContent>
       {({ hasChildItems, isExpanded, level }) => (
+        // biome-ignore lint/a11y/noStaticElementInteractions: el clic derecho es un atajo; con teclado, Mayús+F10.
         <div
           className="layer-row"
+          onContextMenu={(event) => {
+            event.preventDefault();
+            if (!session.selection.includes(id)) session.select([id]);
+            useContextMenu
+              .getState()
+              .show({ clientX: event.clientX, clientY: event.clientY, point: undefined, hits: [] });
+          }}
           data-hidden={visible ? undefined : ''}
           data-component={
             node.type === 'component' || node.type === 'componentSet' || node.type === 'instance'

@@ -164,6 +164,10 @@ msgstr "Actions"
 msgid "Acciones rápidas"
 msgstr "Quick actions"
 
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Acciones rápidas…"
+msgstr "Quick actions…"
+
 #. placeholder {0}: cost.creditos
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Acepto gastar {0} créditos en este pedido"
@@ -777,6 +781,7 @@ msgstr "Contrast"
 msgid "Copiado"
 msgstr "Copied"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/devmode/CodeSection.tsx
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Copiar"
@@ -798,6 +803,10 @@ msgstr "Copy properties"
 #: apps/web/src/shortcuts.ts
 msgid "Copiar, cortar y pegar"
 msgstr "Copy, cut and paste"
+
+#: apps/web/src/commands/registry.ts
+msgid "Cortar"
+msgstr "Cut"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Créala en"
@@ -1769,6 +1778,14 @@ msgstr "Measurements"
 msgid "Medir la distancia a otra capa"
 msgstr "Measure the distance to another layer"
 
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Menú contextual"
+msgstr "Context menu"
+
+#: apps/web/src/shortcuts.ts
+msgid "Menú contextual de la selección"
+msgstr "Context menu for the selection"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Miniaturas y redes"
 msgstr "Thumbnails and social"
@@ -2096,6 +2113,10 @@ msgid "Paso directo"
 msgstr "Pass through"
 
 #: apps/web/src/commands/registry.ts
+msgid "Pegar aquí"
+msgstr "Paste here"
+
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Pegar propiedades"
 msgstr "Paste properties"
@@ -2137,6 +2158,7 @@ msgid "Plugin: {name}"
 msgstr "Plugin: {name}"
 
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/context-menu/ContextMenu.tsx
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/plugins/PluginsMenu.tsx
 #: apps/web/src/shortcuts.ts
@@ -2508,10 +2530,18 @@ msgstr "Selection"
 msgid "Selecciona una capa para ver y editar sus propiedades."
 msgstr "Select a layer to view and edit its properties."
 
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Seleccionar capa"
+msgstr "Select layer"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar el contenedor"
 msgstr "Select the parent"
+
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Seleccionar lo igual"
+msgstr "Select matching"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts

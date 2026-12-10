@@ -32,6 +32,7 @@ import { useCollabStore } from './collab/collab';
 import { ShareDialog, useStatusText } from './collab/ShareDialog';
 import { CommandPalette } from './commands/CommandPalette';
 import { CommentsPanel } from './comments/CommentsPanel';
+import { ContextMenu } from './context-menu/ContextMenu';
 import { setDevMode, useDevMode } from './devmode/devmode';
 import { InspectPanel } from './devmode/InspectPanel';
 import {
@@ -134,6 +135,7 @@ function Editor() {
         <StatusBar locale={locale} />
         <ShortcutsDialog />
         <CommandPalette session={session} />
+        <ContextMenu session={session} />
         <ShareDialog />
         {session ? <PrototypePlayer session={session} /> : null}
         {session ? <VariablesDialog session={session} /> : null}

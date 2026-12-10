@@ -25,6 +25,7 @@ import {
   zoomBy,
   zoomStep,
 } from '@oblicua-canvas/renderer/camera';
+import { useContextMenu } from '../context-menu/store';
 import { assetStore, toBase64 } from '../images/assets';
 import { Interaction, type PointerInfo } from '../interaction/interaction';
 import { PenTool } from '../interaction/pen';
@@ -264,6 +265,7 @@ export class CanvasController {
     this.listen(container, 'pointercancel', this.onPointerCancel);
     this.listen(container, 'pointerleave', this.onPointerLeave);
     this.listen(container, 'dblclick', this.onDoubleClick);
+    this.listen(container, 'contextmenu', this.onContextMenu);
     this.listen(window, 'keydown', this.onWindowKeyDown);
     this.listen(window, 'keyup', this.onWindowKeyUp);
     this.listen(window, 'blur', this.onWindowBlur);
@@ -290,6 +292,13 @@ export class CanvasController {
   /** Parte visible de la página. */
   get view() {
     return visibleRect(this.camera, this.viewport);
+  }
+
+  /** Posición en la ventana de un punto de la página (para ubicar menús). */
+  toClient(point: Vec2): Vec2 {
+    const box = this.container.getBoundingClientRect();
+    const screen = pageToScreen(this.camera, point);
+    return { x: box.left + screen.x, y: box.top + screen.y };
   }
 
   /** Punto de la página bajo una posición del puntero (coordenadas de la ventana). */
@@ -651,6 +660,18 @@ export class CanvasController {
       const anchor = { x: event.clientX - box.left, y: event.clientY - box.top };
       this.applyCamera(zoomBy(this.camera, anchor, action.factor));
     }
+  };
+
+  /** Clic derecho: elige lo que hay debajo y abre el menú contextual (H34). */
+  private readonly onContextMenu = (event: MouseEvent): void => {
+    // Escribiendo un texto, el menú del navegador (ortografía, copiar) sigue disponible.
+    if (this.editor.active !== undefined) return;
+    event.preventDefault();
+    if (this.overUi(event) || this.vectorEdit.active !== undefined) return;
+    if (this.pen.active) return;
+    const point = this.toPage(event.clientX, event.clientY);
+    const hits = this.interaction.contextSelect(point);
+    useContextMenu.getState().show({ clientX: event.clientX, clientY: event.clientY, point, hits });
   };
 
   private readonly onPointerDown = (event: PointerEvent): void => {

@@ -38,6 +38,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | H26  | Runtime de plugins y API v1                                           | ✓                      |
 | H32  | Acciones rápidas (paleta de comandos)                                 | ✓                      |
 | H33  | Seleccionar lo igual, invertir y copiar y pegar propiedades           | ✓                      |
+| H34  | Menú contextual (clic derecho)                                        | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -83,6 +84,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
+- **Menú contextual** (clic derecho en el lienzo o en una capa, o Mayús+F10): copiar, cortar, pegar aquí, propiedades, orden, agrupar, auto-layout, componente, ocultar, bloquear, exportar, seleccionar lo igual, la capa de debajo y plugins. Solo muestra lo que se puede usar con esa selección.
 - **Seleccionar lo igual** (desde las acciones rápidas): todo lo que tiene el mismo relleno, trazo, efecto, fuente, componente o propiedades, en toda la página. **Invertir la selección** con Ctrl/⌘+Mayús+A. **Copiar y pegar propiedades** con Ctrl/⌘+Alt+C y Ctrl/⌘+Alt+V: rellenos, trazos, efectos, opacidad, radios y estilo de texto, con sus estilos y variables, en un solo paso del historial.
 - **Acciones rápidas** (Ctrl/⌘+/, Ctrl/⌘+P o la lupa de arriba): buscan y ejecutan cualquier comando, herramienta, plugin o página, sin tildes y con palabras sueltas ("alin izq"), con su atajo a la vista y las cinco últimas arriba. Solo ofrecen lo que se puede hacer en ese momento.
 - La interfaz está en español, portugués de Brasil e inglés.

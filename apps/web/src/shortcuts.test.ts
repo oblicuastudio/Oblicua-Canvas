@@ -163,6 +163,14 @@ describe('shortcutAction', () => {
     expect(shortcutAction(press({ key: 'x' }))).toBeUndefined();
   });
 
+  it('la tecla de menú y Mayús+F10 abren el menú contextual (H34)', () => {
+    expect(shortcutAction(press({ key: 'ContextMenu' }))).toEqual({ type: 'context-menu' });
+    expect(shortcutAction(press({ key: 'F10', shiftKey: true }))).toEqual({
+      type: 'context-menu',
+    });
+    expect(shortcutAction(press({ key: 'F10' }))).toBeUndefined();
+  });
+
   it('el diálogo lista cada herramienta con su tecla', () => {
     const tools = SHORTCUT_GROUPS[0]?.entries ?? [];
     expect(tools.map((entry) => entry.keys[0]?.[0])).toEqual([

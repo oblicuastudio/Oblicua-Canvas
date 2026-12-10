@@ -164,6 +164,10 @@ msgstr "Ações"
 msgid "Acciones rápidas"
 msgstr "Ações rápidas"
 
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Acciones rápidas…"
+msgstr "Ações rápidas…"
+
 #. placeholder {0}: cost.creditos
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Acepto gastar {0} créditos en este pedido"
@@ -777,6 +781,7 @@ msgstr "Contraste"
 msgid "Copiado"
 msgstr "Copiado"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/devmode/CodeSection.tsx
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Copiar"
@@ -798,6 +803,10 @@ msgstr "Copiar propriedades"
 #: apps/web/src/shortcuts.ts
 msgid "Copiar, cortar y pegar"
 msgstr "Copiar, recortar e colar"
+
+#: apps/web/src/commands/registry.ts
+msgid "Cortar"
+msgstr "Recortar"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Créala en"
@@ -1769,6 +1778,14 @@ msgstr "Medidas"
 msgid "Medir la distancia a otra capa"
 msgstr "Medir a distância até outra camada"
 
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Menú contextual"
+msgstr "Menu de contexto"
+
+#: apps/web/src/shortcuts.ts
+msgid "Menú contextual de la selección"
+msgstr "Menu de contexto da seleção"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Miniaturas y redes"
 msgstr "Miniaturas e redes sociais"
@@ -2096,6 +2113,10 @@ msgid "Paso directo"
 msgstr "Passagem direta"
 
 #: apps/web/src/commands/registry.ts
+msgid "Pegar aquí"
+msgstr "Colar aqui"
+
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Pegar propiedades"
 msgstr "Colar propriedades"
@@ -2137,6 +2158,7 @@ msgid "Plugin: {name}"
 msgstr "Plugin: {name}"
 
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/context-menu/ContextMenu.tsx
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/plugins/PluginsMenu.tsx
 #: apps/web/src/shortcuts.ts
@@ -2508,10 +2530,18 @@ msgstr "Seleção"
 msgid "Selecciona una capa para ver y editar sus propiedades."
 msgstr "Selecione uma camada para ver e editar suas propriedades."
 
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Seleccionar capa"
+msgstr "Selecionar camada"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar el contenedor"
 msgstr "Selecionar o contêiner"
+
+#: apps/web/src/context-menu/ContextMenu.tsx
+msgid "Seleccionar lo igual"
+msgstr "Selecionar semelhantes"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts

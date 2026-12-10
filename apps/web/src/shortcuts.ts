@@ -33,6 +33,8 @@ import {
   zoomActionForKey,
 } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
+import { copySelection, cutSelection, pasteCopied } from './clipboard';
+import { useContextMenu } from './context-menu/store';
 import { toggleDevMode } from './devmode/devmode';
 import { fileActions } from './files/actions';
 import { addAutoLayout } from './interaction/commands';
@@ -103,6 +105,8 @@ export type ShortcutAction =
   | { type: 'palette' }
   | { type: 'select'; action: 'inverse' | SimilarCriterion }
   | { type: 'properties'; action: 'copy' | 'paste' }
+  | { type: 'clipboard'; action: 'copy' | 'cut' | 'paste' }
+  | { type: 'context-menu' }
   | { type: 'arrange'; action: ArrangeAction }
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
@@ -176,6 +180,10 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     return { type: 'palette' };
   }
   if (event.key === 'F2' && !command && !event.altKey) return { type: 'arrange', action: 'rename' };
+  // Tecla de menú o Mayús+F10: el menú contextual de la selección, sin mouse.
+  if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey && !command)) {
+    return { type: 'context-menu' };
+  }
   if (command && !event.altKey) {
     if (event.code === 'KeyO' && !event.shiftKey) return { type: 'file', action: 'open' };
     if (event.code === 'KeyS') return { type: 'file', action: event.shiftKey ? 'save-as' : 'save' };
@@ -285,6 +293,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Capa siguiente o anterior`, keys: [['tab'], ['shift', 'tab']] },
       { label: msg`Seleccionar los hijos`, keys: [['enter']] },
       { label: msg`Seleccionar el contenedor`, keys: [['shift', 'enter']] },
+      { label: msg`Menú contextual de la selección`, keys: [['shift', 'F10']] },
       { label: msg`Invertir la selección`, keys: [['mod', 'shift', 'A']] },
     ],
   },
@@ -465,6 +474,8 @@ export interface ActionContext {
   repeat: boolean;
   /** El foco está en la lista de páginas (F2 renombra la página). */
   inPages: boolean;
+  /** Punto de la página donde se pidió (clic derecho): "Pegar aquí" pega ahí. */
+  point?: { x: number; y: number } | undefined;
   openHelp: () => void;
   openPalette: () => void;
 }
@@ -585,6 +596,24 @@ export function performAction(action: ShortcutAction, context: ActionContext): b
       if (action.action === 'inverse' || ids.length > 0) session.select(ids);
       return true;
     }
+    case 'context-menu': {
+      if (busy || !canvas) return true;
+      const bounds = session.selectionBounds();
+      const center = bounds
+        ? { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+        : canvas.viewCenter;
+      const client = canvas.toClient(center);
+      useContextMenu
+        .getState()
+        .show({ clientX: client.x, clientY: client.y, point: center, hits: [] });
+      return true;
+    }
+    case 'clipboard':
+      if (busy) return true;
+      if (action.action === 'copy') copySelection(session);
+      else if (action.action === 'cut') cutSelection(session);
+      else pasteCopied(session, canvas?.view, context.point);
+      return true;
     case 'properties':
       if (busy || !selected) return selected;
       if (action.action === 'copy') copySelectionProperties(session);

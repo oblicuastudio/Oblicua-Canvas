@@ -71,6 +71,47 @@ function readPayload(text: string | undefined): ClipboardPayload | undefined {
   }
 }
 
+// ── Desde menús (clic derecho y acciones rápidas) ─────────────────────────────
+
+/** Copia la selección en esta pestaña y, si el navegador deja, en el portapapeles. */
+export function copySelection(session: Session): boolean {
+  const payload = copyNodes(session.doc, session.selection);
+  if (!payload) return false;
+  memory = JSON.stringify(payload);
+  void navigator.clipboard?.writeText(memory).catch(() => undefined);
+  return true;
+}
+
+/** Corta la selección (la copia y la borra en un paso del historial). */
+export function cutSelection(session: Session): void {
+  if (copySelection(session)) session.execute(deleteNodes, undefined);
+}
+
+/** Hay capas copiadas en esta pestaña para "Pegar aquí". */
+export function hasCopiedNodes(): boolean {
+  return readPayload(memory) !== undefined;
+}
+
+/**
+ * Pega lo copiado en esta pestaña. Con `at`, centrado en ese punto de la página (el clic
+ * derecho); sin `at`, como Ctrl/⌘+V: en su lugar si se ve, si no, en el centro de la vista.
+ */
+export function pasteCopied(
+  session: Session,
+  view: { x: number; y: number; width: number; height: number } | undefined,
+  at?: { x: number; y: number },
+): NodeId[] {
+  const payload = readPayload(memory);
+  if (!payload) return [];
+  const bounds = clipboardBounds(payload);
+  if (!at || !bounds) return pastePayload(session, payload, view);
+  const offset = {
+    x: Math.round(at.x - (bounds.x + bounds.width / 2)),
+    y: Math.round(at.y - (bounds.y + bounds.height / 2)),
+  };
+  return session.execute(pasteNodes, { payload, parent: pasteParent(session), offset });
+}
+
 /**
  * Copiar, cortar y pegar con los eventos del navegador: funcionan entre pestañas y entre
  * documentos, y no piden permisos. El contenido es un fragmento `.ocanvas` en JSON.

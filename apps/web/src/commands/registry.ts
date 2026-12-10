@@ -5,6 +5,7 @@ import { i18n } from '@oblicua-canvas/i18n';
 import type { CanvasController } from '../canvas/controller';
 import type { ZoomAction } from '../canvas/navigation';
 import { useViewStore } from '../canvas/view-store';
+import { hasCopiedNodes } from '../clipboard';
 import { useCollabStore } from '../collab/collab';
 import { fileActions } from '../files/actions';
 import { goHome } from '../home/actions';
@@ -38,6 +39,8 @@ export interface PaletteCommand extends Searchable {
 export interface CommandContext {
   session: Session | undefined;
   controller: CanvasController | undefined;
+  /** Punto de la página del clic derecho: "Pegar aquí" pega ahí. */
+  point?: { x: number; y: number } | undefined;
 }
 
 interface Definition {
@@ -51,9 +54,16 @@ interface Definition {
   needsSelection?: boolean;
   /** Cambia el documento: no se ofrece en solo lectura. */
   edits?: boolean;
-  /** Otra condición para ofrecerlo (por ejemplo, haber copiado propiedades). */
-  available?: () => boolean;
+  /** Otra condición para ofrecerlo (haber copiado propiedades, que haya un grupo elegido…). */
+  available?: (session: Session) => boolean;
 }
+
+/** Alguna capa elegida cumple. */
+const anySelected = (test: (node: Record<string, unknown>) => boolean) => (session: Session) =>
+  session.selection.some((id) => {
+    const node = session.doc.get(id) as Record<string, unknown> | undefined;
+    return node !== undefined && test(node);
+  });
 
 const S = {
   tools: msg`Herramientas`,
@@ -73,7 +83,9 @@ const arrange = (
   label: MessageDescriptor,
   keys: Definition['keys'],
   keywords: string,
+  available?: Definition['available'],
 ): Definition => ({
+  ...(available ? { available } : {}),
   id: `arrange.${id}`,
   label,
   section: S.layers,
@@ -123,6 +135,35 @@ const DEFINITIONS: readonly Definition[] = [
     keys: [['mod', 'shift', 'Z']],
     action: { type: 'edit', action: 'redo' },
     edits: true,
+  },
+  {
+    id: 'clipboard.copy',
+    label: msg`Copiar`,
+    section: S.edit,
+    keywords: 'copy',
+    keys: [['mod', 'C']],
+    action: { type: 'clipboard', action: 'copy' },
+    needsSelection: true,
+  },
+  {
+    id: 'clipboard.cut',
+    label: msg`Cortar`,
+    section: S.edit,
+    keywords: 'cut',
+    keys: [['mod', 'X']],
+    action: { type: 'clipboard', action: 'cut' },
+    needsSelection: true,
+    edits: true,
+  },
+  {
+    id: 'clipboard.paste',
+    label: msg`Pegar aquí`,
+    section: S.edit,
+    keywords: 'paste pegar',
+    keys: [['mod', 'V']],
+    action: { type: 'clipboard', action: 'paste' },
+    edits: true,
+    available: () => hasCopiedNodes(),
   },
   {
     id: 'edit.duplicate',
@@ -227,6 +268,7 @@ const DEFINITIONS: readonly Definition[] = [
     keywords: 'select same font texto tipografia igual',
     action: { type: 'select', action: 'font' },
     needsSelection: true,
+    available: anySelected((node) => node.type === 'text'),
   },
   {
     id: 'select.similar.instance',
@@ -235,6 +277,7 @@ const DEFINITIONS: readonly Definition[] = [
     keywords: 'select same instance componente igual',
     action: { type: 'select', action: 'instance' },
     needsSelection: true,
+    available: anySelected((node) => node.type === 'instance'),
   },
   {
     id: 'properties.copy',
@@ -254,11 +297,17 @@ const DEFINITIONS: readonly Definition[] = [
     action: { type: 'properties', action: 'paste' },
     needsSelection: true,
     edits: true,
-    available: hasCopiedProperties,
+    available: () => hasCopiedProperties(),
   },
   // Capas
   arrange('group', msg`Agrupar la selección`, [['mod', 'G']], 'group'),
-  arrange('ungroup', msg`Desagrupar`, [['mod', 'shift', 'G']], 'ungroup'),
+  arrange(
+    'ungroup',
+    msg`Desagrupar`,
+    [['mod', 'shift', 'G']],
+    'ungroup',
+    anySelected((node) => node.type === 'group' || node.type === 'boolean'),
+  ),
   arrange('forward', msg`Traer adelante`, [['mod', ']']], 'bring forward ordenar'),
   arrange('backward', msg`Mandar atrás`, [['mod', '[']], 'send backward ordenar'),
   arrange('front', msg`Traer al frente`, [['mod', 'shift', ']']], 'bring to front ordenar'),
@@ -268,8 +317,20 @@ const DEFINITIONS: readonly Definition[] = [
   arrange('rename', msg`Renombrar`, [['F2']], 'rename nombre'),
   arrange('flatten', msg`Aplanar (convertir a vector)`, [['mod', 'E']], 'flatten vector'),
   arrange('mask', msg`Usar como máscara`, [['mod', 'alt', 'M']], 'mask'),
-  arrange('component', msg`Crear componente`, [['mod', 'alt', 'K']], 'component symbol'),
-  arrange('detach', msg`Desacoplar instancia`, [['mod', 'alt', 'B']], 'detach instance'),
+  arrange(
+    'component',
+    msg`Crear componente`,
+    [['mod', 'alt', 'K']],
+    'component symbol',
+    anySelected((node) => node.type !== 'component' && node.type !== 'componentSet'),
+  ),
+  arrange(
+    'detach',
+    msg`Desacoplar instancia`,
+    [['mod', 'alt', 'B']],
+    'detach instance',
+    anySelected((node) => node.type === 'instance'),
+  ),
   arrange('union', msg`Unión`, [['alt', 'shift', 'U']], 'boolean union unir'),
   arrange('subtract', msg`Resta`, [['alt', 'shift', 'S']], 'boolean subtract restar'),
   arrange('intersect', msg`Intersección`, [['alt', 'shift', 'I']], 'boolean intersect'),
@@ -293,6 +354,7 @@ const DEFINITIONS: readonly Definition[] = [
     action: { type: 'layout', action: 'remove' },
     needsSelection: true,
     edits: true,
+    available: anySelected((node) => node.layout !== undefined),
   },
   // Alinear
   align('left', msg`Alinear a la izquierda`, 'A'),
@@ -483,7 +545,7 @@ function extraCommands(readOnly: boolean, session: Session | undefined): Palette
 }
 
 /** Comandos disponibles ahora, ya traducidos, en el orden en que se listan sin búsqueda. */
-export function buildCommands({ session, controller }: CommandContext): PaletteCommand[] {
+export function buildCommands({ session, controller, point }: CommandContext): PaletteCommand[] {
   const readOnly = useToolStore.getState().readOnly;
   const selected = (session?.selection.length ?? 0) > 0;
   const context: ActionContext = {
@@ -493,6 +555,7 @@ export function buildCommands({ session, controller }: CommandContext): PaletteC
     onCanvas: true,
     repeat: false,
     inPages: false,
+    point,
     openHelp: () => useViewStore.getState().setHelpOpen(true),
     openPalette: () => useViewStore.getState().setPaletteOpen(true),
   };
@@ -515,7 +578,7 @@ export function buildCommands({ session, controller }: CommandContext): PaletteC
     (definition) =>
       (!definition.needsSelection || selected) &&
       (!definition.edits || !readOnly) &&
-      (definition.available?.() ?? true) &&
+      (session === undefined || (definition.available?.(session) ?? true)) &&
       (session !== undefined || definition.action.type === 'help'),
   ).map((definition) => ({
     id: definition.id,

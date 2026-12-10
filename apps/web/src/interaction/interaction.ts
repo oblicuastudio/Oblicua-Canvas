@@ -420,6 +420,28 @@ export class Interaction {
   }
 
   /** Enter con un texto elegido: editarlo con todo seleccionado (como en Figma). */
+  /**
+   * Clic derecho (H34): como en Figma, si lo que está bajo el puntero no estaba elegido, lo
+   * elige; en el vacío quita la selección. Devuelve las capas bajo el puntero, de arriba hacia
+   * abajo, para el submenú "Seleccionar capa".
+   */
+  contextSelect(point: Vec2): NodeId[] {
+    if (this.busy) this.cancel();
+    const hits = this.hitAt(point);
+    const selection = this.session.selection;
+    const titled = this.host.titleAt?.(point);
+    const first = hits[0];
+    const target =
+      titled ??
+      (first !== undefined ? clickTarget(this.session.doc, first, selection, false) : undefined);
+    if (target === undefined) {
+      this.session.clearSelection();
+    } else if (!selection.includes(target)) {
+      this.session.select([target]);
+    }
+    return hits;
+  }
+
   editSelectedText(): boolean {
     const [only, ...rest] = this.session.selection;
     if (only === undefined || rest.length > 0 || !this.host.editText) return false;
