@@ -11,6 +11,10 @@ msgstr ""
 msgid "¿Eliminar el archivo?"
 msgstr "Excluir o arquivo?"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "¿Olvidaste la contraseña?"
+msgstr "Esqueceu a senha?"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "¿Qué vamos a diseñar hoy?"
 msgstr "O que vamos criar hoje?"
@@ -27,6 +31,10 @@ msgstr "“{0}” não é um documento Oblicua Canvas válido"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "«{deletingName}» se borra de este dispositivo y no se puede recuperar. Si está compartido, la copia del servidor sigue disponible con su enlace."
 msgstr "“{deletingName}” será excluído deste dispositivo e não poderá ser recuperado. Se estiver compartilhado, a cópia do servidor continua disponível pelo link."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "«{deletingName}» se borra de tu cuenta y de este dispositivo. Quienes tengan un enlace para compartirlo todavía pueden abrirlo."
+msgstr "“{deletingName}” será removido da sua conta e deste dispositivo. Quem tiver um link de compartilhamento ainda poderá abri-lo."
 
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -628,6 +636,7 @@ msgstr "Centro à direita"
 msgid "Centro a la izquierda"
 msgstr "Centro à esquerda"
 
+#: apps/web/src/account/AccountPanel.tsx
 #: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/comments/CommentLayer.tsx
 #: apps/web/src/panels/properties/WindowHeader.tsx
@@ -653,6 +662,10 @@ msgstr "Fechar a pré-visualização"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Cerrar OBLICUA AI"
 msgstr "Fechar OBLICUA AI"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Cerrar sesión"
+msgstr "Sair"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Clave de OBLICUA AI"
@@ -827,14 +840,26 @@ msgstr "Conectando…"
 msgid "Conectar"
 msgstr "Conectar"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Confirma tu mail desde el correo de OBLICUA AI."
+msgstr "Confirme seu e-mail pela mensagem da OBLICUA AI."
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Conjunto de componentes"
 msgstr "Conjunto de componentes"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Continuar con Google"
+msgstr "Continuar com o Google"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Continuo"
 msgstr "Contínuo"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Contraseña"
+msgstr "Senha"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Contraste"
@@ -894,6 +919,10 @@ msgstr "Criar estilo"
 msgid "Crear la forma en el centro de la vista"
 msgstr "Criar a forma no centro da visualização"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Crear una cuenta en OBLICUA AI"
+msgstr "Criar uma conta na OBLICUA AI"
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Crear una instancia"
 msgstr "Criar instância"
@@ -913,6 +942,10 @@ msgstr "Grade"
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "Cuando alguien comente, lo verás aquí."
 msgstr "Quando alguém comentar, você verá aqui."
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Cuenta de {label}"
+msgstr "Conta de {label}"
 
 #. placeholder {0}: cost.creditos
 #. placeholder {1}: cost.modelo
@@ -1176,6 +1209,10 @@ msgstr "O link é inválido ou expirou. Peça um novo a quem o compartilhou."
 msgid "El id «{id}» es de un plugin incluido y no se puede reemplazar"
 msgstr "O id «{id}» é de um plugin incluído e não pode ser substituído"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "El mail o la contraseña no coinciden."
+msgstr "O e-mail ou a senha estão incorretos."
+
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 msgstr "O navegador não conseguiu carregar o motor de desenho. Recarregue a página para tentar de novo."
@@ -1288,6 +1325,10 @@ msgstr "Em branco"
 msgid "En cola…"
 msgstr "Na fila…"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "En la nube"
+msgstr "Na nuvem"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Enlace"
 msgstr "Link"
@@ -1295,6 +1336,18 @@ msgstr "Link"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Enlace de la interacción {number}"
 msgstr "Link da interação {number}"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Entra con tu cuenta de OBLICUA AI. Tus archivos se guardan en la nube y los ves en cualquier computadora; también siguen en este navegador para trabajar sin conexión."
+msgstr "Entre com sua conta da OBLICUA AI. Seus arquivos ficam salvos na nuvem e você os vê em qualquer computador; também continuam neste navegador para trabalhar sem conexão."
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Entrando…"
+msgstr "Entrando…"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Entrar"
+msgstr "Entrar"
 
 #: apps/web/src/shortcuts.ts
 msgid "Entrar a un grupo o marco"
@@ -1659,6 +1712,10 @@ msgstr "Incluída"
 msgid "Incluido"
 msgstr "Incluído"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Iniciar sesión"
+msgstr "Entrar"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Inicio — Oblicua Canvas"
 msgstr "Início — Oblicua Canvas"
@@ -1803,6 +1860,10 @@ msgstr "Luz forte"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Luz suave"
 msgstr "Luz suave"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Mail"
+msgstr "E-mail"
 
 #: apps/web/src/commands/registry.ts
 msgid "Mandar al fondo"
@@ -2074,6 +2135,10 @@ msgstr "Não foi possível importar a página"
 msgid "No se pudo iniciar el lienzo"
 msgstr "Não foi possível iniciar a tela"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo."
+msgstr "Não foi possível entrar. Verifique sua conexão e tente novamente."
+
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo quitar el plugin: {reason}"
 msgstr "Não foi possível remover o plugin: {reason}"
@@ -2143,6 +2208,10 @@ msgstr "Nunca"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "o"
 msgstr "ou"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "o con tu mail"
+msgstr "ou com seu e-mail"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "OBLICUA → Cuenta"
@@ -2801,6 +2870,10 @@ msgstr "Sombra interna"
 msgid "Subexponer color"
 msgstr "Superexposição de cor"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Subiendo a la nube…"
+msgstr "Enviando para a nuvem…"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Subrayado"
 msgstr "Sublinhado"
@@ -2999,6 +3072,10 @@ msgstr "Seu nome: {name}"
 #: apps/web/src/collab/presence.ts
 msgid "Tucán"
 msgstr "Tucano"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Tus archivos están en la nube"
+msgstr "Seus arquivos estão na nuvem"
 
 #: apps/web/src/home/templates.ts
 msgid "Un recorrido por lo que se puede hacer en Oblicua Canvas."

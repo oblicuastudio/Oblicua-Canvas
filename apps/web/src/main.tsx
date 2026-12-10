@@ -4,9 +4,16 @@ import { activateLocale, detectLocale } from '@oblicua-canvas/i18n';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { startAccount } from './account/auth';
+import { startCloud } from './account/cloud';
 
 async function start(): Promise<void> {
   await activateLocale(detectLocale());
+  // La cuenta (H38) se lee en segundo plano: la interfaz no la espera.
+  startCloud();
+  void startAccount().catch((error: unknown) => {
+    console.error('Oblicua Canvas: no se pudo leer la sesión', error);
+  });
   const container = document.getElementById('root');
   if (!container) throw new Error('Falta el elemento #root en index.html');
   createRoot(container).render(

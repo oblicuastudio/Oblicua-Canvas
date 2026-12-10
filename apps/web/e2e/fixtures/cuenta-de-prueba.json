@@ -1,0 +1,23 @@
+{
+  "nota": "Clave SOLO para las pruebas E2E de cuentas (H38). No protege nada real.",
+  "url": "https://cuentas-de-prueba.supabase.test",
+  "kid": "e2e",
+  "privateKey": {
+    "key_ops": ["sign"],
+    "ext": true,
+    "kty": "EC",
+    "x": "HFqtgIQgEbaD1AlnlcZTcT-eSTOzTj9wkOpfc9lLZRA",
+    "y": "mJhLndyIq7FQiB7CPywLbdvGB6GjK8E96NEOiY6-SNI",
+    "crv": "P-256",
+    "d": "owI-e2dAQjcQVdRVgt__EkMn2F4QsBC1ddJGnasrRKU"
+  },
+  "publicKey": {
+    "key_ops": ["verify"],
+    "ext": true,
+    "kty": "EC",
+    "x": "HFqtgIQgEbaD1AlnlcZTcT-eSTOzTj9wkOpfc9lLZRA",
+    "y": "mJhLndyIq7FQiB7CPywLbdvGB6GjK8E96NEOiY6-SNI",
+    "crv": "P-256",
+    "kid": "e2e"
+  }
+}

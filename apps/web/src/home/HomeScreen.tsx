@@ -15,6 +15,7 @@ import { Select, Button as UiButton } from '@oblicua-canvas/ui';
 import {
   ArrowRight,
   Clock,
+  Cloud,
   FileUp,
   Link2,
   Monitor,
@@ -41,6 +42,16 @@ import {
   Popover,
   SearchField,
 } from 'react-aria-components';
+import { AccountButton } from '../account/AccountPanel';
+import { useAccount } from '../account/auth';
+import {
+  type CloudFile,
+  cloudThumbnail,
+  refreshCloud,
+  removeCloudFile,
+  useCloud,
+} from '../account/cloud';
+import { SYNC_URL } from '../collab/collab';
 import { currentDocument, documentRepository, openDocumentTarget } from '../document';
 import { pickAndOpen } from '../files/files';
 import { deleteStoredDocument, newDesign, openTemplate, type StartSize } from './actions';
@@ -95,6 +106,15 @@ function edited(at: number, locale: string, now = Date.now()): string {
  * Pantalla de Inicio (como la de Figma): crear un archivo, los recientes de este dispositivo y,
  * abajo, la comunidad con plantillas para empezar.
  */
+/** Un archivo del Inicio: de este navegador, de la cuenta, o de los dos. */
+interface Entry {
+  key: string;
+  name: string;
+  updatedAt: number;
+  local?: StoredDocument;
+  cloud?: CloudFile;
+}
+
 export function HomeScreen() {
   const { t, i18n } = useLingui();
   const { i18n: runtime } = useLinguiRuntime();
@@ -103,7 +123,10 @@ export function HomeScreen() {
   const [query, setQuery] = useState('');
   const [idea, setIdea] = useState('');
   const guess = readIdea(idea).size;
-  const [deleting, setDeleting] = useState<StoredDocument>();
+  const [deleting, setDeleting] = useState<Entry>();
+  const cloudFiles = useCloud((state) => state.files);
+  const uploading = useCloud((state) => state.uploading);
+  const signedIn = useAccount((state) => state.status === 'signed-in');
   const [busy, setBusy] = useState(false);
   const community = useRef<HTMLElement>(null);
   const recents = useRef<HTMLElement>(null);
@@ -115,6 +138,38 @@ export function HomeScreen() {
       .catch(() => setDocuments([]));
   };
   useEffect(refresh, []);
+  // Al entrar a la cuenta, y cuando termina de subir, se vuelven a leer las dos listas.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `uploading` y `signedIn` disparan la relectura.
+  useEffect(() => {
+    refresh();
+    if (signedIn && !uploading) void refreshCloud();
+  }, [signedIn, uploading]);
+
+  const entries = useMemo(() => {
+    const byRoom = new Map((cloudFiles ?? []).map((file) => [file.roomId, file]));
+    const list: Entry[] = [];
+    for (const doc of documents ?? []) {
+      const room = doc.remote?.url === SYNC_URL ? doc.remote.roomId : undefined;
+      const cloud = room ? byRoom.get(room) : undefined;
+      if (room && cloud) byRoom.delete(room);
+      list.push({
+        key: doc.id,
+        name: doc.name,
+        updatedAt: Math.max(doc.updatedAt, cloud?.updatedAt ?? 0),
+        local: doc,
+        ...(cloud ? { cloud } : {}),
+      });
+    }
+    for (const file of byRoom.values()) {
+      list.push({
+        key: `nube:${file.roomId}`,
+        name: file.name,
+        updatedAt: file.updatedAt,
+        cloud: file,
+      });
+    }
+    return list.sort((a, b) => b.updatedAt - a.updatedAt);
+  }, [documents, cloudFiles]);
 
   useEffect(() => {
     document.title = t`Inicio — Oblicua Canvas`;
@@ -122,11 +177,11 @@ export function HomeScreen() {
 
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase(locale);
-    return (documents ?? []).filter(
-      (doc) =>
-        needle === '' || (doc.name || t`Sin título`).toLocaleLowerCase(locale).includes(needle),
+    return entries.filter(
+      (entry) =>
+        needle === '' || (entry.name || t`Sin título`).toLocaleLowerCase(locale).includes(needle),
     );
-  }, [documents, query, locale, t]);
+  }, [entries, query, locale, t]);
 
   const act = (action: () => Promise<unknown>) => {
     if (busy) return;
@@ -174,6 +229,7 @@ export function HomeScreen() {
             </Button>
           </nav>
           <div className="home__sidebar-footer">
+            <AccountButton />
             <Select
               label={t`Idioma`}
               hideLabel
@@ -268,14 +324,14 @@ export function HomeScreen() {
               </p>
             ) : (
               <ul className="home__grid" aria-label={t`Archivos recientes`}>
-                {visible.map((doc) => (
+                {visible.map((entry) => (
                   <RecentCard
-                    key={doc.id}
-                    doc={doc}
-                    when={edited(doc.updatedAt, locale)}
-                    open={currentDocument()?.id === doc.id}
-                    onOpen={() => act(() => openStored(doc.id))}
-                    onDelete={() => setDeleting(doc)}
+                    key={entry.key}
+                    entry={entry}
+                    when={edited(entry.updatedAt, locale)}
+                    open={entry.local !== undefined && currentDocument()?.id === entry.local.id}
+                    onOpen={() => act(() => openEntry(entry))}
+                    onDelete={() => setDeleting(entry)}
                   />
                 ))}
               </ul>
@@ -322,7 +378,9 @@ export function HomeScreen() {
                     {t`¿Eliminar el archivo?`}
                   </Heading>
                   <p className="share__text">
-                    {t`«${deletingName}» se borra de este dispositivo y no se puede recuperar. Si está compartido, la copia del servidor sigue disponible con su enlace.`}
+                    {deleting?.cloud
+                      ? t`«${deletingName}» se borra de tu cuenta y de este dispositivo. Quienes tengan un enlace para compartirlo todavía pueden abrirlo.`
+                      : t`«${deletingName}» se borra de este dispositivo y no se puede recuperar. Si está compartido, la copia del servidor sigue disponible con su enlace.`}
                   </p>
                   <div className="home__dialog-actions">
                     <UiButton variant="secondary" onPress={close}>
@@ -332,9 +390,9 @@ export function HomeScreen() {
                       variant="primary"
                       className="home__danger"
                       onPress={() => {
-                        const doc = deleting;
+                        const entry = deleting;
                         close();
-                        if (doc) void deleteStoredDocument(doc.id).finally(refresh);
+                        if (entry) void deleteEntry(entry).finally(refresh);
                       }}
                     >
                       {t`Eliminar`}
@@ -350,15 +408,51 @@ export function HomeScreen() {
   );
 }
 
-async function openStored(id: string): Promise<void> {
-  await openDocumentTarget({ kind: 'stored', id });
+async function openEntry(entry: Entry): Promise<void> {
+  if (entry.local) await openDocumentTarget({ kind: 'stored', id: entry.local.id });
+  else if (entry.cloud) {
+    await openDocumentTarget({
+      kind: 'room',
+      roomId: entry.cloud.roomId,
+      token: entry.cloud.token,
+    });
+  }
+}
+
+/** Borra de la cuenta y del dispositivo. */
+async function deleteEntry(entry: Entry): Promise<void> {
+  if (entry.cloud) await removeCloudFile(entry.cloud.roomId);
+  if (entry.local) await deleteStoredDocument(entry.local.id);
+  await refreshCloud();
+}
+
+/** Miniatura de un archivo que solo está en la cuenta. */
+function useCloudThumbnailUrl(roomId: string | undefined, updatedAt: number): string | undefined {
+  const [url, setUrl] = useState<string>();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `updatedAt` vuelve a pedir la miniatura cuando el archivo cambió.
+  useEffect(() => {
+    if (!roomId) return;
+    let current: string | undefined;
+    let cancelled = false;
+    void cloudThumbnail(roomId).then((blob) => {
+      if (cancelled || !blob) return;
+      current = URL.createObjectURL(blob);
+      setUrl(current);
+    });
+    return () => {
+      cancelled = true;
+      if (current) URL.revokeObjectURL(current);
+    };
+  }, [roomId, updatedAt]);
+  return url;
 }
 
 /** URL de la miniatura guardada de un documento (se renueva cuando cambia su fecha). */
-function useThumbnailUrl(id: string, updatedAt: number): string | undefined {
+function useThumbnailUrl(id: string | undefined, updatedAt: number): string | undefined {
   const [url, setUrl] = useState<string>();
   // biome-ignore lint/correctness/useExhaustiveDependencies: `updatedAt` vuelve a leer la miniatura cuando el documento cambió.
   useEffect(() => {
+    if (!id) return;
     let current: string | undefined;
     let cancelled = false;
     void loadThumbnail(id).then((blob) => {
@@ -375,21 +469,26 @@ function useThumbnailUrl(id: string, updatedAt: number): string | undefined {
 }
 
 function RecentCard({
-  doc,
+  entry,
   when,
   open,
   onOpen,
   onDelete,
 }: {
-  doc: StoredDocument;
+  entry: Entry;
   when: string;
   open: boolean;
   onOpen: () => void;
   onDelete: () => void;
 }) {
   const { t } = useLingui();
-  const name = doc.name || t`Sin título`;
-  const thumbnail = useThumbnailUrl(doc.id, doc.updatedAt);
+  const name = entry.name || t`Sin título`;
+  const local = useThumbnailUrl(entry.local?.id, entry.updatedAt);
+  const remote = useCloudThumbnailUrl(
+    entry.local ? undefined : entry.cloud?.roomId,
+    entry.updatedAt,
+  );
+  const thumbnail = local ?? remote;
   return (
     <li className="file-card">
       <Button className="file-card__open" onPress={onOpen} aria-label={t`Abrir ${name}`}>
@@ -405,7 +504,11 @@ function RecentCard({
         <span className="file-card__info">
           <span className="file-card__name">{name}</span>
           <span className="file-card__meta">
-            {doc.remote ? <Link2 size={12} aria-label={t`Compartido`} /> : null}
+            {entry.cloud ? (
+              <Cloud size={12} aria-label={t`En la nube`} />
+            ) : entry.local?.remote ? (
+              <Link2 size={12} aria-label={t`Compartido`} />
+            ) : null}
             {open ? t`Abierto · ${when}` : t`Editado ${when}`}
           </span>
         </span>

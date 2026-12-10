@@ -9,9 +9,11 @@
  * El cliente tiene que agregar la sala a la URL: `wss://host/?room=<roomId>`. Los tokens se
  * verifican al unirse, igual que en Node.
  *
- * Todavía no se desplegó (falta una cuenta de Cloudflare); solo se comprueba que compile. Ver
- * wrangler.toml y el README.
+ * Publicado en Cloudflare (ADR 0054). Las cuentas usan otro Durable Object, uno por persona
+ * (`OblicuaAccount`, H38).
  */
+import type { AccountFile, AccountStore } from './accounts.ts';
+import { createSupabaseVerifier } from './auth.ts';
 import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
 import type { Storage } from './storage.ts';
@@ -30,6 +32,10 @@ export interface Env {
   OBLICUA_ROOM: DurableObjectNamespace;
   OBLICUA_SYNC_SECRET: string;
   OBLICUA_SYNC_ORIGIN?: string;
+  /** Archivos de cada cuenta (H38). */
+  OBLICUA_ACCOUNT: DurableObjectNamespace;
+  /** Proyecto de Supabase de las cuentas (el de OBLICUA AI). */
+  OBLICUA_AUTH_URL: string;
 }
 
 /** Cloudflare limita cada valor de `storage` a 128 KiB: los snapshots se guardan en trozos. */
@@ -160,11 +166,118 @@ export class OblicuaRoom {
   }
 }
 
+/**
+ * Archivos de una cuenta (H38): un Durable Object por persona (`idFromName(userId)`), con un
+ * valor por archivo (`file:<sala>`) y otro por miniatura (`thumb:<sala>`).
+ */
+export class OblicuaAccount {
+  private readonly storage: DurableObjectStorage;
+
+  constructor(state: DurableObjectState) {
+    this.storage = state.storage;
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const call = (await request.json()) as AccountCall;
+    switch (call.op) {
+      case 'list':
+        return Response.json([
+          ...(await this.storage.list<AccountFile>({ prefix: 'file:' })).values(),
+        ]);
+      case 'get':
+        return Response.json((await this.storage.get<AccountFile>(`file:${call.roomId}`)) ?? null);
+      case 'put':
+        await this.storage.put({ [`file:${call.file.roomId}`]: call.file });
+        return Response.json(true);
+      case 'remove': {
+        const removed = await this.storage.delete([`file:${call.roomId}`, `thumb:${call.roomId}`]);
+        return Response.json(removed > 0);
+      }
+      case 'thumbnail': {
+        const png = await this.storage.get<Uint8Array>(`thumb:${call.roomId}`);
+        return png
+          ? new Response(png as Uint8Array<ArrayBuffer>)
+          : new Response(null, { status: 404 });
+      }
+      case 'setThumbnail':
+        await this.storage.put({ [`thumb:${call.roomId}`]: base64ToBytes(call.png) });
+        return Response.json(true);
+    }
+    return new Response('Operación desconocida', { status: 400 });
+  }
+}
+
+type AccountCall =
+  | { op: 'list' }
+  | { op: 'get' | 'remove' | 'thumbnail'; roomId: string }
+  | { op: 'put'; file: AccountFile }
+  | { op: 'setThumbnail'; roomId: string; png: string };
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(text: string): Uint8Array {
+  return Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+}
+
+/** `AccountStore` que le habla al Durable Object de cada cuenta. */
+export class DurableAccountStore implements AccountStore {
+  private readonly namespace: DurableObjectNamespace;
+
+  constructor(namespace: DurableObjectNamespace) {
+    this.namespace = namespace;
+  }
+
+  private call(userId: string, body: AccountCall): Promise<Response> {
+    const stub = this.namespace.get(this.namespace.idFromName(userId));
+    return stub.fetch(
+      new Request('https://cuenta.interna/', { method: 'POST', body: JSON.stringify(body) }),
+    );
+  }
+
+  async list(userId: string): Promise<AccountFile[]> {
+    return (await (await this.call(userId, { op: 'list' })).json()) as AccountFile[];
+  }
+
+  async get(userId: string, roomId: string): Promise<AccountFile | undefined> {
+    const file = (await (
+      await this.call(userId, { op: 'get', roomId })
+    ).json()) as AccountFile | null;
+    return file ?? undefined;
+  }
+
+  async put(userId: string, file: AccountFile): Promise<void> {
+    await this.call(userId, { op: 'put', file });
+  }
+
+  async remove(userId: string, roomId: string): Promise<boolean> {
+    return (await (await this.call(userId, { op: 'remove', roomId })).json()) as boolean;
+  }
+
+  async thumbnail(userId: string, roomId: string): Promise<Uint8Array | undefined> {
+    const response = await this.call(userId, { op: 'thumbnail', roomId });
+    return response.ok ? new Uint8Array(await response.arrayBuffer()) : undefined;
+  }
+
+  async setThumbnail(userId: string, roomId: string, png: Uint8Array): Promise<void> {
+    await this.call(userId, { op: 'setThumbnail', roomId, png: bytesToBase64(png) });
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const api = createHttpHandler({
       secret: env.OBLICUA_SYNC_SECRET,
       ...(env.OBLICUA_SYNC_ORIGIN === undefined ? {} : { allowedOrigin: env.OBLICUA_SYNC_ORIGIN }),
+      accounts: {
+        store: new DurableAccountStore(env.OBLICUA_ACCOUNT),
+        verify: createSupabaseVerifier({ url: env.OBLICUA_AUTH_URL }),
+      },
     });
     const response = await api(request);
     if (response !== undefined) return response;

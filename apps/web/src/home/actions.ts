@@ -1,5 +1,12 @@
 import { createNode, type Session, updateNodes } from '@oblicua-canvas/core';
 import { useEffect } from 'react';
+import { useAccount } from '../account/auth';
+import {
+  openCloudRoom,
+  updateCloudFile,
+  uploadCloudThumbnail,
+  uploadLocalDocuments,
+} from '../account/cloud';
 import { useAppView } from '../app-view';
 import { useViewStore } from '../canvas/view-store';
 import {
@@ -17,6 +24,24 @@ export async function captureThumbnail(): Promise<void> {
   const document = currentDocument();
   const png = useViewStore.getState().controller?.thumbnail();
   if (document && png) await saveThumbnail(document.id, png);
+  if (document) await syncCloudFile(document.session, png).catch(() => undefined);
+}
+
+let lastCloudThumbnail = 0;
+
+/**
+ * Si el documento abierto es de la cuenta (H38), le pone su nombre y fecha en la lista y, cada
+ * tanto, la miniatura que se ve en el Inicio de otros dispositivos.
+ */
+async function syncCloudFile(session: Session, png: Uint8Array | undefined): Promise<void> {
+  const roomId = await openCloudRoom();
+  if (!roomId) return;
+  const name = session.doc.require(session.doc.rootId).name;
+  await updateCloudFile(roomId, { name, updatedAt: Date.now() });
+  if (png && Date.now() - lastCloudThumbnail > 30_000) {
+    lastCloudThumbnail = Date.now();
+    await uploadCloudThumbnail(roomId, png);
+  }
 }
 
 /** Vuelve al Inicio. El documento queda abierto (y guardado) hasta que se elija otro. */
@@ -101,6 +126,10 @@ export function useThumbnailAutosave(session: Session | undefined): void {
     window.addEventListener('pagehide', onHide);
     // La primera, apenas se ve el documento (un archivo abierto que nunca se editó).
     schedule();
+    // Con la cuenta abierta, un documento que solo está en este navegador sube a la nube.
+    if (useAccount.getState().status === 'signed-in' && !currentDocument()?.remote) {
+      void uploadLocalDocuments();
+    }
     return () => {
       clearTimeout(timer);
       unsubscribe();

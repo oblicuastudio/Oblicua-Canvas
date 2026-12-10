@@ -9,6 +9,7 @@ export interface DurableObjectStorage {
   get<T = unknown>(keys: string[]): Promise<Map<string, T>>;
   put(entries: Record<string, unknown>): Promise<void>;
   delete(keys: string[]): Promise<number>;
+  list<T = unknown>(options: { prefix: string }): Promise<Map<string, T>>;
 }
 
 export interface DurableObjectState {

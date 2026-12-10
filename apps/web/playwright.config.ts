@@ -1,8 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const isCI = Boolean(process.env.CI);
+
+/** Cuentas de prueba (H38): el servidor confía en esta clave en lugar de la de OBLICUA. */
+const testAccount = JSON.parse(
+  readFileSync(join(import.meta.dirname, 'e2e/fixtures/cuenta-de-prueba.json'), 'utf8'),
+) as { url: string; publicKey: JsonWebKey };
 
 /** Pruebas de punta a punta contra la build de producción, en los tres motores. */
 export default defineConfig({
@@ -39,6 +45,8 @@ export default defineConfig({
         NODE_ENV: 'development',
         PORT: '8787',
         OBLICUA_SYNC_DATA: join(tmpdir(), 'oblicua-canvas-e2e-sync'),
+        OBLICUA_AUTH_URL: testAccount.url,
+        OBLICUA_AUTH_KEYS: JSON.stringify({ keys: [testAccount.publicKey] }),
       },
     },
   ],

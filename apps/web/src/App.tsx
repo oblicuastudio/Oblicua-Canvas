@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
+import { AccountDialog } from './account/AccountPanel';
 import { OblicuaPanel } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
@@ -73,7 +74,12 @@ export function App() {
 /** El Inicio o el editor (como en Figma). */
 function Screens() {
   const view = useAppView((state) => state.view);
-  return view === 'home' ? <HomeScreen /> : <Editor />;
+  return (
+    <>
+      {view === 'home' ? <HomeScreen /> : <Editor />}
+      <AccountDialog />
+    </>
+  );
 }
 
 function WithDocument() {

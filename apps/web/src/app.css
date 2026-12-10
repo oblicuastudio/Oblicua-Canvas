@@ -3724,7 +3724,113 @@
 }
 
 .home__sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2);
   margin-top: auto;
+}
+
+/* Cuenta (H38) */
+.account-button {
+  justify-content: center;
+}
+
+.account-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--ob-space-2);
+  border: 1px solid var(--ob-border-subtle, var(--ob-border-control));
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-surface-1);
+  color: var(--ob-text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-chip[data-hovered],
+.account-chip[data-focus-visible] {
+  background: var(--ob-surface-2);
+}
+
+.account-chip__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c084fc, #7c3aed);
+  color: #fff;
+  font-size: var(--ob-text-sm);
+  font-weight: 600;
+  object-fit: cover;
+}
+
+.account-chip__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account-chip__name {
+  overflow: hidden;
+  font-size: var(--ob-text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-chip__state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+}
+
+.account-dialog .share__section {
+  align-items: stretch;
+}
+
+.account-dialog__google,
+.account-dialog__submit {
+  justify-content: center;
+}
+
+.account-dialog__input {
+  height: 34px;
+}
+
+.account-dialog__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+}
+
+.account-dialog__divider::before,
+.account-dialog__divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--ob-border-control);
+  content: "";
+}
+
+.account-dialog__links {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ob-space-3);
+  margin: 0;
+  font-size: var(--ob-text-xs);
+}
+
+.account-dialog__links a {
+  color: var(--ob-accent-text, #c4a5ff);
 }
 
 .home__main {

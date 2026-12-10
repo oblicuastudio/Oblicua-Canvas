@@ -19,12 +19,22 @@ compatibility_date = "2026-11-01"
 
 [vars]
 OBLICUA_SYNC_ORIGIN = "https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev"
+# Cuentas (H38): el proyecto de Supabase de OBLICUA AI. Es una dirección pública.
+OBLICUA_AUTH_URL = "https://dkbsdimpubrqucacdlla.supabase.co"
 
 [[durable_objects.bindings]]
 name = "OBLICUA_ROOM"
 class_name = "OblicuaRoom"
 
+[[durable_objects.bindings]]
+name = "OBLICUA_ACCOUNT"
+class_name = "OblicuaAccount"
+
 [[migrations]]
 tag = "v1"
 # Con SQLite el almacenamiento de los objetos es el que se ofrece en el plan gratuito.
 new_sqlite_classes = ["OblicuaRoom"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["OblicuaAccount"]

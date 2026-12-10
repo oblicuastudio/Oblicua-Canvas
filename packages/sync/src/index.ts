@@ -79,3 +79,4 @@ export {
   type StoredDocument,
 } from './storage/repository';
 export { TabSync, type TabSyncOptions } from './tabs/tab-sync';
+export { pushStoredDocument } from './upload';

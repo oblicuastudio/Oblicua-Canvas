@@ -8,10 +8,14 @@
  *   POST /api/oblicua             -> puente con OBLICUA AI (ver oblicua.ts)
  *   GET  /api/oblicua/archivo     -> descarga de un resultado de OBLICUA AI
  *   POST /api/web/capturar        -> captura una página web para importarla (solo en Node)
+ *   /api/cuenta/...               -> archivos de la cuenta de OBLICUA (ver account-api.ts)
  *
  * Por ahora cualquiera puede crear una sala: no hay cuentas ni cuotas. Cuando haya cuentas, este
  * es el punto donde exigir sesión y limitar la cantidad de salas por persona.
  */
+import { createAccountApi } from './account-api.ts';
+import type { AccountStore } from './accounts.ts';
+import type { VerifyAccount } from './auth.ts';
 import { createOblicuaBridge, type OblicuaBridgeOptions } from './oblicua.ts';
 import { createToken, type RoomPermission, verifyToken } from './tokens.ts';
 import { type WebCapture, WebCaptureError } from './web-capture-types.ts';
@@ -27,6 +31,8 @@ export interface HttpHandlerOptions {
   oblicua?: OblicuaBridgeOptions;
   /** Captura de páginas web (H37). Sin ella, `/api/web/capturar` responde 501. */
   webCapture?: WebCapture;
+  /** Cuentas (H38): quién es cada persona y qué archivos tiene. Sin ellas, `/api/cuenta` da 501. */
+  accounts?: { store: AccountStore; verify: VerifyAccount };
 }
 
 /** Devuelve `undefined` cuando la ruta no es de esta API, para que el llamador siga con otra cosa. */
@@ -42,7 +48,7 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
 
   const corsHeaders: Record<string, string> = {
     'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '86400',
     ...(allowedOrigin === '*' ? {} : { Vary: 'Origin' }),
@@ -55,6 +61,16 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
     });
   const fail = (status: number, error: string): Response => json(status, { error });
   const oblicua = createOblicuaBridge(options.oblicua ?? {}, corsHeaders, json);
+  const account = options.accounts
+    ? createAccountApi({
+        secret: options.secret,
+        store: options.accounts.store,
+        verify: options.accounts.verify,
+        now,
+        json,
+        corsHeaders,
+      })
+    : undefined;
 
   async function readJson(request: Request): Promise<Record<string, unknown> | null> {
     const length = Number(request.headers.get('Content-Length') ?? 0);
@@ -132,6 +148,10 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
     }
     if (path === '/api/oblicua') return oblicua.call(request);
     if (path === '/api/oblicua/archivo') return oblicua.file(request, url);
+    if (path === '/api/cuenta' || path.startsWith('/api/cuenta/')) {
+      if (!account) return fail(501, 'Este servidor no tiene cuentas');
+      return (await account(request, path)) ?? fail(404, 'No existe');
+    }
     if (path === '/api/web/capturar') {
       if (request.method !== 'POST') return fail(405, 'Método no permitido');
       if (!options.webCapture) return fail(501, 'Este servidor no importa páginas web');
