@@ -280,6 +280,7 @@ Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 - [Especificación del formato `.ocanvas`](docs/formato/README.md)
 - [Decisiones (ADR)](docs/adr/README.md)
 - [Dirección visual](docs/identidad-visual.md)
+- [Investigación de Figma: funciones y oportunidades](docs/informes/investigacion-figma.md)
 
 ## Licencia
 
