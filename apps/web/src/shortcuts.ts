@@ -81,7 +81,6 @@ export function editActionForKey(
   const key = event.key.toLowerCase();
   if (command && !event.altKey) {
     if (key === 'z') return event.shiftKey ? 'redo' : 'undo';
-    if (key === 'y') return 'redo';
     if (key === 'd' && !event.shiftKey) return 'duplicate';
     if (key === 'a' && !event.shiftKey) return 'select-all';
     return undefined;
@@ -111,10 +110,21 @@ export type ShortcutAction =
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
   | { type: 'rulers' }
+  | { type: 'view'; option: ViewOption }
   | { type: 'devmode' }
   | { type: 'layout'; action: 'add' | 'remove' }
   | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' }
   | { type: 'plugin'; action: 'run-last' };
+
+/** Opciones de cómo se ve el lienzo (H35, ADR 0051). */
+export type ViewOption = 'outlines' | 'pixel-preview' | 'pixel-grid';
+
+export function toggleViewOption(option: ViewOption): void {
+  const view = useViewStore.getState();
+  if (option === 'outlines') view.toggleOutlines();
+  else if (option === 'pixel-preview') view.togglePixelPreview();
+  else view.togglePixelGrid();
+}
 
 export type ArrangeAction =
   | 'group'
@@ -226,6 +236,13 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   }
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyR')
     return { type: 'rulers' };
+  // Como en Figma: Ctrl/⌘+Y es el modo contornos (rehacer queda en Ctrl/⌘+Mayús+Z).
+  if (command && !event.altKey && !event.shiftKey && event.code === 'KeyY') {
+    return { type: 'view', option: 'outlines' };
+  }
+  if (!command && !event.altKey && event.shiftKey && event.code === 'Quote') {
+    return { type: 'view', option: 'pixel-grid' };
+  }
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyD')
     return { type: 'devmode' };
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyA') {
@@ -303,10 +320,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Deshacer`, keys: [['mod', 'Z']] },
       {
         label: msg`Rehacer`,
-        keys: [
-          ['mod', 'shift', 'Z'],
-          ['mod', 'Y'],
-        ],
+        keys: [['mod', 'shift', 'Z']],
       },
       {
         label: msg`Copiar, cortar y pegar`,
@@ -441,6 +455,8 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Ver la selección`, keys: [['shift', '2']] },
       { label: msg`Desplazar la vista`, keys: [['space', 'drag'], ['wheel'], ['arrows']] },
       { label: msg`Mostrar u ocultar las reglas`, keys: [['shift', 'R']] },
+      { label: msg`Modo contornos`, keys: [['mod', 'Y']] },
+      { label: msg`Grilla de píxeles (desde 800 %)`, keys: [['shift', "'"]] },
       { label: msg`Modo desarrollador`, keys: [['shift', 'D']] },
       { label: msg`Medir la distancia a otra capa`, keys: [['alt']] },
       {
@@ -498,6 +514,9 @@ export function performAction(action: ShortcutAction, context: ActionContext): b
       return true;
     case 'rulers':
       useViewStore.getState().toggleRulers();
+      return true;
+    case 'view':
+      toggleViewOption(action.option);
       return true;
     case 'devmode':
       toggleDevMode();
@@ -746,7 +765,7 @@ function arrange(session: Session, action: ArrangeAction, inPages: boolean): voi
         // Si alguno no lo tiene, se aplica a todos; si todos lo tienen, se quita.
         const all = selection.every((id) => {
           const node = session.doc.get(id) as Record<string, unknown> | undefined;
-          return node?.[key] === (key === 'visible' ? false : true);
+          return node?.[key] === (key !== 'visible');
         });
         const value = key === 'visible' ? all : !all;
         session.execute(updateNodes, { props: { [key]: value } });

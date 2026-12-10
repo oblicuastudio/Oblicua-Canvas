@@ -173,6 +173,7 @@ msgstr "Acciones rápidas…"
 msgid "Acepto gastar {0} créditos en este pedido"
 msgstr "Acepto gastar {0} créditos en este pedido"
 
+#: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 msgid "Acercar"
 msgstr "Acercar"
@@ -280,6 +281,7 @@ msgstr "Al hacer clic"
 msgid "Al pasar el puntero"
 msgstr "Al pasar el puntero"
 
+#: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 msgid "Alejar"
 msgstr "Alejar"
@@ -1444,6 +1446,15 @@ msgstr "Gradiente lineal"
 msgid "Gradiente radial"
 msgstr "Gradiente radial"
 
+#: apps/web/src/canvas/ViewMenu.tsx
+#: apps/web/src/commands/registry.ts
+msgid "Grilla de píxeles"
+msgstr "Grilla de píxeles"
+
+#: apps/web/src/shortcuts.ts
+msgid "Grilla de píxeles (desde 800 %)"
+msgstr "Grilla de píxeles (desde 800 %)"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Grosor del trazo"
 msgstr "Grosor del trazo"
@@ -1812,6 +1823,12 @@ msgstr "Modo {n}"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Modo 1"
 msgstr "Modo 1"
+
+#: apps/web/src/canvas/ViewMenu.tsx
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/shortcuts.ts
+msgid "Modo contornos"
+msgstr "Modo contornos"
 
 #. placeholder {0}: collection.name
 #: apps/web/src/panels/properties/ModeControls.tsx
@@ -2416,6 +2433,10 @@ msgstr "Regla horizontal"
 msgid "Regla vertical"
 msgstr "Regla vertical"
 
+#: apps/web/src/canvas/ViewMenu.tsx
+msgid "Reglas"
+msgstr "Reglas"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Rehacer"
@@ -2947,11 +2968,17 @@ msgstr "Vectores"
 msgid "Vencimiento"
 msgstr "Vencimiento"
 
+#: apps/web/src/canvas/ViewMenu.tsx
+msgid "Ver"
+msgstr "Ver"
+
+#: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Ver la selección"
 msgstr "Ver la selección"
 
+#: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Ver todo"
@@ -3008,6 +3035,11 @@ msgstr "Visibilidad"
 msgid "Vista"
 msgstr "Vista"
 
+#: apps/web/src/canvas/ViewMenu.tsx
+#: apps/web/src/commands/registry.ts
+msgid "Vista previa de píxeles"
+msgstr "Vista previa de píxeles"
+
 #: apps/web/src/prototype/PrototypePlayer.tsx
 msgid "Vista previa del prototipo"
 msgstr "Vista previa del prototipo"
@@ -3036,6 +3068,7 @@ msgstr "Y"
 msgid "Yaguareté"
 msgstr "Yaguareté"
 
+#: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Zoom al 100 %"

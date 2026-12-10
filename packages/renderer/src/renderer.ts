@@ -115,6 +115,19 @@ export interface FrameStats {
 
 export type RenderBackend = 'webgl' | 'cpu';
 
+/** Cómo se ve el documento en el editor (H35, ADR 0051). No cambia el documento ni lo exportado. */
+export interface ViewOptions {
+  /** Modo contornos: cada capa como una línea fina, sin rellenos, efectos ni recortes. */
+  readonly outlines?: boolean | undefined;
+  /** Vista previa de píxeles: el documento a 1 píxel por unidad, ampliado sin suavizar. */
+  readonly pixelPreview?: boolean | undefined;
+  /** Grilla de píxeles, desde `PIXEL_GRID_ZOOM`. */
+  readonly pixelGrid?: boolean | undefined;
+}
+
+/** Zoom desde el que se ve la grilla de píxeles (800 %, como Figma). */
+export const PIXEL_GRID_ZOOM = 8;
+
 /**
  * Interfaz del render (docs/arquitectura.md §4.5). El editor solo habla con esto; el
  * backend (hoy CanvasKit) traduce la escena neutral a su motor.
@@ -128,6 +141,7 @@ export interface Renderer {
   setPage(page: NodeId): void;
   setCamera(camera: Camera): void;
   setOverlay(overlay: Overlay): void;
+  setViewOptions(options: ViewOptions): void;
   /** Avisa qué cambió en la escena desde el último cuadro. */
   update(changes: SceneChanges): void;
   /** Dibuja ya, si hay algo pendiente. Normalmente lo llama el propio bucle de cuadro. */

@@ -11,13 +11,15 @@ import {
   EMPTY_OVERLAY,
   type FrameStats,
   type Overlay,
+  PIXEL_GRID_ZOOM,
   type RasterImage,
   type RasterRequest,
   type RenderBackend,
   type Renderer,
+  type ViewOptions,
 } from '../renderer';
 import type { Scene } from '../scene/scene';
-import type { SceneChanges } from '../scene/types';
+import type { RGBA, SceneChanges } from '../scene/types';
 import type { TextEngine } from '../text/engine';
 import { toSkColor, toSkMatrix } from './convert';
 import { SceneDrawer } from './drawer';
@@ -38,6 +40,13 @@ const PICTURE_MARGIN = 64;
  * rasterizar miles de letras de 3 px en cada cuadro es lo más caro de alejarse.
  */
 const DETAIL_ZOOM = 0.3;
+
+/** Color de las líneas del modo contornos y de la grilla de píxeles. */
+const OUTLINE_LIGHT: RGBA = { r: 0.92, g: 0.92, b: 0.95, a: 1 };
+const OUTLINE_DARK: RGBA = { r: 0.1, g: 0.1, b: 0.12, a: 1 };
+const PIXEL_GRID: RGBA = { r: 0.5, g: 0.5, b: 0.55, a: 0.35 };
+/** Lado máximo de la imagen intermedia de la vista previa de píxeles. */
+const PIXEL_PREVIEW_MAX = 4096;
 
 export interface CanvasKitRendererOptions {
   /** Pide un cuadro al navegador. Por defecto, `requestAnimationFrame`. */
@@ -81,6 +90,7 @@ export class CanvasKitRenderer implements Renderer {
   private page: NodeId | undefined;
   private camera: Camera = DEFAULT_CAMERA;
   private overlay: Overlay = EMPTY_OVERLAY;
+  private view: ViewOptions = {};
   private viewport = { width: 0, height: 0, pixelRatio: 1 };
   private dirty = true;
   private scheduled = false;
@@ -166,6 +176,15 @@ export class CanvasKitRenderer implements Renderer {
     this.invalidate();
   }
 
+  setViewOptions(options: ViewOptions): void {
+    const same =
+      Boolean(options.outlines) === Boolean(this.view.outlines) &&
+      Boolean(options.pixelPreview) === Boolean(this.view.pixelPreview) &&
+      Boolean(options.pixelGrid) === Boolean(this.view.pixelGrid);
+    this.view = options;
+    if (!same) this.invalidate();
+  }
+
   update(changes: SceneChanges): void {
     this.drawer.invalidate(changes);
     if (changes.updated.size > 0 || changes.removed.size > 0 || changes.pages) {
@@ -186,7 +205,20 @@ export class CanvasKitRenderer implements Renderer {
     const matrix = viewMatrix(this.camera, this.viewport.pixelRatio);
     let visible = 0;
     const picture = this.picture;
-    if (page && picture && picture.page === page.id) {
+    const outline = this.view.outlines && page ? outlineColorFor(page.background) : undefined;
+    const pixels = this.view.pixelPreview === true && this.camera.zoom > 1;
+    if (page && pixels) {
+      visible = this.drawPixelPreview(canvas, page.id, page.background, matrix, outline);
+    } else if (page && outline) {
+      // Los contornos se dibujan directo: la grabación de la página es la versión normal.
+      visible = this.drawer.drawPage(
+        canvas,
+        page.id,
+        matrix,
+        visibleRect(this.camera, this.viewport),
+        { outline },
+      );
+    } else if (page && picture && picture.page === page.id) {
       // La página quieta: una sola llamada, Skia la reproduce (y descarta lo que no se ve).
       const far = this.camera.zoom < DETAIL_ZOOM ? this.farPicture : undefined;
       if (this.camera.zoom < DETAIL_ZOOM && !far) this.scheduleFarRecord();
@@ -203,6 +235,8 @@ export class CanvasKitRenderer implements Renderer {
         visibleRect(this.camera, this.viewport),
       );
     }
+    if (this.view.pixelGrid && this.camera.zoom >= PIXEL_GRID_ZOOM)
+      this.drawPixelGrid(canvas, matrix);
     this.drawer.drawOverlay(canvas, this.overlay, matrix, this.viewport.pixelRatio);
     this.surface.flush();
     this.dirty = false;
@@ -230,6 +264,87 @@ export class CanvasKitRenderer implements Renderer {
   }
 
   // ── Internos ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Vista previa de píxeles (H35): la parte visible se dibuja a un píxel por unidad del
+   * documento y se amplía sin suavizar, para ver cómo queda a 1x.
+   */
+  private drawPixelPreview(
+    canvas: ReturnType<Surface['getCanvas']>,
+    page: NodeId,
+    background: RGBA,
+    matrix: readonly number[],
+    outline: RGBA | undefined,
+  ): number {
+    const ck = this.ck;
+    const view = visibleRect(this.camera, this.viewport);
+    const x0 = Math.floor(view.x);
+    const y0 = Math.floor(view.y);
+    const width = Math.min(PIXEL_PREVIEW_MAX, Math.ceil(view.x + view.width) - x0);
+    const height = Math.min(PIXEL_PREVIEW_MAX, Math.ceil(view.y + view.height) - y0);
+    if (width <= 0 || height <= 0 || !this.surface) return 0;
+    const offscreen = this.surface.makeSurface({
+      width,
+      height,
+      colorType: ck.ColorType.RGBA_8888,
+      alphaType: ck.AlphaType.Premul,
+      colorSpace: ck.ColorSpace.SRGB,
+    });
+    if (!offscreen) return 0;
+    let visible = 0;
+    try {
+      const target = offscreen.getCanvas();
+      target.clear(toSkColor(ck, background));
+      const rect = { x: x0, y: y0, width, height };
+      const picture = this.picture;
+      if (!outline && picture && picture.page === page) {
+        target.save();
+        target.translate(-x0, -y0);
+        target.drawPicture(picture.picture);
+        target.restore();
+        visible = picture.nodes;
+      } else {
+        visible = this.drawer.drawPage(target, page, [1, 0, 0, 1, -x0, -y0], rect, { outline });
+      }
+      const image = offscreen.makeImageSnapshot();
+      canvas.save();
+      canvas.concat(toSkMatrix(matrix as [number, number, number, number, number, number]));
+      canvas.drawImageOptions(image, x0, y0, ck.FilterMode.Nearest, ck.MipmapMode.None, null);
+      canvas.restore();
+      image.delete();
+    } finally {
+      offscreen.delete();
+    }
+    return visible;
+  }
+
+  /** Una línea por cada píxel del documento, nítida en la pantalla (desde 800 %). */
+  private drawPixelGrid(canvas: ReturnType<Surface['getCanvas']>, matrix: readonly number[]): void {
+    const ck = this.ck;
+    const view = visibleRect(this.camera, this.viewport);
+    const scale = matrix[0] as number;
+    const offsetX = matrix[4] as number;
+    const offsetY = matrix[5] as number;
+    const paint = new ck.Paint();
+    try {
+      paint.setStyle(ck.PaintStyle.Stroke);
+      paint.setStrokeWidth(1);
+      paint.setAntiAlias(false);
+      paint.setColor(toSkColor(ck, PIXEL_GRID));
+      const width = this.viewport.width * this.viewport.pixelRatio;
+      const height = this.viewport.height * this.viewport.pixelRatio;
+      for (let x = Math.ceil(view.x); x <= view.x + view.width; x++) {
+        const sx = Math.round(x * scale + offsetX) + 0.5;
+        canvas.drawLine(sx, 0, sx, height, paint);
+      }
+      for (let y = Math.ceil(view.y); y <= view.y + view.height; y++) {
+        const sy = Math.round(y * scale + offsetY) + 0.5;
+        canvas.drawLine(0, sy, width, sy, paint);
+      }
+    } finally {
+      paint.delete();
+    }
+  }
 
   /** Graba la página cuando el documento lleva `PICTURE_IDLE_MS` sin cambios. */
   private scheduleRecord(): void {
@@ -413,4 +528,10 @@ export class CanvasKitRenderer implements Renderer {
     this.createSurface();
     this.invalidate();
   };
+}
+
+/** Contorno claro sobre fondos oscuros y oscuro sobre fondos claros. */
+function outlineColorFor(background: RGBA): RGBA {
+  const luminance = 0.2126 * background.r + 0.7152 * background.g + 0.0722 * background.b;
+  return luminance < 0.5 ? OUTLINE_LIGHT : OUTLINE_DARK;
 }

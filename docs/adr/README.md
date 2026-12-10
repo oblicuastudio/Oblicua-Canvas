@@ -51,5 +51,6 @@
 | 0048 | [Acciones rápidas (paleta de comandos)](0048-acciones-rapidas.md)                                                       | Aceptada                                                  |
 | 0049 | [Seleccionar lo igual, invertir la selección y copiar y pegar propiedades](0049-seleccionar-lo-igual-y-propiedades.md)  | Aceptada                                                  |
 | 0050 | [Menú contextual (clic derecho)](0050-menu-contextual.md)                                                               | Aceptada                                                  |
+| 0051 | [Modo contornos, vista previa de píxeles y grilla de píxeles](0051-contornos-y-pixeles.md)                              | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

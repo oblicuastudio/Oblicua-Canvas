@@ -46,7 +46,8 @@ describe('editActionForKey', () => {
     expect(editActionForKey(press('z', { ctrlKey: true }))).toBe('undo');
     expect(editActionForKey(press('z', { metaKey: true }))).toBe('undo');
     expect(editActionForKey(press('Z', { ctrlKey: true, shiftKey: true }))).toBe('redo');
-    expect(editActionForKey(press('y', { ctrlKey: true }))).toBe('redo');
+    // Ctrl/⌘+Y es el modo contornos, como en Figma (H35).
+    expect(editActionForKey(press('y', { ctrlKey: true }))).toBeUndefined();
   });
 
   it('elimina con Supr o Retroceso y quita la selección con Esc', () => {
@@ -161,6 +162,24 @@ describe('shortcutAction', () => {
     ).toEqual({ type: 'help' });
     expect(shortcutAction(press({ key: 'c', ctrlKey: true }))).toBeUndefined();
     expect(shortcutAction(press({ key: 'x' }))).toBeUndefined();
+  });
+
+  it("Ctrl/⌘+Y alterna los contornos y Mayús+' la grilla de píxeles (H35)", () => {
+    expect(shortcutAction(press({ key: 'y', code: 'KeyY', ctrlKey: true }))).toEqual({
+      type: 'view',
+      option: 'outlines',
+    });
+    expect(shortcutAction(press({ key: 'y', code: 'KeyY', metaKey: true }))).toEqual({
+      type: 'view',
+      option: 'outlines',
+    });
+    expect(shortcutAction(press({ key: '"', code: 'Quote', shiftKey: true }))).toEqual({
+      type: 'view',
+      option: 'pixel-grid',
+    });
+    expect(
+      shortcutAction(press({ key: 'Y', code: 'KeyY', ctrlKey: true, shiftKey: true })),
+    ).toBeUndefined();
   });
 
   it('la tecla de menú y Mayús+F10 abren el menú contextual (H34)', () => {

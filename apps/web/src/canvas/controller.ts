@@ -37,6 +37,7 @@ import { TextEditor } from '../text/editor';
 import type { ToolId } from '../tools';
 import type { RenderEngine } from './engine';
 import { startsPan, wheelAction, type ZoomAction } from './navigation';
+import { useViewStore } from './view-store';
 
 export interface CanvasControllerOptions {
   tool: () => ToolId;
@@ -206,6 +207,15 @@ export class CanvasController {
     this.page = session.currentPage;
     this.renderer.setPage(this.page);
     this.applyCamera(this.initialCamera(this.page));
+    // Contornos, vista previa y grilla de píxeles (H35): cómo se ve, no qué hay.
+    const applyView = (state: ReturnType<typeof useViewStore.getState>) =>
+      this.renderer.setViewOptions({
+        outlines: state.outlines,
+        pixelPreview: state.pixelPreview,
+        pixelGrid: state.pixelGrid,
+      });
+    applyView(useViewStore.getState());
+    this.cleanups.push(useViewStore.subscribe(applyView));
 
     // Las fuentes que usa el documento se cargan en segundo plano; al llegar, los textos se
     // vuelven a dibujar (sin volver a medirlos: el tamaño guardado se respeta).

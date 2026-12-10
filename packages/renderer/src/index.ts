@@ -22,10 +22,12 @@ export {
   type OverlayMeasure,
   type OverlayVectorEdit,
   outlineOf,
+  PIXEL_GRID_ZOOM,
   type RasterImage,
   type RasterRequest,
   type RenderBackend,
   type Renderer,
+  type ViewOptions,
 } from './renderer';
 export {
   buildItem,

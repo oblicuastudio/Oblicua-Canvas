@@ -38,6 +38,10 @@ export class SceneDrawer {
    * dibuja como bloques (docs/arquitectura.md §4.5, paso 4).
    */
   private greekScale: number | undefined;
+  /** Modo contornos (H35): color de la línea, o `undefined` para dibujar normal. */
+  private outlineColor: RGBA | undefined;
+  private outlinePaint: Paint | undefined;
+  private outlineText: Paint | undefined;
 
   constructor(ck: CanvasKit, scene: Scene, text?: TextEngine, images?: ImageLibrary) {
     this.ck = ck;
@@ -62,9 +66,10 @@ export class SceneDrawer {
     page: NodeId,
     matrix: Matrix,
     view: Rect,
-    options: { greekScale?: number | undefined } = {},
+    options: { greekScale?: number | undefined; outline?: RGBA | undefined } = {},
   ): number {
     this.greekScale = options.greekScale;
+    this.setOutline(options.outline);
     const entry = this.scene.page(page);
     if (!entry) return 0;
     const hits = new Set(this.scene.query(page, view));
@@ -93,6 +98,8 @@ export class SceneDrawer {
    * tienen alrededor ni el recorte de sus contenedores: es lo que hace exportar una capa.
    */
   drawNodes(canvas: Canvas, ids: readonly NodeId[], matrix: Matrix): void {
+    // Exportar dibuja siempre normal, aunque el editor esté en modo contornos.
+    this.setOutline(undefined);
     for (const id of ids) {
       const item = this.scene.get(id);
       if (!item) continue;
@@ -408,6 +415,10 @@ export class SceneDrawer {
     this.overlayPaint = undefined;
     this.maskPaint?.delete();
     this.maskPaint = undefined;
+    this.outlinePaint?.delete();
+    this.outlinePaint = undefined;
+    this.outlineText?.delete();
+    this.outlineText = undefined;
   }
 
   // ── Internos ─────────────────────────────────────────────────────────────────
@@ -420,6 +431,10 @@ export class SceneDrawer {
   ): void {
     const item = this.scene.get(id);
     if (!item?.visible) return;
+    if (this.outlineColor) {
+      this.drawOutlineItem(canvas, item, hits, marked);
+      return;
+    }
     const own = hits.has(id);
     // Los hijos de una operación booleana no se dibujan: dan forma al resultado.
     const drawsChildren =
@@ -473,6 +488,12 @@ export class SceneDrawer {
     hits: ReadonlySet<NodeId>,
     marked: ReadonlySet<NodeId>,
   ): void {
+    if (this.outlineColor) {
+      // En contornos no hay máscaras: se ve todo, también lo recortado.
+      for (const child of children)
+        if (marked.has(child)) this.drawItem(canvas, child, hits, marked);
+      return;
+    }
     for (let i = 0; i < children.length; i++) {
       const child = children[i] as NodeId;
       const item = this.scene.get(child);
@@ -530,6 +551,70 @@ export class SceneDrawer {
     collect(mask.id);
     this.drawItem(canvas, mask.id, subtree, subtree);
     canvas.restore();
+    canvas.restore();
+  }
+
+  /** Activa o apaga el modo contornos para lo que se dibuje a continuación. */
+  private setOutline(color: RGBA | undefined): void {
+    this.outlineColor = color;
+    if (!color) return;
+    const ck = this.ck;
+    this.outlinePaint ??= new ck.Paint();
+    const line = this.outlinePaint;
+    line.setStyle(ck.PaintStyle.Stroke);
+    // Grosor 0: una línea de un píxel de pantalla a cualquier zoom.
+    line.setStrokeWidth(0);
+    line.setAntiAlias(true);
+    line.setColor(toSkColor(ck, color));
+    // El texto se ve con su forma, pintado del color del contorno.
+    this.outlineText ??= new ck.Paint();
+    const tint = ck.ColorFilter.MakeBlend(toSkColor(ck, color), ck.BlendMode.SrcIn);
+    this.outlineText.setColorFilter(tint);
+    tint.delete();
+  }
+
+  /** Una capa en modo contornos: su forma como línea fina, sin rellenos, efectos ni recortes. */
+  private drawOutlineItem(
+    canvas: Canvas,
+    item: SceneItem,
+    hits: ReadonlySet<NodeId>,
+    marked: ReadonlySet<NodeId>,
+  ): void {
+    const line = this.outlinePaint;
+    if (!line) return;
+    const resources = this.resourcesOf(item);
+    canvas.save();
+    canvas.concat(toSkMatrix(item.transform));
+    const geometry = item.geometry;
+    if (hits.has(item.id) && geometry) {
+      if (item.text) {
+        canvas.saveLayer(this.outlineText);
+        for (const layout of resources.paragraphs) {
+          canvas.drawParagraph(layout.paragraph, layout.x, layout.y);
+        }
+        canvas.restore();
+      } else {
+        switch (geometry.kind) {
+          case 'rect':
+            if (hasRadii(geometry)) canvas.drawRRect(toSkRRect(geometry), line);
+            else canvas.drawRect(this.ck.XYWHRect(0, 0, geometry.width, geometry.height), line);
+            break;
+          case 'ellipse':
+            canvas.drawOval(this.ck.XYWHRect(0, 0, geometry.width, geometry.height), line);
+            break;
+          case 'path': {
+            const paths = resources.fillPaths.length > 0 ? resources.fillPaths : [];
+            for (const path of paths) canvas.drawPath(path, line);
+            if (paths.length === 0 && resources.outline) canvas.drawPath(resources.outline, line);
+            break;
+          }
+        }
+      }
+    }
+    // También los hijos de las booleanas y lo que recortan marcos y máscaras.
+    for (const child of item.children) {
+      if (marked.has(child)) this.drawItem(canvas, child, hits, marked);
+    }
     canvas.restore();
   }
 

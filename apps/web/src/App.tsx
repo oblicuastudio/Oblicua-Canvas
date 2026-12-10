@@ -25,6 +25,7 @@ import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-compo
 import { OblicuaPanel } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
+import { ViewMenu } from './canvas/ViewMenu';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
@@ -172,6 +173,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
       </span>
       <FileMenu />
       <PluginsMenu />
+      <ViewMenu />
       <p className="topbar__document">{documentName}</p>
       {readOnly ? (
         <span className="topbar__badge" data-testid="solo-lectura">

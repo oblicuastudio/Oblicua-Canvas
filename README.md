@@ -39,6 +39,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | H32  | Acciones rápidas (paleta de comandos)                                 | ✓                      |
 | H33  | Seleccionar lo igual, invertir y copiar y pegar propiedades           | ✓                      |
 | H34  | Menú contextual (clic derecho)                                        | ✓                      |
+| H35  | Modo contornos, vista previa de píxeles y grilla                      | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -71,7 +72,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Auto-layout (Mayús+A): horizontal, vertical o en grilla, con gap, margen interno, alineación, envolver, ajustar al contenido y llenar, y posición absoluta; arrastrar reordena. Constraints en los marcos sin auto-layout.
 - Selector de color con área, matiz y opacidad, y campos HEX y OKLCH.
 - Reglas (Mayús+R) y guías: se arrastran desde las reglas, se guardan en la página y las formas se ajustan a ellas.
-- Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z o Ctrl+Y rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
+- Ctrl+Z deshace (cada arrastre es un solo paso), Ctrl+Mayús+Z rehace, Supr elimina y Esc quita la selección o cancela el arrastre en curso.
 - Todo se guarda en el dispositivo (IndexedDB) y se sincroniza entre pestañas del mismo navegador.
 - Compartir (botón arriba a la derecha): sube el documento al servidor de colaboración y crea enlaces para ver o para editar, con vencimiento opcional. Quien abre un enlace recibe el documento, que queda también en su dispositivo, y los cambios van y vienen en tiempo real. Sin conexión se sigue editando y, al volver, se mezcla. Con un enlace para ver, el editor queda en solo lectura. La barra de estado muestra la conexión.
 - Presencia: los avatares de quienes están en el documento, sus punteros con su nombre y lo que eligió cada uno, en su color. Un clic en un avatar sigue a esa persona (su página y lo que tiene a la vista) hasta mover la vista propia. Desde el avatar propio se elige el nombre con el que te ven.
@@ -84,6 +85,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
+- **Menú Ver** (en la barra superior): reglas, **modo contornos** (Ctrl/⌘+Y, como en Figma: cada capa como una línea fina, sin rellenos ni recortes), **vista previa de píxeles** (a más del 100 %, el diseño como queda a 1x) y **grilla de píxeles** (Mayús+', desde el 800 %), más el zoom. Rehacer queda en Ctrl/⌘+Mayús+Z.
 - **Menú contextual** (clic derecho en el lienzo o en una capa, o Mayús+F10): copiar, cortar, pegar aquí, propiedades, orden, agrupar, auto-layout, componente, ocultar, bloquear, exportar, seleccionar lo igual, la capa de debajo y plugins. Solo muestra lo que se puede usar con esa selección.
 - **Seleccionar lo igual** (desde las acciones rápidas): todo lo que tiene el mismo relleno, trazo, efecto, fuente, componente o propiedades, en toda la página. **Invertir la selección** con Ctrl/⌘+Mayús+A. **Copiar y pegar propiedades** con Ctrl/⌘+Alt+C y Ctrl/⌘+Alt+V: rellenos, trazos, efectos, opacidad, radios y estilo de texto, con sus estilos y variables, en un solo paso del historial.
 - **Acciones rápidas** (Ctrl/⌘+/, Ctrl/⌘+P o la lupa de arriba): buscan y ejecutan cualquier comando, herramienta, plugin o página, sin tildes y con palabras sueltas ("alin izq"), con su atajo a la vista y las cinco últimas arriba. Solo ofrecen lo que se puede hacer en ese momento.
@@ -213,6 +215,8 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 **Pendientes externos de H19:** desplegar el servidor (cuenta de Cloudflare, o un dominio con TLS para el de Node) y, antes de exponerlo públicamente, cuentas y cuotas para crear salas.
 
 ### Para retomar en otra sesión
+
+**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual) y H35 (contornos y píxeles). Siguen, un hito por vez: buscar y reemplazar, historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
 
 **Lo que sigue: lo que falta y el MCP de Oblicua Canvas.** (Los mapas por id de la colaboración se hicieron el 2026-12-09.)
 
