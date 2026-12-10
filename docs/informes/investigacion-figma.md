@@ -15,13 +15,13 @@
 
 ### Evidencia
 
-| Pieza                                   | Identidad                                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `app.asar` (shell de escritorio)        | SHA-256 `560885a5…af13408`; REA Evidence `ev_f615d151…438a0e7` (análisis JS completo)       |
-| Archivos extraídos del `app.asar`       | REA Evidence `ev_e164f300…961c80`                                                          |
-| Catálogo de textos del editor (inglés)  | `figma_app.min.en.json`, SHA-256 `13c401dc…a2d066`                                          |
-| JavaScript principal del editor         | `figma_app.min.js` (16,6 MB), SHA-256 `0c20cb49…2165f2`                                     |
-| Motor del editor (WebAssembly)          | `compiled_wasm.wasm` (55,6 MB), SHA-256 `956a3a63…27f772`                                   |
+| Pieza                                  | Identidad                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `app.asar` (shell de escritorio)       | SHA-256 `560885a5…af13408`; REA Evidence `ev_f615d151…438a0e7` (análisis JS completo) |
+| Archivos extraídos del `app.asar`      | REA Evidence `ev_e164f300…961c80`                                                     |
+| Catálogo de textos del editor (inglés) | `figma_app.min.en.json`, SHA-256 `13c401dc…a2d066`                                    |
+| JavaScript principal del editor        | `figma_app.min.js` (16,6 MB), SHA-256 `0c20cb49…2165f2`                               |
+| Motor del editor (WebAssembly)         | `compiled_wasm.wasm` (55,6 MB), SHA-256 `956a3a63…27f772`                             |
 
 Los paquetes de evidencia (228 MB) quedaron en una carpeta temporal del equipo y **no** se suben al repositorio.
 
@@ -31,28 +31,28 @@ Los paquetes de evidencia (228 MB) quedaron en una carpeta temporal del equipo y
 
 ### La app de escritorio es una cáscara fina
 
-- Electron con 45 archivos JavaScript propios y una sola dependencia npm (`chokidar`). El `package.json` lo dice explícitamente: cada dependencia nueva "se considera con cuidado" por peso y tiempo de carga. *(observado)*
-- Dos módulos nativos: `bindings.node` y `desktop_rust.node` (2,5 MB, en Rust). Además, `figma_agent.exe`, un proceso aparte que escucha en `127.0.0.1:44950` y se ocupa de las fuentes locales (inferido por el puerto y los textos "Estado del agente"/"Reiniciar agente"). *(observado/inferido)*
-- Lo que la cáscara le expone a la web (`contextBridge`): *(observado)*
+- Electron con 45 archivos JavaScript propios y una sola dependencia npm (`chokidar`). El `package.json` lo dice explícitamente: cada dependencia nueva "se considera con cuidado" por peso y tiempo de carga. _(observado)_
+- Dos módulos nativos: `bindings.node` y `desktop_rust.node` (2,5 MB, en Rust). Además, `figma_agent.exe`, un proceso aparte que escucha en `127.0.0.1:44950` y se ocupa de las fuentes locales (inferido por el puerto y los textos "Estado del agente"/"Reiniciar agente"). _(observado/inferido)_
+- Lo que la cáscara le expone a la web (`contextBridge`): _(observado)_
   - `__figmaShell`, con 56 funciones, es el sistema de **pestañas**: grupos con nombre y color, colapsar grupos, arrastrar pestañas entre ventanas, **pestaña dividida**, anclar, silenciar audio, renombrar, "recientemente cerrado" (pestañas, grupos y ventanas), vista previa en miniatura al pasar por una pestaña y explorador de archivos.
   - `bellFeedAPI`, para la **bandeja del sistema** y las notificaciones push (Firebase Cloud Messaging), con una vista "en vivo" del archivo abierto.
   - `__figmaOverlayWindow` y `__figmaDesktopGetPopoutAPI`: **ventanas flotantes** y paneles que se sacan a otra ventana.
   - `__figmaCodeConnect` y `__figmaPreviewIpc`, de `make_local`: una vista previa local de código conectada a componentes.
-- Menú de escritorio: gestión de color (sRGB, gestionado o sin gestionar), elegir el backend gráfico, preferir la GPU de alto rendimiento, escala de la interfaz, "Guardar copia local", y registros de rendimiento, de red y de memoria para soporte. *(observado)*
+- Menú de escritorio: gestión de color (sRGB, gestionado o sin gestionar), elegir el backend gráfico, preferir la GPU de alto rendimiento, escala de la interfaz, "Guardar copia local", y registros de rendimiento, de red y de memoria para soporte. _(observado)_
 
 ### El editor de verdad se baja de figma.com
 
-- La caché tenía 6 versiones del editor. La actual pesa 16,6 MB de JavaScript, 55,6 MB de WebAssembly, 3,7 MB de CSS y **34.520 textos** en 467 áreas. *(observado)*
-- **Render:** el código pregunta `isWebGPUSupportedAndAllowed`, por separado para el visor y para el editor, crea pipelines de WebGPU y conserva WebGL2 como respaldo. El perfil guarda cachés `DawnWebGPUCache` y `DawnGraphiteCache`. *(observado)* Concuerda con la migración a WebGPU de 2025 citada en la arquitectura.
-- **Rendimiento:** los comandos de depuración muestran cómo trabaja el motor: tiles sucios y caros, mapa de calor de píxeles, oclusores, métricas de GPU, render de edición repartido en varios cuadros (*time-sliced*), carga incremental de páginas, "modo de rendimiento", indicador de memoria y "purgar memoria no esencial". *(observado)*
-- **Multijugador:** WebSocket con el formato binario *kiwi* (73 apariciones). Tiene comandos de prueba para "cliente muy viejo", "demasiadas conexiones" y "protocolo de actualización". *(observado)*
-- **Figma Weave** usa un candado: "varias personas pueden ver un archivo Weave, pero solo una puede editar" y se "pasa la posta" de edición. *(observado en los textos)*
+- La caché tenía 6 versiones del editor. La actual pesa 16,6 MB de JavaScript, 55,6 MB de WebAssembly, 3,7 MB de CSS y **34.520 textos** en 467 áreas. _(observado)_
+- **Render:** el código pregunta `isWebGPUSupportedAndAllowed`, por separado para el visor y para el editor, crea pipelines de WebGPU y conserva WebGL2 como respaldo. El perfil guarda cachés `DawnWebGPUCache` y `DawnGraphiteCache`. _(observado)_ Concuerda con la migración a WebGPU de 2025 citada en la arquitectura.
+- **Rendimiento:** los comandos de depuración muestran cómo trabaja el motor: tiles sucios y caros, mapa de calor de píxeles, oclusores, métricas de GPU, render de edición repartido en varios cuadros (_time-sliced_), carga incremental de páginas, "modo de rendimiento", indicador de memoria y "purgar memoria no esencial". _(observado)_
+- **Multijugador:** WebSocket con el formato binario _kiwi_ (73 apariciones). Tiene comandos de prueba para "cliente muy viejo", "demasiadas conexiones" y "protocolo de actualización". _(observado)_
+- **Figma Weave** usa un candado: "varias personas pueden ver un archivo Weave, pero solo una puede editar" y se "pasa la posta" de edición. _(observado en los textos)_
 
 ### El MCP de escritorio solo reenvía
 
-- `codegen_mcp_server.js` levanta un servidor HTTP (SSE y *streamable HTTP*) en `127.0.0.1`. Cada `tools/list`, `tools/call`, recurso, prompt o imagen lo reenvía con `sendMCPQuery` a **la ventana de Figma que tiene el foco**. Sin ventana abierta responde "No Figma window open". *(observado)*
-- Las herramientas las define el editor web. Nombres encontrados en el código: `get_design_context`, `get_screenshot`, `get_variable_defs`, `get_code_connect_map`, `get_code_connect_suggestions`, `generate_code_connect_templates`, `get_motion_context`, `generate_designs`, `use_figma`. *(observado)*
-- Opciones del panel: código en React + Tailwind o JSX, usar Code Connect y "permitir sobrescribir archivos en disco". También muestra las sesiones de clientes MCP conectados y ofrece *sampling*. *(observado)*
+- `codegen_mcp_server.js` levanta un servidor HTTP (SSE y _streamable HTTP_) en `127.0.0.1`. Cada `tools/list`, `tools/call`, recurso, prompt o imagen lo reenvía con `sendMCPQuery` a **la ventana de Figma que tiene el foco**. Sin ventana abierta responde "No Figma window open". _(observado)_
+- Las herramientas las define el editor web. Nombres encontrados en el código: `get_design_context`, `get_screenshot`, `get_variable_defs`, `get_code_connect_map`, `get_code_connect_suggestions`, `generate_code_connect_templates`, `get_motion_context`, `generate_designs`, `use_figma`. _(observado)_
+- Opciones del panel: código en React + Tailwind o JSX, usar Code Connect y "permitir sobrescribir archivos en disco". También muestra las sesiones de clientes MCP conectados y ofrece _sampling_. _(observado)_
 
 ## 2. Inventario de funciones y estado en Oblicua Canvas
 
@@ -60,145 +60,145 @@ Los paquetes de evidencia (228 MB) quedaron en una carpeta temporal del equipo y
 
 ### Dibujo y vectores
 
-| Función de Figma                                                                                 | Oblicua |
-| ------------------------------------------------------------------------------------------------ | :-----: |
-| Marco, rectángulo, elipse, polígono, estrella, línea, flecha, pluma, redes vectoriales, balde     |    ✓    |
-| Booleanas vivas, máscaras, aplanar                                                               |    ✓    |
-| **Constructor de formas** (*shape builder*: unir o restar zonas arrastrando)                     |    ✗    |
-| Lápiz con **presión**, **pinceles** de estirar y de dispersión                                   |    ✗    |
-| **Trazo de grosor variable**, trazos dinámicos                                                   |    ✗    |
-| Herramientas Doblar (*bend*), Cortar, Lazo vectorial, Borrador vectorial, Simplificar, Desplazar trazo (*offset*) | ✗ |
-| **Texto sobre un camino**                                                                        |    ✗    |
-| **Modificadores de transformación** no destructivos: repetición lineal y radial, sesgar          |    ✗    |
-| Unir, unir suave, partir vectores; contornear trazo; crear arco                                  |    ◐    |
-| **Rellenos de patrón** y estilos de patrón                                                       |    ✗    |
-| Rasterizar selección, vectorizar imagen, recortar imagen, **corregir perspectiva**               |    ✗    |
+| Función de Figma                                                                                                  | Oblicua |
+| ----------------------------------------------------------------------------------------------------------------- | :-----: |
+| Marco, rectángulo, elipse, polígono, estrella, línea, flecha, pluma, redes vectoriales, balde                     |    ✓    |
+| Booleanas vivas, máscaras, aplanar                                                                                |    ✓    |
+| **Constructor de formas** (_shape builder_: unir o restar zonas arrastrando)                                      |    ✗    |
+| Lápiz con **presión**, **pinceles** de estirar y de dispersión                                                    |    ✗    |
+| **Trazo de grosor variable**, trazos dinámicos                                                                    |    ✗    |
+| Herramientas Doblar (_bend_), Cortar, Lazo vectorial, Borrador vectorial, Simplificar, Desplazar trazo (_offset_) |    ✗    |
+| **Texto sobre un camino**                                                                                         |    ✗    |
+| **Modificadores de transformación** no destructivos: repetición lineal y radial, sesgar                           |    ✗    |
+| Unir, unir suave, partir vectores; contornear trazo; crear arco                                                   |    ◐    |
+| **Rellenos de patrón** y estilos de patrón                                                                        |    ✗    |
+| Rasterizar selección, vectorizar imagen, recortar imagen, **corregir perspectiva**                                |    ✗    |
 
 ### Texto
 
-| Función de Figma                                                                 | Oblicua |
-| -------------------------------------------------------------------------------- | :-----: |
-| Edición en el lienzo, estilos por tramo, bidireccional, fuentes variables, IME   |    ✓    |
-| **Listas** con viñetas y numeradas, sangría                                      |    ✗    |
-| Versalitas, versalitas forzadas                                                  |    ✗    |
-| **Corrector ortográfico** por idioma, comillas tipográficas                      |    ✗    |
-| Hipervínculos en el texto                                                        |    ✗    |
-| Fuentes compartidas por organización (subir fuentes propias)                     |    ✗    |
+| Función de Figma                                                               | Oblicua |
+| ------------------------------------------------------------------------------ | :-----: |
+| Edición en el lienzo, estilos por tramo, bidireccional, fuentes variables, IME |    ✓    |
+| **Listas** con viñetas y numeradas, sangría                                    |    ✗    |
+| Versalitas, versalitas forzadas                                                |    ✗    |
+| **Corrector ortográfico** por idioma, comillas tipográficas                    |    ✗    |
+| Hipervínculos en el texto                                                      |    ✗    |
+| Fuentes compartidas por organización (subir fuentes propias)                   |    ✗    |
 
 ### Estructura y layout
 
-| Función de Figma                                                                              | Oblicua |
-| --------------------------------------------------------------------------------------------- | :-----: |
-| Auto-layout (horizontal, vertical, grilla), constraints, reglas y guías                        |    ✓    |
-| **Secciones** en el lienzo                                                                     |    ✗    |
-| **Tablas** (filas, columnas, estilos de celda)                                                 |    ✗    |
-| **Sugerir auto-layout**, "constraints automáticos", ordenar (*tidy up*), empaquetar            |    ✗    |
-| **Breakpoints y multi-edición** (un cambio llega a la misma capa en cada breakpoint)           |    ✗    |
-| Estado de página (en curso, para revisar, completa, archivada) y separadores de páginas        |    ✗    |
+| Función de Figma                                                                        | Oblicua |
+| --------------------------------------------------------------------------------------- | :-----: |
+| Auto-layout (horizontal, vertical, grilla), constraints, reglas y guías                 |    ✓    |
+| **Secciones** en el lienzo                                                              |    ✗    |
+| **Tablas** (filas, columnas, estilos de celda)                                          |    ✗    |
+| **Sugerir auto-layout**, "constraints automáticos", ordenar (_tidy up_), empaquetar     |    ✗    |
+| **Breakpoints y multi-edición** (un cambio llega a la misma capa en cada breakpoint)    |    ✗    |
+| Estado de página (en curso, para revisar, completa, archivada) y separadores de páginas |    ✗    |
 
 ### Componentes y sistemas de diseño
 
-| Función de Figma                                                                                       | Oblicua |
-| ------------------------------------------------------------------------------------------------------ | :-----: |
-| Componentes, instancias, variantes, propiedades, variables con modos, estilos                          |    ✓    |
-| **Slots** (huecos dentro de un componente donde la instancia pone su contenido)                        |    ✗    |
-| **Bibliotecas compartidas** con avisos de actualización                                                |  ✗ (H29) |
-| Reparadores: reconectar instancias, arreglar overrides, quitar variables huérfanas                      |    ✗    |
-| **Revisar diseños** (*linter*: contraste, uso de la biblioteca, chequeo para imprimir)                  |    ✗    |
-| "Publicar la biblioteca para la IA"                                                                    |    ✗    |
+| Función de Figma                                                                       | Oblicua |
+| -------------------------------------------------------------------------------------- | :-----: |
+| Componentes, instancias, variantes, propiedades, variables con modos, estilos          |    ✓    |
+| **Slots** (huecos dentro de un componente donde la instancia pone su contenido)        |    ✗    |
+| **Bibliotecas compartidas** con avisos de actualización                                | ✗ (H29) |
+| Reparadores: reconectar instancias, arreglar overrides, quitar variables huérfanas     |    ✗    |
+| **Revisar diseños** (_linter_: contraste, uso de la biblioteca, chequeo para imprimir) |    ✗    |
+| "Publicar la biblioteca para la IA"                                                    |    ✗    |
 
 ### Selección y edición masiva
 
-| Función de Figma                                                                         | Oblicua |
-| ---------------------------------------------------------------------------------------- | :-----: |
-| Selección, grupos, recorrer capas con el teclado                                         |    ✓    |
-| **Seleccionar lo igual**: mismo relleno, trazo, fuente, efecto, instancia o variante     |    ✗    |
-| Invertir selección, seleccionar capas ocultas, capas coincidentes                        |    ✗    |
-| **Buscar y reemplazar** en el lienzo                                                     |    ✗    |
-| **Copiar y pegar propiedades**, pegar para reemplazar, pegar sobre la selección          |    ✗    |
-| Intercambiar capas, renombrar en lote                                                    |    ◐    |
-| **Acciones rápidas** (buscar menús, comandos y plugins con el teclado)                   |    ✗    |
+| Función de Figma                                                                     | Oblicua |
+| ------------------------------------------------------------------------------------ | :-----: |
+| Selección, grupos, recorrer capas con el teclado                                     |    ✓    |
+| **Seleccionar lo igual**: mismo relleno, trazo, fuente, efecto, instancia o variante |    ✗    |
+| Invertir selección, seleccionar capas ocultas, capas coincidentes                    |    ✗    |
+| **Buscar y reemplazar** en el lienzo                                                 |    ✗    |
+| **Copiar y pegar propiedades**, pegar para reemplazar, pegar sobre la selección      |    ✗    |
+| Intercambiar capas, renombrar en lote                                                |    ◐    |
+| **Acciones rápidas** (buscar menús, comandos y plugins con el teclado)               |    ✗    |
 
 ### Vista y precisión
 
-| Función de Figma                                                                              | Oblicua |
-| --------------------------------------------------------------------------------------------- | :-----: |
-| Zoom, reglas, guías, grillas de layout                                                         |    ✓    |
-| **Modo contornos** (incluye capas ocultas y límites)                                           |    ✗    |
-| **Vista previa de píxeles**, grilla de píxeles, redondear a píxel                              |    ✗    |
-| Unidades en cm y pulgadas, **marcas de impresión**                                             |    ✗    |
-| Perfil de color del archivo **Display P3**                                                     |    ✗    |
-| Anotaciones y medidas visibles en el diseño                                                    |    ◐    |
-| Temas: claro, oscuro, del sistema, **contraste alto**                                          | ✗ (solo oscuro) |
+| Función de Figma                                                  |     Oblicua     |
+| ----------------------------------------------------------------- | :-------------: |
+| Zoom, reglas, guías, grillas de layout                            |        ✓        |
+| **Modo contornos** (incluye capas ocultas y límites)              |        ✗        |
+| **Vista previa de píxeles**, grilla de píxeles, redondear a píxel |        ✗        |
+| Unidades en cm y pulgadas, **marcas de impresión**                |        ✗        |
+| Perfil de color del archivo **Display P3**                        |        ✗        |
+| Anotaciones y medidas visibles en el diseño                       |        ◐        |
+| Temas: claro, oscuro, del sistema, **contraste alto**             | ✗ (solo oscuro) |
 
 ### Prototipo y movimiento
 
-| Función de Figma                                                                              | Oblicua |
-| --------------------------------------------------------------------------------------------- | :-----: |
-| Interacciones, transiciones, presentar                                                        |    ✓    |
-| **Línea de tiempo con fotogramas clave**, estilos de animación, cuantizar a la grilla         |    ✗    |
-| Audio sincronizado con la animación                                                           |    ✗    |
-| **Exportar video**, copiar como **SVG animado**                                                |    ✗    |
-| Vista previa en línea con marco de dispositivo                                                |    ◐    |
+| Función de Figma                                                                      | Oblicua |
+| ------------------------------------------------------------------------------------- | :-----: |
+| Interacciones, transiciones, presentar                                                |    ✓    |
+| **Línea de tiempo con fotogramas clave**, estilos de animación, cuantizar a la grilla |    ✗    |
+| Audio sincronizado con la animación                                                   |    ✗    |
+| **Exportar video**, copiar como **SVG animado**                                       |    ✗    |
+| Vista previa en línea con marco de dispositivo                                        |    ◐    |
 
 ### Colaboración y versiones
 
-| Función de Figma                                                                                   | Oblicua |
-| -------------------------------------------------------------------------------------------------- | :-----: |
-| Tiempo real, cursores, seguir a alguien, comentarios con hilos                                     |    ✓    |
-| **Historial de versiones** con puntos guardados                                                    |    ✗    |
-| **Ramas**: crear, revisar cambios, fusionar, actualizar desde la principal                         |    ✗    |
-| Chat en el cursor, *spotlight*, emotes y sellos, **votaciones**, temporizador                      |    ✗    |
-| Guardar copia parcial, mover una página a un archivo nuevo                                         |    ✗    |
+| Función de Figma                                                              | Oblicua |
+| ----------------------------------------------------------------------------- | :-----: |
+| Tiempo real, cursores, seguir a alguien, comentarios con hilos                |    ✓    |
+| **Historial de versiones** con puntos guardados                               |    ✗    |
+| **Ramas**: crear, revisar cambios, fusionar, actualizar desde la principal    |    ✗    |
+| Chat en el cursor, _spotlight_, emotes y sellos, **votaciones**, temporizador |    ✗    |
+| Guardar copia parcial, mover una página a un archivo nuevo                    |    ✗    |
 
 ### Desarrollo y código
 
-| Función de Figma                                                                             | Oblicua |
-| -------------------------------------------------------------------------------------------- | :-----: |
-| Modo desarrollador, CSS con tokens, exportar a código                                         |    ✓    |
-| Vincular componentes a código (Code Connect / `codeBindings`)                                 |    ✓    |
-| **Listo para desarrollo** (estado por marco) y vista de foco con diferencias                  |    ✗    |
-| Copiar como iOS, Android, CSS de todas las capas                                              |    ◐    |
-| **Capas de código** (componentes reales que corren dentro del lienzo)                         |    ✗    |
-| **Servidor MCP** de escritorio y remoto                                                       |  ✗ (planeado) |
-| Conexión con GitHub, GitLab y Azure DevOps, y vista previa local con git (`make_local`)       |    ✗    |
+| Función de Figma                                                                        |   Oblicua    |
+| --------------------------------------------------------------------------------------- | :----------: |
+| Modo desarrollador, CSS con tokens, exportar a código                                   |      ✓       |
+| Vincular componentes a código (Code Connect / `codeBindings`)                           |      ✓       |
+| **Listo para desarrollo** (estado por marco) y vista de foco con diferencias            |      ✗       |
+| Copiar como iOS, Android, CSS de todas las capas                                        |      ◐       |
+| **Capas de código** (componentes reales que corren dentro del lienzo)                   |      ✗       |
+| **Servidor MCP** de escritorio y remoto                                                 | ✗ (planeado) |
+| Conexión con GitHub, GitLab y Azure DevOps, y vista previa local con git (`make_local`) |      ✗       |
 
 ### IA
 
-| Función de Figma                                                                                      | Oblicua |
-| ----------------------------------------------------------------------------------------------------- | :-----: |
-| Generar imágenes                                                                                      | ✓ (OBLICUA AI) |
+| Función de Figma                                                                                               |           Oblicua           |
+| -------------------------------------------------------------------------------------------------------------- | :-------------------------: |
+| Generar imágenes                                                                                               |       ✓ (OBLICUA AI)        |
 | Editar imagen con un pedido, **ampliar** imagen, **borrar o aislar** un objeto, quitar fondo, subir resolución | ◐ (quitar fondo, pendiente) |
-| **Primer borrador** (pantallas desde un pedido) y "pedir cambios" sobre el diseño                     |    ✗    |
-| **Renombrar capas** automáticamente                                                                   |    ✗    |
-| Llenar con contenido realista, reescribir, acortar, traducir, ajustar el tono                         |    ✗    |
-| Buscar diseños parecidos (con imagen o selección)                                                     |    ✗    |
-| Agente en el lienzo, cola de mensajes, registro de decisiones del proyecto ("willow")                 |    ✗    |
-| Plugins generativos y **rellenos con *shaders*** propios                                              |    ✗    |
+| **Primer borrador** (pantallas desde un pedido) y "pedir cambios" sobre el diseño                              |              ✗              |
+| **Renombrar capas** automáticamente                                                                            |              ✗              |
+| Llenar con contenido realista, reescribir, acortar, traducir, ajustar el tono                                  |              ✗              |
+| Buscar diseños parecidos (con imagen o selección)                                                              |              ✗              |
+| Agente en el lienzo, cola de mensajes, registro de decisiones del proyecto ("willow")                          |              ✗              |
+| Plugins generativos y **rellenos con _shaders_** propios                                                       |              ✗              |
 
 ### Otros productos dentro del mismo editor
 
 Figma ya no es un editor de interfaces: es una suite. Cada producto es un tipo de archivo nuevo sobre el mismo motor.
 
-| Producto (nombre interno)                 | Qué es                                                                                |
-| ----------------------------------------- | ------------------------------------------------------------------------------------- |
-| FigJam (`whiteboard`)                     | Pizarra: notas, conectores, formas de diagrama, sellos, votaciones, mapas mentales     |
-| Slides                                    | Presentaciones con notas del presentador y temas                                      |
-| Sites + CMS (`sites`, `dakota`)           | Sitios publicados con dominio, contraseña y colecciones de contenido                  |
-| Make (`figmake`, `make_local`)            | De diseño a app con código, git, Supabase y servidor de desarrollo                     |
-| Buzz (`buzz`, `cooper`)                   | Plantillas de marca para piezas de marketing, con campos bloqueados y revisiones      |
-| Weave (`weave`)                           | Flujos de IA con modelos (un solo editor a la vez)                                    |
-| Spec (`figspec`)                          | Documentos de especificación con bloques y archivos de Figma incrustados             |
+| Producto (nombre interno)       | Qué es                                                                             |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| FigJam (`whiteboard`)           | Pizarra: notas, conectores, formas de diagrama, sellos, votaciones, mapas mentales |
+| Slides                          | Presentaciones con notas del presentador y temas                                   |
+| Sites + CMS (`sites`, `dakota`) | Sitios publicados con dominio, contraseña y colecciones de contenido               |
+| Make (`figmake`, `make_local`)  | De diseño a app con código, git, Supabase y servidor de desarrollo                 |
+| Buzz (`buzz`, `cooper`)         | Plantillas de marca para piezas de marketing, con campos bloqueados y revisiones   |
+| Weave (`weave`)                 | Flujos de IA con modelos (un solo editor a la vez)                                 |
+| Spec (`figspec`)                | Documentos de especificación con bloques y archivos de Figma incrustados           |
 
 ### Escritorio, rendimiento y accesibilidad
 
-| Función de Figma                                                                                    | Oblicua |
-| --------------------------------------------------------------------------------------------------- | :-----: |
-| Pestañas con grupos de color, pestaña dividida, reabrir lo cerrado, ventanas flotantes              | ◐ (pestañas del navegador) |
-| Bandeja del sistema con notificaciones                                                              |    ✗    |
-| HUD de rendimiento, indicador de memoria, registros para soporte                                    |    ◐    |
-| Adaptar el contenido para lectores de pantalla, orden de foco del lienzo                            |    ◐    |
-| Escala de la interfaz                                                                               |    ✗    |
+| Función de Figma                                                                       |          Oblicua           |
+| -------------------------------------------------------------------------------------- | :------------------------: |
+| Pestañas con grupos de color, pestaña dividida, reabrir lo cerrado, ventanas flotantes | ◐ (pestañas del navegador) |
+| Bandeja del sistema con notificaciones                                                 |             ✗              |
+| HUD de rendimiento, indicador de memoria, registros para soporte                       |             ◐              |
+| Adaptar el contenido para lectores de pantalla, orden de foco del lienzo               |             ◐              |
+| Escala de la interfaz                                                                  |             ✗              |
 
 ## 3. Dónde Oblicua Canvas ya es mejor
 

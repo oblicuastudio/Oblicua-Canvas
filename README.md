@@ -222,7 +222,7 @@ Lo que falta:
    - la prueba intermitente de guardar y abrir;
    - compilar las exportaciones de Roblox, Unity y Flutter en CI;
    - revisar que el CI de GitHub corra en el repositorio privado.
-7. **Decisiones del equipo:** licencia, logo en SVG, excepciones de licencias de build. Después: app de escritorio (H30) y formato compartido con la suite (H31).
+7. **Decisiones del equipo:** logo en SVG, excepciones de licencias de build. Después: app de escritorio (H30) y formato compartido con la suite (H31).
 
 El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor, como el MCP de Figma):
 
@@ -268,8 +268,6 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
 
 Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 
-- Licencia de Oblicua Canvas.
-- Si el repositorio es público.
 - Cuántas horas por semana tiene cada integrante, para calibrar el calendario.
 - Aprobar las tres excepciones de licencia de herramientas de build que siguen pendientes (`tools/license-exceptions.json`). La de axe, solo para pruebas, se aprobó en H5.
 - Logo de Oblicua Core en SVG (hoy es un recorte raster).
@@ -284,4 +282,4 @@ Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 
 ## Licencia
 
-Pendiente de definir (ver la sección 10 de la arquitectura). Hasta entonces, el código no tiene licencia de uso pública.
+Código privado, todos los derechos reservados ([LICENSE](LICENSE)). La app es **gratis para uso personal y no comercial**; el uso comercial se definirá más adelante. Ver el [ADR 0047](docs/adr/0047-licencia-uso-personal-gratis.md) y el [borrador de los términos de uso](docs/legal/terminos-de-uso.md), que falta revisar antes de publicar.

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Oblicua Canvas: editor de diseño de interfaces de Oblicua Core.",
+  "license": "UNLICENSED",
   "packageManager": "pnpm@12.16.1",
   "engines": {
     "node": ">=26"
