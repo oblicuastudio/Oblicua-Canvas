@@ -32,6 +32,8 @@ export interface DurableObjectNamespace {
 
 /** El extremo del servidor de un par de WebSockets. */
 export interface WorkerWebSocket {
+  /** Cómo llegan los mensajes binarios; con fechas de compatibilidad recientes, `blob` por defecto. */
+  binaryType: 'arraybuffer' | 'blob';
   accept(): void;
   send(data: string | ArrayBuffer | ArrayBufferView): void;
   close(code?: number, reason?: string): void;

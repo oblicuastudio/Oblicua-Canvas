@@ -1,0 +1,11 @@
+# El editor publicado en Cloudflare: un Worker que solo sirve los archivos de `dist` (ADR 0054).
+#
+#   VITE_OBLICUA_SYNC_URL=wss://<servidor> pnpm build
+#   npx wrangler@4.172.1 deploy --config apps/web/wrangler.toml   (desde fuera del workspace)
+
+name = "oblicua-canvas"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

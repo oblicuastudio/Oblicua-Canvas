@@ -230,7 +230,7 @@ Lo que falta:
 1. **OBLICUA AI:** probarlo con una clave real; quitar fondo (falta el motor en OBLICUA AI); video, audio y 3D; variar imágenes propias (el MCP de OBLICUA todavía no deja subirlas).
 2. **Importar de Figma (H27):** el núcleo y el diálogo están en `git stash` ("H27 en pausa"). Falta pasarlo por el renombrado (`@oblik/*` → `@oblicua-canvas/*`), conectarlo al menú Archivo y probarlo con un token real.
 3. **Bibliotecas compartidas (H29):** componentes, estilos y variables publicados y usados en otros archivos, con avisos de actualización.
-4. **Publicar:** el editor en un dominio, y el servidor (sync y puente de OBLICUA AI) con TLS, en Docker o Cloudflare; cuentas y cuotas para crear salas.
+4. **Publicar:** hecho en Cloudflare (ADR 0054): el editor en https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev y el servidor en un Worker. Faltan un dominio propio, cuentas y cuotas para crear salas, e importar páginas web en lo publicado (necesita un servidor con Chromium).
 5. **Inicio:** renombrar y duplicar archivos, carpetas o proyectos, y más plantillas en la comunidad.
 6. **Calidad:**
    - correr los E2E en Firefox y WebKit (los últimos fueron solo en Chromium);

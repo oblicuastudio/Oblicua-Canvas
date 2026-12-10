@@ -141,6 +141,9 @@ export class OblicuaRoom {
     const pair = new WebSocketPair();
     const client = pair[0];
     const server = pair[1];
+    // Desde compatibility_date 2026 los binarios llegan como Blob por defecto (como en el
+    // navegador); el hub espera los bytes enseguida y en orden.
+    server.binaryType = 'arraybuffer';
     server.accept();
     const handlers = this.hub.connect({
       send: (data) => server.send(data),

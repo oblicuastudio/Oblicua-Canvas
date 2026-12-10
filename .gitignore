@@ -15,3 +15,6 @@ Thumbs.db
 
 # Diferencias de los snapshots de render que fallan (se generan al correr los tests)
 __diff__/
+
+# Wrangler (Cloudflare): estado local de wrangler dev y deploy
+.wrangler/

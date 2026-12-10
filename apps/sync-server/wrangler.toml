@@ -12,8 +12,13 @@ name = "oblicua-canvas-sync"
 main = "src/worker.ts"
 compatibility_date = "2026-11-01"
 
+# Loro: la versión "bundler" carga su WASM como módulo, que es lo que permite Workers (la
+# "browser", la que elige Wrangler por defecto, lo busca con fetch y falla).
+[alias]
+"loro-crdt" = "./node_modules/loro-crdt/bundler/index.js"
+
 [vars]
-# OBLICUA_SYNC_ORIGIN = "https://editor.ejemplo.com"
+OBLICUA_SYNC_ORIGIN = "https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev"
 
 [[durable_objects.bindings]]
 name = "OBLICUA_ROOM"

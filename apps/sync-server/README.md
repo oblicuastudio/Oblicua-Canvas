@@ -76,9 +76,9 @@ La imagen parte de `node:26-alpine`, instala solo las dependencias de producció
 
 Delante conviene poner un proxy con TLS (Caddy, nginx, Traefik) para que el editor use `wss://`; el proxy tiene que dejar pasar las actualizaciones de WebSocket.
 
-## Cloudflare Workers (pendiente: falta la cuenta)
+## Cloudflare Workers (publicado, ADR 0054)
 
-`src/worker.ts` y `wrangler.toml` están escritos y pasan el typecheck, pero **no se desplegaron**: todavía no hay una cuenta de Cloudflare. Hay un Durable Object (`OblicuaRoom`) por sala; el Worker manda cada WebSocket al objeto que corresponde con `idFromName(roomId)`, y el objeto guarda el snapshot en su `state.storage` (partido en trozos de 120 KiB por el límite de 128 KiB por valor).
+Publicado en `https://oblicua-canvas-sync.oblicua-canvas-sync-server.workers.dev`. Hay un Durable Object (`OblicuaRoom`) por sala; el Worker manda cada WebSocket al objeto que corresponde con `idFromName(roomId)`, y el objeto guarda el snapshot en su `state.storage` (partido en trozos de 120 KiB por el límite de 128 KiB por valor).
 
 Para desplegarlo:
 
@@ -89,7 +89,7 @@ Para desplegarlo:
 
 Diferencia con Node: el cliente tiene que **agregar la sala a la URL**, porque el Worker la necesita para elegir el objeto antes de que llegue el primer mensaje: `wss://<host>/?room=<roomId>`. En Node el parámetro se ignora.
 
-Por verificar al desplegar: que el bundler de Wrangler empaquete el WASM de `loro-crdt` (puede hacer falta importar `loro-crdt/bundler` o el módulo `.wasm` explícitamente) y el uso de memoria de un objeto con documentos grandes.
+Al desplegar se resolvieron dos cosas: `loro-crdt` se usa en su versión `bundler` (alias en `wrangler.toml`), porque la `browser` busca su WASM con `fetch`, y el socket se pone en `binaryType = 'arraybuffer'`, porque con fechas de compatibilidad recientes los binarios llegan como `Blob`. Falta medir la memoria de un objeto con documentos grandes.
 
 ## Tokens de los enlaces
 
