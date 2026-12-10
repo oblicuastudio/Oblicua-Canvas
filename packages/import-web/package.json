@@ -1,0 +1,21 @@
+{
+  "name": "@oblicua-canvas/import-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Convierte la captura de una página web (cajas, textos, imágenes y vectores) en capas de Oblicua Canvas.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/format": "workspace:*",
+    "@oblicua-canvas/vector": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

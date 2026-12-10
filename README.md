@@ -41,6 +41,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | H34  | Menú contextual (clic derecho)                                        | ✓                      |
 | H35  | Modo contornos, vista previa de píxeles y grilla                      | ✓                      |
 | H36  | Buscar y reemplazar                                                   | ✓                      |
+| H37  | Importar páginas web                                                  | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -86,6 +87,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
+- **Importar una página web** (Archivo → "Importar una página web…"): con una dirección y un ancho (escritorio, tableta o celular), el servidor abre la página y llega como un marco con capas editables: secciones y botones con nombre, textos línea por línea, imágenes, degradados, sombras e íconos como vectores. En Figma hace falta un plugin pago (ADR 0053).
 - **Buscar y reemplazar** (Ctrl/⌘+F): busca en el contenido de los textos y en los nombres de las capas, en la página o en todas, con o sin mayúsculas y por palabras completas; Enter recorre los resultados y los elige. Reemplazar uno o todos cambia los textos en un solo paso del historial, conservando su estilo.
 - **Menú Ver** (en la barra superior): reglas, **modo contornos** (Ctrl/⌘+Y, como en Figma: cada capa como una línea fina, sin rellenos ni recortes), **vista previa de píxeles** (a más del 100 %, el diseño como queda a 1x) y **grilla de píxeles** (Mayús+', desde el 800 %), más el zoom. Rehacer queda en Ctrl/⌘+Mayús+Z.
 - **Menú contextual** (clic derecho en el lienzo o en una capa, o Mayús+F10): copiar, cortar, pegar aquí, propiedades, orden, agrupar, auto-layout, componente, ocultar, bloquear, exportar, seleccionar lo igual, la capa de debajo y plugins. Solo muestra lo que se puede usar con esa selección.
@@ -156,6 +158,7 @@ packages/export      PNG, SVG y PDF (código, más adelante)       ✓ H9, H11, 
 packages/layout      Auto-layout con Taffy (flex y grilla)      ✓ H16, H17
 packages/plugin-api  API y sandbox de plugins (QuickJS)         H26
 packages/ui          Sistema de diseño de Oblicua
+packages/import-web  Páginas web a capas (importar)            ✓ H37
 packages/i18n        Idiomas (español, portugués, inglés)
 tools/               Controles de CI y mediciones
 docs/                Arquitectura, ADRs, formato e identidad visual
@@ -218,7 +221,7 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
-**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles) y H36 (buscar y reemplazar). Siguen, un hito por vez: historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
+**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar) y H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica). Siguen, un hito por vez: historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
 
 **Lo que sigue: lo que falta y el MCP de Oblicua Canvas.** (Los mapas por id de la colaboración se hicieron el 2026-12-09.)
 

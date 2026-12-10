@@ -53,5 +53,6 @@
 | 0050 | [Menú contextual (clic derecho)](0050-menu-contextual.md)                                                               | Aceptada                                                  |
 | 0051 | [Modo contornos, vista previa de píxeles y grilla de píxeles](0051-contornos-y-pixeles.md)                              | Aceptada                                                  |
 | 0052 | [Buscar y reemplazar](0052-buscar-y-reemplazar.md)                                                                      | Aceptada                                                  |
+| 0053 | [Importar páginas web](0053-importar-paginas-web.md)                                                                    | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

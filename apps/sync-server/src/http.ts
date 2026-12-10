@@ -7,12 +7,14 @@
  *   POST /api/rooms/:id/links     -> { token }           (requiere el token de escritura de :id)
  *   POST /api/oblicua             -> puente con OBLICUA AI (ver oblicua.ts)
  *   GET  /api/oblicua/archivo     -> descarga de un resultado de OBLICUA AI
+ *   POST /api/web/capturar        -> captura una página web para importarla (solo en Node)
  *
  * Por ahora cualquiera puede crear una sala: no hay cuentas ni cuotas. Cuando haya cuentas, este
  * es el punto donde exigir sesión y limitar la cantidad de salas por persona.
  */
 import { createOblicuaBridge, type OblicuaBridgeOptions } from './oblicua.ts';
 import { createToken, type RoomPermission, verifyToken } from './tokens.ts';
+import { type WebCapture, WebCaptureError } from './web-capture-types.ts';
 
 export interface HttpHandlerOptions {
   /** Secreto con el que se firman y verifican los tokens. */
@@ -23,6 +25,8 @@ export interface HttpHandlerOptions {
   now?: () => number;
   /** Puente con OBLICUA AI (dirección del MCP y `fetch`, para pruebas). */
   oblicua?: OblicuaBridgeOptions;
+  /** Captura de páginas web (H37). Sin ella, `/api/web/capturar` responde 501. */
+  webCapture?: WebCapture;
 }
 
 /** Devuelve `undefined` cuando la ruta no es de esta API, para que el llamador siga con otra cosa. */
@@ -128,6 +132,22 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
     }
     if (path === '/api/oblicua') return oblicua.call(request);
     if (path === '/api/oblicua/archivo') return oblicua.file(request, url);
+    if (path === '/api/web/capturar') {
+      if (request.method !== 'POST') return fail(405, 'Método no permitido');
+      if (!options.webCapture) return fail(501, 'Este servidor no importa páginas web');
+      const body = await readJson(request);
+      const url = body?.url;
+      const width = body?.width;
+      if (typeof url !== 'string' || url.length > 2048 || typeof width !== 'number') {
+        return fail(400, 'Falta la dirección o el ancho');
+      }
+      try {
+        return json(200, await options.webCapture({ url, width }));
+      } catch (error) {
+        if (error instanceof WebCaptureError) return fail(error.status, error.message);
+        return fail(502, 'No se pudo capturar la página');
+      }
+    }
     if (path === '/api/rooms') {
       if (request.method !== 'POST') return fail(405, 'Método no permitido');
       return createRoom();

@@ -28,6 +28,7 @@ Se parece al `SimpleServer` que trae `loro-websocket`, pero ese está pensado pa
 | `OBLICUA_SYNC_SECRET` | (ninguno)   | Secreto con el que se firman los tokens. **Obligatorio**: el servidor no arranca sin él, salvo con `NODE_ENV=development`. |
 | `OBLICUA_SYNC_DATA`   | `./data`    | Carpeta donde se guarda cada sala. En Docker es `/data`.                                                                   |
 | `OBLICUA_SYNC_ORIGIN` | `*`         | Origen permitido por CORS para el navegador (por ejemplo `https://editor.ejemplo.com`).                                    |
+| `OBLICUA_WEB_CAPTURE` | (activa)    | `0` apaga la importación de páginas web. Necesita Chromium: `npx playwright install chromium` (ADR 0053).                  |
 
 El secreto tiene que ser largo y aleatorio (32 caracteres o más, por ejemplo `openssl rand -base64 32`). Quien lo conozca puede fabricar enlaces de cualquier sala; si se cambia, todos los enlaces existentes dejan de valer.
 
@@ -113,11 +114,12 @@ El token se revisa al unirse. Un enlace que vence mientras la conexión sigue ab
 
 Todas las respuestas son JSON y llevan cabeceras CORS (`Access-Control-Allow-Origin` según `OBLICUA_SYNC_ORIGIN`, `*` por defecto). Las peticiones `OPTIONS` se contestan con 204.
 
-| Método y ruta               | Autorización                                        | Respuesta                                                              |
-| --------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
-| `GET /health`               | ninguna                                             | `200 { "ok": true }`                                                   |
-| `POST /api/rooms`           | ninguna (por ahora)                                 | `201 { "roomId": "<uuid>", "token": "..." }` con un token de escritura |
-| `POST /api/rooms/:id/links` | `Authorization: Bearer <token de escritura de :id>` | `201 { "token": "..." }`                                               |
+| Método y ruta               | Autorización                                        | Respuesta                                                                           |
+| --------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `GET /health`               | ninguna                                             | `200 { "ok": true }`                                                                |
+| `POST /api/rooms`           | ninguna (por ahora)                                 | `201 { "roomId": "<uuid>", "token": "..." }` con un token de escritura              |
+| `POST /api/rooms/:id/links` | `Authorization: Bearer <token de escritura de :id>` | `201 { "token": "..." }`                                                            |
+| `POST /api/web/capturar`    | ninguna                                             | cuerpo `{ url, width }`; `200` con la estructura de la página (solo Node, ADR 0053) |
 
 Cuerpo de `POST /api/rooms/:id/links`:
 

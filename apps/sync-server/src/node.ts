@@ -7,6 +7,7 @@
  *   OBLICUA_SYNC_SECRET  secreto para firmar los tokens; obligatorio salvo con NODE_ENV=development
  *   OBLICUA_SYNC_DATA    carpeta donde se guardan las salas (./data por defecto)
  *   OBLICUA_SYNC_ORIGIN  origen permitido por CORS (* por defecto)
+ *   OBLICUA_WEB_CAPTURE  0 para no importar páginas web (necesita Chromium de Playwright)
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -18,6 +19,8 @@ import { type HubLogger, RoomHub } from './hub.ts';
 import type { Storage } from './storage.ts';
 import { FileStorage } from './storage-file.ts';
 import { verifyToken } from './tokens.ts';
+import { createWebCapture } from './web-capture.ts';
+import type { WebCapture } from './web-capture-types.ts';
 
 export interface ServerOptions {
   /** Secreto con el que se firman y verifican los tokens. */
@@ -31,6 +34,8 @@ export interface ServerOptions {
   saveIntervalMs?: number;
   idleUnloadMs?: number;
   logger?: HubLogger;
+  /** Captura de páginas web para importarlas (H37). */
+  webCapture?: WebCapture;
 }
 
 export interface RunningServer {
@@ -118,6 +123,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const api = createHttpHandler({
     secret: options.secret,
     ...(options.allowedOrigin === undefined ? {} : { allowedOrigin: options.allowedOrigin }),
+    ...(options.webCapture === undefined ? {} : { webCapture: options.webCapture }),
   });
 
   const server: Server = createServer((req, res) => {
@@ -214,6 +220,8 @@ export interface Config {
   secret: string;
   dataDir: string;
   allowedOrigin?: string;
+  /** Importar páginas web; en desarrollo, también de la propia máquina y redes privadas. */
+  webCapture: false | { allowPrivate: boolean };
 }
 
 const DEV_SECRET = 'oblicua-canvas-desarrollo-no-usar-en-produccion';
@@ -237,6 +245,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     secret,
     dataDir: resolve(env.OBLICUA_SYNC_DATA || './data'),
     ...(env.OBLICUA_SYNC_ORIGIN ? { allowedOrigin: env.OBLICUA_SYNC_ORIGIN } : {}),
+    webCapture: env.OBLICUA_WEB_CAPTURE === '0' ? false : { allowPrivate: development },
   };
 }
 
@@ -252,6 +261,7 @@ async function main(): Promise<void> {
     storage: new FileStorage(config.dataDir),
     port: config.port,
     ...(config.allowedOrigin === undefined ? {} : { allowedOrigin: config.allowedOrigin }),
+    ...(config.webCapture ? { webCapture: createWebCapture(config.webCapture) } : {}),
   });
   console.warn(`Oblicua Canvas sync escuchando en ${server.httpUrl} (datos en ${config.dataDir})`);
 

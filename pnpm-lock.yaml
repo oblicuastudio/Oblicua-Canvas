@@ -202,6 +202,9 @@ importers:
       loro-protocol:
         specifier: 0.3.0
         version: 0.3.0
+      playwright-core:
+        specifier: 1.65.2
+        version: 1.65.2
       ws:
         specifier: 8.23.1
         version: 8.23.1
@@ -251,6 +254,9 @@ importers:
       '@oblicua-canvas/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@oblicua-canvas/import-web':
+        specifier: workspace:*
+        version: link:../../packages/import-web
       '@oblicua-canvas/layout':
         specifier: workspace:*
         version: link:../../packages/layout
@@ -402,6 +408,22 @@ importers:
       '@lingui/core':
         specifier: 6.12.0
         version: 6.12.0(@babel/core@7.29.17(supports-color@7.2.0))
+    devDependencies:
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+
+  packages/import-web:
+    dependencies:
+      '@oblicua-canvas/core':
+        specifier: workspace:*
+        version: link:../core
+      '@oblicua-canvas/format':
+        specifier: workspace:*
+        version: link:../format
+      '@oblicua-canvas/vector':
+        specifier: workspace:*
+        version: link:../vector
     devDependencies:
       vitest:
         specifier: 5.1.2

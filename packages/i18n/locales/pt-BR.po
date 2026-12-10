@@ -129,6 +129,10 @@ msgstr "Aberto · {when}"
 msgid "Abriendo documento…"
 msgstr "Abrindo documento…"
 
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Abriendo la página y convirtiéndola en capas… Puede tardar hasta un minuto."
+msgstr "Abrindo a página e convertendo em camadas… Pode levar até um minuto."
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Abrir"
 msgstr "Abrir"
@@ -385,12 +389,17 @@ msgstr "Altura automática"
 
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
+#: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Ancho"
 msgstr "Largura"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Ancho automático"
 msgstr "Largura automática"
+
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Ancho de la página"
+msgstr "Largura da página"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
@@ -543,6 +552,7 @@ msgstr "Trocar imagem"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Cancelar"
 msgstr "Cancelar"
 
@@ -585,6 +595,10 @@ msgstr "Capivara"
 msgid "Celular"
 msgstr "Celular"
 
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Celular (390)"
+msgstr "Celular (390)"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Celulares"
 msgstr "Celulares"
@@ -620,6 +634,7 @@ msgstr "Centro à esquerda"
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
+#: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Cerrar"
 msgstr "Fechar"
 
@@ -1036,6 +1051,10 @@ msgstr "Slides 16:9 com capa, agenda e resultados."
 msgid "Diferencia"
 msgstr "Diferença"
 
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Dirección"
+msgstr "Endereço"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Dirección del auto-layout"
 msgstr "Direção do auto layout"
@@ -1309,6 +1328,10 @@ msgstr "Escreva sua ideia ou escolha por onde começar."
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Escritorio"
 msgstr "Desktop"
+
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Escritorio (1440)"
+msgstr "Desktop (1440)"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Espaciado entre letras"
@@ -1602,7 +1625,12 @@ msgstr "Imagem"
 msgid "Imágenes generadas"
 msgstr "Imagens geradas"
 
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Importando…"
+msgstr "Importando…"
+
 #: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Importar"
 msgstr "Importar"
 
@@ -1613,6 +1641,15 @@ msgstr "Importar de arquivos…"
 #: apps/web/src/plugins/PluginsMenu.tsx
 msgid "Importar plugin desde archivos…"
 msgstr "Importar plugin de arquivos…"
+
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Importar una página web"
+msgstr "Importar uma página da web"
+
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/files/FileMenu.tsx
+msgid "Importar una página web…"
+msgstr "Importar uma página da web…"
 
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Incluida"
@@ -1706,6 +1743,10 @@ msgstr "A camada selecionada veio da OBLICUA AI."
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "La clave empieza con obl_. Cópiala de OBLICUA → Cuenta."
 msgstr "A chave começa com obl_. Copie em OBLICUA → Conta."
+
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "La página se abre en el servidor de Oblicua Canvas y llega como capas editables: secciones, textos, imágenes e íconos."
+msgstr "A página é aberta no servidor do Oblicua Canvas e chega como camadas editáveis: seções, textos, imagens e ícones."
 
 #: apps/web/src/home/templates.ts
 msgid "Landing web"
@@ -2000,6 +2041,10 @@ msgstr "Não foi possível carregar o mecanismo de plugins"
 msgid "No se pudo conectar con el servidor de colaboración."
 msgstr "Não foi possível conectar ao servidor de colaboração."
 
+#: apps/web/src/web-import/actions.ts
+msgid "No se pudo conectar con el servidor de Oblicua Canvas"
+msgstr "Não foi possível conectar ao servidor do Oblicua Canvas"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "No se pudo conectar con el servidor de Oblicua Canvas. ¿Está corriendo?"
 msgstr "Não foi possível conectar ao servidor do Oblicua Canvas. Ele está rodando?"
@@ -2019,6 +2064,11 @@ msgstr "Não foi possível salvar o arquivo"
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo importar el plugin: {reason}"
 msgstr "Não foi possível importar o plugin: {reason}"
+
+#: apps/web/src/web-import/actions.ts
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "No se pudo importar la página"
+msgstr "Não foi possível importar a página"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "No se pudo iniciar el lienzo"
@@ -2770,6 +2820,10 @@ msgstr "Sobrepor"
 #: apps/web/src/KeyCombo.tsx
 msgid "Supr"
 msgstr "Delete"
+
+#: apps/web/src/web-import/WebImportDialog.tsx
+msgid "Tableta (768)"
+msgstr "Tablet (768)"
 
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Tablets"

@@ -60,6 +60,7 @@ import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { READ_ONLY_TOOLS, TOOLS, useToolStore } from './tools';
 import { VariablesDialog } from './VariablesDialog';
+import { WebImportDialog } from './web-import/WebImportDialog';
 
 export function App() {
   return (
@@ -138,6 +139,7 @@ function Editor() {
         <ShortcutsDialog />
         <CommandPalette session={session} />
         <ContextMenu session={session} />
+        <WebImportDialog session={session} />
         <FindPanel session={session} />
         <ShareDialog />
         {session ? <PrototypePlayer session={session} /> : null}

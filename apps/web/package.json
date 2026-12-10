@@ -23,6 +23,7 @@
     "@oblicua-canvas/export": "workspace:*",
     "@oblicua-canvas/format": "workspace:*",
     "@oblicua-canvas/i18n": "workspace:*",
+    "@oblicua-canvas/import-web": "workspace:*",
     "@oblicua-canvas/layout": "workspace:*",
     "@oblicua-canvas/plugin-api": "workspace:*",
     "@oblicua-canvas/renderer": "workspace:*",

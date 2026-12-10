@@ -21,6 +21,7 @@ import {
   type ShortcutAction,
 } from '../shortcuts';
 import { READ_ONLY_TOOLS, TOOLS, useToolStore } from '../tools';
+import { useWebImport } from '../web-import/actions';
 import type { Searchable } from './search';
 
 /**
@@ -540,6 +541,13 @@ function extraCommands(readOnly: boolean, session: Session | undefined): Palette
     },
   ];
   if (!readOnly) {
+    commands.push({
+      id: 'file.import-web',
+      label: t(msg`Importar una página web…`),
+      section: t(S.file),
+      keywords: 'import web html url sitio pagina landing html.to.design',
+      run: () => useWebImport.getState().setOpen(true),
+    });
     commands.push({
       id: 'plugin.manage',
       label: t(msg`Administrar plugins…`),

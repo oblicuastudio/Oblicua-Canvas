@@ -15,6 +15,8 @@ import {
   SubmenuTrigger,
 } from 'react-aria-components';
 import { currentDocument, documentRepository, useSession } from '../document';
+import { useToolStore } from '../tools';
+import { useWebImport } from '../web-import/actions';
 import { fileActions } from './actions';
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
@@ -26,6 +28,7 @@ const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 export function FileMenu() {
   const { t, i18n } = useLingui();
   const session = useSession();
+  const readOnly = useToolStore((state) => state.readOnly);
   const [recent, setRecent] = useState<StoredDocument[]>([]);
   const mod = isMac() ? '⌘' : 'Ctrl+';
   const shift = isMac() ? '⇧' : 'Mayús+';
@@ -56,6 +59,7 @@ export function FileMenu() {
             else if (key === 'open') void fileActions.open();
             else if (key === 'demo') void fileActions.openDemo();
             else if (key === 'place-image') void fileActions.placeImage();
+            else if (key === 'import-web') useWebImport.getState().setOpen(true);
             else if (key === 'save') void fileActions.save();
             else if (key === 'save-as') void fileActions.save(true);
             else if (key === 'export' && session) void fileActions.exportNodes(session.selection);
@@ -104,6 +108,9 @@ export function FileMenu() {
           <MenuItem id="place-image" className="file-menu__item" isDisabled={!session}>
             {t`Colocar una imagen…`}
             <Keyboard className="file-menu__keys">{`${mod}${shift}K`}</Keyboard>
+          </MenuItem>
+          <MenuItem id="import-web" className="file-menu__item" isDisabled={!session || readOnly}>
+            {t`Importar una página web…`}
           </MenuItem>
           <Separator className="file-menu__separator" />
           <MenuSection>

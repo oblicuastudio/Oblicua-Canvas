@@ -21,6 +21,11 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
     '@oblicua-canvas/vector',
   ],
   '@oblicua-canvas/plugin-api': ['@oblicua-canvas/core', '@oblicua-canvas/format'],
+  '@oblicua-canvas/import-web': [
+    '@oblicua-canvas/core',
+    '@oblicua-canvas/format',
+    '@oblicua-canvas/vector',
+  ],
   '@oblicua-canvas/ui': [],
   '@oblicua-canvas/i18n': [],
   '@oblicua-canvas/web': '*',
@@ -39,6 +44,7 @@ export const DOM_FREE: readonly string[] = [
   '@oblicua-canvas/layout',
   '@oblicua-canvas/vector',
   '@oblicua-canvas/plugin-api',
+  '@oblicua-canvas/import-web',
 ];
 
 const INTERNAL_SCOPE = '@oblicua-canvas/';

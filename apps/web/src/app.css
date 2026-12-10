@@ -2370,6 +2370,69 @@
   font-size: var(--ob-text-sm);
 }
 
+.web-import__field {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  color: var(--ob-text-3);
+}
+
+.web-import__input {
+  flex: 1;
+  height: 34px;
+}
+
+.web-import__widths {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-3);
+}
+
+.web-import__px {
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.web-import__error {
+  margin: 0;
+  color: var(--ob-danger, #ff8a8a);
+  font-size: var(--ob-text-sm);
+}
+
+.web-import__status {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  margin: 0;
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-sm);
+}
+
+.web-import__spinner {
+  animation: web-import-spin 1s linear infinite;
+}
+
+@keyframes web-import-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .web-import__spinner {
+    animation: none;
+  }
+}
+
+.web-import__actions {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ob-space-2);
+}
+
 .share__copied {
   display: inline-flex;
   align-items: center;
