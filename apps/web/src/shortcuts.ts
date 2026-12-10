@@ -96,6 +96,7 @@ export type ShortcutAction =
   | { type: 'enter' }
   | { type: 'parent' }
   | { type: 'help' }
+  | { type: 'palette' }
   | { type: 'arrange'; action: ArrangeAction }
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
@@ -157,8 +158,16 @@ const ARROWS: Record<string, [-1 | 0 | 1, -1 | 0 | 1]> = {
 /** Qué hace una combinación de teclas, o `undefined` si no es un atajo. */
 export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   const command = event.ctrlKey || event.metaKey;
-  if (command && !event.altKey && (event.code === 'Slash' || event.key === '/')) {
-    return { type: 'help' };
+  // Como en Figma: Ctrl/⌘+/ o Ctrl/⌘+P abren las acciones rápidas, y Ctrl/⌘+Mayús+? los atajos.
+  if (
+    command &&
+    !event.altKey &&
+    (event.code === 'Slash' || event.key === '/' || event.key === '?')
+  ) {
+    return event.shiftKey ? { type: 'help' } : { type: 'palette' };
+  }
+  if (command && !event.altKey && !event.shiftKey && event.code === 'KeyP') {
+    return { type: 'palette' };
   }
   if (event.key === 'F2' && !command && !event.altKey) return { type: 'arrange', action: 'rename' };
   if (command && !event.altKey) {
@@ -413,7 +422,14 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Mostrar u ocultar las reglas`, keys: [['shift', 'R']] },
       { label: msg`Modo desarrollador`, keys: [['shift', 'D']] },
       { label: msg`Medir la distancia a otra capa`, keys: [['alt']] },
-      { label: msg`Atajos de teclado`, keys: [['mod', '/']] },
+      {
+        label: msg`Acciones rápidas`,
+        keys: [
+          ['mod', '/'],
+          ['mod', 'P'],
+        ],
+      },
+      { label: msg`Atajos de teclado`, keys: [['mod', 'shift', '?']] },
     ],
   },
 ];
@@ -424,12 +440,142 @@ export interface ShortcutHandlers {
   session: Session | undefined;
   controller: () => CanvasController | undefined;
   openHelp: () => void;
+  openPalette: () => void;
+}
+
+/** Dónde ocurre la acción: el teclado lo deduce del evento; las acciones rápidas, no. */
+export interface ActionContext {
+  session: Session | undefined;
+  canvas: CanvasController | undefined;
+  /** La acción viene del lienzo enfocado (flechas, Tab y Enter solo actúan ahí). */
+  onCanvas: boolean;
+  /** Tecla mantenida apretada (no repite herramientas ni plugins). */
+  repeat: boolean;
+  /** El foco está en la lista de páginas (F2 renombra la página). */
+  inPages: boolean;
+  openHelp: () => void;
+  openPalette: () => void;
+}
+
+/** Ejecuta una acción; devuelve `false` si en este contexto no hace nada. */
+export function performAction(action: ShortcutAction, context: ActionContext): boolean {
+  const { session, canvas, onCanvas } = context;
+  switch (action.type) {
+    case 'help':
+      context.openHelp();
+      return true;
+    case 'palette':
+      context.openPalette();
+      return true;
+    case 'tool':
+      if (!context.repeat) useToolStore.getState().setActive(action.tool);
+      return true;
+    case 'zoom':
+      canvas?.zoom(action.action);
+      return true;
+    case 'rulers':
+      useViewStore.getState().toggleRulers();
+      return true;
+    case 'devmode':
+      toggleDevMode();
+      return true;
+    case 'file':
+      if (action.action === 'open') void fileActions.open();
+      else if (action.action === 'export') {
+        if (session) void fileActions.exportNodes(session.selection);
+      } else if (action.action === 'place-image') void fileActions.placeImage();
+      else void fileActions.save(action.action === 'save-as');
+      return true;
+    case 'plugin':
+      if (!context.repeat) void pluginActions.runLast();
+      return true;
+    default:
+      break;
+  }
+  if (!session) return false;
+  const busy = session.gestureActive || canvas?.interaction.busy === true;
+  const selected = session.selection.length > 0;
+
+  switch (action.type) {
+    case 'edit':
+      if (action.action === 'deselect') {
+        if (busy) canvas?.interaction.cancel();
+        else session.clearSelection();
+        return true;
+      }
+      if (busy) return true;
+      if (action.action === 'undo') session.undo();
+      else if (action.action === 'redo') session.redo();
+      else if (action.action === 'select-all') {
+        if (canvas) canvas.interaction.selectAll();
+        else session.selectAll();
+      } else if (selected) {
+        session.execute(action.action === 'delete' ? deleteNodes : duplicateNodes, undefined);
+      }
+      return true;
+    case 'arrow': {
+      if (busy) return true;
+      if (selected) {
+        const step = action.large ? 10 : 1;
+        canvas?.interaction.nudge(action.dx * step, action.dy * step);
+        return true;
+      }
+      if (!onCanvas || !canvas) return false;
+      const step = action.large ? ARROW_STEP_LARGE : ARROW_STEP;
+      canvas.panBy(-action.dx * step, -action.dy * step);
+      return true;
+    }
+    case 'sibling':
+      // Sin selección, Tab sigue moviendo el foco: el lienzo no atrapa el teclado.
+      if (!onCanvas || !selected || busy || !canvas) return false;
+      canvas.interaction.selectSibling(action.direction);
+      return true;
+    case 'enter':
+      if (!onCanvas || busy || !canvas) return false;
+      if (
+        useToolStore.getState().active === 'move' &&
+        (canvas.interaction.editSelectedText() || canvas.interaction.editSelectedVector())
+      ) {
+        return true;
+      }
+      if (CREATION_TOOLS[useToolStore.getState().active]) {
+        canvas.interaction.createAt(canvas.viewCenter);
+      } else {
+        canvas.interaction.selectChildren();
+      }
+      return true;
+    case 'parent':
+      if (!onCanvas || busy || !canvas) return false;
+      canvas.interaction.selectParent();
+      return true;
+    case 'arrange':
+      if (busy) return true;
+      arrange(session, action.action, context.inPages);
+      return true;
+    case 'align':
+      if (busy || !selected) return selected;
+      session.execute(alignNodes, { edge: action.edge });
+      return true;
+    case 'distribute':
+      if (busy || !selected) return selected;
+      session.execute(distributeNodes, { axis: action.axis });
+      return true;
+    case 'layout':
+      if (busy || !selected) return selected;
+      autoLayout(session, action.action);
+      return true;
+    default:
+      return false;
+  }
 }
 
 /** Atiende todos los atajos de teclado del editor. */
-export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers): void {
-  const setTool = useToolStore((state) => state.setActive);
-
+export function useShortcuts({
+  session,
+  controller,
+  openHelp,
+  openPalette,
+}: ShortcutHandlers): void {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
@@ -441,20 +587,21 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
         }
         return;
       }
-      // Abrir, guardar y exportar funcionan desde cualquier lugar (también escribiendo).
-      if (action.type === 'file') {
+      const context: ActionContext = {
+        session,
+        canvas: controller(),
+        onCanvas:
+          event.target instanceof Element && event.target.classList.contains('editor__canvas'),
+        repeat: event.repeat,
+        inPages: event.target instanceof Element && event.target.closest('.pages') !== null,
+        openHelp,
+        openPalette,
+      };
+      // Abrir, guardar, exportar y el último plugin funcionan desde cualquier lugar, como en
+      // Figma (también escribiendo).
+      if (action.type === 'file' || action.type === 'plugin') {
         event.preventDefault();
-        if (action.action === 'open') void fileActions.open();
-        else if (action.action === 'export') {
-          if (session) void fileActions.exportNodes(session.selection);
-        } else if (action.action === 'place-image') void fileActions.placeImage();
-        else void fileActions.save(action.action === 'save-as');
-        return;
-      }
-      // Ejecutar el último plugin funciona desde cualquier lugar, como en Figma.
-      if (action.type === 'plugin') {
-        event.preventDefault();
-        if (!event.repeat) void pluginActions.runLast();
+        performAction(action, context);
         return;
       }
       // En listas (páginas) los atajos se ignoran por la búsqueda por tipeo, salvo F2.
@@ -466,113 +613,12 @@ export function useShortcuts({ session, controller, openHelp }: ShortcutHandlers
         event.preventDefault();
         return;
       }
-      if (run(action, event)) event.preventDefault();
-    }
-
-    /** Ejecuta la acción; devuelve `false` si en este contexto la tecla no es un atajo. */
-    function run(action: ShortcutAction, event: KeyboardEvent): boolean {
-      const canvas = controller();
-      const onCanvas =
-        event.target instanceof Element && event.target.classList.contains('editor__canvas');
-      switch (action.type) {
-        case 'help':
-          openHelp();
-          return true;
-        case 'tool':
-          if (!event.repeat) setTool(action.tool);
-          return true;
-        case 'zoom':
-          canvas?.zoom(action.action);
-          return true;
-        default:
-          break;
-      }
-      if (!session) return false;
-      const busy = session.gestureActive || canvas?.interaction.busy === true;
-      const selected = session.selection.length > 0;
-
-      switch (action.type) {
-        case 'edit':
-          if (action.action === 'deselect') {
-            if (busy) canvas?.interaction.cancel();
-            else session.clearSelection();
-            return true;
-          }
-          if (busy) return true;
-          if (action.action === 'undo') session.undo();
-          else if (action.action === 'redo') session.redo();
-          else if (action.action === 'select-all') {
-            if (canvas) canvas.interaction.selectAll();
-            else session.selectAll();
-          } else if (selected) {
-            session.execute(action.action === 'delete' ? deleteNodes : duplicateNodes, undefined);
-          }
-          return true;
-        case 'arrow': {
-          if (busy) return true;
-          if (selected) {
-            const step = action.large ? 10 : 1;
-            canvas?.interaction.nudge(action.dx * step, action.dy * step);
-            return true;
-          }
-          if (!onCanvas || !canvas) return false;
-          const step = action.large ? ARROW_STEP_LARGE : ARROW_STEP;
-          canvas.panBy(-action.dx * step, -action.dy * step);
-          return true;
-        }
-        case 'sibling':
-          // Sin selección, Tab sigue moviendo el foco: el lienzo no atrapa el teclado.
-          if (!onCanvas || !selected || busy || !canvas) return false;
-          canvas.interaction.selectSibling(action.direction);
-          return true;
-        case 'enter':
-          if (!onCanvas || busy || !canvas) return false;
-          if (
-            useToolStore.getState().active === 'move' &&
-            (canvas.interaction.editSelectedText() || canvas.interaction.editSelectedVector())
-          ) {
-            return true;
-          }
-          if (CREATION_TOOLS[useToolStore.getState().active]) {
-            canvas.interaction.createAt(canvas.viewCenter);
-          } else {
-            canvas.interaction.selectChildren();
-          }
-          return true;
-        case 'parent':
-          if (!onCanvas || busy || !canvas) return false;
-          canvas.interaction.selectParent();
-          return true;
-        case 'arrange':
-          if (busy) return true;
-          arrange(session, action.action, event);
-          return true;
-        case 'align':
-          if (busy || !selected) return selected;
-          session.execute(alignNodes, { edge: action.edge });
-          return true;
-        case 'distribute':
-          if (busy || !selected) return selected;
-          session.execute(distributeNodes, { axis: action.axis });
-          return true;
-        case 'layout':
-          if (busy || !selected) return selected;
-          autoLayout(session, action.action);
-          return true;
-        case 'rulers':
-          useViewStore.getState().toggleRulers();
-          return true;
-        case 'devmode':
-          toggleDevMode();
-          return true;
-        default:
-          return false;
-      }
+      if (performAction(action, context)) event.preventDefault();
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [session, controller, openHelp, setTool]);
+  }, [session, controller, openHelp, openPalette]);
 }
 
 /** Agregar o quitar el auto-layout de la selección (Mayús+A y Alt+Mayús+A). */
@@ -595,11 +641,10 @@ function autoLayout(session: Session, action: 'add' | 'remove'): void {
 }
 
 /** Acciones sobre las capas seleccionadas (o, para renombrar, también la página). */
-function arrange(session: Session, action: ArrangeAction, event: KeyboardEvent): void {
+function arrange(session: Session, action: ArrangeAction, inPages: boolean): void {
   const selection = session.selection;
   if (action === 'rename') {
     // En la lista de páginas, F2 renombra la página; en el resto, la primera capa elegida.
-    const inPages = event.target instanceof Element && event.target.closest('.pages') !== null;
     const target = inPages ? session.currentPage : selection[0];
     if (target !== undefined) usePanelStore.getState().setRenaming(target);
     return;

@@ -134,6 +134,10 @@ msgstr "Abrir meus documentos"
 msgid "Abrir un archivo"
 msgstr "Abrir um arquivo"
 
+#: apps/web/src/commands/registry.ts
+msgid "Abrir un archivo…"
+msgstr "Abrir um arquivo…"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Abrir un enlace"
 msgstr "Abrir um link"
@@ -150,10 +154,24 @@ msgstr "Acesso"
 msgid "Acción de la interacción {number}"
 msgstr "Ação da interação {number}"
 
+#: apps/web/src/commands/CommandPalette.tsx
+msgid "Acciones"
+msgstr "Ações"
+
+#: apps/web/src/App.tsx
+#: apps/web/src/commands/CommandPalette.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Acciones rápidas"
+msgstr "Ações rápidas"
+
 #. placeholder {0}: cost.creditos
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Acepto gastar {0} créditos en este pedido"
 msgstr "Aceito gastar {0} créditos neste pedido"
+
+#: apps/web/src/commands/registry.ts
+msgid "Acercar"
+msgstr "Aproximar"
 
 #: apps/web/src/shortcuts.ts
 msgid "Acercar y alejar"
@@ -167,6 +185,7 @@ msgstr "Clarear"
 msgid "Adentro"
 msgstr "Dentro"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/plugins/PluginsMenu.tsx
 msgid "Administrar plugins…"
 msgstr "Gerenciar plugins…"
@@ -183,6 +202,7 @@ msgstr "Adicione outro quadro à página para vinculá-lo."
 msgid "Agregar {title}"
 msgstr "Adicionar {title}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/LayoutSections.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Agregar auto-layout"
@@ -224,6 +244,10 @@ msgstr "Adicionar uma propriedade"
 msgid "Agregar variante"
 msgstr "Adicionar variante"
 
+#: apps/web/src/commands/registry.ts
+msgid "Agrupar la selección"
+msgstr "Agrupar seleção"
+
 #: apps/web/src/shortcuts.ts
 msgid "Agrupar y desagrupar"
 msgstr "Agrupar e desagrupar"
@@ -252,6 +276,10 @@ msgstr "Ao clicar"
 msgid "Al pasar el puntero"
 msgstr "Ao passar o ponteiro"
 
+#: apps/web/src/commands/registry.ts
+msgid "Alejar"
+msgstr "Afastar"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alfa"
 msgstr "Alfa"
@@ -276,22 +304,35 @@ msgstr "Alinhamento horizontal"
 msgid "Alineación vertical"
 msgstr "Alinhamento vertical"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Alinear"
 msgstr "Alinhar"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alinear a la derecha"
 msgstr "Alinhar à direita"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alinear a la izquierda"
 msgstr "Alinhar à esquerda"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alinear abajo"
 msgstr "Alinhar embaixo"
 
+#: apps/web/src/commands/registry.ts
+msgid "Alinear al centro horizontal"
+msgstr "Alinhar ao centro horizontal"
+
+#: apps/web/src/commands/registry.ts
+msgid "Alinear al medio vertical"
+msgstr "Alinhar ao meio vertical"
+
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alinear arriba"
 msgstr "Alinhar em cima"
@@ -330,6 +371,7 @@ msgstr "Largura"
 msgid "Ancho automático"
 msgstr "Largura automática"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Aplanar (convertir a vector)"
 msgstr "Achatar (converter em vetor)"
@@ -342,6 +384,7 @@ msgstr "App de delivery"
 msgid "App móvil"
 msgstr "App mobile"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Archivo"
@@ -351,7 +394,7 @@ msgstr "Arquivo"
 msgid "Archivos recientes"
 msgstr "Arquivos recentes"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "arrastrar"
 msgstr "arrastar"
 
@@ -380,6 +423,7 @@ msgid "Arriba, al medio y abajo"
 msgstr "Em cima, no meio e embaixo"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "Atajos de teclado"
@@ -410,6 +454,7 @@ msgstr "Automático ({inheritedName})"
 msgid "Bloquear {name}"
 msgstr "Bloquear {name}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Bloquear o desbloquear"
 msgstr "Bloquear ou desbloquear"
@@ -425,6 +470,14 @@ msgstr "Booleano"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Booleano {n}"
 msgstr "Booleano {n}"
+
+#: apps/web/src/commands/CommandPalette.tsx
+msgid "Buscar acciones"
+msgstr "Buscar ações"
+
+#: apps/web/src/commands/CommandPalette.tsx
+msgid "Buscar acciones, herramientas, plugins y páginas…"
+msgstr "Buscar ações, ferramentas, plugins e páginas…"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Buscar archivos"
@@ -464,6 +517,7 @@ msgid "Capa siguiente o anterior"
 msgstr "Camada seguinte ou anterior"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Capas"
 msgstr "Camadas"
@@ -543,7 +597,7 @@ msgstr "Fechar OBLICUA AI"
 msgid "Clave de OBLICUA AI"
 msgstr "Chave da OBLICUA AI"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "clic"
 msgstr "clique"
 
@@ -572,6 +626,7 @@ msgstr "Colocar na tela"
 msgid "Colocar una imagen"
 msgstr "Inserir imagem"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 msgid "Colocar una imagen…"
 msgstr "Inserir imagem…"
@@ -651,6 +706,7 @@ msgstr "Compartilhando…"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/collab/ShareDialog.tsx
+#: apps/web/src/commands/registry.ts
 msgid "Compartir"
 msgstr "Compartilhar"
 
@@ -682,8 +738,8 @@ msgid "Con permiso para ver no se puede comentar."
 msgstr "Com permissão para ver não é possível comentar."
 
 #: apps/web/src/canvas/CanvasView.tsx
-msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos."
-msgstr "Com uma camada selecionada, as setas a deslocam e Tab passa para a seguinte. Sem seleção, as setas movem a visualização. Enter cria a forma da ferramenta ativa. Ctrl+/ mostra todos os atalhos."
+msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ abre las acciones rápidas y Ctrl+Mayús+? muestra todos los atajos."
+msgstr "Com uma camada selecionada, as setas a deslocam e Tab passa para a seguinte. Sem seleção, as setas movem a visualização. Enter cria a forma da ferramenta ativa. Ctrl+/ abre as ações rápidas e Ctrl+Shift+? mostra todos os atalhos."
 
 #: apps/web/src/collab/presence.ts
 msgid "Cóndor"
@@ -746,6 +802,7 @@ msgstr "Crie em"
 msgid "Crear colección"
 msgstr "Criar coleção"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Crear componente"
 msgstr "Criar componente"
@@ -813,9 +870,14 @@ msgstr "Direita"
 msgid "Desacoplar"
 msgstr "Desanexar"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Desacoplar instancia"
 msgstr "Desanexar instância"
+
+#: apps/web/src/commands/registry.ts
+msgid "Desagrupar"
+msgstr "Desagrupar"
 
 #: apps/web/src/App.tsx
 msgid "Desarrollo"
@@ -861,6 +923,7 @@ msgstr "Desfoque de camada"
 msgid "Desenfoque de fondo"
 msgstr "Desfoque de fundo"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Deshacer"
 msgstr "Desfazer"
@@ -926,6 +989,7 @@ msgstr "Gatilho da interação {number}"
 msgid "Distintos en cada capa. Agrega uno para reemplazarlos."
 msgstr "Diferentes em cada camada. Adicione um para substituí-los."
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Distribuir en horizontal"
 msgstr "Distribuir na horizontal"
@@ -934,10 +998,12 @@ msgstr "Distribuir na horizontal"
 msgid "Distribuir en horizontal y en vertical"
 msgstr "Distribuir na horizontal e na vertical"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Distribuir en vertical"
 msgstr "Distribuir na vertical"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 msgid "Documento nuevo"
 msgstr "Novo documento"
@@ -946,6 +1012,7 @@ msgstr "Novo documento"
 msgid "Documentos recientes"
 msgstr "Documentos recentes"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Duplicar"
 msgstr "Duplicar"
@@ -954,6 +1021,7 @@ msgstr "Duplicar"
 msgid "Duración de la interacción {number}"
 msgstr "Duração da interação {number}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Edición"
 msgstr "Edição"
@@ -996,6 +1064,7 @@ msgstr "Executar {name}"
 msgid "Ejecutar el último"
 msgstr "Executar o último"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Ejecutar el último plugin"
 msgstr "Executar o último plugin"
@@ -1074,6 +1143,10 @@ msgstr "Excluir a mensagem"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Eliminar la colección {0}"
 msgstr "Excluir a coleção {0}"
+
+#: apps/web/src/commands/registry.ts
+msgid "Eliminar la selección"
+msgstr "Excluir seleção"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Eliminar la variable {name}"
@@ -1173,7 +1246,7 @@ msgstr "Desktop"
 msgid "Espaciado entre letras"
 msgstr "Espaçamento entre letras"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "Espacio"
 msgstr "Espaço"
 
@@ -1229,6 +1302,7 @@ msgstr "Estilos locais"
 msgid "Estrella"
 msgstr "Estrela"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Exclusión"
@@ -1251,6 +1325,7 @@ msgstr "Exportar"
 msgid "Exportar {name}"
 msgstr "Exportar {name}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Exportar la selección"
@@ -1293,7 +1368,7 @@ msgstr "Linhas"
 msgid "Filas ocupadas"
 msgstr "Linhas ocupadas"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "Flechas"
 msgstr "Setas"
 
@@ -1381,6 +1456,7 @@ msgid "Guardando…"
 msgstr "Salvando…"
 
 #: apps/web/src/collab/Avatars.tsx
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Guardar"
@@ -1390,6 +1466,7 @@ msgstr "Salvar"
 msgid "Guardar como"
 msgstr "Salvar como"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 msgid "Guardar como…"
 msgstr "Salvar como…"
@@ -1411,6 +1488,7 @@ msgid "Herramienta: {toolName}"
 msgstr "Ferramenta: {toolName}"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Herramientas"
 msgstr "Ferramentas"
@@ -1501,6 +1579,7 @@ msgstr "Troca de instância"
 msgid "Interlineado"
 msgstr "Altura da linha"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Intersección"
 msgstr "Interseção"
@@ -1509,11 +1588,16 @@ msgstr "Interseção"
 msgid "Ir a"
 msgstr "Ir para"
 
+#: apps/web/src/commands/registry.ts
+msgid "Ir a la página {name}"
+msgstr "Ir para a página {name}"
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Ir al componente principal"
 msgstr "Ir para o componente principal"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/commands/registry.ts
 msgid "Ir al inicio"
 msgstr "Ir para o início"
 
@@ -1597,6 +1681,14 @@ msgstr "Luz forte"
 msgid "Luz suave"
 msgstr "Luz suave"
 
+#: apps/web/src/commands/registry.ts
+msgid "Mandar al fondo"
+msgstr "Enviar para o fundo"
+
+#: apps/web/src/commands/registry.ts
+msgid "Mandar atrás"
+msgstr "Enviar para trás"
+
 #: apps/web/src/tools.ts
 msgid "Mano"
 msgstr "Mão"
@@ -1647,7 +1739,7 @@ msgstr "Mais opções para {name}"
 msgid "Matiz"
 msgstr "Matiz"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "Mayús"
 msgstr "Shift"
 
@@ -1707,6 +1799,7 @@ msgstr "Modo de mesclagem"
 msgid "Modo de la imagen"
 msgstr "Modo da imagem"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Modo desarrollador"
 msgstr "Modo de desenvolvimento"
@@ -1729,6 +1822,7 @@ msgstr "Mostrar as fontes"
 msgid "Mostrar resueltos"
 msgstr "Mostrar resolvidos"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Mostrar u ocultar las reglas"
 msgstr "Mostrar ou ocultar as réguas"
@@ -1914,6 +2008,7 @@ msgstr "A OBLICUA recusou a chave. Crie outra em OBLICUA → Conta."
 msgid "Ocultar {name}"
 msgstr "Ocultar {name}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Ocultar o mostrar"
 msgstr "Ocultar ou mostrar"
@@ -1960,6 +2055,7 @@ msgstr "Página 1"
 msgid "Página de producto para escritorio, lista para adaptar."
 msgstr "Página de produto para desktop, pronta para adaptar."
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/PagesList.tsx
 msgid "Páginas"
 msgstr "Páginas"
@@ -2025,6 +2121,7 @@ msgstr "Plugin «{name}» instalado"
 msgid "Plugin: {name}"
 msgstr "Plugin: {name}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/plugins/PluginsMenu.tsx
 #: apps/web/src/shortcuts.ts
@@ -2078,6 +2175,7 @@ msgid "Presentaciones"
 msgstr "Apresentações"
 
 #: apps/web/src/App.tsx
+#: apps/web/src/commands/registry.ts
 msgid "Presentar el prototipo"
 msgstr "Apresentar o protótipo"
 
@@ -2102,6 +2200,7 @@ msgstr "Propriedade do componente"
 msgid "Propiedades"
 msgstr "Propriedades"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Prototipo"
 msgstr "Protótipo"
@@ -2156,6 +2255,7 @@ msgstr "Remover {name}"
 msgid "Quitar el alias"
 msgstr "Remover o alias"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/LayoutSections.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Quitar el auto-layout"
@@ -2179,6 +2279,7 @@ msgstr "Remover a interação {number}"
 msgid "Quitar la propiedad {name}"
 msgstr "Remover a propriedade {name}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Quitar la selección"
 msgstr "Limpar a seleção"
@@ -2219,6 +2320,7 @@ msgstr "Cantos independentes"
 msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Recarregue a página para tentar de novo."
 
+#: apps/web/src/commands/CommandPalette.tsx
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Recientes"
@@ -2273,6 +2375,7 @@ msgstr "Régua horizontal"
 msgid "Regla vertical"
 msgstr "Régua vertical"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Rehacer"
 msgstr "Refazer"
@@ -2294,6 +2397,7 @@ msgstr "Preenchimento"
 msgid "Relojes"
 msgstr "Relógios"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Renombrar"
 msgstr "Renomear"
@@ -2306,6 +2410,7 @@ msgstr "Resolver"
 msgid "Responder"
 msgstr "Responder"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Resta"
 msgstr "Subtração"
@@ -2331,12 +2436,16 @@ msgstr "Restrições"
 msgid "Resuelto"
 msgstr "Resolvido"
 
+#: apps/web/src/commands/CommandPalette.tsx
+msgid "Resultados"
+msgstr "Resultados"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
 msgstr "Rotação"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "rueda"
 msgstr "roda"
 
@@ -2371,6 +2480,7 @@ msgstr "“{0}” aberto e atualizado para a versão atual do formato"
 msgid "Seguir a {0}"
 msgstr "Seguir {0}"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Selección"
 msgstr "Seleção"
@@ -2379,14 +2489,17 @@ msgstr "Seleção"
 msgid "Selecciona una capa para ver y editar sus propiedades."
 msgstr "Selecione uma camada para ver e editar suas propriedades."
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar el contenedor"
 msgstr "Selecionar o contêiner"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar los hijos"
 msgstr "Selecionar os filhos"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar todo"
 msgstr "Selecionar tudo"
@@ -2415,6 +2528,10 @@ msgstr "Sem extremidade"
 #: apps/web/src/prototype/PrototypePlayer.tsx
 msgid "Sin marcos para mostrar"
 msgstr "Sem quadros para mostrar"
+
+#: apps/web/src/commands/CommandPalette.tsx
+msgid "Sin resultados"
+msgstr "Nenhum resultado"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/files/FileMenu.tsx
@@ -2467,7 +2584,7 @@ msgstr "Adicionar ou remover da seleção"
 msgid "Superponer"
 msgstr "Sobrepor"
 
-#: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/KeyCombo.tsx
 msgid "Supr"
 msgstr "Delete"
 
@@ -2561,6 +2678,10 @@ msgstr "Tipo título"
 msgid "Tipografía"
 msgstr "Tipografia"
 
+#: apps/web/src/commands/CommandPalette.tsx
+msgid "Todas las acciones"
+msgstr "Todas as ações"
+
 #: apps/web/src/plugins/actions.ts
 msgid "Todavía no ejecutaste ningún plugin"
 msgstr "Você ainda não executou nenhum plugin"
@@ -2593,9 +2714,17 @@ msgstr "Matiz"
 msgid "Tono OKLCH"
 msgstr "Matiz OKLCH"
 
+#: apps/web/src/commands/registry.ts
+msgid "Traer adelante"
+msgstr "Trazer para frente"
+
 #: apps/web/src/shortcuts.ts
 msgid "Traer adelante y mandar atrás"
 msgstr "Trazer para frente e enviar para trás"
+
+#: apps/web/src/commands/registry.ts
+msgid "Traer al frente"
+msgstr "Trazer para a frente de tudo"
 
 #: apps/web/src/shortcuts.ts
 msgid "Traer al frente y mandar al fondo"
@@ -2646,6 +2775,7 @@ msgstr "Um app de delivery, uma apresentação, um post para o Instagram…"
 msgid "Una empanada salteña dorada sobre una mesa de madera, luz cálida"
 msgstr "Uma empanada dourada sobre uma mesa de madeira, luz quente"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Unión"
 msgstr "União"
@@ -2666,6 +2796,7 @@ msgstr "União arredondada"
 msgid "Uniones del trazo"
 msgstr "Uniões do traço"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Usar como máscara"
@@ -2703,6 +2834,7 @@ msgstr "Valor padrão de {name}"
 msgid "Variables"
 msgstr "Variáveis"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
 msgid "Variables locales"
@@ -2742,10 +2874,12 @@ msgstr "Vetores"
 msgid "Vencimiento"
 msgstr "Validade"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Ver la selección"
 msgstr "Ver a seleção"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Ver todo"
 msgstr "Ver tudo"
@@ -2796,6 +2930,7 @@ msgstr "Vincular a uma variável: Raio dos cantos"
 msgid "Visibilidad"
 msgstr "Visibilidade"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Vista"
 msgstr "Visualização"
@@ -2828,6 +2963,7 @@ msgstr "Y"
 msgid "Yaguareté"
 msgstr "Onça-pintada"
 
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Zoom al 100 %"
 msgstr "Zoom em 100%"

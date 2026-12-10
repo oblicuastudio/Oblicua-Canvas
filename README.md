@@ -36,6 +36,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | H25  | Prototipado: interacciones, transiciones y vista previa (1.10)        | ✓ `59f8c5d`            |
 | —    | Cierre de la Fase 3                                                   | ✓ tag `v0.3.0` (local) |
 | H26  | Runtime de plugins y API v1                                           | ✓                      |
+| H32  | Acciones rápidas (paleta de comandos)                                 | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -53,7 +54,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Los marcos de primer nivel muestran su nombre sobre el lienzo: un clic en el nombre los elige. En el fondo de un marco con contenido, un clic deselecciona y arrastrar elige a sus hijos (como en Figma).
 - Con Mover (V): un clic elige, Mayús+clic suma o quita, Ctrl/⌘+clic elige dentro de grupos y marcos, el doble clic entra un nivel y arrastrar en el vacío dibuja un rectángulo de selección. Arrastrar mueve (Mayús: un solo eje; Alt: una copia) y soltar sobre un marco lo mete adentro.
 - La selección tiene manijas para redimensionar (Mayús: en proporción; Alt: desde el centro) y se rota desde afuera de una esquina (Mayús: de a 15°). Mover, redimensionar y crear se ajustan a los bordes y centros de los objetos cercanos, con guías y la distancia a los vecinos.
-- Las flechas empujan la selección (10 px con Mayús); Ctrl/⌘+D duplica; Ctrl/⌘+C, X y V copian, cortan y pegan, también entre pestañas y documentos. Con el lienzo enfocado: Tab recorre las capas, Enter entra a los hijos (o crea la forma de la herramienta activa en el centro) y Mayús+Enter sube al contenedor. Ctrl/⌘+/ muestra todos los atajos.
+- Las flechas empujan la selección (10 px con Mayús); Ctrl/⌘+D duplica; Ctrl/⌘+C, X y V copian, cortan y pegan, también entre pestañas y documentos. Con el lienzo enfocado: Tab recorre las capas, Enter entra a los hijos (o crea la forma de la herramienta activa en el centro) y Mayús+Enter sube al contenedor. Ctrl/⌘+Mayús+? muestra todos los atajos.
 - Navegación: la rueda o el trackpad desplazan; Ctrl/⌘ + rueda o pellizcar hacen zoom; espacio + arrastrar, el botón del medio o la Mano (H) también desplazan. Ctrl + y Ctrl − acercan y alejan, Mayús+0 vuelve al 100 %, Mayús+1 muestra todo y Mayús+2 la selección. Con el lienzo enfocado y sin selección, las flechas desplazan.
 - Panel de capas: árbol accesible y virtualizado que se despliega hasta la selección, reordenar arrastrando (o con Ctrl/⌘+[ y ]), renombrar (doble clic o F2), ocultar y bloquear. Páginas: agregar, elegir, renombrar, eliminar y reordenar.
 - Panel de propiedades: alinear y distribuir, posición, tamaño y rotación, opacidad, modo de fusión, recorte, radios (también por esquina), rellenos y trazos con gradientes e imágenes, efectos, y valores "Mixto" con varias capas. Los campos aceptan flechas y arrastrar su etiqueta.
@@ -81,6 +82,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
+- **Acciones rápidas** (Ctrl/⌘+/, Ctrl/⌘+P o la lupa de arriba): buscan y ejecutan cualquier comando, herramienta, plugin o página, sin tildes y con palabras sueltas ("alin izq"), con su atajo a la vista y las cinco últimas arriba. Solo ofrecen lo que se puede hacer en ese momento.
 - La interfaz está en español, portugués de Brasil e inglés.
 
 ## Requisitos

@@ -139,9 +139,9 @@ test.describe('herramientas', () => {
     await expectPixel(page, Math.round(box.width / 2), Math.round(box.height / 2), SHAPE);
   });
 
-  test('el diálogo de atajos se abre con Ctrl/⌘+/ y con su botón', async ({ page }) => {
+  test('el diálogo de atajos se abre con Ctrl/⌘+Mayús+? y con su botón', async ({ page }) => {
     await canvas(page).focus();
-    await page.keyboard.press('ControlOrMeta+Slash');
+    await page.keyboard.press('ControlOrMeta+Shift+Slash');
     const dialog = page.getByRole('dialog', { name: 'Atajos de teclado' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Ver la selección')).toBeVisible();

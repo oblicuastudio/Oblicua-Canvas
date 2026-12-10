@@ -10,7 +10,16 @@ import {
   rememberLocale,
 } from '@oblicua-canvas/i18n';
 import { Button, EmptyState, Panel, Select, ToolRail } from '@oblicua-canvas/ui';
-import { CodeXml, Eye, Keyboard, LoaderCircle, Play, Share2, TriangleAlert } from 'lucide-react';
+import {
+  CodeXml,
+  Eye,
+  Keyboard,
+  LoaderCircle,
+  Play,
+  Search,
+  Share2,
+  TriangleAlert,
+} from 'lucide-react';
 import { useEffect } from 'react';
 import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
 import { OblicuaPanel } from './ai/OblicuaPanel';
@@ -21,6 +30,7 @@ import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
 import { useCollabStore } from './collab/collab';
 import { ShareDialog, useStatusText } from './collab/ShareDialog';
+import { CommandPalette } from './commands/CommandPalette';
 import { CommentsPanel } from './comments/CommentsPanel';
 import { setDevMode, useDevMode } from './devmode/devmode';
 import { InspectPanel } from './devmode/InspectPanel';
@@ -73,6 +83,7 @@ function WithDocument() {
 
 const currentController = () => useViewStore.getState().controller;
 const openHelp = () => useViewStore.getState().setHelpOpen(true);
+const openPalette = () => useViewStore.getState().setPaletteOpen(true);
 
 function Editor() {
   const { t, i18n: active } = useLingui();
@@ -81,7 +92,7 @@ function Editor() {
   useDocumentVersion(session);
   const name = session ? session.doc.require(session.doc.rootId).name : '';
 
-  useShortcuts({ session, controller: currentController, openHelp });
+  useShortcuts({ session, controller: currentController, openHelp, openPalette });
   useThumbnailAutosave(session);
   useClipboard(session, currentController);
 
@@ -122,6 +133,7 @@ function Editor() {
         <RightPanel session={session} />
         <StatusBar locale={locale} />
         <ShortcutsDialog />
+        <CommandPalette session={session} />
         <ShareDialog />
         {session ? <PrototypePlayer session={session} /> : null}
         {session ? <VariablesDialog session={session} /> : null}
@@ -193,6 +205,9 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
         >
           <Share2 size={14} aria-hidden="true" />
           {t`Compartir`}
+        </Button>
+        <Button variant="ghost" onPress={openPalette} aria-label={t`Acciones rápidas`}>
+          <Search aria-hidden="true" />
         </Button>
         <Button variant="ghost" onPress={openHelp} aria-label={t`Atajos de teclado`}>
           <Keyboard aria-hidden="true" />

@@ -97,7 +97,7 @@ describe('shortcutAction', () => {
     ...overrides,
   });
 
-  it('Ctrl/⌘+Alt+P ejecuta el último plugin, sin chocar con Alt+Mayús ni con Ctrl+P', () => {
+  it('Ctrl/⌘+Alt+P ejecuta el último plugin; Ctrl/⌘+P abre las acciones rápidas', () => {
     const run = { type: 'plugin', action: 'run-last' };
     expect(shortcutAction(press({ key: 'p', code: 'KeyP', ctrlKey: true, altKey: true }))).toEqual(
       run,
@@ -110,7 +110,12 @@ describe('shortcutAction', () => {
         press({ key: 'p', code: 'KeyP', ctrlKey: true, altKey: true, shiftKey: true }),
       ),
     ).toBeUndefined();
-    expect(shortcutAction(press({ key: 'p', code: 'KeyP', ctrlKey: true }))).toBeUndefined();
+    expect(shortcutAction(press({ key: 'p', code: 'KeyP', ctrlKey: true }))).toEqual({
+      type: 'palette',
+    });
+    expect(
+      shortcutAction(press({ key: 'P', code: 'KeyP', ctrlKey: true, shiftKey: true })),
+    ).toBeUndefined();
   });
 
   it('reúne herramientas, edición, zoom, flechas y navegación de capas', () => {
@@ -147,9 +152,13 @@ describe('shortcutAction', () => {
     });
     expect(shortcutAction(press({ key: 'Enter' }))).toEqual({ type: 'enter' });
     expect(shortcutAction(press({ key: 'Enter', shiftKey: true }))).toEqual({ type: 'parent' });
+    // Como en Figma: Ctrl/⌘+/ abre las acciones rápidas y Ctrl/⌘+Mayús+? los atajos.
     expect(shortcutAction(press({ key: '/', code: 'Slash', ctrlKey: true }))).toEqual({
-      type: 'help',
+      type: 'palette',
     });
+    expect(
+      shortcutAction(press({ key: '?', code: 'Slash', ctrlKey: true, shiftKey: true })),
+    ).toEqual({ type: 'help' });
     expect(shortcutAction(press({ key: 'c', ctrlKey: true }))).toBeUndefined();
     expect(shortcutAction(press({ key: 'x' }))).toBeUndefined();
   });

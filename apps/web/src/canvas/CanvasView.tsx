@@ -136,7 +136,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
         />
       ) : null}
       <p id="canvas-help" className="visually-hidden">
-        {t`Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ muestra todos los atajos.`}
+        {t`Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ abre las acciones rápidas y Ctrl+Mayús+? muestra todos los atajos.`}
       </p>
       {engine.status === 'error' ? (
         <div className="canvas__message">

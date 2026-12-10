@@ -48,5 +48,6 @@
 | 0045 | [Integración con OBLICUA AI](0045-oblicua-ai.md)                                                                        | Aceptada                                                  |
 | 0046 | [Variables, estilos y propiedades de componente como mapas por id en Loro](0046-variables-y-estilos-por-id.md)          | Aceptada                                                  |
 | 0047 | [Licencia: código privado y uso personal gratis](0047-licencia-uso-personal-gratis.md)                                  | Aceptada                                                  |
+| 0048 | [Acciones rápidas (paleta de comandos)](0048-acciones-rapidas.md)                                                       | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

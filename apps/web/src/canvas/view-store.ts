@@ -12,6 +12,8 @@ interface ViewState {
   controller: CanvasController | undefined;
   /** Diálogo "Atajos de teclado" abierto. */
   helpOpen: boolean;
+  /** Acciones rápidas abiertas (Ctrl/⌘+/ o Ctrl/⌘+P). */
+  paletteOpen: boolean;
   /** Diálogo "Variables locales" abierto. */
   variablesOpen: boolean;
   /** Reglas visibles (Mayús+R). */
@@ -24,6 +26,7 @@ interface ViewState {
   setBackend: (backend: RenderBackend | undefined) => void;
   setController: (controller: CanvasController | undefined) => void;
   setHelpOpen: (open: boolean) => void;
+  setPaletteOpen: (open: boolean) => void;
   setVariablesOpen: (open: boolean) => void;
   toggleRulers: () => void;
 }
@@ -34,6 +37,7 @@ export const useViewStore = create<ViewState>((set) => ({
   backend: undefined,
   controller: undefined,
   helpOpen: false,
+  paletteOpen: false,
   variablesOpen: false,
   rulers: false,
   camera: { x: 0, y: 0, zoom: 1 },
@@ -43,6 +47,7 @@ export const useViewStore = create<ViewState>((set) => ({
   setBackend: (backend) => set({ backend }),
   setController: (controller) => set({ controller }),
   setHelpOpen: (helpOpen) => set({ helpOpen }),
+  setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   setVariablesOpen: (variablesOpen) => set({ variablesOpen }),
   toggleRulers: () => set((state) => ({ rulers: !state.rulers })),
 }));
