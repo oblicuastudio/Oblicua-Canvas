@@ -46,6 +46,7 @@ import {
 } from './document';
 import { FileMenu } from './files/FileMenu';
 import { openFile, useFileNotice } from './files/files';
+import { FindPanel } from './find/FindPanel';
 import { goHome, useThumbnailAutosave } from './home/actions';
 import { HomeScreen } from './home/HomeScreen';
 import { isPlaceableImage, placeImageFiles } from './images/place';
@@ -137,6 +138,7 @@ function Editor() {
         <ShortcutsDialog />
         <CommandPalette session={session} />
         <ContextMenu session={session} />
+        <FindPanel session={session} />
         <ShareDialog />
         {session ? <PrototypePlayer session={session} /> : null}
         {session ? <VariablesDialog session={session} /> : null}

@@ -37,6 +37,7 @@ import { copySelection, cutSelection, pasteCopied } from './clipboard';
 import { useContextMenu } from './context-menu/store';
 import { toggleDevMode } from './devmode/devmode';
 import { fileActions } from './files/actions';
+import { useFindStore } from './find/store';
 import { addAutoLayout } from './interaction/commands';
 import { CREATION_TOOLS, nextName } from './nodes';
 import { usePanelStore } from './panels/panel-store';
@@ -102,6 +103,7 @@ export type ShortcutAction =
   | { type: 'parent' }
   | { type: 'help' }
   | { type: 'palette' }
+  | { type: 'find' }
   | { type: 'select'; action: 'inverse' | SimilarCriterion }
   | { type: 'properties'; action: 'copy' | 'paste' }
   | { type: 'clipboard'; action: 'copy' | 'cut' | 'paste' }
@@ -188,6 +190,10 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   }
   if (command && !event.altKey && !event.shiftKey && event.code === 'KeyP') {
     return { type: 'palette' };
+  }
+  // Buscar y reemplazar (H36), como en Figma.
+  if (command && !event.altKey && !event.shiftKey && event.code === 'KeyF') {
+    return { type: 'find' };
   }
   if (event.key === 'F2' && !command && !event.altKey) return { type: 'arrange', action: 'rename' };
   // Tecla de menú o Mayús+F10: el menú contextual de la selección, sin mouse.
@@ -318,6 +324,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     title: msg`Edición`,
     entries: [
       { label: msg`Deshacer`, keys: [['mod', 'Z']] },
+      { label: msg`Buscar y reemplazar`, keys: [['mod', 'F']] },
       {
         label: msg`Rehacer`,
         keys: [['mod', 'shift', 'Z']],
@@ -506,6 +513,9 @@ export function performAction(action: ShortcutAction, context: ActionContext): b
     case 'palette':
       context.openPalette();
       return true;
+    case 'find':
+      useFindStore.getState().show();
+      return true;
     case 'tool':
       if (!context.repeat) useToolStore.getState().setActive(action.tool);
       return true;
@@ -673,7 +683,7 @@ export function useShortcuts({
       };
       // Abrir, guardar, exportar y el último plugin funcionan desde cualquier lugar, como en
       // Figma (también escribiendo).
-      if (action.type === 'file' || action.type === 'plugin') {
+      if (action.type === 'file' || action.type === 'plugin' || action.type === 'find') {
         event.preventDefault();
         performAction(action, context);
         return;

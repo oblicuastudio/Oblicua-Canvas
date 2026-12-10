@@ -166,6 +166,14 @@ const DEFINITIONS: readonly Definition[] = [
     available: () => hasCopiedNodes(),
   },
   {
+    id: 'edit.find',
+    label: msg`Buscar y reemplazar…`,
+    section: S.edit,
+    keywords: 'find replace search buscar reemplazar texto',
+    keys: [['mod', 'F']],
+    action: { type: 'find' },
+  },
+  {
     id: 'edit.duplicate',
     label: msg`Duplicar`,
     section: S.edit,

@@ -128,6 +128,14 @@ export type { NodeId, Patch } from './model/patch';
 export { type AppliedPatch, DocumentStore, transformOf } from './model/store';
 export { applyTolerant } from './model/tolerant';
 export { type CreatableType, type CreateInput, Transaction } from './model/transaction';
+export {
+  type FindMatch,
+  type FindOptions,
+  findInString,
+  findText,
+  type ReplaceMatchesArgs,
+  replaceMatches,
+} from './selection/find';
 export { findSimilar, inverseSelection, type SimilarCriterion } from './selection/similar';
 export type {
   ChangeEvent,

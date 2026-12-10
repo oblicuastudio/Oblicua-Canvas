@@ -43,6 +43,17 @@ msgstr "{0} camadas selecionadas: mostrando a primeira"
 msgid "{0} créditos"
 msgstr "{0} créditos"
 
+#. placeholder {0}: index + 1
+#. placeholder {1}: matches.length
+#: apps/web/src/find/FindPanel.tsx
+msgid "{0} de {1}"
+msgstr "{0} de {1}"
+
+#. placeholder {0}: matches.length
+#: apps/web/src/find/FindPanel.tsx
+msgid "{0} resultados"
+msgstr "{0} resultados"
+
 #. placeholder {0}: toHex(background)
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "{0}, color de fondo de la página"
@@ -81,6 +92,10 @@ msgstr "{visible}, editar {name}"
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "1 respuesta"
 msgstr "1 resposta"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "1 resultado"
+msgstr "1 resultado"
 
 #: apps/web/src/shortcuts.ts
 msgid "A la izquierda, al centro y a la derecha"
@@ -477,6 +492,10 @@ msgstr "Booleano"
 msgid "Booleano {n}"
 msgstr "Booleano {n}"
 
+#: apps/web/src/find/FindPanel.tsx
+msgid "Buscar"
+msgstr "Buscar"
+
 #: apps/web/src/commands/CommandPalette.tsx
 msgid "Buscar acciones"
 msgstr "Buscar ações"
@@ -489,9 +508,26 @@ msgstr "Buscar ações, ferramentas, plugins e páginas…"
 msgid "Buscar archivos"
 msgstr "Buscar arquivos"
 
+#: apps/web/src/find/FindPanel.tsx
+msgid "Buscar en la página…"
+msgstr "Buscar na página…"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Buscar en todas las páginas"
+msgstr "Buscar em todas as páginas"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Buscar una fuente"
 msgstr "Buscar uma fonte"
+
+#: apps/web/src/find/FindPanel.tsx
+#: apps/web/src/shortcuts.ts
+msgid "Buscar y reemplazar"
+msgstr "Buscar e substituir"
+
+#: apps/web/src/commands/registry.ts
+msgid "Buscar y reemplazar…"
+msgstr "Buscar e substituir…"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Calculando el costo…"
@@ -591,6 +627,10 @@ msgstr "Fechar"
 msgid "Cerrar el plugin {name}"
 msgstr "Fechar o plugin {name}"
 
+#: apps/web/src/find/FindPanel.tsx
+msgid "Cerrar la búsqueda"
+msgstr "Fechar a busca"
+
 #: apps/web/src/prototype/PrototypePlayer.tsx
 msgid "Cerrar la vista previa"
 msgstr "Fechar a pré-visualização"
@@ -611,6 +651,14 @@ msgstr "clique"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Código"
 msgstr "Código"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Coincidencia anterior"
+msgstr "Ocorrência anterior"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Coincidencia siguiente"
+msgstr "Próxima ocorrência"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Colección {n}"
@@ -999,6 +1047,10 @@ msgstr "Dissolver"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Disparador de la interacción {number}"
 msgstr "Gatilho da interação {number}"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Distinguir mayúsculas"
+msgstr "Diferenciar maiúsculas"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -1862,6 +1914,10 @@ msgstr "Mostrar {name}"
 msgid "Mostrar las fuentes"
 msgstr "Mostrar as fontes"
 
+#: apps/web/src/find/FindPanel.tsx
+msgid "Mostrar reemplazar"
+msgstr "Mostrar substituir"
+
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "Mostrar resueltos"
 msgstr "Mostrar resolvidos"
@@ -2056,6 +2112,10 @@ msgstr "Ocultar {name}"
 #: apps/web/src/shortcuts.ts
 msgid "Ocultar o mostrar"
 msgstr "Ocultar ou mostrar"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Ocultar reemplazar"
+msgstr "Ocultar substituir"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Opacidad de {name}"
@@ -2425,6 +2485,22 @@ msgstr "Redimensionar proporcionalmente"
 msgid "Redimensionar o crear desde el centro"
 msgstr "Redimensionar ou criar a partir do centro"
 
+#: apps/web/src/find/FindPanel.tsx
+msgid "Reemplazar"
+msgstr "Substituir"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Reemplazar con"
+msgstr "Substituir por"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Reemplazar con…"
+msgstr "Substituir por…"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Reemplazar todo"
+msgstr "Substituir tudo"
+
 #: apps/web/src/canvas/Rulers.tsx
 msgid "Regla horizontal"
 msgstr "Régua horizontal"
@@ -2537,6 +2613,14 @@ msgstr "“{0}” aberto"
 msgid "Se abrió «{0}» y se actualizó a la versión actual del formato"
 msgstr "“{0}” aberto e atualizado para a versão atual do formato"
 
+#: apps/web/src/find/FindPanel.tsx
+msgid "Se reemplazaron {count} coincidencias"
+msgstr "{count} ocorrências substituídas"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Se reemplazó 1 coincidencia"
+msgstr "1 ocorrência substituída"
+
 #. placeholder {0}: peer.name
 #: apps/web/src/collab/Avatars.tsx
 msgid "Seguir a {0}"
@@ -2624,6 +2708,7 @@ msgid "Sin marcos para mostrar"
 msgstr "Sem quadros para mostrar"
 
 #: apps/web/src/commands/CommandPalette.tsx
+#: apps/web/src/find/FindPanel.tsx
 msgid "Sin resultados"
 msgstr "Nenhum resultado"
 
@@ -2649,6 +2734,10 @@ msgstr "Somente a página atual"
 #: apps/web/src/App.tsx
 msgid "Solo lectura"
 msgstr "Somente leitura"
+
+#: apps/web/src/find/FindPanel.tsx
+msgid "Solo palabras completas"
+msgstr "Somente palavras inteiras"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Sombra exterior"
