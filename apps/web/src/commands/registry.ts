@@ -10,6 +10,7 @@ import { fileActions } from '../files/actions';
 import { goHome } from '../home/actions';
 import { canRunPlugins, pluginActions } from '../plugins/actions';
 import { usePlugins } from '../plugins/store';
+import { hasCopiedProperties } from '../properties-clipboard';
 import { usePlayer } from '../prototype/PrototypePlayer';
 import {
   type ActionContext,
@@ -50,6 +51,8 @@ interface Definition {
   needsSelection?: boolean;
   /** Cambia el documento: no se ofrece en solo lectura. */
   edits?: boolean;
+  /** Otra condición para ofrecerlo (por ejemplo, haber copiado propiedades). */
+  available?: () => boolean;
 }
 
 const S = {
@@ -176,6 +179,82 @@ const DEFINITIONS: readonly Definition[] = [
     keys: [['shift', 'enter']],
     action: { type: 'parent' },
     needsSelection: true,
+  },
+  {
+    id: 'select.inverse',
+    label: msg`Invertir la selección`,
+    section: S.selection,
+    keywords: 'select inverse invert',
+    keys: [['mod', 'shift', 'A']],
+    action: { type: 'select', action: 'inverse' },
+  },
+  {
+    id: 'select.similar.properties',
+    label: msg`Seleccionar todo con las mismas propiedades`,
+    section: S.selection,
+    keywords: 'select same properties igual',
+    action: { type: 'select', action: 'properties' },
+    needsSelection: true,
+  },
+  {
+    id: 'select.similar.fill',
+    label: msg`Seleccionar todo con el mismo relleno`,
+    section: S.selection,
+    keywords: 'select same fill color igual',
+    action: { type: 'select', action: 'fill' },
+    needsSelection: true,
+  },
+  {
+    id: 'select.similar.stroke',
+    label: msg`Seleccionar todo con el mismo trazo`,
+    section: S.selection,
+    keywords: 'select same stroke borde igual',
+    action: { type: 'select', action: 'stroke' },
+    needsSelection: true,
+  },
+  {
+    id: 'select.similar.effect',
+    label: msg`Seleccionar todo con el mismo efecto`,
+    section: S.selection,
+    keywords: 'select same effect sombra igual',
+    action: { type: 'select', action: 'effect' },
+    needsSelection: true,
+  },
+  {
+    id: 'select.similar.font',
+    label: msg`Seleccionar todo con la misma fuente`,
+    section: S.selection,
+    keywords: 'select same font texto tipografia igual',
+    action: { type: 'select', action: 'font' },
+    needsSelection: true,
+  },
+  {
+    id: 'select.similar.instance',
+    label: msg`Seleccionar todas las instancias del componente`,
+    section: S.selection,
+    keywords: 'select same instance componente igual',
+    action: { type: 'select', action: 'instance' },
+    needsSelection: true,
+  },
+  {
+    id: 'properties.copy',
+    label: msg`Copiar propiedades`,
+    section: S.edit,
+    keywords: 'copy properties estilo aspecto',
+    keys: [['mod', 'alt', 'C']],
+    action: { type: 'properties', action: 'copy' },
+    needsSelection: true,
+  },
+  {
+    id: 'properties.paste',
+    label: msg`Pegar propiedades`,
+    section: S.edit,
+    keywords: 'paste properties estilo aspecto',
+    keys: [['mod', 'alt', 'V']],
+    action: { type: 'properties', action: 'paste' },
+    needsSelection: true,
+    edits: true,
+    available: hasCopiedProperties,
   },
   // Capas
   arrange('group', msg`Agrupar la selección`, [['mod', 'G']], 'group'),
@@ -436,6 +515,7 @@ export function buildCommands({ session, controller }: CommandContext): PaletteC
     (definition) =>
       (!definition.needsSelection || selected) &&
       (!definition.edits || !readOnly) &&
+      (definition.available?.() ?? true) &&
       (session !== undefined || definition.action.type === 'help'),
   ).map((definition) => ({
     id: definition.id,

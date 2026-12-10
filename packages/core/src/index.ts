@@ -35,6 +35,13 @@ export {
 } from './commands/images';
 export * from './commands/nodes';
 export {
+  COPYABLE_PROPERTIES,
+  type CopiedProperties,
+  copyProperties,
+  type PastePropertiesArgs,
+  pasteProperties,
+} from './commands/properties';
+export {
   type ReplaceTextArgs,
   replaceText,
   type SetTextRangeStyleArgs,
@@ -121,6 +128,7 @@ export type { NodeId, Patch } from './model/patch';
 export { type AppliedPatch, DocumentStore, transformOf } from './model/store';
 export { applyTolerant } from './model/tolerant';
 export { type CreatableType, type CreateInput, Transaction } from './model/transaction';
+export { findSimilar, inverseSelection, type SimilarCriterion } from './selection/similar';
 export type {
   ChangeEvent,
   ChangeListener,

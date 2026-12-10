@@ -49,5 +49,6 @@
 | 0046 | [Variables, estilos y propiedades de componente como mapas por id en Loro](0046-variables-y-estilos-por-id.md)          | Aceptada                                                  |
 | 0047 | [Licencia: código privado y uso personal gratis](0047-licencia-uso-personal-gratis.md)                                  | Aceptada                                                  |
 | 0048 | [Acciones rápidas (paleta de comandos)](0048-acciones-rapidas.md)                                                       | Aceptada                                                  |
+| 0049 | [Seleccionar lo igual, invertir la selección y copiar y pegar propiedades](0049-seleccionar-lo-igual-y-propiedades.md)  | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

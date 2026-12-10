@@ -790,6 +790,11 @@ msgstr "Copiar el código"
 msgid "Copiar enlace"
 msgstr "Copiar enlace"
 
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/shortcuts.ts
+msgid "Copiar propiedades"
+msgstr "Copiar propiedades"
+
 #: apps/web/src/shortcuts.ts
 msgid "Copiar, cortar y pegar"
 msgstr "Copiar, cortar y pegar"
@@ -1584,6 +1589,11 @@ msgstr "Interlineado"
 msgid "Intersección"
 msgstr "Intersección"
 
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/shortcuts.ts
+msgid "Invertir la selección"
+msgstr "Invertir la selección"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Ir a"
 msgstr "Ir a"
@@ -2085,6 +2095,11 @@ msgstr "Paradas del gradiente"
 msgid "Paso directo"
 msgstr "Paso directo"
 
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/shortcuts.ts
+msgid "Pegar propiedades"
+msgstr "Pegar propiedades"
+
 #: apps/web/src/collab/Avatars.tsx
 msgid "Personas en el documento"
 msgstr "Personas en el documento"
@@ -2199,6 +2214,10 @@ msgstr "Propiedad de componente"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Propiedades"
 msgstr "Propiedades"
+
+#: apps/web/src/properties-clipboard.ts
+msgid "Propiedades copiadas"
+msgstr "Propiedades copiadas"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PrototypeSection.tsx
@@ -2500,9 +2519,33 @@ msgid "Seleccionar los hijos"
 msgstr "Seleccionar los hijos"
 
 #: apps/web/src/commands/registry.ts
+msgid "Seleccionar todas las instancias del componente"
+msgstr "Seleccionar todas las instancias del componente"
+
+#: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Seleccionar todo"
 msgstr "Seleccionar todo"
+
+#: apps/web/src/commands/registry.ts
+msgid "Seleccionar todo con el mismo efecto"
+msgstr "Seleccionar todo con el mismo efecto"
+
+#: apps/web/src/commands/registry.ts
+msgid "Seleccionar todo con el mismo relleno"
+msgstr "Seleccionar todo con el mismo relleno"
+
+#: apps/web/src/commands/registry.ts
+msgid "Seleccionar todo con el mismo trazo"
+msgstr "Seleccionar todo con el mismo trazo"
+
+#: apps/web/src/commands/registry.ts
+msgid "Seleccionar todo con la misma fuente"
+msgstr "Seleccionar todo con la misma fuente"
+
+#: apps/web/src/commands/registry.ts
+msgid "Seleccionar todo con las mismas propiedades"
+msgstr "Seleccionar todo con las mismas propiedades"
 
 #. placeholder {0}: followed.name
 #: apps/web/src/collab/PresenceLayer.tsx

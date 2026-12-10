@@ -9,10 +9,13 @@ import {
   detachInstance,
   distributeNodes,
   duplicateNodes,
+  findSimilar,
   groupNodes,
+  inverseSelection,
   ModelError,
   reorderNodes,
   type Session,
+  type SimilarCriterion,
   ungroupNodes,
   updateNodes,
   useAsMask,
@@ -36,6 +39,7 @@ import { addAutoLayout } from './interaction/commands';
 import { CREATION_TOOLS, nextName } from './nodes';
 import { usePanelStore } from './panels/panel-store';
 import { pluginActions } from './plugins/actions';
+import { copySelectionProperties, pasteSelectionProperties } from './properties-clipboard';
 import { TOOLS, type ToolId, useToolStore } from './tools';
 
 /**
@@ -97,6 +101,8 @@ export type ShortcutAction =
   | { type: 'parent' }
   | { type: 'help' }
   | { type: 'palette' }
+  | { type: 'select'; action: 'inverse' | SimilarCriterion }
+  | { type: 'properties'; action: 'copy' | 'paste' }
   | { type: 'arrange'; action: ArrangeAction }
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
@@ -177,6 +183,8 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyK' && event.shiftKey) return { type: 'file', action: 'place-image' };
   }
   if (command && event.altKey && !event.shiftKey) {
+    if (event.code === 'KeyC') return { type: 'properties', action: 'copy' };
+    if (event.code === 'KeyV') return { type: 'properties', action: 'paste' };
     if (event.code === 'KeyM') return { type: 'arrange', action: 'mask' };
     if (event.code === 'KeyK') return { type: 'arrange', action: 'component' };
     if (event.code === 'KeyB') return { type: 'arrange', action: 'detach' };
@@ -187,6 +195,7 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyG')
       return { type: 'arrange', action: event.shiftKey ? 'ungroup' : 'group' };
     if (event.code === 'KeyE' && !event.shiftKey) return { type: 'arrange', action: 'flatten' };
+    if (event.shiftKey && event.code === 'KeyA') return { type: 'select', action: 'inverse' };
     if (event.shiftKey && event.code === 'KeyH')
       return { type: 'arrange', action: 'toggle-visible' };
     if (event.shiftKey && event.code === 'KeyL')
@@ -276,6 +285,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Capa siguiente o anterior`, keys: [['tab'], ['shift', 'tab']] },
       { label: msg`Seleccionar los hijos`, keys: [['enter']] },
       { label: msg`Seleccionar el contenedor`, keys: [['shift', 'enter']] },
+      { label: msg`Invertir la selección`, keys: [['mod', 'shift', 'A']] },
     ],
   },
   {
@@ -305,6 +315,8 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
         ],
       },
       { label: msg`Eliminar`, keys: [['delete']] },
+      { label: msg`Copiar propiedades`, keys: [['mod', 'alt', 'C']] },
+      { label: msg`Pegar propiedades`, keys: [['mod', 'alt', 'V']] },
       { label: msg`Empujar 1 px (10 px con Mayús)`, keys: [['arrows'], ['shift', 'arrows']] },
       { label: msg`Mover en un solo eje`, keys: [['shift', 'drag']] },
       { label: msg`Redimensionar en proporción`, keys: [['shift', 'drag']] },
@@ -563,6 +575,20 @@ export function performAction(action: ShortcutAction, context: ActionContext): b
     case 'layout':
       if (busy || !selected) return selected;
       autoLayout(session, action.action);
+      return true;
+    case 'select': {
+      if (busy) return true;
+      const ids =
+        action.action === 'inverse'
+          ? inverseSelection(session.doc, session.currentPage, session.selection)
+          : findSimilar(session.doc, session.currentPage, session.selection, action.action);
+      if (action.action === 'inverse' || ids.length > 0) session.select(ids);
+      return true;
+    }
+    case 'properties':
+      if (busy || !selected) return selected;
+      if (action.action === 'copy') copySelectionProperties(session);
+      else pasteSelectionProperties(session);
       return true;
     default:
       return false;
