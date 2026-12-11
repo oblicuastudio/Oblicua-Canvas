@@ -52,7 +52,10 @@ test('crear la cuenta sube los archivos de este navegador, y se abren desde otro
 
   await createAccount(page, email);
   await expect(page.getByText('Tus archivos están en la nube')).toBeVisible({ timeout: 20_000 });
-  const card = page.getByRole('button', { name: /^Abrir / }).first();
+  const card = page
+    .getByRole('list', { name: 'Archivos recientes' })
+    .getByRole('button', { name: /^Abrir / })
+    .first();
   await expect(card.getByLabel('En la nube')).toBeVisible();
   // Se queda en Oblicua Canvas.
   await expect(page).toHaveTitle('Inicio — Oblicua Canvas');
@@ -64,7 +67,10 @@ test('crear la cuenta sube los archivos de este navegador, y se abren desde otro
   await other.goto('/');
   await expect(other.getByText('Todavía no hay archivos', { exact: false })).toBeVisible();
   await signIn(other, email);
-  const cloudCard = other.getByRole('button', { name: /^Abrir / }).first();
+  const cloudCard = other
+    .getByRole('list', { name: 'Archivos recientes' })
+    .getByRole('button', { name: /^Abrir / })
+    .first();
   await expect(cloudCard.getByLabel('En la nube')).toBeVisible({ timeout: 20_000 });
   await cloudCard.click();
   await expect(other.getByRole('row', { name: 'iPhone 17 Pro' })).toBeVisible({ timeout: 20_000 });

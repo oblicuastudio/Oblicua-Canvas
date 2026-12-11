@@ -8,7 +8,7 @@ test.describe('inicio', () => {
     await expect(
       page.getByRole('heading', { name: '¿Qué vamos a diseñar hoy?', level: 1 }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Recientes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tus archivos' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Comunidad' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Usar la plantilla/ })).toHaveCount(6);
     if (browserName === 'chromium') {
@@ -38,7 +38,7 @@ test.describe('inicio', () => {
     page,
   }) => {
     await page.goto('/');
-    const idea = page.getByRole('textbox', { name: 'Describe lo que quieres diseñar' });
+    const idea = page.getByRole('searchbox', { name: 'Buscar archivos' });
     await idea.fill('una presentación para inversores');
     await expect(
       page.getByText('Se abre con un marco Diapositiva 16:9 · 1920 × 1080'),

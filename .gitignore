@@ -18,3 +18,10 @@ __diff__/
 
 # Wrangler (Cloudflare): estado local de wrangler dev y deploy
 .wrangler/
+
+# Impeccable (diseño): estado local de las rondas y capturas
+.impeccable/
+apps/web/.impeccable/
+
+# Datos del servidor de sync en desarrollo (salas y cuentas locales)
+apps/sync-server/data/

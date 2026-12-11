@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
-import { useLingui } from '@lingui/react/macro';
+import { Plural, useLingui } from '@lingui/react/macro';
 import {
   activateLocale,
   isLocale,
@@ -17,6 +17,7 @@ import {
   Clock,
   Cloud,
   FileUp,
+  House,
   Link2,
   Monitor,
   MoreHorizontal,
@@ -33,14 +34,12 @@ import {
   Button,
   Dialog,
   Heading,
-  Input,
   Menu,
   MenuItem,
   MenuTrigger,
   Modal,
   ModalOverlay,
   Popover,
-  SearchField,
 } from 'react-aria-components';
 import { AccountButton } from '../account/AccountPanel';
 import { useAccount } from '../account/auth';
@@ -55,7 +54,9 @@ import { SYNC_URL } from '../collab/collab';
 import { currentDocument, documentRepository, openDocumentTarget } from '../document';
 import { pickAndOpen } from '../files/files';
 import { deleteStoredDocument, newDesign, openTemplate, type StartSize } from './actions';
+import './home.css';
 import { readIdea } from './idea';
+import { LiveCursors } from './LiveCursors';
 import { TEMPLATES, type Template } from './templates';
 import { loadThumbnail, renderFileThumbnail } from './thumbnails';
 
@@ -121,15 +122,18 @@ export function HomeScreen() {
   const locale: Locale = isLocale(i18n.locale) ? i18n.locale : 'es';
   const [documents, setDocuments] = useState<StoredDocument[]>();
   const [query, setQuery] = useState('');
-  const [idea, setIdea] = useState('');
-  const guess = readIdea(idea).size;
+  // La caja grande busca y, con Enter, crea un diseño nuevo con lo escrito como idea.
+  const guess = readIdea(query).size;
   const [deleting, setDeleting] = useState<Entry>();
   const cloudFiles = useCloud((state) => state.files);
   const uploading = useCloud((state) => state.uploading);
   const signedIn = useAccount((state) => state.status === 'signed-in');
+  const profileName = useAccount((state) => state.profile?.name);
+  const firstName = profileName?.trim().split(/\s+/)[0];
   const [busy, setBusy] = useState(false);
   const community = useRef<HTMLElement>(null);
   const recents = useRef<HTMLElement>(null);
+  const top = useRef<HTMLElement>(null);
 
   const refresh = () => {
     void documentRepository()
@@ -175,6 +179,16 @@ export function HomeScreen() {
     document.title = t`Inicio — Oblicua Canvas`;
   }, [t]);
 
+  const templates = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase(locale);
+    if (!needle) return TEMPLATES;
+    return TEMPLATES.filter((template) =>
+      `${runtime._(template.name)} ${runtime._(template.description)}`
+        .toLocaleLowerCase(locale)
+        .includes(needle),
+    );
+  }, [query, locale, runtime]);
+
   const visible = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase(locale);
     return entries.filter(
@@ -199,26 +213,37 @@ export function HomeScreen() {
       <div className="home" data-busy={busy ? '' : undefined}>
         <aside className="home__sidebar" aria-label={t`Navegación del inicio`}>
           <div className="home__brand">
-            <img src="/oblicua-core-192.png" alt="" width={26} height={26} />
-            <span className="home__brand-name">Oblicua Canvas</span>
+            <img src="/oblicua-simbolo.png" alt="" width={32} height={32} />
+            <span className="home__brand-name">
+              Oblicua <strong>Canvas</strong>
+            </span>
           </div>
-          <SearchField
-            className="home__search"
-            value={query}
-            onChange={setQuery}
-            aria-label={t`Buscar archivos`}
+          <UiButton
+            variant="primary"
+            className="home__create"
+            onPress={() => act(() => newDesign())}
           >
-            <Search className="home__search-icon" aria-hidden="true" />
-            <Input placeholder={t`Buscar archivos`} />
-          </SearchField>
-          <nav className="home__nav">
+            <Plus size={16} aria-hidden="true" />
+            {t`Nuevo diseño`}
+          </UiButton>
+          <nav className="home__nav" aria-label={t`Secciones`}>
             <Button
               className="home__nav-item"
               data-current=""
+              onPress={() => top.current?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              <House aria-hidden="true" />
+              {t`Inicio`}
+            </Button>
+            <Button
+              className="home__nav-item"
               onPress={() => recents.current?.scrollIntoView({ behavior: 'smooth' })}
             >
               <Clock aria-hidden="true" />
-              {t`Recientes`}
+              {t`Tus archivos`}
+              {visible.length > 0 ? (
+                <span className="home__nav-count">{visible.length}</span>
+              ) : null}
             </Button>
             <Button
               className="home__nav-item"
@@ -226,6 +251,10 @@ export function HomeScreen() {
             >
               <Sparkles aria-hidden="true" />
               {t`Comunidad`}
+            </Button>
+            <Button className="home__nav-item" onPress={() => act(pickAndOpen)}>
+              <FileUp aria-hidden="true" />
+              {t`Abrir un archivo`}
             </Button>
           </nav>
           <div className="home__sidebar-footer">
@@ -245,77 +274,110 @@ export function HomeScreen() {
         </aside>
 
         <main className="home__main">
-          <header className="home__topline">
+          <header className="home__topline" ref={top}>
             <UiButton variant="ghost" onPress={() => act(pickAndOpen)}>
               <FileUp size={15} aria-hidden="true" />
               {t`Importar`}
             </UiButton>
-            <UiButton variant="secondary" onPress={() => act(() => newDesign())}>
+            <UiButton variant="primary" onPress={() => act(() => newDesign())}>
               <Plus size={15} aria-hidden="true" />
               {t`Nuevo diseño`}
             </UiButton>
           </header>
 
-          <section className="hero" aria-labelledby="home-hero">
-            <div className="hero__glow" aria-hidden="true" />
-            <h1 id="home-hero" className="hero__title">
-              {t`¿Qué vamos a diseñar hoy?`}
+          <section
+            className="home-hero"
+            aria-labelledby="home-hero"
+            onPointerMove={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+              event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+            }}
+          >
+            <div className="home-hero__spotlight" aria-hidden="true" />
+            <LiveCursors className="home-hero__cursors" />
+            <h1 id="home-hero" className="home-hero__title">
+              {firstName
+                ? t`¿Qué vamos a diseñar hoy, ${firstName}?`
+                : t`¿Qué vamos a diseñar hoy?`}
             </h1>
+            <p className="home-hero__lead">
+              {t`Busca entre tus archivos y plantillas, o escribe una idea y la creamos al instante.`}
+            </p>
             <form
-              className="hero__prompt"
+              className="home-hero__prompt"
               onSubmit={(event) => {
                 event.preventDefault();
-                const { name, size } = readIdea(idea);
+                const { name, size } = readIdea(query);
                 act(() => newDesign(size, name || undefined));
               }}
             >
-              <Sparkles className="hero__prompt-icon" aria-hidden="true" />
+              <Search className="home-hero__prompt-icon" aria-hidden="true" />
               <input
-                className="hero__input"
-                value={idea}
-                onChange={(event) => setIdea(event.target.value)}
-                aria-label={t`Describe lo que quieres diseñar`}
+                className="home-hero__input"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label={t`Buscar archivos o describir un diseño nuevo`}
                 aria-describedby="hero-hint"
-                placeholder={t`Una app de delivery, una presentación, un post para Instagram…`}
+                placeholder={t`Busca tus archivos o escribe una idea: una app de delivery, un post…`}
                 autoComplete="off"
                 spellCheck={false}
               />
-              <UiButton variant="primary" type="submit" className="hero__go">
-                {t`Empezar`}
-                <ArrowRight size={15} aria-hidden="true" />
+              {query.trim() ? <kbd className="home-hero__kbd">Enter</kbd> : null}
+              <UiButton
+                variant="primary"
+                type="submit"
+                className="home-hero__go"
+                data-ready={query.trim() ? '' : undefined}
+              >
+                <Sparkles size={15} aria-hidden="true" />
+                {t`Crear diseño`}
               </UiButton>
             </form>
-            <p id="hero-hint" className="hero__hint" aria-live="polite">
+            <p id="hero-hint" className="home-hero__hint" aria-live="polite">
               {guess
                 ? t`Se abre con un marco ${guess.name} · ${guess.width} × ${guess.height}`
-                : t`Escribe tu idea o elige por dónde empezar.`}
+                : query.trim()
+                  ? t`Enter crea un diseño nuevo con esa idea.`
+                  : ''}
             </p>
-            <fieldset className="hero__chips">
-              <legend className="visually-hidden">{t`Empezar con un tamaño`}</legend>
-              <Button className="hero__chip" onPress={() => act(() => newDesign())}>
-                <Plus aria-hidden="true" />
-                {t`En blanco`}
-              </Button>
-              {START_SIZES.map((size) => (
-                <Button
-                  key={size.name}
-                  className="hero__chip"
-                  onPress={() => act(() => newDesign(size))}
-                >
-                  {size.icon}
-                  {runtime._(size.label)}
-                  <span className="hero__chip-size">
-                    {size.width} × {size.height}
-                  </span>
-                </Button>
-              ))}
-            </fieldset>
           </section>
 
+          <fieldset className="home-starts">
+            <legend className="home-starts__label">{t`O empieza con un tamaño`}</legend>
+            <Button className="home-start" onPress={() => act(() => newDesign())}>
+              <Plus aria-hidden="true" />
+              {t`En blanco`}
+            </Button>
+            {START_SIZES.map((size) => (
+              <Button
+                key={size.name}
+                className="home-start"
+                onPress={() => act(() => newDesign(size))}
+                aria-label={`${runtime._(size.label)} · ${size.width} × ${size.height}`}
+              >
+                {size.icon}
+                {runtime._(size.label)}
+              </Button>
+            ))}
+            <Button className="home-start" onPress={() => act(pickAndOpen)}>
+              <FileUp aria-hidden="true" />
+              {t`Abrir`}
+            </Button>
+          </fieldset>
+
           <section ref={recents} className="home__section" aria-labelledby="home-recents">
-            <h2 id="home-recents" className="home__section-title">
-              {t`Recientes`}
-            </h2>
+            <div className="home__section-head">
+              <h2 id="home-recents" className="home__section-title">
+                {t`Tus archivos`}
+              </h2>
+              {visible.length > 0 ? (
+                <p className="home__section-note">
+                  <Plural value={visible.length} one="# archivo" other="# archivos" />
+                </p>
+              ) : null}
+            </div>
             {documents === undefined ? null : visible.length === 0 ? (
               <p className="home__empty">
                 {query
@@ -349,19 +411,26 @@ export function HomeScreen() {
               </h2>
               <p className="home__section-note">{t`Plantillas para empezar rápido. Abrir una crea tu propia copia.`}</p>
             </div>
-            <ul
-              className="home__grid home__grid--community"
-              aria-label={t`Plantillas de la comunidad`}
-            >
-              {TEMPLATES.map((template) => (
-                <TemplateCard
-                  key={template.id}
-                  template={template}
-                  onOpen={() => act(() => openTemplate(template))}
-                />
-              ))}
-            </ul>
+            {templates.length === 0 ? (
+              <p className="home__empty">{t`No hay plantillas con ese nombre.`}</p>
+            ) : (
+              <ul
+                className="home__grid home__grid--community"
+                aria-label={t`Plantillas de la comunidad`}
+              >
+                {templates.map((template) => (
+                  <TemplateCard
+                    key={template.id}
+                    template={template}
+                    onOpen={() => act(() => openTemplate(template))}
+                  />
+                ))}
+              </ul>
+            )}
           </section>
+          <footer className="home__footer">
+            {t`Oblicua Canvas · gratis para uso personal · hecho por Oblicua Studio`}
+          </footer>
         </main>
 
         <ModalOverlay
@@ -561,6 +630,10 @@ function TemplateCard({ template, onOpen }: { template: Template; onOpen: () => 
       >
         <span className="file-card__preview" data-loading={url ? undefined : ''}>
           {url ? <img src={url} alt="" draggable={false} /> : null}
+          <span className="file-card__use" aria-hidden="true">
+            {t`Usar plantilla`}
+            <ArrowRight size={13} />
+          </span>
         </span>
         <span className="file-card__info">
           <span className="file-card__name">{name}</span>

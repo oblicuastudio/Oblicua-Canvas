@@ -174,7 +174,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
           onPress={() => void goHome()}
           aria-describedby="topbar-home-hint"
         >
-          <img src="/oblicua-core-192.png" alt="" width={22} height={22} />
+          <img src="/oblicua-simbolo.png" alt="" width={22} height={22} />
           <span className="topbar__name">Oblicua Canvas</span>
         </Button>
       </h1>

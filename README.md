@@ -88,6 +88,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
+- **Inicio** (rediseñado el 2026-12-11, ver `apps/web/DESIGN.md`): oscuro y simple. Arriba, sobre una grilla con una luz violeta que sigue al puntero y cursores de colores como los de la colaboración, una caja que busca tus archivos y plantillas mientras escribís y, con Enter o "Crear diseño", empieza un diseño con esa idea. Debajo, botones para empezar con un tamaño, tus archivos y la comunidad. Costado con el símbolo de Oblicua, "Nuevo diseño" y la navegación.
 - **Cuenta y nube** (Inicio → "Iniciar sesión"): cuenta propia de Oblicua Canvas, con mail y contraseña, que se crea sin salir del editor (ADR 0057). Los documentos se guardan en la nube y se ven en cualquier computadora, y siguen en el navegador para trabajar sin conexión. Al entrar por primera vez se suben los que ya estaban en el navegador (ADR 0055).
 - **Importar una página web** (Archivo → "Importar una página web…"): con una dirección y un ancho (escritorio, tableta o celular), el servidor abre la página y llega como un marco con capas editables: secciones y botones con nombre, textos línea por línea, imágenes, degradados, sombras e íconos como vectores. En Figma hace falta un plugin pago (ADR 0053). En la versión publicada usa el navegador de Cloudflare y pide iniciar sesión (ADR 0056).
 - **Buscar y reemplazar** (Ctrl/⌘+F): busca en el contenido de los textos y en los nombres de las capas, en la página o en todas, con o sin mayúsculas y por palabras completas; Enter recorre los resultados y los elige. Reemplazar uno o todos cambia los textos en un solo paso del historial, conservando su estilo.
@@ -229,12 +230,11 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 1. **Para usarlo todos los días (urgente):**
    - **Recuperar la contraseña y confirmar el mail:** las cuentas propias (ADR 0057) todavía no mandan correos; hace falta un servicio de mail.
-   - **Rediseño del Inicio.**
-     - Que los archivos sean lo principal y "nuevo" una fila compacta. Hoy el recuadro de "¿Qué vamos a diseñar hoy?" ocupa la primera vista.
-     - Proyectos, carpetas, favoritos y papelera en el costado.
-     - Renombrar, duplicar y eliminar desde la tarjeta.
-     - Más plantillas en la comunidad.
-     - La identidad de OBLICUA: hoy parece cualquier herramienta de IA.
+   - **Inicio:** el rediseño está hecho (2026-12-11). Faltan:
+     - proyectos, carpetas, favoritos y papelera en el costado;
+     - renombrar y duplicar desde la tarjeta;
+     - más plantillas en la comunidad;
+     - un logo propio de Oblicua Canvas (hoy se usa el símbolo de Oblicua sin fondo).
    - **Dominio propio**, en vez de `oblicua-canvas.oblicua-canvas-sync-server.workers.dev`.
    - **Términos de uso revisados** antes de compartirlo con otras personas (hoy son un borrador).
 2. **Lo que queda de P1** (un hito cada uno):

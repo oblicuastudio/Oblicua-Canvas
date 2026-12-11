@@ -16,6 +16,10 @@ msgid "¿No tienes cuenta?"
 msgstr "¿No tienes cuenta?"
 
 #: apps/web/src/home/HomeScreen.tsx
+msgid "¿Qué vamos a diseñar hoy, {firstName}?"
+msgstr "¿Qué vamos a diseñar hoy, {firstName}?"
+
+#: apps/web/src/home/HomeScreen.tsx
 msgid "¿Qué vamos a diseñar hoy?"
 msgstr "¿Qué vamos a diseñar hoy?"
 
@@ -39,6 +43,11 @@ msgstr "«{deletingName}» se borra de este dispositivo y no se puede recuperar.
 #: apps/web/src/home/HomeScreen.tsx
 msgid "«{deletingName}» se borra de tu cuenta y de este dispositivo. Quienes tengan un enlace para compartirlo todavía pueden abrirlo."
 msgstr "«{deletingName}» se borra de tu cuenta y de este dispositivo. Quienes tengan un enlace para compartirlo todavía pueden abrirlo."
+
+#. placeholder {0}: visible.length
+#: apps/web/src/home/HomeScreen.tsx
+msgid "{0, plural, one {# archivo} other {# archivos}}"
+msgstr "{0, plural, one {# archivo} other {# archivos}}"
 
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -161,6 +170,7 @@ msgstr "Abrir la demostración"
 msgid "Abrir mis documentos"
 msgstr "Abrir mis documentos"
 
+#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Abrir un archivo"
 msgstr "Abrir un archivo"
@@ -517,6 +527,14 @@ msgstr "Booleano"
 msgid "Booleano {n}"
 msgstr "Booleano {n}"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Busca entre tus archivos y plantillas, o escribe una idea y la creamos al instante."
+msgstr "Busca entre tus archivos y plantillas, o escribe una idea y la creamos al instante."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Busca tus archivos o escribe una idea: una app de delivery, un post…"
+msgstr "Busca tus archivos o escribe una idea: una app de delivery, un post…"
+
 #: apps/web/src/find/FindPanel.tsx
 msgid "Buscar"
 msgstr "Buscar"
@@ -530,8 +548,8 @@ msgid "Buscar acciones, herramientas, plugins y páginas…"
 msgstr "Buscar acciones, herramientas, plugins y páginas…"
 
 #: apps/web/src/home/HomeScreen.tsx
-msgid "Buscar archivos"
-msgstr "Buscar archivos"
+msgid "Buscar archivos o describir un diseño nuevo"
+msgstr "Buscar archivos o describir un diseño nuevo"
 
 #: apps/web/src/find/FindPanel.tsx
 msgid "Buscar en la página…"
@@ -857,6 +875,10 @@ msgstr "Conectar"
 msgid "Conjunto de componentes"
 msgstr "Conjunto de componentes"
 
+#: apps/web/src/home/LiveCursors.tsx
+msgid "Contenido"
+msgstr "Contenido"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Continuo"
 msgstr "Continuo"
@@ -922,6 +944,10 @@ msgstr "Crear componente"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Crear cuenta"
 msgstr "Crear cuenta"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Crear diseño"
+msgstr "Crear diseño"
 
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Crear estilo"
@@ -1035,10 +1061,6 @@ msgstr "Desconectar esta clave"
 msgid "Describe la imagen"
 msgstr "Describe la imagen"
 
-#: apps/web/src/home/HomeScreen.tsx
-msgid "Describe lo que quieres diseñar"
-msgstr "Describe lo que quieres diseñar"
-
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desenfoque"
 msgstr "Desenfoque"
@@ -1092,6 +1114,10 @@ msgstr "Desvincular"
 msgid "Desvincular el estilo {name}"
 msgstr "Desvincular el estilo {name}"
 
+#: apps/web/src/home/LiveCursors.tsx
+msgid "Dev"
+msgstr "Dev"
+
 #: apps/web/src/home/templates.ts
 msgid "Diapositivas 16:9 con portada, agenda y resultados."
 msgstr "Diapositivas 16:9 con portada, agenda y resultados."
@@ -1107,6 +1133,10 @@ msgstr "Dirección"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Dirección del auto-layout"
 msgstr "Dirección del auto-layout"
+
+#: apps/web/src/home/LiveCursors.tsx
+msgid "Diseño"
+msgstr "Diseño"
 
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Disolver"
@@ -1301,14 +1331,6 @@ msgstr "Eliminar…"
 msgid "Elipse"
 msgstr "Elipse"
 
-#: apps/web/src/home/HomeScreen.tsx
-msgid "Empezar"
-msgstr "Empezar"
-
-#: apps/web/src/home/HomeScreen.tsx
-msgid "Empezar con un tamaño"
-msgstr "Empezar con un tamaño"
-
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Empezar el prototipo aquí"
 msgstr "Empezar el prototipo aquí"
@@ -1353,6 +1375,10 @@ msgstr "Enlace"
 msgid "Enlace de la interacción {number}"
 msgstr "Enlace de la interacción {number}"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Enter crea un diseño nuevo con esa idea."
+msgstr "Enter crea un diseño nuevo con esa idea."
+
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Entra con tu cuenta de Oblicua Canvas para ver tus archivos en cualquier computadora."
 msgstr "Entra con tu cuenta de Oblicua Canvas para ver tus archivos en cualquier computadora."
@@ -1389,10 +1415,6 @@ msgstr "Escala del mosaico"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Escribe qué imagen quieres para ver cuánto cuesta."
 msgstr "Escribe qué imagen quieres para ver cuánto cuesta."
-
-#: apps/web/src/home/HomeScreen.tsx
-msgid "Escribe tu idea o elige por dónde empezar."
-msgstr "Escribe tu idea o elige por dónde empezar."
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Escritorio"
@@ -1684,6 +1706,10 @@ msgstr "Hornero"
 msgid "Idioma"
 msgstr "Idioma"
 
+#: apps/web/src/home/LiveCursors.tsx
+msgid "Ilustración"
+msgstr "Ilustración"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/images/place.ts
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -1731,6 +1757,10 @@ msgstr "Incluido"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Iniciar sesión"
 msgstr "Iniciar sesión"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Inicio"
+msgstr "Inicio"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Inicio — Oblicua Canvas"
@@ -1931,6 +1961,10 @@ msgstr "Margen interno vertical"
 msgid "Márgenes independientes"
 msgstr "Márgenes independientes"
 
+#: apps/web/src/home/LiveCursors.tsx
+msgid "Marketing"
+msgstr "Marketing"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Más opciones para {name}"
 msgstr "Más opciones para {name}"
@@ -2094,6 +2128,10 @@ msgstr "No hay fuentes con ese nombre"
 msgid "No hay nada para exportar"
 msgstr "No hay nada para exportar"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "No hay plantillas con ese nombre."
+msgstr "No hay plantillas con ese nombre."
+
 #: apps/web/src/panels/properties/VariablePicker.tsx
 msgid "No hay variables de este tipo."
 msgstr "No hay variables de este tipo."
@@ -2230,9 +2268,17 @@ msgstr "Nunca"
 msgid "o"
 msgstr "o"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "O empieza con un tamaño"
+msgstr "O empieza con un tamaño"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "OBLICUA → Cuenta"
 msgstr "OBLICUA → Cuenta"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Oblicua Canvas · gratis para uso personal · hecho por Oblicua Studio"
+msgstr "Oblicua Canvas · gratis para uso personal · hecho por Oblicua Studio"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "OBLICUA rechazó la clave. Crea otra en OBLICUA → Cuenta."
@@ -2429,6 +2475,10 @@ msgstr "Presentaciones"
 msgid "Presentar el prototipo"
 msgstr "Presentar el prototipo"
 
+#: apps/web/src/home/LiveCursors.tsx
+msgid "Producto"
+msgstr "Producto"
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Propagación"
 msgstr "Propagación"
@@ -2576,7 +2626,6 @@ msgstr "Recarga la página para intentarlo de nuevo."
 
 #: apps/web/src/commands/CommandPalette.tsx
 #: apps/web/src/files/FileMenu.tsx
-#: apps/web/src/home/HomeScreen.tsx
 msgid "Recientes"
 msgstr "Recientes"
 
@@ -2760,6 +2809,10 @@ msgstr "Se reemplazaron {count} coincidencias"
 #: apps/web/src/find/FindPanel.tsx
 msgid "Se reemplazó 1 coincidencia"
 msgstr "Se reemplazó 1 coincidencia"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Secciones"
+msgstr "Secciones"
 
 #. placeholder {0}: peer.name
 #: apps/web/src/collab/Avatars.tsx
@@ -3094,6 +3147,10 @@ msgstr "Tu nombre: {name}"
 msgid "Tucán"
 msgstr "Tucán"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Tus archivos"
+msgstr "Tus archivos"
+
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Tus archivos están en la nube"
 msgstr "Tus archivos están en la nube"
@@ -3101,10 +3158,6 @@ msgstr "Tus archivos están en la nube"
 #: apps/web/src/home/templates.ts
 msgid "Un recorrido por lo que se puede hacer en Oblicua Canvas."
 msgstr "Un recorrido por lo que se puede hacer en Oblicua Canvas."
-
-#: apps/web/src/home/HomeScreen.tsx
-msgid "Una app de delivery, una presentación, un post para Instagram…"
-msgstr "Una app de delivery, una presentación, un post para Instagram…"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Una empanada salteña dorada sobre una mesa de madera, luz cálida"
@@ -3156,6 +3209,10 @@ msgstr "Usar OBLICUA AI"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Usar otra variable como valor de {label}"
 msgstr "Usar otra variable como valor de {label}"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Usar plantilla"
+msgstr "Usar plantilla"
 
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Valor por defecto"
