@@ -12,12 +12,16 @@ msgid "¿Eliminar el archivo?"
 msgstr "¿Eliminar el archivo?"
 
 #: apps/web/src/account/AccountPanel.tsx
-msgid "¿Olvidaste la contraseña?"
-msgstr "¿Olvidaste la contraseña?"
+msgid "¿No tienes cuenta?"
+msgstr "¿No tienes cuenta?"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "¿Qué vamos a diseñar hoy?"
 msgstr "¿Qué vamos a diseñar hoy?"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "¿Ya tienes cuenta?"
+msgstr "¿Ya tienes cuenta?"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "· quedan {remaining} hoy con esta clave"
@@ -303,6 +307,10 @@ msgstr "Ajuste vertical"
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Al hacer clic"
 msgstr "Al hacer clic"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Al menos 8 caracteres. Guárdala bien: por ahora no se puede recuperar."
+msgstr "Al menos 8 caracteres. Guárdala bien: por ahora no se puede recuperar."
 
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Al pasar el puntero"
@@ -823,6 +831,10 @@ msgstr "Con permiso para ver no se puede comentar."
 msgid "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ abre las acciones rápidas y Ctrl+Mayús+? muestra todos los atajos."
 msgstr "Con una capa seleccionada, las flechas la empujan y Tab pasa a la siguiente. Sin selección, las flechas desplazan la vista. Enter crea la forma de la herramienta activa. Ctrl+/ abre las acciones rápidas y Ctrl+Mayús+? muestra todos los atajos."
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Con una cuenta de Oblicua Canvas tus archivos se guardan en la nube y los ves en cualquier computadora. También siguen en este navegador para trabajar sin conexión."
+msgstr "Con una cuenta de Oblicua Canvas tus archivos se guardan en la nube y los ves en cualquier computadora. También siguen en este navegador para trabajar sin conexión."
+
 #: apps/web/src/collab/presence.ts
 msgid "Cóndor"
 msgstr "Cóndor"
@@ -840,18 +852,10 @@ msgstr "Conectando…"
 msgid "Conectar"
 msgstr "Conectar"
 
-#: apps/web/src/account/AccountPanel.tsx
-msgid "Confirma tu mail desde el correo de OBLICUA AI."
-msgstr "Confirma tu mail desde el correo de OBLICUA AI."
-
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Conjunto de componentes"
 msgstr "Conjunto de componentes"
-
-#: apps/web/src/account/AccountPanel.tsx
-msgid "Continuar con Google"
-msgstr "Continuar con Google"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Continuo"
@@ -902,6 +906,10 @@ msgstr "Cortar"
 msgid "Créala en"
 msgstr "Créala en"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Creando la cuenta…"
+msgstr "Creando la cuenta…"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Crear colección"
 msgstr "Crear colección"
@@ -910,6 +918,10 @@ msgstr "Crear colección"
 #: apps/web/src/shortcuts.ts
 msgid "Crear componente"
 msgstr "Crear componente"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Crear cuenta"
+msgstr "Crear cuenta"
 
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Crear estilo"
@@ -920,8 +932,8 @@ msgid "Crear la forma en el centro de la vista"
 msgstr "Crear la forma en el centro de la vista"
 
 #: apps/web/src/account/AccountPanel.tsx
-msgid "Crear una cuenta en OBLICUA AI"
-msgstr "Crear una cuenta en OBLICUA AI"
+msgid "Crear una cuenta"
+msgstr "Crear una cuenta"
 
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Crear una instancia"
@@ -969,6 +981,10 @@ msgstr "Dejar de seguir"
 #: apps/web/src/collab/Avatars.tsx
 msgid "Dejar de seguir a {0}"
 msgstr "Dejar de seguir a {0}"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Demasiados intentos. Prueba de nuevo en unos minutos."
+msgstr "Demasiados intentos. Prueba de nuevo en unos minutos."
 
 #: apps/web/src/home/templates.ts
 msgid "Demostración"
@@ -1338,8 +1354,8 @@ msgid "Enlace de la interacción {number}"
 msgstr "Enlace de la interacción {number}"
 
 #: apps/web/src/account/AccountPanel.tsx
-msgid "Entra con tu cuenta de OBLICUA AI. Tus archivos se guardan en la nube y los ves en cualquier computadora; también siguen en este navegador para trabajar sin conexión."
-msgstr "Entra con tu cuenta de OBLICUA AI. Tus archivos se guardan en la nube y los ves en cualquier computadora; también siguen en este navegador para trabajar sin conexión."
+msgid "Entra con tu cuenta de Oblicua Canvas para ver tus archivos en cualquier computadora."
+msgstr "Entra con tu cuenta de Oblicua Canvas para ver tus archivos en cualquier computadora."
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Entrando…"
@@ -2098,6 +2114,10 @@ msgstr "No se pudo abrir el enlace"
 msgid "No se pudo cargar el motor de plugins"
 msgstr "No se pudo cargar el motor de plugins"
 
+#: apps/web/src/account/AccountPanel.tsx
+msgid "No se pudo completar. Inténtalo de nuevo."
+msgstr "No se pudo completar. Inténtalo de nuevo."
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo conectar con el servidor de colaboración."
 msgstr "No se pudo conectar con el servidor de colaboración."
@@ -2109,6 +2129,10 @@ msgstr "No se pudo conectar con el servidor de Oblicua Canvas"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "No se pudo conectar con el servidor de Oblicua Canvas. ¿Está corriendo?"
 msgstr "No se pudo conectar con el servidor de Oblicua Canvas. ¿Está corriendo?"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "No se pudo conectar con el servidor. Revisa tu conexión."
+msgstr "No se pudo conectar con el servidor. Revisa tu conexión."
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo crear el enlace. Inténtalo de nuevo."
@@ -2135,14 +2159,11 @@ msgstr "No se pudo importar la página"
 msgid "No se pudo iniciar el lienzo"
 msgstr "No se pudo iniciar el lienzo"
 
-#: apps/web/src/account/AccountPanel.tsx
-msgid "No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo."
-msgstr "No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo."
-
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo quitar el plugin: {reason}"
 msgstr "No se pudo quitar el plugin: {reason}"
 
+#: apps/web/src/account/AccountPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
 msgid "Nombre"
 msgstr "Nombre"
@@ -2208,10 +2229,6 @@ msgstr "Nunca"
 #: apps/web/src/ShortcutsDialog.tsx
 msgid "o"
 msgstr "o"
-
-#: apps/web/src/account/AccountPanel.tsx
-msgid "o con tu mail"
-msgstr "o con tu mail"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "OBLICUA → Cuenta"
@@ -2696,6 +2713,10 @@ msgstr "Resuelto"
 #: apps/web/src/commands/CommandPalette.tsx
 msgid "Resultados"
 msgstr "Resultados"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Revisa el mail y usa una contraseña de al menos 8 caracteres."
+msgstr "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
@@ -3283,6 +3304,10 @@ msgstr "X"
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Y"
 msgstr "Y"
+
+#: apps/web/src/account/AccountPanel.tsx
+msgid "Ya hay una cuenta con ese mail. Entra con tu contraseña."
+msgstr "Ya hay una cuenta con ese mail. Entra con tu contraseña."
 
 #: apps/web/src/collab/presence.ts
 msgid "Yaguareté"

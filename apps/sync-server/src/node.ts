@@ -8,17 +8,14 @@
  *   OBLICUA_SYNC_DATA    carpeta donde se guardan las salas (./data por defecto)
  *   OBLICUA_SYNC_ORIGIN  origen permitido por CORS (* por defecto)
  *   OBLICUA_WEB_CAPTURE  0 para no importar páginas web (necesita Chromium de Playwright)
- *   OBLICUA_AUTH_URL     proyecto de Supabase de las cuentas (por defecto, el de OBLICUA AI)
- *   OBLICUA_AUTH_KEYS    claves públicas fijas (JWKS en JSON), solo con NODE_ENV=development
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { MAX_MESSAGE_SIZE, type Permission } from 'loro-protocol';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
-import type { AccountStore } from './accounts.ts';
-import { FileAccountStore } from './accounts-file.ts';
-import { createSupabaseVerifier, type VerifyAccount } from './auth.ts';
+import type { AccountStore, UserStore } from './accounts.ts';
+import { FileAccountStore, FileUserStore } from './accounts-file.ts';
 import { createHttpHandler } from './http.ts';
 import { type HubLogger, RoomHub } from './hub.ts';
 import type { Storage } from './storage.ts';
@@ -41,8 +38,8 @@ export interface ServerOptions {
   logger?: HubLogger;
   /** Captura de páginas web para importarlas (H37). */
   webCapture?: WebCapture;
-  /** Cuentas de OBLICUA y sus archivos (H38). */
-  accounts?: { store: AccountStore; verify: VerifyAccount };
+  /** Cuentas y sus archivos (ADR 0055 y 0057). */
+  accounts?: { store: AccountStore; users: UserStore };
 }
 
 export interface RunningServer {
@@ -231,12 +228,7 @@ export interface Config {
   allowedOrigin?: string;
   /** Importar páginas web; en desarrollo, también de la propia máquina y redes privadas. */
   webCapture: false | { allowPrivate: boolean };
-  /** Cuentas: proyecto de Supabase y, en desarrollo, claves fijas. */
-  auth: { url: string; keys?: JsonWebKey[] };
 }
-
-/** Proyecto de Supabase de OBLICUA AI (dirección pública, la misma que usa su web). */
-export const OBLICUA_AUTH_URL = 'https://dkbsdimpubrqucacdlla.supabase.co';
 
 const DEV_SECRET = 'oblicua-canvas-desarrollo-no-usar-en-produccion';
 
@@ -260,12 +252,6 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     dataDir: resolve(env.OBLICUA_SYNC_DATA || './data'),
     ...(env.OBLICUA_SYNC_ORIGIN ? { allowedOrigin: env.OBLICUA_SYNC_ORIGIN } : {}),
     webCapture: env.OBLICUA_WEB_CAPTURE === '0' ? false : { allowPrivate: development },
-    auth: {
-      url: env.OBLICUA_AUTH_URL?.trim() || OBLICUA_AUTH_URL,
-      ...(development && env.OBLICUA_AUTH_KEYS
-        ? { keys: (JSON.parse(env.OBLICUA_AUTH_KEYS) as { keys: JsonWebKey[] }).keys }
-        : {}),
-    },
   };
 }
 
@@ -284,7 +270,7 @@ async function main(): Promise<void> {
     ...(config.webCapture ? { webCapture: createWebCapture(config.webCapture) } : {}),
     accounts: {
       store: new FileAccountStore(join(config.dataDir, 'cuentas')),
-      verify: createSupabaseVerifier(config.auth),
+      users: new FileUserStore(join(config.dataDir, 'usuarios')),
     },
   });
   console.warn(`Oblicua Canvas sync escuchando en ${server.httpUrl} (datos en ${config.dataDir})`);

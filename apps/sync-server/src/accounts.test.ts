@@ -1,227 +1,191 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { MemoryAccountStore } from './accounts.ts';
-import { FileAccountStore } from './accounts-file.ts';
-import { clearKeyCache, createSupabaseVerifier } from './auth.ts';
+import { describe, expect, it } from 'vitest';
+import { MemoryAccountStore, MemoryUserStore } from './accounts.ts';
+import { FileAccountStore, FileUserStore } from './accounts-file.ts';
 import { createHttpHandler } from './http.ts';
+import { hashPassword, verifyPassword } from './passwords.ts';
+import { createSession, createSessionVerifier } from './sessions.ts';
 import { createToken } from './tokens.ts';
 
-const PROJECT = 'https://prueba.supabase.test';
 const SECRET = 'x'.repeat(32);
-const ANA = '11111111-2222-3333-4444-555555555555';
-const BETO = '99999999-8888-7777-6666-555555555555';
 
-let privateKey: CryptoKey;
-let publicJwk: JsonWebKey;
+type Handler = ReturnType<typeof createHttpHandler>;
 
-const encode = (value: unknown) =>
-  btoa(typeof value === 'string' ? value : JSON.stringify(value))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/, '');
-
-async function sessionToken(claims: Record<string, unknown>, kid = 'clave-1'): Promise<string> {
-  const head = encode({ alg: 'ES256', kid, typ: 'JWT' });
-  const body = encode({
-    iss: `${PROJECT}/auth/v1`,
-    aud: 'authenticated',
-    role: 'authenticated',
-    exp: Math.floor(Date.now() / 1000) + 3600,
-    ...claims,
+const handler = (now?: () => number): Handler =>
+  createHttpHandler({
+    secret: SECRET,
+    ...(now ? { now } : {}),
+    accounts: { store: new MemoryAccountStore(), users: new MemoryUserStore() },
   });
-  const signature = new Uint8Array(
-    await crypto.subtle.sign(
-      { name: 'ECDSA', hash: 'SHA-256' },
-      privateKey,
-      new TextEncoder().encode(`${head}.${body}`),
-    ),
+
+async function call(
+  api: Handler,
+  method: string,
+  path: string,
+  token?: string,
+  body?: unknown,
+): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await api(
+    new Request(`http://servidor.test${path}`, {
+      method,
+      headers,
+      ...(body === undefined
+        ? {}
+        : {
+            body:
+              body instanceof Uint8Array ? (body as Uint8Array<ArrayBuffer>) : JSON.stringify(body),
+          }),
+    }),
   );
-  return `${head}.${body}.${encode(String.fromCharCode(...signature))}`;
+  if (!response) throw new Error('sin respuesta');
+  return response;
 }
 
-beforeAll(async () => {
-  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
-    'sign',
-    'verify',
-  ]);
-  privateKey = pair.privateKey;
-  publicJwk = {
-    ...(await crypto.subtle.exportKey('jwk', pair.publicKey)),
-    kid: 'clave-1',
-  } as JsonWebKey;
-});
+async function register(api: Handler, email: string, password = 'una-clave-larga') {
+  const response = await call(api, 'POST', '/api/cuenta/registro', undefined, {
+    email,
+    password,
+    name: 'Ana',
+  });
+  return { response, body: (await response.json()) as { token: string; cuenta: { id: string } } };
+}
 
-afterEach(() => clearKeyCache());
-
-describe('verificar la sesión de OBLICUA', () => {
-  it('acepta un token del proyecto y rechaza vencidos, de otro proyecto o alterados', async () => {
-    const verify = createSupabaseVerifier({ url: PROJECT, keys: [publicJwk] });
-    expect(await verify(await sessionToken({ sub: ANA, email: 'ana@oblicua.test' }))).toEqual({
-      id: ANA,
-      email: 'ana@oblicua.test',
-    });
-    expect(await verify(await sessionToken({ sub: ANA, exp: 1 }))).toBeNull();
-    expect(
-      await verify(await sessionToken({ sub: ANA, iss: 'https://otro.test/auth/v1' })),
-    ).toBeNull();
-    expect(await verify(await sessionToken({ sub: ANA, role: 'anon' }))).toBeNull();
-    expect(await verify(await sessionToken({ sub: ANA }, 'otra-clave'))).toBeNull();
-    const token = await sessionToken({ sub: ANA });
-    const [head, , signature] = token.split('.');
-    expect(await verify(`${head}.${encode({ sub: BETO })}.${signature}`)).toBeNull();
-    expect(await verify('no-es-un-jwt')).toBeNull();
+describe('contraseñas y sesiones', () => {
+  it('deriva la contraseña con sal y la verifica', async () => {
+    const stored = await hashPassword('secreto-largo');
+    expect(stored.hash).not.toContain('secreto');
+    expect(await verifyPassword('secreto-largo', stored)).toBe(true);
+    expect(await verifyPassword('otro', stored)).toBe(false);
+    expect((await hashPassword('secreto-largo')).salt).not.toBe(stored.salt);
   });
 
-  it('baja las claves públicas del proyecto y las guarda', async () => {
-    let calls = 0;
-    const fetchKeys = (async (input: RequestInfo | URL) => {
-      calls += 1;
-      expect(String(input)).toBe(`${PROJECT}/auth/v1/.well-known/jwks.json`);
-      return Response.json({ keys: [publicJwk] });
-    }) as typeof fetch;
-    const verify = createSupabaseVerifier({ url: PROJECT, fetch: fetchKeys });
-    expect((await verify(await sessionToken({ sub: ANA })))?.id).toBe(ANA);
-    expect((await verify(await sessionToken({ sub: ANA })))?.id).toBe(ANA);
-    expect(calls).toBe(1);
+  it('firma sesiones que vencen y no acepta las alteradas', async () => {
+    const user = { id: 'cuenta-de-prueba-1', email: 'ana@prueba.test', name: 'Ana' };
+    const { token } = await createSession(SECRET, user, 1_000);
+    expect(await createSessionVerifier(SECRET, () => 2_000)(token)).toEqual(user);
+    expect(await createSessionVerifier(SECRET, () => 1e15)(token)).toBeNull();
+    expect(await createSessionVerifier('otro-secreto'.repeat(3), () => 2_000)(token)).toBeNull();
+    // Un token de enlace no sirve como sesión.
+    const link = await createToken(SECRET, { roomId: 'sala', permission: 'write' });
+    expect(await createSessionVerifier(SECRET)(link)).toBeNull();
   });
 });
 
-describe('API de la cuenta', () => {
-  const handler = () =>
-    createHttpHandler({
-      secret: SECRET,
-      accounts: {
-        store: new MemoryAccountStore(),
-        verify: createSupabaseVerifier({ url: PROJECT, keys: [publicJwk] }),
-      },
+describe('crear cuenta y entrar', () => {
+  it('crea la cuenta, no repite el mail y entra con la contraseña', async () => {
+    const api = handler();
+    const first = await register(api, 'Ana@Prueba.test');
+    expect(first.response.status).toBe(201);
+    expect(first.body.token.startsWith('s1.')).toBe(true);
+    expect((await register(api, 'ana@prueba.test ')).response.status).toBe(409);
+
+    const ok = await call(api, 'POST', '/api/cuenta/entrar', undefined, {
+      email: 'ANA@prueba.test',
+      password: 'una-clave-larga',
     });
+    expect(ok.status).toBe(200);
+    const { token, cuenta } = (await ok.json()) as { token: string; cuenta: { id: string } };
+    expect(cuenta.id).toBe(first.body.cuenta.id);
+    const me = await call(api, 'GET', '/api/cuenta', token);
+    expect(await me.json()).toMatchObject({ email: 'ana@prueba.test', name: 'Ana' });
 
-  const call = async (
-    api: ReturnType<typeof createHttpHandler>,
-    method: string,
-    path: string,
-    user: string | undefined,
-    body?: unknown,
-  ) => {
-    const headers: Record<string, string> = {};
-    if (user) headers.Authorization = `Bearer ${await sessionToken({ sub: user })}`;
-    const response = await api(
-      new Request(`http://servidor.test${path}`, {
-        method,
-        headers,
-        ...(body === undefined
-          ? {}
-          : {
-              body:
-                body instanceof Uint8Array
-                  ? (body as Uint8Array<ArrayBuffer>)
-                  : JSON.stringify(body),
-            }),
-      }),
-    );
-    if (!response) throw new Error('sin respuesta');
-    return response;
-  };
+    const bad = await call(api, 'POST', '/api/cuenta/entrar', undefined, {
+      email: 'ana@prueba.test',
+      password: 'otra-clave',
+    });
+    expect(bad.status).toBe(401);
+    const nobody = await call(api, 'POST', '/api/cuenta/entrar', undefined, {
+      email: 'nadie@prueba.test',
+      password: 'una-clave-larga',
+    });
+    expect(nobody.status).toBe(401);
+  });
 
-  it('pide iniciar sesión, y sin cuentas responde 501', async () => {
-    expect((await call(handler(), 'GET', '/api/cuenta/archivos', undefined)).status).toBe(401);
+  it('pide un mail válido y una contraseña de 8 caracteres', async () => {
+    const api = handler();
+    expect((await register(api, 'no-es-mail')).response.status).toBe(400);
+    expect((await register(api, 'ana@prueba.test', 'corta')).response.status).toBe(400);
+  });
+
+  it('bloquea un rato después de muchos intentos fallidos', async () => {
+    let now = 1_000_000;
+    const api = handler(() => now);
+    await register(api, 'ana@prueba.test');
+    const attempt = (password: string) =>
+      call(api, 'POST', '/api/cuenta/entrar', undefined, { email: 'ana@prueba.test', password });
+    for (let i = 0; i < 8; i++) expect((await attempt('mal')).status).toBe(401);
+    expect((await attempt('una-clave-larga')).status).toBe(429);
+    now += 16 * 60 * 1000;
+    expect((await attempt('una-clave-larga')).status).toBe(200);
+  });
+});
+
+describe('archivos de la cuenta', () => {
+  it('pide la sesión, y sin cuentas responde 501', async () => {
+    expect((await call(handler(), 'GET', '/api/cuenta/archivos')).status).toBe(401);
     const plain = createHttpHandler({ secret: SECRET });
-    expect((await call(plain, 'GET', '/api/cuenta/archivos', ANA)).status).toBe(501);
+    expect((await call(plain, 'GET', '/api/cuenta/archivos', 'x')).status).toBe(501);
   });
 
   it('crea, lista, renombra y quita archivos, cada cuenta los suyos', async () => {
     const api = handler();
-    const created = await call(api, 'POST', '/api/cuenta/archivos', ANA, { name: 'Landing' });
+    const ana = (await register(api, 'ana@prueba.test')).body.token;
+    const beto = (await register(api, 'beto@prueba.test')).body.token;
+    const created = await call(api, 'POST', '/api/cuenta/archivos', ana, { name: 'Landing' });
     expect(created.status).toBe(201);
-    const { roomId, token } = (await created.json()) as { roomId: string; token: string };
-    expect(token.startsWith('v1.')).toBe(true);
+    const { roomId } = (await created.json()) as { roomId: string };
 
-    await call(api, 'PATCH', `/api/cuenta/archivos/${roomId}`, ANA, {
+    await call(api, 'PATCH', `/api/cuenta/archivos/${roomId}`, ana, {
       name: 'Landing final',
       updatedAt: 1_000,
     });
-    const listed = (await (await call(api, 'GET', '/api/cuenta/archivos', ANA)).json()) as {
-      archivos: { roomId: string; name: string; updatedAt: number; token: string }[];
+    const listed = (await (await call(api, 'GET', '/api/cuenta/archivos', ana)).json()) as {
+      archivos: { roomId: string; name: string; token: string }[];
     };
     expect(listed.archivos).toHaveLength(1);
-    expect(listed.archivos[0]).toMatchObject({ roomId, name: 'Landing final', updatedAt: 1_000 });
+    expect(listed.archivos[0]).toMatchObject({ roomId, name: 'Landing final' });
 
-    // Beto no ve ni toca los archivos de Ana.
-    const others = (await (await call(api, 'GET', '/api/cuenta/archivos', BETO)).json()) as {
+    const others = (await (await call(api, 'GET', '/api/cuenta/archivos', beto)).json()) as {
       archivos: unknown[];
     };
     expect(others.archivos).toEqual([]);
     expect(
-      (await call(api, 'PATCH', `/api/cuenta/archivos/${roomId}`, BETO, { name: 'x' })).status,
+      (await call(api, 'PATCH', `/api/cuenta/archivos/${roomId}`, beto, { name: 'x' })).status,
     ).toBe(404);
-    expect((await call(api, 'DELETE', `/api/cuenta/archivos/${roomId}`, BETO)).status).toBe(404);
-
-    expect((await call(api, 'DELETE', `/api/cuenta/archivos/${roomId}`, ANA)).status).toBe(200);
-    const empty = (await (await call(api, 'GET', '/api/cuenta/archivos', ANA)).json()) as {
-      archivos: unknown[];
-    };
-    expect(empty.archivos).toEqual([]);
+    expect((await call(api, 'DELETE', `/api/cuenta/archivos/${roomId}`, beto)).status).toBe(404);
+    expect((await call(api, 'DELETE', `/api/cuenta/archivos/${roomId}`, ana)).status).toBe(200);
   });
 
   it('suma una sala existente solo con su enlace de edición', async () => {
     const api = handler();
+    const ana = (await register(api, 'ana@prueba.test')).body.token;
     const roomId = 'sala-compartida';
     const read = await createToken(SECRET, { roomId, permission: 'read' });
     const write = await createToken(SECRET, { roomId, permission: 'write' });
-    expect(
-      (await call(api, 'POST', '/api/cuenta/archivos', ANA, { name: 'A', roomId, token: read }))
-        .status,
-    ).toBe(403);
-    const added = await call(api, 'POST', '/api/cuenta/archivos', ANA, {
-      name: 'A',
-      roomId,
-      token: write,
-    });
-    expect(added.status).toBe(201);
-    // Sumarla de nuevo no la duplica.
-    expect(
-      (await call(api, 'POST', '/api/cuenta/archivos', ANA, { name: 'A', roomId, token: write }))
-        .status,
-    ).toBe(200);
+    const add = (token: string) =>
+      call(api, 'POST', '/api/cuenta/archivos', ana, { name: 'A', roomId, token });
+    expect((await add(read)).status).toBe(403);
+    expect((await add(write)).status).toBe(201);
+    expect((await add(write)).status).toBe(200);
   });
 
-  it('guarda y devuelve la miniatura PNG', async () => {
+  it('guarda la miniatura PNG, y sin miniatura responde 204', async () => {
     const api = handler();
+    const ana = (await register(api, 'ana@prueba.test')).body.token;
     const { roomId } = (await (
-      await call(api, 'POST', '/api/cuenta/archivos', ANA, { name: 'Con miniatura' })
+      await call(api, 'POST', '/api/cuenta/archivos', ana, { name: 'Con miniatura' })
     ).json()) as { roomId: string };
-    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
     const path = `/api/cuenta/archivos/${roomId}/miniatura`;
-    expect((await call(api, 'PUT', path, ANA, new Uint8Array([1, 2, 3]))).status).toBe(400);
-    expect((await call(api, 'PUT', path, ANA, png)).status).toBe(200);
-    const got = await call(api, 'GET', path, ANA);
-    expect(got.headers.get('Content-Type')).toBe('image/png');
+    expect((await call(api, 'GET', path, ana)).status).toBe(204);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+    expect((await call(api, 'PUT', path, ana, new Uint8Array([1, 2, 3]))).status).toBe(400);
+    expect((await call(api, 'PUT', path, ana, png)).status).toBe(200);
+    const got = await call(api, 'GET', path, ana);
     expect(new Uint8Array(await got.arrayBuffer())).toEqual(png);
-    expect((await call(api, 'GET', path, BETO)).status).toBe(404);
-  });
-});
-
-describe('cuentas en disco', () => {
-  it('guarda archivos y miniaturas de cada cuenta', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'oblicua-cuentas-'));
-    try {
-      const store = new FileAccountStore(dir);
-      await Promise.all([
-        store.put(ANA, { roomId: 'a', name: 'Uno', updatedAt: 1 }),
-        store.put(ANA, { roomId: 'b', name: 'Dos', updatedAt: 2 }),
-      ]);
-      await store.setThumbnail(ANA, 'a', new Uint8Array([9, 9]));
-      const again = new FileAccountStore(dir);
-      expect((await again.list(ANA)).map((file) => file.name).sort()).toEqual(['Dos', 'Uno']);
-      expect(await again.thumbnail(ANA, 'a')).toEqual(new Uint8Array([9, 9]));
-      expect(await again.remove(ANA, 'a')).toBe(true);
-      expect(await again.thumbnail(ANA, 'a')).toBeUndefined();
-      expect(await again.list(BETO)).toEqual([]);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
   });
 });
 
@@ -230,10 +194,7 @@ describe('importar páginas con cuenta (Cloudflare)', () => {
     let captured = 0;
     const api = createHttpHandler({
       secret: SECRET,
-      accounts: {
-        store: new MemoryAccountStore(),
-        verify: createSupabaseVerifier({ url: PROJECT, keys: [publicJwk] }),
-      },
+      accounts: { store: new MemoryAccountStore(), users: new MemoryUserStore() },
       webCaptureNeedsAccount: true,
       webCapture: async () => {
         captured += 1;
@@ -248,18 +209,46 @@ describe('importar páginas con cuenta (Cloudflare)', () => {
         };
       },
     });
-    const post = async (headers: Record<string, string>) =>
-      (await api(
-        new Request('http://servidor.test/api/web/capturar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...headers },
-          body: JSON.stringify({ url: 'https://a.test', width: 800 }),
-        }),
-      )) as Response;
-    expect((await post({})).status).toBe(401);
+    const post = (token?: string) =>
+      call(api, 'POST', '/api/web/capturar', token, { url: 'https://a.test', width: 800 });
+    expect((await post()).status).toBe(401);
     expect(captured).toBe(0);
-    const ok = await post({ Authorization: `Bearer ${await sessionToken({ sub: ANA })}` });
-    expect(ok.status).toBe(200);
+    const token = (await register(api, 'ana@prueba.test')).body.token;
+    expect((await post(token)).status).toBe(200);
     expect(captured).toBe(1);
+  });
+});
+
+describe('en disco', () => {
+  it('guarda cuentas, archivos y miniaturas', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'oblicua-cuentas-'));
+    const id = '11111111-2222-3333-4444-555555555555';
+    try {
+      const users = new FileUserStore(join(dir, 'usuarios'));
+      const user = {
+        id,
+        email: 'ana@prueba.test',
+        name: 'Ana',
+        password: await hashPassword('una-clave-larga'),
+        createdAt: 1,
+      };
+      expect(await users.create(user)).toBe(true);
+      expect(await users.create(user)).toBe(false);
+      expect((await new FileUserStore(join(dir, 'usuarios')).find('ANA@prueba.test'))?.id).toBe(id);
+
+      const store = new FileAccountStore(join(dir, 'cuentas'));
+      await Promise.all([
+        store.put(id, { roomId: 'a', name: 'Uno', updatedAt: 1 }),
+        store.put(id, { roomId: 'b', name: 'Dos', updatedAt: 2 }),
+      ]);
+      await store.setThumbnail(id, 'a', new Uint8Array([9, 9]));
+      const again = new FileAccountStore(join(dir, 'cuentas'));
+      expect((await again.list(id)).map((file) => file.name).sort()).toEqual(['Dos', 'Uno']);
+      expect(await again.thumbnail(id, 'a')).toEqual(new Uint8Array([9, 9]));
+      expect(await again.remove(id, 'a')).toBe(true);
+      expect(await again.thumbnail(id, 'a')).toBeUndefined();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

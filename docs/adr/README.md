@@ -55,7 +55,8 @@
 | 0052 | [Buscar y reemplazar](0052-buscar-y-reemplazar.md)                                                                      | Aceptada                                                  |
 | 0053 | [Importar páginas web](0053-importar-paginas-web.md)                                                                    | Aceptada                                                  |
 | 0054 | [Publicación en Cloudflare](0054-publicacion-en-cloudflare.md)                                                          | Aceptada                                                  |
-| 0055 | [Cuentas y documentos en la nube](0055-cuentas-y-documentos-en-la-nube.md)                                              | Aceptada                                                  |
+| 0055 | [Cuentas y documentos en la nube](0055-cuentas-y-documentos-en-la-nube.md)                                              | Aceptada; identidad reemplazada por 0057                  |
 | 0056 | [Importar páginas web en lo publicado](0056-importar-paginas-web-en-la-nube.md)                                         | Aceptada                                                  |
+| 0057 | [Cuentas propias de Oblicua Canvas](0057-cuentas-propias.md)                                                            | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

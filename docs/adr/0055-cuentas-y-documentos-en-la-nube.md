@@ -1,6 +1,6 @@
 # ADR 0055: Cuentas y documentos en la nube
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada. La identidad (entrar con la cuenta de OBLICUA AI) quedó reemplazada por el ADR 0057, cuentas propias; los documentos en la nube siguen como acá.
 - **Fecha:** 2026-12-10
 - **Referencia:** ADR 0036 (servidor de sync y enlaces), ADR 0045 (puente con OBLICUA AI), ADR 0054 (publicación en Cloudflare)
 

@@ -12,8 +12,13 @@
  * Publicado en Cloudflare (ADR 0054). Las cuentas usan otro Durable Object, uno por persona
  * (`OblicuaAccount`, H38).
  */
-import type { AccountFile, AccountStore } from './accounts.ts';
-import { createSupabaseVerifier } from './auth.ts';
+import {
+  type AccountFile,
+  type AccountStore,
+  normalizeEmail,
+  type StoredUser,
+  type UserStore,
+} from './accounts.ts';
 import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
 import type { Storage } from './storage.ts';
@@ -35,8 +40,6 @@ export interface Env {
   OBLICUA_SYNC_ORIGIN?: string;
   /** Archivos de cada cuenta (H38). */
   OBLICUA_ACCOUNT: DurableObjectNamespace;
-  /** Proyecto de Supabase de las cuentas (el de OBLICUA AI). */
-  OBLICUA_AUTH_URL: string;
   /** Navegador de Cloudflare para importar páginas web (ADR 0056). */
   BROWSER?: unknown;
 }
@@ -205,6 +208,17 @@ export class OblicuaAccount {
       case 'setThumbnail':
         await this.storage.put({ [`thumb:${call.roomId}`]: base64ToBytes(call.png) });
         return Response.json(true);
+      // La cuenta en sí vive en otro objeto, con nombre `usuario:<mail>` (ADR 0057).
+      case 'findUser':
+        return Response.json((await this.storage.get<StoredUser>('user')) ?? null);
+      case 'createUser': {
+        if (await this.storage.get('user')) return Response.json(false);
+        await this.storage.put({ user: call.user });
+        return Response.json(true);
+      }
+      case 'updateUser':
+        await this.storage.put({ user: call.user });
+        return Response.json(true);
     }
     return new Response('Operación desconocida', { status: 400 });
   }
@@ -214,7 +228,9 @@ type AccountCall =
   | { op: 'list' }
   | { op: 'get' | 'remove' | 'thumbnail'; roomId: string }
   | { op: 'put'; file: AccountFile }
-  | { op: 'setThumbnail'; roomId: string; png: string };
+  | { op: 'setThumbnail'; roomId: string; png: string }
+  | { op: 'findUser' }
+  | { op: 'createUser' | 'updateUser'; user: StoredUser };
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -272,6 +288,35 @@ export class DurableAccountStore implements AccountStore {
   }
 }
 
+/** Las cuentas: un objeto por mail (`usuario:<mail>`), así registrarse dos veces no se pisa. */
+export class DurableUserStore implements UserStore {
+  private readonly namespace: DurableObjectNamespace;
+
+  constructor(namespace: DurableObjectNamespace) {
+    this.namespace = namespace;
+  }
+
+  private async call(email: string, body: AccountCall): Promise<unknown> {
+    const stub = this.namespace.get(this.namespace.idFromName(`usuario:${normalizeEmail(email)}`));
+    const response = await stub.fetch(
+      new Request('https://cuenta.interna/', { method: 'POST', body: JSON.stringify(body) }),
+    );
+    return response.json();
+  }
+
+  async find(email: string): Promise<StoredUser | undefined> {
+    return ((await this.call(email, { op: 'findUser' })) as StoredUser | null) ?? undefined;
+  }
+
+  async create(user: StoredUser): Promise<boolean> {
+    return (await this.call(user.email, { op: 'createUser', user })) as boolean;
+  }
+
+  async update(user: StoredUser): Promise<void> {
+    await this.call(user.email, { op: 'updateUser', user });
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const api = createHttpHandler({
@@ -279,7 +324,7 @@ export default {
       ...(env.OBLICUA_SYNC_ORIGIN === undefined ? {} : { allowedOrigin: env.OBLICUA_SYNC_ORIGIN }),
       accounts: {
         store: new DurableAccountStore(env.OBLICUA_ACCOUNT),
-        verify: createSupabaseVerifier({ url: env.OBLICUA_AUTH_URL }),
+        users: new DurableUserStore(env.OBLICUA_ACCOUNT),
       },
       ...(env.BROWSER
         ? { webCapture: createWorkerCapture(env.BROWSER), webCaptureNeedsAccount: true }

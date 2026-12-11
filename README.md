@@ -42,7 +42,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | H35  | Modo contornos, vista previa de píxeles y grilla                      | ✓                      |
 | H36  | Buscar y reemplazar                                                   | ✓                      |
 | H37  | Importar páginas web                                                  | ✓                      |
-| H38  | Cuentas de OBLICUA y documentos en la nube                            | ✓                      |
+| H38  | Cuentas propias y documentos en la nube                               | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -88,7 +88,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - Archivo → "Abrir la demostración" abre un documento con lo de las Fases 1 y 2 (`packages/format/fixtures/demo.ocanvas.json`).
 - Rinde 60 fps al desplazar y hacer zoom con 10.000 nodos en la máquina de referencia, abre un documento de ese tamaño en menos de 2 s y ocupa 161 MiB (ADR 0027).
 - Exportar capas en PNG (con el mismo motor que la pantalla, a cualquier escala), SVG semántico y PDF vectorial, con la configuración de cada capa en el panel (como la sección Export de Figma). Ctrl/⌘+Mayús+E exporta la selección.
-- **Cuenta y nube** (Inicio → "Iniciar sesión"): se entra con la cuenta de OBLICUA AI (mail y contraseña o Google). Los documentos se guardan en la nube y se ven en cualquier computadora, y siguen en el navegador para trabajar sin conexión. Al entrar por primera vez se suben los que ya estaban en el navegador (ADR 0055).
+- **Cuenta y nube** (Inicio → "Iniciar sesión"): cuenta propia de Oblicua Canvas, con mail y contraseña, que se crea sin salir del editor (ADR 0057). Los documentos se guardan en la nube y se ven en cualquier computadora, y siguen en el navegador para trabajar sin conexión. Al entrar por primera vez se suben los que ya estaban en el navegador (ADR 0055).
 - **Importar una página web** (Archivo → "Importar una página web…"): con una dirección y un ancho (escritorio, tableta o celular), el servidor abre la página y llega como un marco con capas editables: secciones y botones con nombre, textos línea por línea, imágenes, degradados, sombras e íconos como vectores. En Figma hace falta un plugin pago (ADR 0053). En la versión publicada usa el navegador de Cloudflare y pide iniciar sesión (ADR 0056).
 - **Buscar y reemplazar** (Ctrl/⌘+F): busca en el contenido de los textos y en los nombres de las capas, en la página o en todas, con o sin mayúsculas y por palabras completas; Enter recorre los resultados y los elige. Reemplazar uno o todos cambia los textos en un solo paso del historial, conservando su estilo.
 - **Menú Ver** (en la barra superior): reglas, **modo contornos** (Ctrl/⌘+Y, como en Figma: cada capa como una línea fina, sin rellenos ni recortes), **vista previa de píxeles** (a más del 100 %, el diseño como queda a 1x) y **grilla de píxeles** (Mayús+', desde el 800 %), más el zoom. Rehacer queda en Ctrl/⌘+Mayús+Z.
@@ -223,12 +223,12 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
-**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar), H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica) y H38 (cuentas de OBLICUA y documentos en la nube). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev, con cuentas (ADR 0055) e importar páginas web también ahí (ADR 0056). Siguen, un hito por vez: historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
+**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar), H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica) y H38 (cuentas y documentos en la nube; desde el 2026-12-11 con cuenta propia, ADR 0057). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev, con cuentas (ADR 0055) e importar páginas web también ahí (ADR 0056). Siguen, un hito por vez: historial de versiones, secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
 
 **Lo que falta** (lista completa al 2026-12-10, por prioridad; se actualiza al terminar cada cosa):
 
 1. **Para usarlo todos los días (urgente):**
-   - **Entrar con Google en lo publicado:** agregar `https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev` a las "Redirect URLs" de Supabase de OBLICUA AI (lo hace el equipo en el panel). La cuenta con mail y contraseña ya funciona (H38).
+   - **Recuperar la contraseña y confirmar el mail:** las cuentas propias (ADR 0057) todavía no mandan correos; hace falta un servicio de mail.
    - **Rediseño del Inicio.**
      - Que los archivos sean lo principal y "nuevo" una fila compacta. Hoy el recuadro de "¿Qué vamos a diseñar hoy?" ocupa la primera vista.
      - Proyectos, carpetas, favoritos y papelera en el costado.

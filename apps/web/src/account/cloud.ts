@@ -2,7 +2,7 @@ import type { StoredDocument } from '@oblicua-canvas/sync';
 import { create } from 'zustand';
 import { SYNC_URL, trackRemote } from '../collab/collab';
 import { currentDocument, documentRepository } from '../document';
-import { accessToken, onAccountChange, useAccount } from './auth';
+import { accessToken, onAccountChange, signOut, useAccount } from './auth';
 
 /**
  * Documentos en la nube (H38, ADR 0055). Cada documento de la cuenta es una sala del servidor de
@@ -60,6 +60,8 @@ async function call(path: string, init: RequestInit = {}): Promise<Response> {
     throw new CloudError(0, 'No se pudo conectar con el servidor de Oblicua Canvas');
   }
   if (!response.ok) {
+    // La sesión ya no vale (venció o cambió el secreto del servidor): hay que volver a entrar.
+    if (response.status === 401) void signOut();
     const body = (await response.json().catch(() => ({}))) as { error?: unknown };
     throw new CloudError(
       response.status,

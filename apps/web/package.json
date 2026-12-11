@@ -30,7 +30,6 @@
     "@oblicua-canvas/sync": "workspace:*",
     "@oblicua-canvas/ui": "workspace:*",
     "@oblicua-canvas/vector": "workspace:*",
-    "@supabase/supabase-js": "2.120.0",
     "canvaskit-wasm": "0.42.0",
     "culori": "4.0.2",
     "lucide-react": "1.87.0",

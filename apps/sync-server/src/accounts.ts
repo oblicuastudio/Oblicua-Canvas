@@ -1,8 +1,9 @@
 /**
- * Archivos de cada cuenta (H38, ADR 0055). Un archivo en la nube es una sala del servidor de
+ * Archivos de cada cuenta (H38, ADR 0055 y 0057). Un archivo en la nube es una sala del servidor de
  * sync: acá solo se guarda qué salas tiene cada persona, con su nombre, su fecha y una
- * miniatura. El contenido sigue en la sala.
+ * miniatura. El contenido sigue en la sala. También las cuentas (mail y contraseña, ADR 0057).
  */
+import type { PasswordHash } from './passwords.ts';
 
 export interface AccountFile {
   readonly roomId: string;
@@ -64,5 +65,47 @@ export class MemoryAccountStore implements AccountStore {
 
   async setThumbnail(userId: string, roomId: string, png: Uint8Array): Promise<void> {
     this.thumbnails.set(`${userId}/${roomId}`, png);
+  }
+}
+
+// ── Usuarios (ADR 0057) ──────────────────────────────────────────────────────────
+
+/** Una cuenta de Oblicua Canvas: mail, nombre y la derivación de la contraseña. */
+export interface StoredUser {
+  readonly id: string;
+  /** En minúsculas y sin espacios: es la clave para encontrarla. */
+  readonly email: string;
+  readonly name: string;
+  readonly password: PasswordHash;
+  readonly createdAt: number;
+  /** Intentos fallidos seguidos y hasta cuándo queda bloqueada la entrada. */
+  readonly failures?: number;
+  readonly lockedUntil?: number;
+}
+
+export interface UserStore {
+  find(email: string): Promise<StoredUser | undefined>;
+  /** `false` si ya hay una cuenta con ese mail. */
+  create(user: StoredUser): Promise<boolean>;
+  update(user: StoredUser): Promise<void>;
+}
+
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+export class MemoryUserStore implements UserStore {
+  private readonly users = new Map<string, StoredUser>();
+
+  async find(email: string): Promise<StoredUser | undefined> {
+    return this.users.get(normalizeEmail(email));
+  }
+
+  async create(user: StoredUser): Promise<boolean> {
+    if (this.users.has(user.email)) return false;
+    this.users.set(user.email, user);
+    return true;
+  }
+
+  async update(user: StoredUser): Promise<void> {
+    this.users.set(user.email, user);
   }
 }

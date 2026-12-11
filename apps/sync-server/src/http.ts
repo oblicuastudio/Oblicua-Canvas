@@ -14,9 +14,9 @@
  * es el punto donde exigir sesión y limitar la cantidad de salas por persona.
  */
 import { createAccountApi } from './account-api.ts';
-import type { AccountStore } from './accounts.ts';
-import type { VerifyAccount } from './auth.ts';
+import type { AccountStore, UserStore } from './accounts.ts';
 import { createOblicuaBridge, type OblicuaBridgeOptions } from './oblicua.ts';
+import { createSessionVerifier } from './sessions.ts';
 import { createToken, type RoomPermission, verifyToken } from './tokens.ts';
 import { type WebCapture, WebCaptureError } from './web-capture-types.ts';
 
@@ -36,8 +36,8 @@ export interface HttpHandlerOptions {
    * diario y así nadie lo gasta desde afuera.
    */
   webCaptureNeedsAccount?: boolean;
-  /** Cuentas (H38): quién es cada persona y qué archivos tiene. Sin ellas, `/api/cuenta` da 501. */
-  accounts?: { store: AccountStore; verify: VerifyAccount };
+  /** Cuentas (ADR 0055 y 0057): usuarios y sus archivos. Sin ellas, `/api/cuenta` da 501. */
+  accounts?: { store: AccountStore; users: UserStore };
 }
 
 /** Devuelve `undefined` cuando la ruta no es de esta API, para que el llamador siga con otra cosa. */
@@ -66,11 +66,13 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
     });
   const fail = (status: number, error: string): Response => json(status, { error });
   const oblicua = createOblicuaBridge(options.oblicua ?? {}, corsHeaders, json);
+  const verifySession = createSessionVerifier(options.secret, now);
   const account = options.accounts
     ? createAccountApi({
         secret: options.secret,
         store: options.accounts.store,
-        verify: options.accounts.verify,
+        users: options.accounts.users,
+        verify: verifySession,
         now,
         json,
         corsHeaders,
@@ -162,8 +164,7 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
       if (!options.webCapture) return fail(501, 'Este servidor no importa páginas web');
       if (options.webCaptureNeedsAccount) {
         const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '');
-        const user =
-          match && options.accounts ? await options.accounts.verify(match[1] as string) : null;
+        const user = match && options.accounts ? await verifySession(match[1] as string) : null;
         if (!user) return fail(401, 'Inicia sesión para importar páginas web');
       }
       const body = await readJson(request);

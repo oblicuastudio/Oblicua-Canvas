@@ -1,10 +1,14 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   type AccountFile,
   type AccountStore,
+  normalizeEmail,
   ROOM_ID_PATTERN,
+  type StoredUser,
   USER_ID_PATTERN,
+  type UserStore,
 } from './accounts.ts';
 
 /**
@@ -98,6 +102,47 @@ export class FileAccountStore implements AccountStore {
     const target = join(folder, `${roomId}.png`);
     const temp = `${target}.${crypto.randomUUID()}.tmp`;
     await writeFile(temp, png);
+    await rename(temp, target);
+  }
+}
+
+/** Cuentas en disco: un JSON por cuenta, con el nombre del archivo derivado del mail. */
+export class FileUserStore implements UserStore {
+  private readonly dir: string;
+
+  constructor(dir: string) {
+    this.dir = dir;
+  }
+
+  private path(email: string): string {
+    const name = createHash('sha256').update(normalizeEmail(email)).digest('hex');
+    return join(this.dir, `${name}.json`);
+  }
+
+  async find(email: string): Promise<StoredUser | undefined> {
+    try {
+      return JSON.parse(await readFile(this.path(email), 'utf8')) as StoredUser;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async create(user: StoredUser): Promise<boolean> {
+    await mkdir(this.dir, { recursive: true });
+    try {
+      // `wx`: falla si ya existe, así dos registros a la vez no se pisan.
+      await writeFile(this.path(user.email), JSON.stringify(user), { flag: 'wx' });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async update(user: StoredUser): Promise<void> {
+    await mkdir(this.dir, { recursive: true });
+    const target = this.path(user.email);
+    const temp = `${target}.${crypto.randomUUID()}.tmp`;
+    await writeFile(temp, JSON.stringify(user));
     await rename(temp, target);
   }
 }

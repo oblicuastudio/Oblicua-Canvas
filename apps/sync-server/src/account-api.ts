@@ -1,7 +1,13 @@
 /**
- * API de la cuenta (H38, ADR 0055). Todas las rutas piden `Authorization: Bearer <token de la
- * sesión de OBLICUA>`:
+ * API de la cuenta (H38, ADR 0055 y 0057).
  *
+ * Sin sesión:
+ *   POST   /api/cuenta/registro                    { email, password, name? } -> 201 { token, cuenta }
+ *   POST   /api/cuenta/entrar                      { email, password } -> { token, cuenta }
+ *
+ * El resto pide `Authorization: Bearer <token de la sesión>`:
+ *
+ *   GET    /api/cuenta                             -> { id, email, name }
  *   GET    /api/cuenta/archivos                    -> { archivos: [{ roomId, name, updatedAt, token }] }
  *   POST   /api/cuenta/archivos                    { name, roomId?, token? } -> 201 { roomId, token }
  *          Sin roomId crea una sala nueva; con roomId y su token de edición, suma esa sala.
@@ -18,14 +24,18 @@ import {
   type AccountStore,
   MAX_ACCOUNT_FILES,
   MAX_THUMBNAIL_BYTES,
+  normalizeEmail,
   ROOM_ID_PATTERN,
+  type UserStore,
 } from './accounts.ts';
-import type { AccountUser, VerifyAccount } from './auth.ts';
+import { hashPassword, verifyPassword } from './passwords.ts';
+import { type AccountUser, createSession, type VerifyAccount } from './sessions.ts';
 import { createToken, verifyToken } from './tokens.ts';
 
 export interface AccountApiOptions {
   secret: string;
   store: AccountStore;
+  users: UserStore;
   verify: VerifyAccount;
   now: () => number;
   json: (status: number, body: unknown) => Response;
@@ -33,6 +43,12 @@ export interface AccountApiOptions {
 }
 
 const MAX_NAME_LENGTH = 200;
+const EMAIL_PATTERN = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,63}$/;
+export const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 200;
+/** Después de tantos intentos fallidos seguidos, la entrada se bloquea un rato. */
+const MAX_FAILURES = 8;
+const LOCK_MS = 15 * 60 * 1000;
 const MAX_JSON_BYTES = 8 * 1024;
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
 
@@ -145,16 +161,80 @@ export function createAccountApi(options: AccountApiOptions) {
     return json(200, { ok: true });
   }
 
+  async function session(user: AccountUser, status: number): Promise<Response> {
+    const { token, expiresAt } = await createSession(options.secret, user, now());
+    return json(status, {
+      token,
+      expiresAt,
+      cuenta: { id: user.id, email: user.email, name: user.name ?? null },
+    });
+  }
+
+  async function register(request: Request): Promise<Response> {
+    const body = await readJson(request);
+    if (body === null) return fail(400, 'El cuerpo tiene que ser un objeto JSON');
+    const email = typeof body.email === 'string' ? normalizeEmail(body.email) : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!EMAIL_PATTERN.test(email)) return fail(400, 'El mail no es válido');
+    if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+      return fail(400, `La contraseña tiene que tener al menos ${MIN_PASSWORD_LENGTH} caracteres`);
+    }
+    const name = cleanName(body.name) ?? email.split('@')[0] ?? email;
+    const user = {
+      id: crypto.randomUUID(),
+      email,
+      name,
+      password: await hashPassword(password),
+      createdAt: now(),
+    };
+    if (!(await options.users.create(user))) {
+      return fail(409, 'Ya hay una cuenta con ese mail');
+    }
+    return session({ id: user.id, email, name }, 201);
+  }
+
+  async function signIn(request: Request): Promise<Response> {
+    const body = await readJson(request);
+    if (body === null) return fail(400, 'El cuerpo tiene que ser un objeto JSON');
+    const email = typeof body.email === 'string' ? normalizeEmail(body.email) : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const wrong = () => fail(401, 'El mail o la contraseña no coinciden');
+    if (!email || !password || password.length > MAX_PASSWORD_LENGTH) return wrong();
+    const user = await options.users.find(email);
+    if (!user) return wrong();
+    if (user.lockedUntil !== undefined && user.lockedUntil > now()) {
+      return fail(429, 'Demasiados intentos. Prueba de nuevo en unos minutos');
+    }
+    if (!(await verifyPassword(password, user.password))) {
+      const failures = (user.failures ?? 0) + 1;
+      await options.users.update({
+        ...user,
+        failures: failures >= MAX_FAILURES ? 0 : failures,
+        ...(failures >= MAX_FAILURES ? { lockedUntil: now() + LOCK_MS } : {}),
+      });
+      return wrong();
+    }
+    if (user.failures || user.lockedUntil) {
+      const { failures: _f, lockedUntil: _l, ...clean } = user;
+      await options.users.update(clean);
+    }
+    return session({ id: user.id, email: user.email, name: user.name }, 200);
+  }
+
   /** Atiende `/api/cuenta/...`; `undefined` si la ruta no es de acá. */
   return async (request: Request, path: string): Promise<Response | undefined> => {
     if (path !== '/api/cuenta' && !path.startsWith('/api/cuenta/')) return undefined;
+    if (path === '/api/cuenta/registro' || path === '/api/cuenta/entrar') {
+      if (request.method !== 'POST') return fail(405, 'Método no permitido');
+      return path === '/api/cuenta/registro' ? register(request) : signIn(request);
+    }
     const match = /^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') ?? '');
     const user = match ? await options.verify(match[1] as string) : null;
-    if (!user) return fail(401, 'Inicia sesión con tu cuenta de OBLICUA');
+    if (!user) return fail(401, 'Inicia sesión con tu cuenta');
 
     if (path === '/api/cuenta') {
       if (request.method !== 'GET') return fail(405, 'Método no permitido');
-      return json(200, { id: user.id, email: user.email ?? null });
+      return json(200, { id: user.id, email: user.email, name: user.name ?? null });
     }
     if (path === '/api/cuenta/archivos') {
       if (request.method === 'GET') return list(user);

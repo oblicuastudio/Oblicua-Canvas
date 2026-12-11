@@ -3767,7 +3767,6 @@
   color: #fff;
   font-size: var(--ob-text-sm);
   font-weight: 600;
-  object-fit: cover;
 }
 
 .account-chip__text {
@@ -3796,7 +3795,6 @@
   align-items: stretch;
 }
 
-.account-dialog__google,
 .account-dialog__submit {
   justify-content: center;
 }
@@ -3805,32 +3803,27 @@
   height: 34px;
 }
 
-.account-dialog__divider {
-  display: flex;
-  align-items: center;
-  gap: var(--ob-space-2);
+.account-dialog__hint {
+  margin: 0;
   color: var(--ob-text-3);
   font-size: var(--ob-text-xs);
 }
 
-.account-dialog__divider::before,
-.account-dialog__divider::after {
-  flex: 1;
-  height: 1px;
-  background: var(--ob-border-control);
-  content: "";
-}
-
-.account-dialog__links {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ob-space-3);
+.account-dialog__switch {
   margin: 0;
-  font-size: var(--ob-text-xs);
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-sm);
+  text-align: center;
 }
 
-.account-dialog__links a {
-  color: var(--ob-accent-text, #c4a5ff);
+.account-dialog__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ob-accent-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .home__main {
