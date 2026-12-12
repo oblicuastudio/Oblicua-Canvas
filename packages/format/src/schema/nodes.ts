@@ -480,6 +480,8 @@ export const PageNode = z
     prototypeStart: Id.optional(),
     /** Estado de la página (desde 1.11), como en Figma: en curso, para revisar, completa o archivada. */
     status: z.enum(['in-progress', 'review', 'done', 'archived']).optional(),
+    /** Modo en que se abre la página (desde 1.12): `whiteboard`, la pizarra. Sin él, diseño. */
+    mode: z.enum(['design', 'whiteboard']).optional(),
     pluginData: PluginData.default(() => ({})),
     children: z.array(SceneNode).default(() => []),
   })
