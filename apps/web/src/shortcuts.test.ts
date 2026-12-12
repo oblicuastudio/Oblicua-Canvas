@@ -196,6 +196,7 @@ describe('shortcutAction', () => {
       'V',
       'F',
       'shift+S',
+      'S',
       'R',
       'O',
       'P',

@@ -224,6 +224,8 @@ export function geometryOf(node: ShapeProps): SceneGeometry {
   switch (node.type) {
     case 'section':
       return { kind: 'rect', width, height, radii: [2, 2, 2, 2] };
+    case 'sticky':
+      return { kind: 'rect', width, height, radii: [4, 4, 4, 4] };
     case 'frame':
     case 'component':
     case 'componentSet':

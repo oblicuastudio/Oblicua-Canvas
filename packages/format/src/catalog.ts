@@ -15,6 +15,7 @@ import {
   type SceneNode,
   SectionNode,
   StarNode,
+  StickyNode,
   TextNode,
   VectorNode,
 } from './schema/nodes';
@@ -35,6 +36,7 @@ export type EditableKey<T extends NodeType> = Exclude<keyof NodePropsOf<T>, 'id'
 
 export const SCENE_NODE_TYPES: readonly SceneNodeType[] = [
   'section',
+  'sticky',
   'frame',
   'component',
   'componentSet',
@@ -60,6 +62,7 @@ export const CHILD_TYPES: Readonly<Record<NodeType, readonly NodeType[]>> = {
   document: ['page'],
   page: SCENE_NODE_TYPES,
   section: SCENE_NODE_TYPES,
+  sticky: ['text'],
   frame: INNER_TYPES,
   component: INNER_TYPES,
   componentSet: INNER_TYPES,
@@ -107,6 +110,7 @@ const PROPS_SCHEMAS = {
   document: DocumentNode.omit({ children: true }),
   page: PageNode.omit({ children: true }),
   section: SectionNode.omit({ children: true }),
+  sticky: StickyNode.omit({ children: true }),
   frame: FrameNode.omit({ children: true }),
   component: ComponentNode.omit({ children: true }),
   componentSet: ComponentSetNode.omit({ children: true }),

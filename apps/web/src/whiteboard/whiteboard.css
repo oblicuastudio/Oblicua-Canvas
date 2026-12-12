@@ -1,0 +1,55 @@
+/* Barra contextual de las notas (ADR 0063): oscura, arriba de lo elegido, como en FigJam. */
+.sticky-toolbar {
+  position: absolute;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--ob-border);
+  border-radius: 12px;
+  background: var(--ob-surface-1);
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.55);
+  transform: translate(-50%, -100%);
+}
+
+.sticky-toolbar[data-below] {
+  transform: translate(-50%, 0);
+}
+
+.sticky-toolbar__colors {
+  display: flex;
+  gap: 6px;
+}
+
+.sticky-toolbar__color {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  cursor: default;
+}
+
+.sticky-toolbar__color[data-hovered] {
+  transform: scale(1.1);
+}
+
+.sticky-toolbar__color[data-selected] {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px var(--ob-accent),
+    inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+.sticky-toolbar__color[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sticky-toolbar__color {
+    transition: transform 120ms ease-out;
+  }
+}

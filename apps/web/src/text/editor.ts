@@ -1,5 +1,6 @@
 import {
   applyToPoint,
+  createSticky,
   deleteNodes,
   invert,
   type NodeId,
@@ -7,6 +8,7 @@ import {
   replaceText,
   type Session,
   setTextRangeStyle,
+  stickyParts,
   stylesInRange,
   type Vec2,
 } from '@oblicua-canvas/core';
@@ -168,7 +170,11 @@ export class TextEditor {
     useTextEditStore.getState().setApply(undefined);
     const node = this.node(id);
     const session = this.host.session;
-    if (node && node.characters.length === 0 && !session.gestureActive) {
+    // El texto de una nota adhesiva es parte de ella: no se borra y queda elegida la nota.
+    const parent = session.doc.has(id) ? session.doc.parentOf(id) : undefined;
+    const inSticky = parent !== undefined && session.doc.typeOf(parent) === 'sticky';
+    if (inSticky && parent !== undefined) session.select([parent]);
+    else if (node && node.characters.length === 0 && !session.gestureActive) {
       session.execute(deleteNodes, { ids: [id] });
     }
     if (hadFocus) this.host.container.focus({ preventScroll: true });
@@ -388,6 +394,30 @@ export class TextEditor {
       event.preventDefault();
       void this.toggle(key);
       return;
+    }
+    // Ctrl/⌘+Enter en una nota adhesiva: otra nota al lado, lista para escribir (FigJam).
+    if (mod && event.key === 'Enter' && !event.altKey) {
+      const parent = session.doc.parentOf(id);
+      if (
+        parent !== undefined &&
+        session.doc.typeOf(parent) === 'sticky' &&
+        !session.gestureActive
+      ) {
+        event.preventDefault();
+        const note = session.doc.require(parent) as NodePropsOf<'sticky'>;
+        this.end();
+        const next = session.execute(createSticky, {
+          parent: session.doc.parentOf(parent) ?? session.currentPage,
+          x: note.transform[4] + note.size.width + 24,
+          y: note.transform[5],
+          width: note.size.width,
+          color: note.color,
+          author: note.author,
+        });
+        const parts = stickyParts(session.doc, next);
+        if (parts) this.begin(parts.content, { kind: 'end' });
+        return;
+      }
     }
     // Ctrl/⌘+K: vínculo de lo seleccionado, como en Figma (el campo del panel de texto).
     if (mod && !event.altKey && !event.shiftKey && key === 'k') {

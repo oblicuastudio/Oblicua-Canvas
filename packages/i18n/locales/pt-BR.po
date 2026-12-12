@@ -446,6 +446,10 @@ msgstr "Altura"
 msgid "Alto automático"
 msgstr "Altura automática"
 
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Amarillo"
+msgstr "Amarelo"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
@@ -676,6 +680,10 @@ msgstr "Carregando…"
 msgid "Carpincho"
 msgstr "Capivara"
 
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Celeste"
+msgstr "Azul-claro"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Celular"
 msgstr "Celular"
@@ -804,6 +812,10 @@ msgstr "Cor {n}"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Color de fondo de la página"
 msgstr "Cor de fundo da página"
+
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Color de la nota"
+msgstr "Cor da nota"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Color en hexadecimal"
@@ -1769,6 +1781,10 @@ msgstr "Grade de pixels"
 msgid "Grilla de píxeles (desde 800 %)"
 msgstr "Grade de pixels (a partir de 800%)"
 
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Gris"
+msgstr "Cinza"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Grosor del trazo"
 msgstr "Espessura do traço"
@@ -2322,6 +2338,10 @@ msgstr "Nada selecionado"
 msgid "Ñandú"
 msgstr "Ema"
 
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Naranja"
+msgstr "Laranja"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Navegación del inicio"
 msgstr "Navegação do início"
@@ -2478,6 +2498,14 @@ msgstr "Nome do projeto"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Normal"
 msgstr "Normal"
+
+#: apps/web/src/nodes.ts
+msgid "Nota"
+msgstr "Nota"
+
+#: apps/web/src/tools.ts
+msgid "Nota adhesiva"
+msgstr "Nota adesiva"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Nuevo diseño"
@@ -3077,6 +3105,10 @@ msgstr "Resultados"
 msgid "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 msgstr "Confira o e-mail e use uma senha de pelo menos 8 caracteres."
 
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Rosa"
+msgstr "Rosa"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Rotación"
@@ -3653,6 +3685,10 @@ msgstr "Ver tudo"
 msgid "Verdadero"
 msgstr "Verdadeiro"
 
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Verde"
+msgstr "Verde"
+
 #: apps/web/src/versions/actions.ts
 msgid "versión"
 msgstr "versão"
@@ -3706,6 +3742,10 @@ msgstr "Vincular a uma variável: Raio dos cantos"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Vínculo"
 msgstr "Link"
+
+#: apps/web/src/whiteboard/StickyToolbar.tsx
+msgid "Violeta"
+msgstr "Violeta"
 
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Visibilidad"

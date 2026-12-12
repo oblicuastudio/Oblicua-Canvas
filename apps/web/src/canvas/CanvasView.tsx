@@ -13,6 +13,7 @@ import { MeasureLayer } from '../devmode/MeasureLayer';
 import { useDocument, useDocumentVersion, useSelection } from '../document';
 import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
+import { StickyToolbar } from '../whiteboard/StickyToolbar';
 import { CanvasController } from './controller';
 import { useRenderEngine } from './engine';
 import { Rulers } from './Rulers';
@@ -126,6 +127,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
         <CommentLayer session={session} comments={comments} />
       ) : null}
       {ready && session ? <MeasureLayer session={session} container={containerRef} /> : null}
+      {ready && session ? <StickyToolbar session={session} /> : null}
       {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers

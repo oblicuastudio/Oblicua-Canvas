@@ -2,6 +2,7 @@ import {
   type CreateNodeArgs,
   createNode,
   createSection,
+  createSticky,
   type Gesture,
   invert,
   multiply,
@@ -9,6 +10,7 @@ import {
   type Rect,
   rectsIntersect,
   type Session,
+  stickyParts,
   type TransformNodesArgs,
   transformNodes,
   transformRect,
@@ -86,6 +88,8 @@ export interface InteractionHost {
   overRuler?(point: Vec2): boolean;
   /** Marco de primer nivel cuyo nombre (sobre el lienzo) está bajo el punto. */
   titleAt?(point: Vec2): NodeId | undefined;
+  /** Nombre de quien escribe, para firmar las notas adhesivas. */
+  authorName?(): string;
   /**
    * Empieza a editar un texto en el lienzo. Sin esto (en las pruebas), los textos nuevos se
    * crean con el texto por defecto y el doble clic solo entra un nivel.
@@ -390,6 +394,16 @@ export class Interaction {
     if (hit === undefined) return;
     const doc = this.session.doc;
     const selection = this.session.selection;
+    // Una nota adhesiva se escribe directo con doble clic, como en FigJam.
+    const sticky = stickyOf(doc, hit);
+    if (sticky !== undefined && this.host.editText) {
+      const parts = stickyParts(doc, sticky);
+      if (parts) {
+        this.host.editText(parts.content, { kind: 'point', point: pointer.page });
+        this.host.changed();
+        return;
+      }
+    }
     const target = enterTarget(doc, hit, selection);
     const editable =
       doc.typeOf(hit) === 'text' &&
@@ -452,6 +466,12 @@ export class Interaction {
   editSelectedText(): boolean {
     const [only, ...rest] = this.session.selection;
     if (only === undefined || rest.length > 0 || !this.host.editText) return false;
+    // Enter con una nota elegida escribe en ella.
+    const parts = stickyParts(this.session.doc, only);
+    if (parts) {
+      this.host.editText(parts.content, { kind: 'end' });
+      return true;
+    }
     if (this.session.doc.typeOf(only) !== 'text') return false;
     this.host.editText(only, { kind: 'all' });
     return true;
@@ -930,6 +950,10 @@ export class Interaction {
       this.finishSection(state);
       return;
     }
+    if (state.kindOf === 'sticky') {
+      this.finishSticky(state);
+      return;
+    }
     if (state.gesture) {
       state.gesture.commit();
       const created = this.session.selection[0];
@@ -986,6 +1010,40 @@ export class Interaction {
     this.host.setTool('move');
   }
 
+  /**
+   * Una nota adhesiva: con un clic, centrada en el puntero (como en FigJam); arrastrando, del
+   * ancho dibujado. Queda lista para escribir.
+   */
+  private finishSticky(state: Extract<State, { kind: 'create' }>): void {
+    const doc = this.session.doc;
+    let rect: Rect;
+    if (state.gesture) {
+      const created = this.session.selection[0];
+      const box = created === undefined ? undefined : doc.worldBounds(created);
+      state.gesture.cancel();
+      rect = box ?? { ...state.start, ...DEFAULT_SIZES.sticky };
+    } else {
+      const size = DEFAULT_SIZES.sticky;
+      rect = {
+        x: state.start.x - size.width / 2,
+        y: state.start.y - size.height / 2,
+        ...size,
+      };
+    }
+    const toParent = invert(doc.worldTransform(state.parent)) ?? [1, 0, 0, 1, 0, 0];
+    const local = transformRect(toParent, rect);
+    const sticky = this.session.execute(createSticky, {
+      parent: state.parent,
+      x: local.x,
+      y: local.y,
+      width: Math.max(local.width, 120),
+      author: this.host.authorName?.() ?? '',
+    });
+    this.host.setTool('move');
+    const parts = stickyParts(doc, sticky);
+    if (parts) this.host.editText?.(parts.content, { kind: 'end' });
+  }
+
   /** Datos de una forma nueva que ocupa `rect` (en la página) dentro de `parent`. */
   private shapeArgs(
     kind: CreatableKind,
@@ -1010,4 +1068,16 @@ export class Interaction {
       },
     } as CreateNodeArgs;
   }
+}
+
+/** La nota adhesiva que contiene al nodo (o el nodo, si es una nota). */
+function stickyOf(doc: Session['doc'], id: NodeId): NodeId | undefined {
+  for (
+    let current: NodeId | undefined = id;
+    current !== undefined;
+    current = doc.parentOf(current)
+  ) {
+    if (doc.typeOf(current) === 'sticky') return current;
+  }
+  return undefined;
 }

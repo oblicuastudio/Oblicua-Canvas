@@ -36,6 +36,7 @@ import { nextName } from '../nodes';
 import { shouldIgnoreShortcut } from '../shortcuts';
 import { TextEditor } from '../text/editor';
 import type { ToolId } from '../tools';
+import { versionAuthor } from '../versions/actions';
 import type { RenderEngine } from './engine';
 import { startsPan, wheelAction, type ZoomAction } from './navigation';
 import { useViewStore } from './view-store';
@@ -176,6 +177,7 @@ export class CanvasController {
         return screen.x < RULER_SIZE || screen.y < RULER_SIZE;
       },
       titleAt: (point) => this.titleAt(point),
+      authorName: () => versionAuthor(),
       editText: (id, placement) => {
         // Los clics que llevaron hasta acá no cuentan como doble clic adentro.
         this.lastClick = undefined;

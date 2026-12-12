@@ -329,7 +329,25 @@ const SectionProps = z.object({
   ...geometry,
 });
 
+/** Colores de las notas adhesivas (como los de FigJam). */
+export const StickyColor = z
+  .enum(['yellow', 'pink', 'green', 'blue', 'violet', 'orange', 'gray'])
+  .register(registry, { id: 'StickyColor', description: 'Color de una nota adhesiva.' });
+
+/**
+ * Nota adhesiva (desde 1.12): una nota de la pizarra. Lleva dos textos que maneja el editor: el
+ * primero es lo escrito y el segundo, el nombre de quien la hizo. Crece con lo escrito.
+ */
+const StickyProps = z.object({
+  type: z.literal('sticky'),
+  ...sceneBase,
+  ...geometry,
+  color: StickyColor.default('yellow'),
+  author: z.string().default(''),
+});
+
 export type SectionNode = z.output<typeof SectionProps> & { children: SceneNode[] };
+export type StickyNode = z.output<typeof StickyProps> & { children: SceneNode[] };
 export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
 export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
 export type BooleanNode = z.output<typeof BooleanProps> & { children: SceneNode[] };
@@ -338,6 +356,7 @@ export type InstanceNode = z.output<typeof InstanceProps> & { children: SceneNod
 export type ComponentSetNode = z.output<typeof ComponentSetProps> & { children: SceneNode[] };
 export type SceneNode =
   | SectionNode
+  | StickyNode
   | FrameNode
   | ComponentSetNode
   | ComponentNode
@@ -355,6 +374,9 @@ export type SceneNode =
 type SectionNodeInput = z.input<typeof SectionProps> & {
   children?: SceneNodeInput[] | undefined;
 };
+type StickyNodeInput = z.input<typeof StickyProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
 type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
 type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
 type BooleanNodeInput = z.input<typeof BooleanProps> & { children: SceneNodeInput[] };
@@ -369,6 +391,7 @@ type ComponentSetNodeInput = z.input<typeof ComponentSetProps> & {
 };
 export type SceneNodeInput =
   | SectionNodeInput
+  | StickyNodeInput
   | FrameNodeInput
   | ComponentSetNodeInput
   | ComponentNodeInput
@@ -386,6 +409,7 @@ export type SceneNodeInput =
 export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
   z.discriminatedUnion('type', [
     SectionNode,
+    StickyNode,
     FrameNode,
     ComponentNode,
     ComponentSetNode,
@@ -408,6 +432,14 @@ export const SectionNode = SectionProps.extend({
   id: 'SectionNode',
   description:
     'Sección (desde 1.11): zona con nombre del lienzo para ordenar marcos. Vive en la página o dentro de otra sección; no recorta.',
+});
+
+export const StickyNode = StickyProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'StickyNode',
+  description:
+    'Nota adhesiva (desde 1.12): sus hijos son el texto escrito y el nombre de quien la hizo; crece con lo escrito.',
 });
 
 export const FrameNode = FrameProps.extend({
@@ -507,6 +539,7 @@ export const DocumentNode = z
 
 export type ExportSetting = z.output<typeof ExportSetting>;
 export type BooleanOperation = z.output<typeof BooleanOperation>;
+export type StickyColor = z.output<typeof StickyColor>;
 export type ComponentPropertyDefinition = z.output<typeof ComponentPropertyDefinition>;
 export type CornerRadius = z.output<typeof CornerRadius>;
 export type RectangleNode = z.output<typeof RectangleNode>;
