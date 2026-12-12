@@ -5,7 +5,7 @@
 
 ## Qué es
 
-Un tipo de archivo nuevo, **Pizarra**, para pensar en equipo: lluvias de ideas, diagramas de flujo, retrospectivas y mapas mentales. Es lo que FigJam es para Figma. Usa el mismo motor que el editor de diseño, así que hereda sin trabajo extra:
+Un **modo Pizarra** dentro del mismo editor, para pensar en equipo: lluvias de ideas, diagramas de flujo, retrospectivas y mapas mentales. Es lo que FigJam es para Figma, pero sin salir del archivo: se pasa de Diseño a Pizarra con un clic. Usa el mismo motor, así que hereda sin trabajo extra:
 
 - la colaboración en tiempo real, los cursores y seguir a alguien;
 - los comentarios, el historial de versiones y deshacer;
@@ -45,11 +45,11 @@ Detalle de la opción A:
   - `sticky`: `color` (uno de siete), `author`, `wide` (nota ancha).
   - `shapeWithText`: `shape` (cuadrado, círculo, rombo…), rellenos y trazo.
 - **`connector`**: `start` y `end`, cada uno con el id del objeto al que se pega y el lado (o un punto suelto); `lineType` (`straight`, `elbowed`, `curved`); `startCap` y `endCap`; trazo; texto opcional. El núcleo calcula el camino y lo guarda en el conector, en el mismo paso en que se mueve un objeto pegado (como hoy el auto-layout). Así el render, las exportaciones y la colaboración solo leen el resultado.
-- **Archivo:** `document.kind` opcional, `design` (por defecto) o `whiteboard`. Un archivo de pizarra abre la interfaz de pizarra. Las piezas se pueden copiar y pegar entre los dos tipos.
+- **Modo, no archivo:** el modo (Diseño, Prototipo, Desarrollo, Pizarra) es de la interfaz, no del documento. Cada página puede recordar el último modo en que se usó (`page.mode` opcional), así una página de ideas abre en Pizarra. Notas, formas y conectores conviven con los marcos en el mismo archivo.
 
-### 2. Un tipo de archivo aparte (recomendado) o todo en el mismo editor
+### 2. Un modo del mismo editor (decidido el 2026-12-11)
 
-Recomiendo **aparte, con el mismo motor**, como Figma y FigJam: cada uno tiene la interfaz que le sirve, y en el Inicio aparece "Nueva pizarra" junto a "Nuevo diseño" (con un filtro por tipo).
+El equipo prefiere **todo en el mismo editor**, cómodo, sin cambiar de archivo. Arriba va una barra flotante, como la de Figma pero arriba, con las herramientas y los modos **Diseño · Prototipo · Desarrollo · Pizarra**. Los paneles de Capas y Propiedades pasan a ser tarjetas flotantes. En modo Pizarra cambian las herramientas (nota, forma, conector, lapicera, sellos) y el lienzo puede verse claro con puntos. La referencia visual está en `docs/referencias/`.
 
 ### 3. Pizarra clara
 
@@ -59,15 +59,15 @@ Recomiendo **lienzo claro con puntos y la interfaz (barras, menús) oscura** en 
 
 Uno por vez, cada uno con tests, E2E, ADR y su commit, como siempre.
 
-| Hito                                              | Contenido                                                                                                                                                                                                                                                      |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **W1. Tipo de archivo Pizarra**                   | Formato 1.12 (`document.kind`). "Nueva pizarra" en el Inicio. Interfaz de pizarra: fondo claro con puntos, barra de herramientas abajo, panel flotante de propiedades. Por ahora, con las herramientas que ya existen (texto, formas, secciones, comentarios). |
-| **W2. Notas adhesivas**                           | Nodo `sticky`, herramienta Nota (S), colores, autor, crecer con el texto, Ctrl/⌘+Enter para la siguiente, Alt+arrastrar para duplicar.                                                                                                                         |
-| **W3. Formas con texto**                          | Nodo `shapeWithText` con ocho formas, texto centrado, cambiar de forma sin perder el texto.                                                                                                                                                                    |
-| **W4. Conectores**                                | Nodo `connector`, herramienta (X), puntos de anclaje, seguir a los objetos, recto, codo y curvo, puntas, texto en el conector, "+" para crear conectado. Es el hito más grande.                                                                                |
-| **W5. Lapicera, resaltador, sellos y reacciones** | Trazos a mano alzada suavizados (vectores), borrador, sellos guardados y reacciones por presencia.                                                                                                                                                             |
-| **W6. Plantillas**                                | Seis plantillas de pizarra en la comunidad del Inicio. Exportar a PNG y PDF ya funciona.                                                                                                                                                                       |
-| **W7. Extras de colaboración**                    | Votaciones, temporizador y _spotlight_.                                                                                                                                                                                                                        |
+| Hito                                              | Contenido                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **W1. Barra flotante y modos**                    | Barra flotante arriba con herramientas y modos (Diseño, Prototipo, Desarrollo, Pizarra); Capas y Propiedades como tarjetas flotantes; el modo Prototipo y el de Desarrollo pasan a esa barra. Formato 1.12 (`page.mode`). Modo Pizarra con lienzo claro con puntos y las herramientas que ya existen. |
+| **W2. Notas adhesivas**                           | Nodo `sticky`, herramienta Nota (S), colores, autor, crecer con el texto, Ctrl/⌘+Enter para la siguiente, Alt+arrastrar para duplicar.                                                                                                                                                                |
+| **W3. Formas con texto**                          | Nodo `shapeWithText` con ocho formas, texto centrado, cambiar de forma sin perder el texto.                                                                                                                                                                                                           |
+| **W4. Conectores**                                | Nodo `connector`, herramienta (X), puntos de anclaje, seguir a los objetos, recto, codo y curvo, puntas, texto en el conector, "+" para crear conectado. Es el hito más grande.                                                                                                                       |
+| **W5. Lapicera, resaltador, sellos y reacciones** | Trazos a mano alzada suavizados (vectores), borrador, sellos guardados y reacciones por presencia.                                                                                                                                                                                                    |
+| **W6. Plantillas**                                | Seis plantillas de pizarra en la comunidad del Inicio. Exportar a PNG y PDF ya funciona.                                                                                                                                                                                                              |
+| **W7. Extras de colaboración**                    | Votaciones, temporizador y _spotlight_.                                                                                                                                                                                                                                                               |
 
 **Riesgos:**
 
