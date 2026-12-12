@@ -7,7 +7,7 @@
 
 El historial de versiones es la tercera función P1 del [informe de Figma](../informes/investigacion-figma.md). En Figma hay guardados automáticos y versiones con nombre (Ctrl/⌘+Alt+S). Desde el historial se ve cualquier versión, se restaura o se duplica.
 
-Loro ya guarda toda la historia del documento. Una versión no necesita una copia del contenido: alcanza con sus *frontiers* (el punto de la historia).
+Loro ya guarda toda la historia del documento. Una versión no necesita una copia del contenido: alcanza con sus _frontiers_ (el punto de la historia).
 
 ## Decisión
 
