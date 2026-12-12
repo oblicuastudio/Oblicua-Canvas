@@ -5,6 +5,7 @@ import type { LoroBackend } from './loro/backend';
 import { CommentStore } from './loro/comments';
 import { documentRoot } from './loro/document';
 import { DocumentLoadError, loroFromFile, openLoroSession } from './loro/session';
+import { VersionStore } from './loro/versions';
 import { openRemote, type RemoteConnection, type RemoteLink, readToken } from './remote';
 import { LocalPersistence, type PersistenceOptions } from './storage/persistence';
 import type { DocumentRepository } from './storage/repository';
@@ -66,6 +67,8 @@ export interface OpenDocument {
   readonly remote: RemoteConnection | undefined;
   /** Comentarios del documento (H21). */
   readonly comments: CommentStore;
+  /** Historial de versiones (ADR 0059). */
+  readonly versions: VersionStore;
   /**
    * Comparte el documento en una sala: la recuerda en el dispositivo y se conecta. Con un
    * enlace de solo lectura, la sesión pasa a solo lectura.
@@ -248,9 +251,11 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
   const tabs = useTabs ? new TabSync(id, doc) : undefined;
 
   const comments = new CommentStore(doc);
+  const versions = new VersionStore(doc, { reconcile: () => opened.backend.reconcileFromLoro() });
   const applyPermission = (connection: RemoteConnection) => {
     openedSession.setReadOnly(connection.permission === 'read');
     comments.setReadOnly(connection.permission === 'read');
+    versions.setReadOnly(connection.permission === 'read');
   };
   // Un documento compartido se conecta solo, sin esperar: se edita igual sin conexión.
   if (!remote && link) remote = openRemote(doc, link);
@@ -266,6 +271,7 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
       return remote;
     },
     comments,
+    versions,
     connect(next: RemoteLink) {
       const previous = remote;
       remote = openRemote(doc, next);
@@ -277,6 +283,7 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
     async close() {
       await remote?.close();
       comments.dispose();
+      versions.dispose();
       tabs?.close();
       await persistence.flush();
       persistence.dispose();

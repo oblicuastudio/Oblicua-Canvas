@@ -488,6 +488,22 @@ const DEFINITIONS: readonly Definition[] = [
     action: { type: 'file', action: 'place-image' },
     edits: true,
   },
+  {
+    id: 'file.version-save',
+    label: msg`Guardar en el historial de versiones…`,
+    section: S.file,
+    keywords: 'version history historial punto guardar save checkpoint',
+    keys: [['mod', 'alt', 'S']],
+    action: { type: 'versions', action: 'save' },
+    edits: true,
+  },
+  {
+    id: 'file.version-history',
+    label: msg`Ver el historial de versiones`,
+    section: S.file,
+    keywords: 'version history historial restaurar restore',
+    action: { type: 'versions', action: 'show' },
+  },
   // Plugins
   {
     id: 'plugin.run-last',

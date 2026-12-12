@@ -22,6 +22,8 @@ export type EditorDocument = Pick<OpenDocument, 'id' | 'session' | 'close'> & {
   connect: OpenDocument['connect'] | undefined;
   /** Comentarios (H21); no existen en el documento sintético de medición. */
   comments: OpenDocument['comments'] | undefined;
+  /** Historial de versiones (ADR 0059); tampoco existe al medir. */
+  versions: OpenDocument['versions'] | undefined;
 };
 
 export type DocumentState =
@@ -104,6 +106,7 @@ async function openBenchDocument(config: BenchConfig): Promise<EditorDocument> {
     remote: undefined,
     connect: undefined,
     comments: undefined,
+    versions: undefined,
     close: async () => session.dispose(),
   };
 }

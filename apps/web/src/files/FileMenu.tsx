@@ -16,6 +16,7 @@ import {
 } from 'react-aria-components';
 import { currentDocument, documentRepository, useSession } from '../document';
 import { useToolStore } from '../tools';
+import { useVersionsUi } from '../versions/actions';
 import { useWebImport } from '../web-import/actions';
 import { fileActions } from './actions';
 
@@ -32,6 +33,7 @@ export function FileMenu() {
   const [recent, setRecent] = useState<StoredDocument[]>([]);
   const mod = isMac() ? '⌘' : 'Ctrl+';
   const shift = isMac() ? '⇧' : 'Mayús+';
+  const alt = isMac() ? '⌥' : 'Alt+';
   const date = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
@@ -63,6 +65,8 @@ export function FileMenu() {
             else if (key === 'save') void fileActions.save();
             else if (key === 'save-as') void fileActions.save(true);
             else if (key === 'export' && session) void fileActions.exportNodes(session.selection);
+            else if (key === 'version-save') useVersionsUi.getState().setOpen('save');
+            else if (key === 'version-history') useVersionsUi.getState().setOpen('history');
           }}
         >
           <MenuItem id="new" className="file-menu__item">
@@ -130,6 +134,21 @@ export function FileMenu() {
             >
               {t`Exportar la selección`}
               <Keyboard className="file-menu__keys">{`${mod}${shift}E`}</Keyboard>
+            </MenuItem>
+          </MenuSection>
+          <Separator className="file-menu__separator" />
+          <MenuSection>
+            <Header className="visually-hidden">{t`Versiones`}</Header>
+            <MenuItem
+              id="version-save"
+              className="file-menu__item"
+              isDisabled={!session || readOnly}
+            >
+              {t`Guardar en el historial de versiones…`}
+              <Keyboard className="file-menu__keys">{`${mod}${alt}S`}</Keyboard>
+            </MenuItem>
+            <MenuItem id="version-history" className="file-menu__item" isDisabled={!session}>
+              {t`Ver el historial de versiones`}
             </MenuItem>
           </MenuSection>
         </Menu>

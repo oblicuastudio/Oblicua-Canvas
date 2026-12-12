@@ -57,6 +57,12 @@ msgstr "“{name}” will be deleted from your account and this device. This can
 msgid "{0, plural, one {# archivo} other {# archivos}}"
 msgstr "{0, plural, one {# file} other {# files}}"
 
+#. placeholder {0}: formatWhen(entry.createdAt, i18n.locale)
+#. placeholder {1}: entry.author
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "{0} · {1}"
+msgstr "{0} · {1}"
+
 #. placeholder {0}: ids.length
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "{0} capas"
@@ -100,6 +106,10 @@ msgstr "{chip}, {label}"
 #: apps/web/src/App.tsx
 msgid "{name} — Oblicua Canvas"
 msgstr "{name} — Oblicua Canvas"
+
+#: apps/web/src/versions/actions.ts
+msgid "{name} ({label})"
+msgstr "{name} ({label})"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "{name} (copia)"
@@ -448,6 +458,11 @@ msgstr "Auto width"
 msgid "Ancho de la página"
 msgstr "Page width"
 
+#. placeholder {0}: title(point)
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Antes de restaurar «{0}»"
+msgstr "Before restoring “{0}”"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Aplanar (convertir a vector)"
@@ -615,6 +630,7 @@ msgstr "Change image"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/home/HomeDialogs.tsx
+#: apps/web/src/versions/VersionsDialog.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Cancelar"
 msgstr "Cancel"
@@ -698,6 +714,7 @@ msgstr "Center left"
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/ShortcutsDialog.tsx
 #: apps/web/src/VariablesDialog.tsx
+#: apps/web/src/versions/VersionsDialog.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Cerrar"
 msgstr "Close"
@@ -1094,6 +1111,10 @@ msgstr "Disconnect this key"
 msgid "Describe la imagen"
 msgstr "Describe the image"
 
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Descripción (opcional)"
+msgstr "Description (optional)"
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desenfoque"
 msgstr "Blur"
@@ -1154,6 +1175,10 @@ msgstr "Dev"
 #: apps/web/src/home/templates.ts
 msgid "Diapositivas 16:9 con portada, agenda y resultados."
 msgstr "16:9 slides with cover, agenda and results."
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Dibujando…"
+msgstr "Drawing…"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Diferencia"
@@ -1217,6 +1242,10 @@ msgstr "Recent documents"
 msgid "Duplicar"
 msgstr "Duplicate"
 
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Duplicar como archivo nuevo"
+msgstr "Duplicate as new file"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Duración de la interacción {number}"
 msgstr "Duration of interaction {number}"
@@ -1233,6 +1262,10 @@ msgstr "Edited {when}"
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Editar {name}"
 msgstr "Edit {name}"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Editar el nombre…"
+msgstr "Edit name…"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Editar el texto «{name}»"
@@ -1272,6 +1305,10 @@ msgstr "Run last plugin"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "El componente principal ya no existe."
 msgstr "The main component no longer exists."
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "El diseño vuelve a como estaba en esta versión. Lo de ahora queda guardado en el historial, así que se puede volver."
+msgstr "The design goes back to how it was in this version. The current state is kept in the history, so you can come back."
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "El documento está vacío"
@@ -1509,6 +1546,10 @@ msgstr "Here"
 msgid "Esta colección no tiene variables."
 msgstr "This collection has no variables."
 
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Esta página está vacía."
+msgstr "This page is empty."
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Este enlace no permite compartir el documento."
 msgstr "This link doesn't allow sharing the document."
@@ -1698,6 +1739,10 @@ msgstr "Group"
 msgid "Grupo de máscara"
 msgstr "Mask group"
 
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Guardado automático"
+msgstr "Autosave"
+
 #. placeholder {0}: handle.name
 #: apps/web/src/files/files.ts
 msgid "Guardado en «{0}»"
@@ -1716,6 +1761,7 @@ msgstr "Saving…"
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/shortcuts.ts
+#: apps/web/src/versions/VersionsDialog.tsx
 msgid "Guardar"
 msgstr "Save"
 
@@ -1727,6 +1773,20 @@ msgstr "Save as"
 #: apps/web/src/files/FileMenu.tsx
 msgid "Guardar como…"
 msgstr "Save as…"
+
+#: apps/web/src/shortcuts.ts
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Guardar en el historial de versiones"
+msgstr "Save to version history"
+
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/files/FileMenu.tsx
+msgid "Guardar en el historial de versiones…"
+msgstr "Save to version history…"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Guardar una versión"
+msgstr "Save a version"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Guiones"
@@ -1757,6 +1817,10 @@ msgstr "Canvas tools"
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Hilo de comentarios"
 msgstr "Comment thread"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Historial de versiones"
+msgstr "Version history"
 
 #: apps/web/src/panels/properties/FramePresets.tsx
 #: apps/web/src/panels/properties/LayoutSections.tsx
@@ -1952,6 +2016,10 @@ msgstr "Line"
 msgid "Llenar"
 msgstr "Fill container"
 
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Lo que estás viendo en el lienzo"
+msgstr "What you see on the canvas"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Los archivos de la papelera se borran solos a los {TRASH_DAYS} días."
 msgstr "Files in the trash are deleted automatically after {TRASH_DAYS} days."
@@ -2041,6 +2109,11 @@ msgstr "Independent padding"
 #: apps/web/src/home/LiveCursors.tsx
 msgid "Marketing"
 msgstr "Marketing"
+
+#. placeholder {0}: title(entry)
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Más opciones para {0}"
+msgstr "More options for {0}"
 
 #: apps/web/src/home/HomeCards.tsx
 msgid "Más opciones para {name}"
@@ -2293,6 +2366,7 @@ msgstr "Could not remove the plugin: {reason}"
 
 #: apps/web/src/account/AccountPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
+#: apps/web/src/versions/VersionsDialog.tsx
 msgid "Nombre"
 msgstr "Name"
 
@@ -2315,6 +2389,10 @@ msgstr "Name of property {name}"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Nombre de la variable {name}"
 msgstr "Name of variable {name}"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Nombre de la versión"
+msgstr "Version name"
 
 #: apps/web/src/home/HomeCards.tsx
 msgid "Nombre del archivo"
@@ -2453,6 +2531,7 @@ msgstr "Desktop product page, ready to adapt."
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/PagesList.tsx
+#: apps/web/src/versions/VersionsDialog.tsx
 msgid "Páginas"
 msgstr "Pages"
 
@@ -2562,6 +2641,10 @@ msgstr "Pen: 45° segment"
 #: apps/web/src/nodes.ts
 msgid "Polígono"
 msgstr "Polygon"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Ponerle nombre…"
+msgstr "Name this version…"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Posición absoluta"
@@ -2681,6 +2764,10 @@ msgstr "Remove {name}"
 #: apps/web/src/home/HomeCards.tsx
 msgid "Quitar de favoritos"
 msgstr "Remove from favorites"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Quitar del historial"
+msgstr "Remove from history"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Quitar el alias"
@@ -2879,8 +2966,13 @@ msgid "Restablecer los cambios"
 msgstr "Reset all changes"
 
 #: apps/web/src/home/HomeCards.tsx
+#: apps/web/src/versions/VersionsDialog.tsx
 msgid "Restaurar"
 msgstr "Restore"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Restaurar esta versión"
+msgstr "Restore this version"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Restricción horizontal"
@@ -3244,6 +3336,10 @@ msgstr "No favorites yet. Open a file’s menu and choose Add to favorites."
 msgid "Todavía no hay otros documentos"
 msgstr "No other documents yet"
 
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Todavía no hay versiones. Se guarda una automática cada 30 minutos de trabajo, y puedes guardar una con nombre cuando quieras (Ctrl+Alt+S)."
+msgstr "No versions yet. One is saved automatically every 30 minutes of work, and you can save a named one any time (Ctrl+Alt+S)."
+
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Todavía no importaste ningún plugin."
 msgstr "You haven't imported any plugins yet."
@@ -3316,6 +3412,10 @@ msgstr "Your files"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Tus archivos están en la nube"
 msgstr "Your files are in the cloud"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Un punto con nombre al que puedes volver cuando quieras. Lo ve toda la gente del archivo."
+msgstr "A named point you can go back to any time. Everyone in the file can see it."
 
 #: apps/web/src/home/templates.ts
 msgid "Un recorrido por lo que se puede hacer en Oblicua Canvas."
@@ -3436,6 +3536,11 @@ msgstr "Expires"
 msgid "Ver"
 msgstr "View"
 
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/files/FileMenu.tsx
+msgid "Ver el historial de versiones"
+msgstr "Show version history"
+
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
@@ -3453,9 +3558,26 @@ msgstr "Show everything"
 msgid "Verdadero"
 msgstr "True"
 
+#: apps/web/src/versions/actions.ts
+msgid "versión"
+msgstr "version"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Versión actual"
+msgstr "Current version"
+
 #: apps/web/src/App.tsx
 msgid "Versión de desarrollo"
 msgstr "Development build"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Versión sin nombre"
+msgstr "Unnamed version"
+
+#: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Versiones"
+msgstr "Versions"
 
 #: apps/web/src/panels/properties/FramePresets.tsx
 #: apps/web/src/panels/properties/LayoutSections.tsx
@@ -3498,6 +3620,14 @@ msgstr "Visibility"
 #: apps/web/src/shortcuts.ts
 msgid "Vista"
 msgstr "View"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Vista previa"
+msgstr "Preview"
+
+#: apps/web/src/versions/VersionsDialog.tsx
+msgid "Vista previa de la página"
+msgstr "Page preview"
 
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts

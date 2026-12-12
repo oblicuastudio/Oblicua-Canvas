@@ -61,6 +61,8 @@ import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { READ_ONLY_TOOLS, TOOLS, useToolStore } from './tools';
 import { VariablesDialog } from './VariablesDialog';
+import { useVersionAutosave } from './versions/actions';
+import { VersionsDialog } from './versions/VersionsDialog';
 import { WebImportDialog } from './web-import/WebImportDialog';
 
 export function App() {
@@ -99,11 +101,14 @@ function Editor() {
   const { t, i18n: active } = useLingui();
   const locale: Locale = isLocale(active.locale) ? active.locale : 'es';
   const session = useSession();
+  const documentState = useDocument();
+  const versions = documentState.status === 'ready' ? documentState.document.versions : undefined;
   useDocumentVersion(session);
   const name = session ? session.doc.require(session.doc.rootId).name : '';
 
   useShortcuts({ session, controller: currentController, openHelp, openPalette });
   useThumbnailAutosave(session);
+  useVersionAutosave(session, versions);
   useClipboard(session, currentController);
 
   useEffect(() => {
@@ -146,6 +151,7 @@ function Editor() {
         <CommandPalette session={session} />
         <ContextMenu session={session} />
         <WebImportDialog session={session} />
+        <VersionsDialog session={session} store={versions} />
         <FindPanel session={session} />
         <ShareDialog />
         {session ? <PrototypePlayer session={session} /> : null}

@@ -100,6 +100,15 @@ export class LoroBackend implements DocBackend {
     }
   }
 
+  /**
+   * Vuelve a leer todo el árbol de Loro en el modelo, como un cambio ajeno (no entra en el
+   * historial de deshacer). Para cambios hechos en Loro sin pasar por la sesión, como restaurar
+   * una versión.
+   */
+  reconcileFromLoro(): void {
+    this.onRemote?.((tx) => this.reconcileAll(tx));
+  }
+
   // ── Loro → modelo ────────────────────────────────────────────────────────────
 
   private handleBatch(batch: LoroEventBatch): void {

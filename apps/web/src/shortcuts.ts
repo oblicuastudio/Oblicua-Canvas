@@ -44,6 +44,7 @@ import { usePanelStore } from './panels/panel-store';
 import { pluginActions } from './plugins/actions';
 import { copySelectionProperties, pasteSelectionProperties } from './properties-clipboard';
 import { TOOLS, type ToolId, useToolStore } from './tools';
+import { useVersionsUi } from './versions/actions';
 
 /**
  * Sistema de atajos (ADR 0021): una sola tabla dice qué hace cada combinación y la misma
@@ -116,7 +117,8 @@ export type ShortcutAction =
   | { type: 'devmode' }
   | { type: 'layout'; action: 'add' | 'remove' }
   | { type: 'file'; action: 'open' | 'save' | 'save-as' | 'export' | 'place-image' }
-  | { type: 'plugin'; action: 'run-last' };
+  | { type: 'plugin'; action: 'run-last' }
+  | { type: 'versions'; action: 'save' | 'show' };
 
 /** Opciones de cómo se ve el lienzo (H35, ADR 0051). */
 export type ViewOption = 'outlines' | 'pixel-preview' | 'pixel-grid';
@@ -207,6 +209,8 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
     if (event.code === 'KeyK' && event.shiftKey) return { type: 'file', action: 'place-image' };
   }
   if (command && event.altKey && !event.shiftKey) {
+    // Guardar en el historial de versiones, como en Figma.
+    if (event.code === 'KeyS') return { type: 'versions', action: 'save' };
     if (event.code === 'KeyC') return { type: 'properties', action: 'copy' };
     if (event.code === 'KeyV') return { type: 'properties', action: 'paste' };
     if (event.code === 'KeyM') return { type: 'arrange', action: 'mask' };
@@ -403,6 +407,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Abrir un archivo`, keys: [['mod', 'O']] },
       { label: msg`Guardar`, keys: [['mod', 'S']] },
       { label: msg`Guardar como`, keys: [['mod', 'shift', 'S']] },
+      { label: msg`Guardar en el historial de versiones`, keys: [['mod', 'alt', 'S']] },
       { label: msg`Exportar la selección`, keys: [['mod', 'shift', 'E']] },
       { label: msg`Colocar una imagen`, keys: [['mod', 'shift', 'K']] },
     ],
@@ -540,6 +545,10 @@ export function performAction(action: ShortcutAction, context: ActionContext): b
       return true;
     case 'plugin':
       if (!context.repeat) void pluginActions.runLast();
+      return true;
+    case 'versions':
+      if (action.action === 'save' && session?.readOnly !== false) return true;
+      useVersionsUi.getState().setOpen(action.action === 'save' ? 'save' : 'history');
       return true;
     default:
       break;

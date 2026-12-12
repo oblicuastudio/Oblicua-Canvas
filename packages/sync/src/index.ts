@@ -33,6 +33,16 @@ export {
   openLoroSession,
 } from './loro/session';
 export {
+  type NewVersion,
+  readVersions,
+  VERSIONS_MAP,
+  type VersionFrontier,
+  type VersionPoint,
+  VersionStore,
+  type VersionStoreOptions,
+  VersionsReadOnlyError,
+} from './loro/versions';
+export {
   copyRoomToDevice,
   duplicateStoredDocument,
   renameRoomDocument,
