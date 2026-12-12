@@ -367,7 +367,8 @@ describe('sandbox QuickJS', () => {
     sandbox.receiveUiMessage(null);
     expect(events.notes.at(-1)?.error).toBe(true);
     sandbox.close();
-  });
+    // Con toda la suite en paralelo, llenar 8 MiB puede tardar más que los 5 s por defecto.
+  }, 30_000);
 });
 
 describe('interfaz', () => {

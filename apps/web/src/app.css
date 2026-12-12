@@ -314,6 +314,76 @@
   visibility: visible;
 }
 
+/* Estado de página (formato 1.11) */
+.pages__status {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.pages__status[data-status="in-progress"] {
+  background: rgb(242 183 64 / 0.16);
+  color: #f2c25c;
+}
+
+.pages__status[data-status="review"] {
+  background: rgb(76 141 246 / 0.16);
+  color: #7aaaff;
+}
+
+.pages__status[data-status="done"] {
+  background: rgb(47 191 113 / 0.16);
+  color: #5fd394;
+}
+
+.pages__status[data-status="archived"] {
+  background: rgb(139 135 148 / 0.16);
+  color: var(--ob-text-3);
+}
+
+.pages__row[data-status="archived"] .pages__name {
+  color: var(--ob-text-3);
+}
+
+.pages__status-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+}
+
+.pages__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ob-text-3);
+}
+
+.pages__dot[data-status="in-progress"] {
+  background: #f2b740;
+}
+
+.pages__dot[data-status="review"] {
+  background: #4c8df6;
+}
+
+.pages__dot[data-status="done"] {
+  background: #2fbf71;
+}
+
+/* Separador de páginas: una página llamada "---" */
+.pages__row--divider {
+  height: 14px;
+}
+
+.pages__divider {
+  flex: 1;
+  height: 1px;
+  background: var(--ob-hairline);
+}
+
 /* Íconos de controles nuevos (antes que las reglas más específicas de abajo) */
 .icon-choice__option svg {
   width: 15px;

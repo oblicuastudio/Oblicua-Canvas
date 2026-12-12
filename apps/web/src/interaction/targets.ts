@@ -44,7 +44,11 @@ export function enterTarget(
 /** Ancestros del nodo desde el hijo de la página hasta él mismo. */
 export function chainFromTop(doc: DocumentStore, id: NodeId): NodeId[] {
   const page = doc.pageOf(id);
-  const chain = [id, ...doc.ancestors(id)].filter((node) => node !== doc.rootId && node !== page);
+  // Las secciones no cuentan: lo de adentro se elige como si estuviera en la página (Figma).
+  const chain = [id, ...doc.ancestors(id)].filter(
+    (node) =>
+      node !== doc.rootId && node !== page && (node === id || doc.typeOf(node) !== 'section'),
+  );
   return chain.reverse();
 }
 

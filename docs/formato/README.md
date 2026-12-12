@@ -53,8 +53,9 @@ El `.ocanvas` es un ZIP con estas entradas:
 ## Árbol y orden
 
 ```
-document → page → frame | group | rectangle | ellipse | polygon | star | line | vector | text
-                  frame y group contienen nodos de escena; las formas no contienen nada.
+document → page → section | frame | group | rectangle | ellipse | polygon | star | line | vector | text
+                  section contiene cualquier nodo de escena (también otras secciones);
+                  frame y group contienen nodos de escena menos secciones; las formas no contienen nada.
 ```
 
 - **El orden de `children` es el orden de pintado:** el primero queda abajo y el último arriba.
@@ -119,6 +120,7 @@ Los nodos con forma propia (todos menos `group`) suman:
 | `component`    | Como `frame`, más `description` (texto) y `propertyDefinitions`. Es un componente principal (desde 1.3)                                                                           |
 | `componentSet` | Como `frame`, más `description` y `propertyDefinitions`. Sus hijos son las variantes (desde 1.4)                                                                                  |
 | `instance`     | Como `frame`, más `componentId` (id del componente) y `propertyValues` (desde 1.4). Sus hijos son copias (desde 1.3)                                                              |
+| `section`      | `children`, `fills`, `strokes`, `size`. Zona con nombre del lienzo (desde 1.11): va en la página o dentro de otra sección, nunca en un marco o un grupo; no recorta               |
 | `group`        | `children` (al menos uno)                                                                                                                                                         |
 | `boolean`      | `children` (al menos uno), `booleanOperation` (`"union"` \| `"subtract"` \| `"intersect"` \| `"exclude"`), `fills`, `strokes` y las propiedades del trazo; sin `size` (desde 1.2) |
 | `rectangle`    | `cornerRadius`                                                                                                                                                                    |
@@ -374,6 +376,12 @@ Desde 1.10, cada capa puede tener `interactions` y cada página `prototypeStart`
 - `action`: `navigate` (a un marco de primer nivel, con `transition`), `back` (al marco anterior) u `open-url` (con `url`).
 - `transition.type`: `instant`, `dissolve`, `slide-in` o `push`; `direction` dice desde dónde entra el destino.
 
+## Secciones y estado de página
+
+Desde 1.11 hay **secciones** (`section`): zonas con nombre del lienzo para ordenar marcos, como en Figma. Tienen caja (`size`), rellenos y trazos, y contienen cualquier nodo de escena. Van en la página o dentro de otra sección; un marco o un grupo no puede contener una sección. No recortan su contenido ni tienen auto-layout.
+
+Cada página puede tener `status`: `in-progress` (en curso), `review` (para revisar), `done` (completa) o `archived` (archivada). Sin `status`, la página no tiene estado. Una página llamada solo con guiones (`---`) es un separador en la lista de páginas; no es un tipo aparte.
+
 ## Reglas que el JSON Schema no expresa
 
 Un lector correcto también verifica:
@@ -405,6 +413,7 @@ Un lector correcto también verifica:
 | 1.8     | 0.3.0          | Comentarios (`comments`)                                                                  |
 | 1.9     | 0.3.0          | Componentes de código (`codeBindings`)                                                    |
 | 1.10    | 0.3.0          | Prototipado (`interactions`, `prototypeStart`)                                            |
+| 1.11    | —              | Secciones (`section`) y estado de página (`status`)                                       |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 

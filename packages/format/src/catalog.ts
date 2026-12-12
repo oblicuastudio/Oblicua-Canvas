@@ -13,6 +13,7 @@ import {
   PolygonNode,
   RectangleNode,
   type SceneNode,
+  SectionNode,
   StarNode,
   TextNode,
   VectorNode,
@@ -33,6 +34,7 @@ export type NodePropsOf<T extends NodeType> = Omit<NodeOfType<T>, 'children'>;
 export type EditableKey<T extends NodeType> = Exclude<keyof NodePropsOf<T>, 'id' | 'type'>;
 
 export const SCENE_NODE_TYPES: readonly SceneNodeType[] = [
+  'section',
   'frame',
   'component',
   'componentSet',
@@ -50,16 +52,20 @@ export const SCENE_NODE_TYPES: readonly SceneNodeType[] = [
 
 export const NODE_TYPES: readonly NodeType[] = ['document', 'page', ...SCENE_NODE_TYPES];
 
+/** Lo que va dentro de un marco o un grupo: todo menos las secciones (como en Figma). */
+const INNER_TYPES = SCENE_NODE_TYPES.filter((type) => type !== 'section');
+
 /** Qué tipos de hijo acepta cada tipo de nodo. */
 export const CHILD_TYPES: Readonly<Record<NodeType, readonly NodeType[]>> = {
   document: ['page'],
   page: SCENE_NODE_TYPES,
-  frame: SCENE_NODE_TYPES,
-  component: SCENE_NODE_TYPES,
-  componentSet: SCENE_NODE_TYPES,
-  instance: SCENE_NODE_TYPES,
-  group: SCENE_NODE_TYPES,
-  boolean: SCENE_NODE_TYPES,
+  section: SCENE_NODE_TYPES,
+  frame: INNER_TYPES,
+  component: INNER_TYPES,
+  componentSet: INNER_TYPES,
+  instance: INNER_TYPES,
+  group: INNER_TYPES,
+  boolean: INNER_TYPES,
   rectangle: [],
   ellipse: [],
   polygon: [],
@@ -100,6 +106,7 @@ export function canContain(parent: NodeType, child: NodeType): boolean {
 const PROPS_SCHEMAS = {
   document: DocumentNode.omit({ children: true }),
   page: PageNode.omit({ children: true }),
+  section: SectionNode.omit({ children: true }),
   frame: FrameNode.omit({ children: true }),
   component: ComponentNode.omit({ children: true }),
   componentSet: ComponentSetNode.omit({ children: true }),

@@ -67,6 +67,17 @@ const MULTI_CLICK_PX = 4;
 const TITLE_COLOR: RGBA = { r: 0.62, g: 0.6, b: 0.67, a: 1 };
 /** Alto de la zona del nombre de un marco que se puede tocar, en píxeles CSS. */
 const TITLE_HEIGHT = 18;
+/** Etiqueta del nombre de una sección. */
+const SECTION_TITLE_COLOR: RGBA = { r: 0.86, g: 0.85, b: 0.9, a: 1 };
+const SECTION_TITLE_BACKGROUND: RGBA = { r: 0.24, g: 0.23, b: 0.28, a: 1 };
+
+interface FrameTitle {
+  id: NodeId;
+  at: Vec2;
+  text: string;
+  maxWidth: number;
+  section: boolean;
+}
 
 /** "24" o "12,5": distancias de las guías, como mucho con un decimal. */
 function formatDistance(distance: number): string {
@@ -537,18 +548,26 @@ export class CanvasController {
           )
         : [];
     const selected = new Set(this.session.selection);
-    const labels = this.frameTitles().map(
-      (title): OverlayLabel => ({
+    const labels = this.frameTitles().map((title): OverlayLabel => {
+      const active = selected.has(title.id) || view.hoverId === title.id;
+      // El nombre de una sección va en una etiqueta, como en Figma.
+      return {
         at: title.at,
         text: title.text,
         maxWidth: title.maxWidth,
         anchor: 'bottom-left',
-        color:
-          selected.has(title.id) || view.hoverId === title.id
+        color: title.section
+          ? active
+            ? { r: 1, g: 1, b: 1, a: 1 }
+            : SECTION_TITLE_COLOR
+          : active
             ? this.options.selectionColor
             : TITLE_COLOR,
-      }),
-    );
+        ...(title.section
+          ? { background: active ? this.options.selectionColor : SECTION_TITLE_BACKGROUND }
+          : {}),
+      };
+    });
     this.renderer.setOverlay({
       pageGuides,
       pageGuideColor: this.options.pageGuideColor,
@@ -582,26 +601,38 @@ export class CanvasController {
    * Nombres de los marcos de primer nivel que se ven, como en Figma: arriba de su esquina,
    * cortados al ancho del marco en pantalla.
    */
-  private frameTitles(): { id: NodeId; at: Vec2; text: string; maxWidth: number }[] {
+  private frameTitles(): FrameTitle[] {
     const doc = this.session.doc;
     const view = visibleRect(this.camera, this.viewport);
-    const titles: { id: NodeId; at: Vec2; text: string; maxWidth: number }[] = [];
-    for (const id of doc.childrenOf(this.page)) {
-      const node = doc.get(id);
-      if (!node || !isFrameLike(node.type) || !('size' in node) || !node.visible) continue;
-      const box = doc.worldBounds(id);
-      if (!box || box.x > view.x + view.width || box.x + box.width < view.x) continue;
-      if (box.y - 20 / this.camera.zoom > view.y + view.height || box.y + box.height < view.y) {
-        continue;
+    const titles: FrameTitle[] = [];
+    // Las secciones (con su nombre) y lo que tienen adentro cuentan como primer nivel.
+    const visit = (container: NodeId) => {
+      for (const id of doc.childrenOf(container)) {
+        const node = doc.get(id);
+        if (!node || !('size' in node) || !node.visible) continue;
+        const section = node.type === 'section';
+        if (!section && !isFrameLike(node.type)) continue;
+        const box = doc.worldBounds(id);
+        const seen =
+          box !== undefined &&
+          box.x <= view.x + view.width &&
+          box.x + box.width >= view.x &&
+          box.y - 24 / this.camera.zoom <= view.y + view.height &&
+          box.y + box.height >= view.y;
+        if (seen) {
+          const transform = doc.worldTransform(id);
+          titles.push({
+            id,
+            at: { x: transform[4], y: transform[5] },
+            text: node.name || this.options.label(section ? 'section' : 'frame'),
+            maxWidth: Math.max(0, node.size.width * this.camera.zoom),
+            section,
+          });
+        }
+        if (section) visit(id);
       }
-      const transform = doc.worldTransform(id);
-      titles.push({
-        id,
-        at: { x: transform[4], y: transform[5] },
-        text: node.name || this.options.label('frame'),
-        maxWidth: Math.max(0, node.size.width * this.camera.zoom),
-      });
-    }
+    };
+    visit(this.page);
     return titles;
   }
 

@@ -13,12 +13,14 @@ import {
   groupNodes,
   inverseSelection,
   ModelError,
+  removeSections,
   reorderNodes,
   type Session,
   type SimilarCriterion,
   ungroupNodes,
   updateNodes,
   useAsMask,
+  wrapInSection,
 } from '@oblicua-canvas/core';
 import type { BooleanOperation } from '@oblicua-canvas/format';
 import { i18n } from '@oblicua-canvas/i18n';
@@ -59,7 +61,7 @@ type FullKeyInfo = KeyInfo & Pick<KeyboardEvent, 'shiftKey' | 'code'>;
 export function toolForKey(event: KeyInfo): ToolId | undefined {
   if (event.ctrlKey || event.metaKey || event.altKey) return undefined;
   const key = event.key.toUpperCase();
-  return TOOLS.find((tool) => tool.shortcut === key)?.id;
+  return TOOLS.find((tool) => !tool.shift && tool.shortcut === key)?.id;
 }
 
 const TEXT_INPUT_SELECTOR =
@@ -144,6 +146,8 @@ export type ArrangeAction =
   | 'mask'
   | 'component'
   | 'detach'
+  | 'section'
+  | 'unsection'
   | BooleanOperation;
 
 /** Alt + Mayús + letra: operaciones booleanas, como en Figma. */
@@ -267,6 +271,8 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   if (arrow) return { type: 'arrow', dx: arrow[0], dy: arrow[1], large: event.shiftKey };
   if (event.key === 'Tab') return { type: 'sibling', direction: event.shiftKey ? -1 : 1 };
   if (event.key === 'Enter') return event.shiftKey ? { type: 'parent' } : { type: 'enter' };
+  // Sección (Mayús+S), como en Figma.
+  if (event.shiftKey && event.code === 'KeyS') return { type: 'tool', tool: 'section' };
   if (event.shiftKey) return undefined;
   const tool = toolForKey(event);
   return tool ? { type: 'tool', tool } : undefined;
@@ -307,7 +313,10 @@ export interface ShortcutGroup {
 export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   {
     title: msg`Herramientas`,
-    entries: TOOLS.map((tool) => ({ label: tool.label, keys: [[tool.shortcut]] })),
+    entries: TOOLS.map((tool) => ({
+      label: tool.label,
+      keys: [tool.shift ? ['shift', tool.shortcut] : [tool.shortcut]],
+    })),
   },
   {
     title: msg`Selección`,
@@ -750,6 +759,14 @@ function arrange(session: Session, action: ArrangeAction, inPages: boolean): voi
         break;
       case 'ungroup':
         session.execute(ungroupNodes, undefined);
+        break;
+      case 'section':
+        session.execute(wrapInSection, {
+          name: nextName(session, 'section', i18n._(msg`Sección`)),
+        });
+        break;
+      case 'unsection':
+        session.execute(removeSections, undefined);
         break;
       case 'flatten':
         session.execute(flattenNodes, loadedEngine ? { pathOps: loadedEngine.pathOps } : undefined);

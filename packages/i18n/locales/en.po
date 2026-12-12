@@ -476,6 +476,10 @@ msgstr "Delivery app"
 msgid "App móvil"
 msgstr "Mobile app"
 
+#: apps/web/src/panels/PagesList.tsx
+msgid "Archivada"
+msgstr "Archived"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/shortcuts.ts
@@ -868,6 +872,10 @@ msgstr "Share"
 msgid "Compartir con un enlace"
 msgstr "Share with a link"
 
+#: apps/web/src/panels/PagesList.tsx
+msgid "Completa"
+msgstr "Done"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 #: apps/web/src/panels/properties/ComponentSection.tsx
@@ -936,6 +944,10 @@ msgstr "Password"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Contraste"
 msgstr "Contrast"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Convertir en separador"
+msgstr "Convert to divider"
 
 #: apps/web/src/collab/ShareDialog.tsx
 #: apps/web/src/devmode/CodeSection.tsx
@@ -1006,6 +1018,10 @@ msgstr "Create the shape in the center of the view"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Crear proyecto"
 msgstr "Create project"
+
+#: apps/web/src/commands/registry.ts
+msgid "Crear sección"
+msgstr "Create section"
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Crear una cuenta"
@@ -1350,6 +1366,10 @@ msgstr "The collaboration server is not responding. Reload the page to try again
 msgid "El trabajo no terminó. No se cobró."
 msgstr "The job didn't finish. You weren't charged."
 
+#: apps/web/src/panels/PagesList.tsx
+msgid "Elegido"
+msgstr "Selected"
+
 #: apps/web/src/shortcuts.ts
 msgid "Elegir dentro de grupos y marcos"
 msgstr "Select inside groups and frames"
@@ -1358,6 +1378,7 @@ msgstr "Select inside groups and frames"
 msgid "Elige una capa para ver sus medidas, sus colores y su CSS."
 msgstr "Select a layer to see its measurements, colors and CSS."
 
+#: apps/web/src/panels/PagesList.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Eliminar"
 msgstr "Delete"
@@ -1378,6 +1399,10 @@ msgstr "Delete thread"
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Eliminar el mensaje"
 msgstr "Delete message"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Eliminar el separador"
+msgstr "Delete divider"
 
 #. placeholder {0}: collection.name
 #: apps/web/src/VariablesDialog.tsx
@@ -1444,6 +1469,10 @@ msgstr "Blank"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "En cola…"
 msgstr "Queued…"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "En curso"
+msgstr "In progress"
 
 #: apps/web/src/home/HomeCards.tsx
 msgid "En la nube"
@@ -1549,6 +1578,11 @@ msgstr "This collection has no variables."
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Esta página está vacía."
 msgstr "This page is empty."
+
+#. placeholder {0}: t(entry.label)
+#: apps/web/src/commands/registry.ts
+msgid "Estado de la página: {0}"
+msgstr "Page status: {0}"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Este enlace no permite compartir el documento."
@@ -2499,6 +2533,10 @@ msgstr "Layer opacity"
 msgid "Opacidad del color"
 msgstr "Color opacity"
 
+#: apps/web/src/panels/PagesList.tsx
+msgid "Opciones de la página {name}"
+msgstr "Options for page {name}"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/BooleanSection.tsx
 msgid "Operación booleana"
@@ -2550,6 +2588,10 @@ msgstr "Package"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Paquete del componente de código"
 msgstr "Code component package"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Para revisar"
+msgstr "Needs review"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Para sumar un archivo, abre su menú y elige Mover a un proyecto."
@@ -2779,6 +2821,10 @@ msgstr "Remove alias"
 msgid "Quitar el auto-layout"
 msgstr "Remove auto layout"
 
+#: apps/web/src/commands/registry.ts
+msgid "Quitar el estado de la página"
+msgstr "Remove page status"
+
 #. placeholder {0}: mode.name
 #: apps/web/src/VariablesDialog.tsx
 msgid "Quitar el modo {0}"
@@ -2796,6 +2842,10 @@ msgstr "Remove interaction {number}"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Quitar la propiedad {name}"
 msgstr "Remove property {name}"
+
+#: apps/web/src/commands/registry.ts
+msgid "Quitar la sección"
+msgstr "Remove section"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
@@ -2936,6 +2986,7 @@ msgstr "Watches"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/home/HomeCards.tsx
+#: apps/web/src/panels/PagesList.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Renombrar"
 msgstr "Rename"
@@ -3059,6 +3110,12 @@ msgstr "Replaced {count} matches"
 msgid "Se reemplazó 1 coincidencia"
 msgstr "Replaced 1 match"
 
+#: apps/web/src/nodes.ts
+#: apps/web/src/shortcuts.ts
+#: apps/web/src/tools.ts
+msgid "Sección"
+msgstr "Section"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Secciones"
 msgstr "Sections"
@@ -3124,6 +3181,10 @@ msgstr "Select all with same font"
 msgid "Seleccionar todo con las mismas propiedades"
 msgstr "Select all with same properties"
 
+#: apps/web/src/panels/PagesList.tsx
+msgid "Separador"
+msgstr "Divider"
+
 #. placeholder {0}: followed.name
 #: apps/web/src/collab/PresenceLayer.tsx
 msgid "Siguiendo a {0}"
@@ -3140,6 +3201,10 @@ msgstr "Offline: changes will be sent when you reconnect"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Sin decoración"
 msgstr "No decoration"
+
+#: apps/web/src/panels/PagesList.tsx
+msgid "Sin estado"
+msgstr "No status"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Sin extremo"

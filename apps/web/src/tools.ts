@@ -4,6 +4,7 @@ import {
   Circle,
   Frame,
   Hand,
+  Hash,
   type LucideIcon,
   MessageCircle,
   MousePointer2,
@@ -16,6 +17,7 @@ import { create } from 'zustand';
 export type ToolId =
   | 'move'
   | 'frame'
+  | 'section'
   | 'rectangle'
   | 'ellipse'
   | 'pen'
@@ -28,6 +30,8 @@ export interface ToolDefinition {
   label: MessageDescriptor;
   /** Atajo estándar de la industria, para no romper la memoria muscular. */
   shortcut: string;
+  /** El atajo va con Mayús (Sección: Mayús+S). */
+  shift?: boolean;
   Icon: LucideIcon;
 }
 
@@ -38,6 +42,7 @@ export interface ToolDefinition {
 export const TOOLS: readonly ToolDefinition[] = [
   { id: 'move', label: msg`Mover`, shortcut: 'V', Icon: MousePointer2 },
   { id: 'frame', label: msg`Marco`, shortcut: 'F', Icon: Frame },
+  { id: 'section', label: msg`Sección`, shortcut: 'S', shift: true, Icon: Hash },
   { id: 'rectangle', label: msg`Rectángulo`, shortcut: 'R', Icon: Square },
   { id: 'ellipse', label: msg`Elipse`, shortcut: 'O', Icon: Circle },
   { id: 'pen', label: msg`Pluma`, shortcut: 'P', Icon: PenTool },

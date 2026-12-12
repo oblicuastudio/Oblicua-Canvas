@@ -25,7 +25,13 @@ function setup(zoom = 1) {
       tool = next;
     },
     label: (kind) =>
-      ({ frame: 'Marco', rectangle: 'Rectángulo', ellipse: 'Elipse', text: 'Texto' })[kind],
+      ({
+        frame: 'Marco',
+        section: 'Sección',
+        rectangle: 'Rectángulo',
+        ellipse: 'Elipse',
+        text: 'Texto',
+      })[kind],
     defaultText: () => 'Texto',
     changed: () => {
       changes++;

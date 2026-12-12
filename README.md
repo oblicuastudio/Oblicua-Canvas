@@ -45,6 +45,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | H38  | Cuentas propias y documentos en la nube                               | ✓                      |
 | —    | Inicio: renombrar, duplicar, favoritos, papelera y proyectos          | ✓                      |
 | —    | Historial de versiones con puntos guardados                           | ✓                      |
+| —    | Secciones y estado de página (formato 1.11)                           | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -93,6 +94,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - **Inicio** (rediseñado el 2026-12-11, ver `apps/web/DESIGN.md`): oscuro y simple. Arriba, sobre una grilla con una luz violeta que sigue al puntero y cursores de colores como los de la colaboración, una caja que busca tus archivos y plantillas mientras escribís y, con Enter o "Crear diseño", empieza un diseño con esa idea. Debajo, botones para empezar con un tamaño, tus archivos y la comunidad. Costado con el símbolo de Oblicua, "Nuevo diseño" y la navegación.
 - **Organizar los archivos** (ADR 0058), como en Figma: desde el menú de cada tarjeta, renombrar en el lugar, duplicar, agregar a favoritos, mover a un proyecto y mandar a la papelera. En el costado, Favoritos, Papelera (restaurar, eliminar para siempre, vaciar; se vacía sola a los 30 días) y tus proyectos, con "+" para crear uno. Con la cuenta abierta, todo eso se ve igual en cualquier computadora.
 - **Historial de versiones** (ADR 0059), como en Figma: Archivo → "Guardar en el historial de versiones…" (Ctrl/⌘+Alt+S) con nombre y descripción, y un guardado automático cada 30 minutos de trabajo. "Ver el historial de versiones" muestra cada versión por página; desde ahí se restaura (lo de antes queda guardado) o se duplica como archivo nuevo. Lo ve toda la gente del archivo.
+- **Secciones y estado de página** (ADR 0060, formato 1.11): la herramienta Sección (Mayús+S) dibuja una zona con nombre que adopta los marcos que quedan adentro; "Crear sección" y "Quitar la sección" en el clic derecho. Lo de adentro se elige como si estuviera en la página. Con clic derecho (o desde las acciones rápidas) cada página se marca en curso, para revisar, completa o archivada, y una página "---" es un separador.
 - **Cuenta y nube** (Inicio → "Iniciar sesión"): cuenta propia de Oblicua Canvas, con mail y contraseña, que se crea sin salir del editor (ADR 0057). Los documentos se guardan en la nube y se ven en cualquier computadora, y siguen en el navegador para trabajar sin conexión. Al entrar por primera vez se suben los que ya estaban en el navegador (ADR 0055).
 - **Importar una página web** (Archivo → "Importar una página web…"): con una dirección y un ancho (escritorio, tableta o celular), el servidor abre la página y llega como un marco con capas editables: secciones y botones con nombre, textos línea por línea, imágenes, degradados, sombras e íconos como vectores. En Figma hace falta un plugin pago (ADR 0053). En la versión publicada usa el navegador de Cloudflare y pide iniciar sesión (ADR 0056).
 - **Buscar y reemplazar** (Ctrl/⌘+F): busca en el contenido de los textos y en los nombres de las capas, en la página o en todas, con o sin mayúsculas y por palabras completas; Enter recorre los resultados y los elige. Reemplazar uno o todos cambia los textos en un solo paso del historial, conservando su estilo.
@@ -228,7 +230,7 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 ### Para retomar en otra sesión
 
-**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar), H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica) y H38 (cuentas y documentos en la nube; desde el 2026-12-11 con cuenta propia, ADR 0057). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev, con cuentas (ADR 0055) e importar páginas web también ahí (ADR 0056). El 2026-12-11 el Inicio sumó renombrar, duplicar, favoritos, papelera y proyectos (ADR 0058) y el editor, el historial de versiones (ADR 0059). Siguen, un hito por vez: secciones y estado de página, y listas e hipervínculos en el texto (formato 1.11, aprobado). La licencia quedó resuelta en el ADR 0047.
+**P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar), H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica) y H38 (cuentas y documentos en la nube; desde el 2026-12-11 con cuenta propia, ADR 0057). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev, con cuentas (ADR 0055) e importar páginas web también ahí (ADR 0056). El 2026-12-11 el Inicio sumó renombrar, duplicar, favoritos, papelera y proyectos (ADR 0058) y el editor, el historial de versiones (ADR 0059) y las secciones con el estado de página (ADR 0060, formato 1.11). Sigue: listas e hipervínculos en el texto (también 1.11). La licencia quedó resuelta en el ADR 0047.
 
 **Lo que falta** (lista completa al 2026-12-10, por prioridad; se actualiza al terminar cada cosa):
 
@@ -241,7 +243,6 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
    - **Dominio propio**, en vez de `oblicua-canvas.oblicua-canvas-sync-server.workers.dev`.
    - **Términos de uso revisados** antes de compartirlo con otras personas (hoy son un borrador).
 2. **Lo que queda de P1** (un hito cada uno):
-   - secciones en el lienzo y estado por página;
    - listas e hipervínculos en el texto (formato 1.11, aprobado).
 3. **P2, funciones de editor profesional** ([informe](docs/informes/investigacion-figma.md) §5):
    - slots en los componentes;
@@ -308,11 +309,11 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
   - Después: Inicio con comunidad de plantillas (`f27f0c8`, `84b4b8a`) e integración con OBLICUA AI (`c434c76`, ADR 0045).
   - Después: variables, estilos y propiedades de componente como mapas por id en Loro (ADR 0046).
   - `pnpm check` da 6 avisos de lint: 5 en `app.css` (falsos positivos) y 1 en el spike de Tauri. `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
-  - 684 tests unitarios y 143 E2E en Chromium en verde (2026-12-11; `files.spec.ts` pasó solo, ver Errores conocidos). `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+  - 687 tests unitarios y 145 E2E en Chromium en verde (2026-12-11). Con toda la suite E2E en paralelo, a veces fallan por carga `files.spec.ts` y la miniatura de `home.spec.ts`; pasan solos. `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblicua-canvas/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
-- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3, 0043 para los plugins). El formato está documentado en `docs/formato/README.md` (versión 1.10).
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3, 0043 para los plugins). El formato está documentado en `docs/formato/README.md` (versión 1.11).
 
 ## Forma de trabajo
 

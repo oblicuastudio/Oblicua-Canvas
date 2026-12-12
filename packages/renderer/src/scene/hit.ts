@@ -17,7 +17,8 @@ import type { SceneItem } from './types';
  * poder tomarlos aunque sean finos. Quedan afuera los nodos ocultos o bloqueados (también
  * por un ancestro) y lo que un marco recorta.
  *
- * Los grupos no tienen forma propia: se llega a ellos por sus hijos.
+ * Los grupos no tienen forma propia: se llega a ellos por sus hijos. Las secciones tampoco se
+ * toman por su fondo (como en Figma: se eligen por su nombre); ver `sectionsAt`.
  */
 export function hitTest(scene: Scene, page: NodeId, point: Vec2, tolerance = 0): NodeId[] {
   const candidates = scene.query(page, {
@@ -28,7 +29,25 @@ export function hitTest(scene: Scene, page: NodeId, point: Vec2, tolerance = 0):
   });
   const hits = candidates.filter((id) => {
     const item = scene.get(id);
-    return item !== undefined && reachable(scene, item, point) && hitsItem(item, point, tolerance);
+    return (
+      item !== undefined &&
+      item.type !== 'section' &&
+      reachable(scene, item, point) &&
+      hitsItem(item, point, tolerance)
+    );
+  });
+  return sortTopmostFirst(scene, page, hits);
+}
+
+/** Secciones que contienen el punto, de la más profunda a la de afuera. */
+export function sectionsAt(scene: Scene, page: NodeId, point: Vec2): NodeId[] {
+  const hits = scene.query(page, { x: point.x, y: point.y, width: 0, height: 0 }).filter((id) => {
+    const item = scene.get(id);
+    return (
+      item?.type === 'section' &&
+      reachable(scene, item, point) &&
+      hitsItem({ ...item, fills: AREA }, point)
+    );
   });
   return sortTopmostFirst(scene, page, hits);
 }

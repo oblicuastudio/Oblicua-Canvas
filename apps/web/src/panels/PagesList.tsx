@@ -1,3 +1,6 @@
+import type { MessageDescriptor } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import {
   createPage,
@@ -8,15 +11,43 @@ import {
   type Session,
   updateNodes,
 } from '@oblicua-canvas/core';
-import { FileText, Plus, Trash2 } from 'lucide-react';
-import { Button, type Key, ListBox, ListBoxItem, useDragAndDrop } from 'react-aria-components';
+import type { PageNode } from '@oblicua-canvas/format';
+import { Check, FileText, Plus, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import {
+  Button,
+  type Key,
+  ListBox,
+  ListBoxItem,
+  Menu,
+  MenuItem,
+  Popover,
+  Separator,
+  useDragAndDrop,
+} from 'react-aria-components';
 import { useDocumentVersion, useSelection } from '../document';
 import { usePanelStore } from './panel-store';
 import { RenameInput } from './RenameInput';
 
+export type PageStatus = NonNullable<PageNode['status']>;
+
+/** Estados de página (formato 1.11), como en Figma. */
+export const STATUSES: readonly { id: PageStatus; label: MessageDescriptor }[] = [
+  { id: 'in-progress', label: msg`En curso` },
+  { id: 'review', label: msg`Para revisar` },
+  { id: 'done', label: msg`Completa` },
+  { id: 'archived', label: msg`Archivada` },
+];
+
+/** Una página llamada solo con guiones ("---") se muestra como separador, como en Figma. */
+export function isDivider(name: string): boolean {
+  return /^\s*-{3,}\s*$/.test(name);
+}
+
 /**
  * Páginas del documento: elegir (cambia la página del lienzo), crear, renombrar (doble clic
- * o F2), eliminar (nunca la última) y reordenar arrastrando.
+ * o F2), eliminar (nunca la última), reordenar arrastrando, marcar su estado y usarlas como
+ * separadores.
  */
 export function PagesList({ session }: { session: Session }) {
   const { t } = useLingui();
@@ -108,11 +139,50 @@ interface PageRowProps {
 
 function PageRow({ session, id, run, onDelete }: PageRowProps) {
   const { t } = useLingui();
+  const { i18n } = useLinguiRuntime();
   const renaming = usePanelStore((state) => state.renaming === id);
   const setRenaming = usePanelStore((state) => state.setRenaming);
   const name = pageName(session, id);
+  const page = session.doc.get(id);
+  const status = page?.type === 'page' ? page.status : undefined;
+  const statusLabel = STATUSES.find((entry) => entry.id === status)?.label;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const setStatus = (next: PageStatus | undefined) =>
+    run(() => session.execute(updateNodes, { ids: [id], props: { status: next } }));
+
+  if (isDivider(name) && !renaming) {
+    return (
+      // biome-ignore lint/a11y/noStaticElementInteractions: el doble clic es un atajo; con teclado se renombra con F2.
+      <div className="pages__row pages__row--divider" onDoubleClick={() => setRenaming(id)}>
+        <span className="pages__divider" aria-hidden="true" />
+        <span className="visually-hidden">{t`Separador`}</span>
+        {session.doc.pages().length > 1 ? (
+          <Button
+            className="icon-button pages__delete"
+            aria-label={t`Eliminar el separador`}
+            onPress={onDelete}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
-    <div className="pages__row">
+    // Clic derecho: estado, renombrar, separador y eliminar (también en las acciones rápidas).
+    // biome-ignore lint/a11y/noStaticElementInteractions: el clic derecho es un atajo; con teclado están en las acciones rápidas y F2.
+    <div
+      ref={rowRef}
+      className="pages__row"
+      data-status={status}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setMenuOpen(true);
+      }}
+    >
       <FileText aria-hidden="true" className="pages__icon" />
       {renaming ? (
         <RenameInput
@@ -132,6 +202,60 @@ function PageRow({ session, id, run, onDelete }: PageRowProps) {
           {name}
         </span>
       )}
+      {statusLabel ? (
+        <span className="pages__status" data-status={status}>
+          {i18n._(statusLabel)}
+        </span>
+      ) : null}
+      <Popover
+        className="file-menu__popover"
+        placement="bottom start"
+        triggerRef={rowRef}
+        isOpen={menuOpen}
+        onOpenChange={setMenuOpen}
+      >
+        <Menu
+          className="file-menu"
+          aria-label={t`Opciones de la página ${name}`}
+          onAction={(key) => {
+            setMenuOpen(false);
+            const action = String(key);
+            if (action === 'rename') setRenaming(id);
+            else if (action === 'divider') {
+              run(() => session.execute(updateNodes, { ids: [id], props: { name: '---' } }));
+            } else if (action === 'delete') onDelete();
+            else if (action === 'none') setStatus(undefined);
+            else setStatus(action as PageStatus);
+          }}
+        >
+          {STATUSES.map((entry) => (
+            <MenuItem key={entry.id} id={entry.id} className="file-menu__item">
+              <span className="pages__status-option">
+                <span className="pages__dot" data-status={entry.id} aria-hidden="true" />
+                {i18n._(entry.label)}
+              </span>
+              {status === entry.id ? <Check size={14} aria-label={t`Elegido`} /> : null}
+            </MenuItem>
+          ))}
+          {status ? (
+            <MenuItem id="none" className="file-menu__item">
+              {t`Sin estado`}
+            </MenuItem>
+          ) : null}
+          <Separator className="file-menu__separator" />
+          <MenuItem id="rename" className="file-menu__item">
+            {t`Renombrar`}
+          </MenuItem>
+          <MenuItem id="divider" className="file-menu__item">
+            {t`Convertir en separador`}
+          </MenuItem>
+          {session.doc.pages().length > 1 ? (
+            <MenuItem id="delete" className="file-menu__item">
+              {t`Eliminar`}
+            </MenuItem>
+          ) : null}
+        </Menu>
+      </Popover>
       {session.doc.pages().length > 1 ? (
         <Button
           className="icon-button pages__delete"

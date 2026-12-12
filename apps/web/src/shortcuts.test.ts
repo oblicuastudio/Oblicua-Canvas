@@ -192,9 +192,10 @@ describe('shortcutAction', () => {
 
   it('el diálogo lista cada herramienta con su tecla', () => {
     const tools = SHORTCUT_GROUPS[0]?.entries ?? [];
-    expect(tools.map((entry) => entry.keys[0]?.[0])).toEqual([
+    expect(tools.map((entry) => entry.keys[0]?.join('+'))).toEqual([
       'V',
       'F',
+      'shift+S',
       'R',
       'O',
       'P',

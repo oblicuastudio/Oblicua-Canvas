@@ -1,0 +1,5199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/OblicuaFile",
+  "$defs": {
+    "OblicuaFile": {
+      "type": "object",
+      "properties": {
+        "formatVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$"
+        },
+        "generator": {
+          "type": "string"
+        },
+        "document": {
+          "$ref": "#/$defs/DocumentNode"
+        },
+        "assets": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "mime": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mime",
+              "data"
+            ]
+          }
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommentThread"
+          }
+        }
+      },
+      "required": [
+        "formatVersion",
+        "document"
+      ],
+      "title": "Archivo Oblicua Canvas",
+      "description": "Documento de Oblicua Canvas en JSON (variante plana .ocanvas.json, o document.json dentro de un .ocanvas)."
+    },
+    "DocumentNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type": {
+          "type": "string",
+          "const": "document"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "colorSpace": {
+          "default": "srgb",
+          "type": "string",
+          "enum": [
+            "srgb",
+            "display-p3"
+          ]
+        },
+        "variableCollections": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VariableCollection"
+          }
+        },
+        "variables": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Variable"
+          }
+        },
+        "styles": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Style"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "children": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PageNode"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "children"
+      ],
+      "description": "Raíz del documento. Tiene al menos una página."
+    },
+    "Id": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z_-]{1,64}$",
+      "description": "Identificador único del nodo dentro del documento."
+    },
+    "VariableCollection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "modes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VariableMode"
+          }
+        },
+        "defaultModeId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "modes",
+        "defaultModeId"
+      ],
+      "description": "Colección de variables con sus modos; el primero es el de por defecto."
+    },
+    "VariableMode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "description": "Modo de una colección (\"Claro\")."
+    },
+    "Variable": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "collectionId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "color",
+            "number",
+            "string",
+            "boolean"
+          ]
+        },
+        "valuesByMode": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/VariableValue"
+          }
+        },
+        "description": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "collectionId",
+        "type",
+        "valuesByMode"
+      ],
+      "description": "Variable de diseño."
+    },
+    "VariableValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Color"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/VariableAlias"
+        }
+      ],
+      "description": "Valor de una variable en un modo: color, número, texto, booleano o alias."
+    },
+    "Color": {
+      "type": "object",
+      "properties": {
+        "r": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "g": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "b": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "a": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "r",
+        "g",
+        "b"
+      ],
+      "description": "Color RGBA con canales de 0 a 1, en el espacio de color del documento."
+    },
+    "VariableAlias": {
+      "type": "object",
+      "properties": {
+        "alias": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "alias"
+      ],
+      "description": "Apunta a otra variable (por id)."
+    },
+    "Style": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "paint"
+            },
+            "paints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Paint"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "type",
+            "paints"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "style": {
+              "$ref": "#/$defs/TextStyleOverride"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "type",
+            "style"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "effect"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "type",
+            "effects"
+          ]
+        }
+      ],
+      "description": "Estilo local: pinturas, un estilo de texto o efectos, con nombre."
+    },
+    "Paint": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SolidPaint"
+        },
+        {
+          "$ref": "#/$defs/GradientPaint"
+        },
+        {
+          "$ref": "#/$defs/ImagePaint"
+        }
+      ],
+      "description": "Pintura de relleno o de trazo."
+    },
+    "SolidPaint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "solid"
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type",
+        "color"
+      ],
+      "description": "Relleno o trazo de color sólido."
+    },
+    "BlendMode": {
+      "type": "string",
+      "enum": [
+        "pass-through",
+        "normal",
+        "multiply",
+        "screen",
+        "overlay",
+        "darken",
+        "lighten",
+        "color-dodge",
+        "color-burn",
+        "hard-light",
+        "soft-light",
+        "difference",
+        "exclusion",
+        "hue",
+        "saturation",
+        "color",
+        "luminosity"
+      ],
+      "description": "Modo de fusión."
+    },
+    "GradientPaint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "linear-gradient",
+            "radial-gradient",
+            "angular-gradient",
+            "diamond-gradient"
+          ]
+        },
+        "stops": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ColorStop"
+          }
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type",
+        "stops"
+      ],
+      "description": "Gradiente. `transform` lo ubica en el espacio normalizado del nodo (0..1); con la identidad, un gradiente lineal va de (0, 0,5) a (1, 0,5)."
+    },
+    "ColorStop": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "$ref": "#/$defs/Color"
+        }
+      },
+      "required": [
+        "position",
+        "color"
+      ],
+      "description": "Parada de color de un gradiente."
+    },
+    "Transform": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 6,
+      "maxItems": 6,
+      "description": "Matriz afín [a, b, c, d, e, f] relativa al padre: x′ = a·x + c·y + e, y′ = b·x + d·y + f."
+    },
+    "ImagePaint": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "image"
+        },
+        "asset": {
+          "$ref": "#/$defs/AssetKey"
+        },
+        "imageSize": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ]
+        },
+        "scaleMode": {
+          "default": "fill",
+          "type": "string",
+          "enum": [
+            "fill",
+            "fit",
+            "crop",
+            "tile"
+          ]
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "scale": {
+          "default": 1,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "filters": {
+          "default": {},
+          "$ref": "#/$defs/ImageFilters"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type",
+        "asset",
+        "imageSize"
+      ],
+      "description": "Imagen como relleno. Los bytes están en los assets del archivo, por su SHA-256."
+    },
+    "AssetKey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 (hexadecimal) de los bytes del asset."
+    },
+    "ImageFilters": {
+      "type": "object",
+      "properties": {
+        "exposure": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "contrast": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "saturation": {
+          "default": 0,
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "description": "Ajustes de una imagen, de -1 a 1 (0 = sin cambios)."
+    },
+    "TextStyleOverride": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fontWeight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "fontStyle": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "fontSize": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lineHeight": {
+          "$ref": "#/$defs/LineHeight"
+        },
+        "letterSpacing": {
+          "$ref": "#/$defs/LetterSpacing"
+        },
+        "textDecoration": {
+          "type": "string",
+          "enum": [
+            "none",
+            "underline",
+            "strikethrough"
+          ]
+        },
+        "textCase": {
+          "type": "string",
+          "enum": [
+            "original",
+            "upper",
+            "lower",
+            "title"
+          ]
+        },
+        "fills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        }
+      },
+      "description": "Campos del estilo que cambia un tramo de texto; el resto sale del estilo del texto."
+    },
+    "LineHeight": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "const": "auto"
+            }
+          },
+          "required": [
+            "unit"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "const": "px"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "unit",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "const": "percent"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "unit",
+            "value"
+          ]
+        }
+      ],
+      "description": "Interlineado."
+    },
+    "LetterSpacing": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "px",
+            "percent"
+          ]
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "unit",
+        "value"
+      ],
+      "description": "Espaciado entre letras."
+    },
+    "Effect": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DropShadowEffect"
+        },
+        {
+          "$ref": "#/$defs/InnerShadowEffect"
+        },
+        {
+          "$ref": "#/$defs/BlurEffect"
+        }
+      ],
+      "description": "Efecto de una capa."
+    },
+    "DropShadowEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "drop-shadow"
+        },
+        "color": {
+          "default": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.25
+          },
+          "$ref": "#/$defs/Color"
+        },
+        "offset": {
+          "default": {
+            "x": 0,
+            "y": 4
+          },
+          "$ref": "#/$defs/Point"
+        },
+        "radius": {
+          "default": 4,
+          "type": "number",
+          "minimum": 0
+        },
+        "spread": {
+          "default": 0,
+          "type": "number"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "description": "Sombra exterior."
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "description": "Punto o vector 2D."
+    },
+    "InnerShadowEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "inner-shadow"
+        },
+        "color": {
+          "default": {
+            "r": 0,
+            "g": 0,
+            "b": 0,
+            "a": 0.25
+          },
+          "$ref": "#/$defs/Color"
+        },
+        "offset": {
+          "default": {
+            "x": 0,
+            "y": 4
+          },
+          "$ref": "#/$defs/Point"
+        },
+        "radius": {
+          "default": 4,
+          "type": "number",
+          "minimum": 0
+        },
+        "spread": {
+          "default": 0,
+          "type": "number"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "description": "Sombra interior."
+    },
+    "BlurEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "layer-blur",
+            "background-blur"
+          ]
+        },
+        "radius": {
+          "default": 4,
+          "type": "number",
+          "minimum": 0
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "description": "Desenfoque de la capa (`layer-blur`) o de lo que está detrás de ella (`background-blur`)."
+    },
+    "PluginData": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "description": "Datos de plugins, separados por identificador de plugin."
+    },
+    "PageNode": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "type": {
+          "type": "string",
+          "const": "page"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "background": {
+          "default": {
+            "r": 0.10196078431372549,
+            "g": 0.09411764705882353,
+            "b": 0.12549019607843137,
+            "a": 1
+          },
+          "$ref": "#/$defs/Color"
+        },
+        "guides": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Guide"
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "prototypeStart": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "in-progress",
+            "review",
+            "done",
+            "archived"
+          ]
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "description": "Página del documento."
+    },
+    "Guide": {
+      "type": "object",
+      "properties": {
+        "axis": {
+          "type": "string",
+          "enum": [
+            "x",
+            "y"
+          ]
+        },
+        "offset": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "axis",
+        "offset"
+      ],
+      "description": "Guía de la página: una línea vertical (`axis: \"x\"`) u horizontal (`axis: \"y\"`) en la coordenada `offset`."
+    },
+    "SceneNode": {
+      "description": "Nodo de escena.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SectionNode"
+        },
+        {
+          "$ref": "#/$defs/FrameNode"
+        },
+        {
+          "$ref": "#/$defs/ComponentNode"
+        },
+        {
+          "$ref": "#/$defs/ComponentSetNode"
+        },
+        {
+          "$ref": "#/$defs/InstanceNode"
+        },
+        {
+          "$ref": "#/$defs/GroupNode"
+        },
+        {
+          "$ref": "#/$defs/BooleanNode"
+        },
+        {
+          "$ref": "#/$defs/RectangleNode"
+        },
+        {
+          "$ref": "#/$defs/EllipseNode"
+        },
+        {
+          "$ref": "#/$defs/PolygonNode"
+        },
+        {
+          "$ref": "#/$defs/StarNode"
+        },
+        {
+          "$ref": "#/$defs/LineNode"
+        },
+        {
+          "$ref": "#/$defs/VectorNode"
+        },
+        {
+          "$ref": "#/$defs/TextNode"
+        }
+      ]
+    },
+    "SectionNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "section"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Sección (desde 1.11): zona con nombre del lienzo para ordenar marcos. Vive en la página o dentro de otra sección; no recorta."
+    },
+    "ExportSetting": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "svg",
+            "pdf"
+          ]
+        },
+        "scale": {
+          "default": 1,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "suffix": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "description": "Configuración de exportación."
+    },
+    "LayoutChild": {
+      "type": "object",
+      "properties": {
+        "horizontal": {
+          "default": "fixed",
+          "type": "string",
+          "enum": [
+            "fixed",
+            "hug",
+            "fill"
+          ]
+        },
+        "vertical": {
+          "default": "fixed",
+          "type": "string",
+          "enum": [
+            "fixed",
+            "hug",
+            "fill"
+          ]
+        },
+        "absolute": {
+          "default": false,
+          "type": "boolean"
+        },
+        "gridColumn": {
+          "$ref": "#/$defs/GridPlacement"
+        },
+        "gridRow": {
+          "$ref": "#/$defs/GridPlacement"
+        }
+      },
+      "description": "Cómo se acomoda un hijo dentro de un auto-layout (desde 1.6)."
+    },
+    "GridPlacement": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "span": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "description": "Línea de inicio y cantidad de pistas."
+    },
+    "Constraints": {
+      "type": "object",
+      "properties": {
+        "horizontal": {
+          "default": "left",
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "center",
+            "left-right",
+            "scale"
+          ]
+        },
+        "vertical": {
+          "default": "top",
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "center",
+            "top-bottom",
+            "scale"
+          ]
+        }
+      },
+      "description": "Cómo sigue un hijo al marco cuando este cambia de tamaño (desde 1.6)."
+    },
+    "Interaction": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "default": "click",
+          "type": "string",
+          "enum": [
+            "click",
+            "hover",
+            "after-delay"
+          ]
+        },
+        "delay": {
+          "default": 800,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "action": {
+          "$ref": "#/$defs/InteractionAction"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "description": "Interacción de prototipo de una capa (desde 1.10)."
+    },
+    "InteractionAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "navigate"
+            },
+            "destination": {
+              "$ref": "#/$defs/Id"
+            },
+            "transition": {
+              "default": {},
+              "$ref": "#/$defs/Transition"
+            }
+          },
+          "required": [
+            "type",
+            "destination"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "back"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "open-url"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": [
+            "type",
+            "url"
+          ]
+        }
+      ],
+      "description": "Qué hace una interacción."
+    },
+    "Transition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "default": "instant",
+          "type": "string",
+          "enum": [
+            "instant",
+            "dissolve",
+            "slide-in",
+            "push"
+          ]
+        },
+        "direction": {
+          "default": "left",
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "top",
+            "bottom"
+          ]
+        },
+        "duration": {
+          "default": 300,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "easing": {
+          "default": "ease-out",
+          "type": "string",
+          "enum": [
+            "linear",
+            "ease-in",
+            "ease-out",
+            "ease-in-out"
+          ]
+        }
+      },
+      "description": "Transición entre marcos (desde 1.10)."
+    },
+    "Size": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 0
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "description": "Tamaño en unidades del documento (px)."
+    },
+    "FrameNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "frame"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "$ref": "#/$defs/CornerRadius"
+        },
+        "clipsContent": {
+          "default": true,
+          "type": "boolean"
+        },
+        "layout": {
+          "$ref": "#/$defs/AutoLayout"
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Marco: contenedor con forma propia que puede recortar su contenido."
+    },
+    "CornerRadius": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ],
+          "items": false,
+          "minItems": 4,
+          "maxItems": 4
+        }
+      ],
+      "description": "Radio de esquinas: un valor, o [arriba-izq, arriba-der, abajo-der, abajo-izq]."
+    },
+    "AutoLayout": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical",
+            "grid"
+          ]
+        },
+        "gap": {
+          "default": 0,
+          "type": "number"
+        },
+        "padding": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "top": {
+              "default": 0,
+              "type": "number",
+              "minimum": 0
+            },
+            "right": {
+              "default": 0,
+              "type": "number",
+              "minimum": 0
+            },
+            "bottom": {
+              "default": 0,
+              "type": "number",
+              "minimum": 0
+            },
+            "left": {
+              "default": 0,
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "primaryAlign": {
+          "default": "start",
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "space-between"
+          ]
+        },
+        "counterAlign": {
+          "default": "start",
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
+        "wrap": {
+          "default": false,
+          "type": "boolean"
+        },
+        "counterGap": {
+          "default": 0,
+          "type": "number"
+        },
+        "columns": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GridTrack"
+          }
+        },
+        "rows": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GridTrack"
+          }
+        },
+        "sizing": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "horizontal": {
+              "default": "fixed",
+              "type": "string",
+              "enum": [
+                "fixed",
+                "hug"
+              ]
+            },
+            "vertical": {
+              "default": "hug",
+              "type": "string",
+              "enum": [
+                "fixed",
+                "hug"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "description": "Auto-layout de un marco (desde 1.6), como en Figma."
+    },
+    "GridTrack": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)?fr$"
+        }
+      ],
+      "description": "Pista de grilla: px, \"auto\" o \"Nfr\"."
+    },
+    "ComponentNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "component"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "$ref": "#/$defs/CornerRadius"
+        },
+        "clipsContent": {
+          "default": true,
+          "type": "boolean"
+        },
+        "layout": {
+          "$ref": "#/$defs/AutoLayout"
+        },
+        "description": {
+          "default": "",
+          "type": "string"
+        },
+        "propertyDefinitions": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ComponentPropertyDefinition"
+          }
+        },
+        "codeBindings": {
+          "$ref": "#/$defs/CodeBindings"
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Componente principal: un marco que se reutiliza en instancias (desde 1.3)."
+    },
+    "ComponentPropertyDefinition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "boolean"
+            },
+            "defaultValue": {
+              "default": true,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "text"
+            },
+            "defaultValue": {
+              "default": "",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "instance-swap"
+            },
+            "defaultValue": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "defaultValue"
+          ]
+        }
+      ],
+      "description": "Propiedad de componente con su tipo y su valor por defecto."
+    },
+    "CodeBindings": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "export": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]*$"
+        },
+        "props": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][\\w$]*$"
+          }
+        }
+      },
+      "required": [
+        "package",
+        "export"
+      ],
+      "description": "Componente de código al que corresponde un componente (desde 1.9)."
+    },
+    "ComponentSetNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "componentSet"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "$ref": "#/$defs/CornerRadius"
+        },
+        "clipsContent": {
+          "default": true,
+          "type": "boolean"
+        },
+        "layout": {
+          "$ref": "#/$defs/AutoLayout"
+        },
+        "description": {
+          "default": "",
+          "type": "string"
+        },
+        "propertyDefinitions": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ComponentPropertyDefinition"
+          }
+        },
+        "codeBindings": {
+          "$ref": "#/$defs/CodeBindings"
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Conjunto de variantes: un marco con componentes como hijos (desde 1.4)."
+    },
+    "InstanceNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "instance"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "$ref": "#/$defs/CornerRadius"
+        },
+        "clipsContent": {
+          "default": true,
+          "type": "boolean"
+        },
+        "layout": {
+          "$ref": "#/$defs/AutoLayout"
+        },
+        "componentId": {
+          "type": "string"
+        },
+        "propertyValues": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "string"
+            ]
+          }
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size",
+        "componentId"
+      ],
+      "description": "Instancia de un componente (desde 1.3): sus hijos son copias de los del componente, con sus cambios propios en overrides."
+    },
+    "GroupNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "group"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "children": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "children"
+      ],
+      "description": "Grupo: contenedor sin forma propia; su caja es la de sus hijos. Nunca está vacío."
+    },
+    "BooleanNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "boolean"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "booleanOperation": {
+          "default": "union",
+          "$ref": "#/$defs/BooleanOperation"
+        },
+        "children": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "children"
+      ],
+      "description": "Operación booleana viva (desde 1.2): su forma es la combinación de las de sus hijos, pintada con sus propios rellenos y trazos. Como un grupo, su caja es la de sus hijos y nunca está vacío."
+    },
+    "BooleanOperation": {
+      "type": "string",
+      "enum": [
+        "union",
+        "subtract",
+        "intersect",
+        "exclude"
+      ],
+      "description": "Unión, resta (al primer hijo se le restan los demás), intersección o exclusión (par-impar)."
+    },
+    "RectangleNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "rectangle"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "$ref": "#/$defs/CornerRadius"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Rectángulo."
+    },
+    "EllipseNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "ellipse"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Elipse inscrita en su tamaño."
+    },
+    "PolygonNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "polygon"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "pointCount": {
+          "default": 3,
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 100
+        },
+        "cornerRadius": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Polígono regular inscrito en su tamaño."
+    },
+    "StarNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "star"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "pointCount": {
+          "default": 5,
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 100
+        },
+        "innerRadius": {
+          "default": 0.382,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cornerRadius": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Estrella inscrita en su tamaño."
+    },
+    "LineNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "line"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Línea de (0, 0) a (ancho, 0) en coordenadas locales; el alto es 0."
+    },
+    "VectorNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "vector"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "network": {
+          "default": {},
+          "$ref": "#/$defs/VectorNetwork"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Vector definido por una red vectorial."
+    },
+    "VectorNetwork": {
+      "type": "object",
+      "properties": {
+        "vertices": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VectorVertex"
+          }
+        },
+        "segments": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VectorSegment"
+          }
+        },
+        "regions": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VectorRegion"
+          }
+        }
+      },
+      "description": "Red vectorial: vértices, segmentos y regiones. Un path SVG es una red cuyos vértices tienen como máximo dos segmentos."
+    },
+    "VectorVertex": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "description": "Vértice de una red vectorial, en coordenadas locales del nodo."
+    },
+    "VectorSegment": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tangentStart": {
+          "default": {
+            "x": 0,
+            "y": 0
+          },
+          "$ref": "#/$defs/Point"
+        },
+        "tangentEnd": {
+          "default": {
+            "x": 0,
+            "y": 0
+          },
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "description": "Segmento entre dos vértices (índices). Las tangentes son relativas a cada vértice; (0, 0) es una recta."
+    },
+    "VectorRegion": {
+      "type": "object",
+      "properties": {
+        "windingRule": {
+          "default": "nonzero",
+          "type": "string",
+          "enum": [
+            "nonzero",
+            "evenodd"
+          ]
+        },
+        "loops": {
+          "type": "array",
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      },
+      "required": [
+        "loops"
+      ],
+      "description": "Región rellena: uno o más bucles cerrados de segmentos."
+    },
+    "TextNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "text"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "characters": {
+          "default": "",
+          "type": "string"
+        },
+        "style": {
+          "default": {},
+          "$ref": "#/$defs/TextStyle"
+        },
+        "styleRuns": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TextRun"
+          }
+        },
+        "autoResize": {
+          "default": "width-and-height",
+          "type": "string",
+          "enum": [
+            "none",
+            "height",
+            "width-and-height"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size"
+      ],
+      "description": "Texto."
+    },
+    "TextStyle": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "default": "Manrope",
+          "type": "string",
+          "minLength": 1
+        },
+        "fontWeight": {
+          "default": 400,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "fontStyle": {
+          "default": "normal",
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "fontSize": {
+          "default": 16,
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lineHeight": {
+          "default": {
+            "unit": "auto"
+          },
+          "$ref": "#/$defs/LineHeight"
+        },
+        "letterSpacing": {
+          "default": {
+            "unit": "px",
+            "value": 0
+          },
+          "$ref": "#/$defs/LetterSpacing"
+        },
+        "textAlign": {
+          "default": "left",
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "verticalAlign": {
+          "default": "top",
+          "type": "string",
+          "enum": [
+            "top",
+            "center",
+            "bottom"
+          ]
+        },
+        "textDecoration": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "underline",
+            "strikethrough"
+          ]
+        },
+        "textCase": {
+          "default": "original",
+          "type": "string",
+          "enum": [
+            "original",
+            "upper",
+            "lower",
+            "title"
+          ]
+        }
+      },
+      "description": "Estilo tipográfico de un texto."
+    },
+    "TextRun": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "style": {
+          "$ref": "#/$defs/TextStyleOverride"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "style"
+      ],
+      "description": "Tramo de texto con estilo propio: de `start` a `end` (sin incluirlo), en unidades UTF-16."
+    },
+    "CommentThread": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "page": {
+          "$ref": "#/$defs/Id"
+        },
+        "position": {
+          "$ref": "#/$defs/Point"
+        },
+        "node": {
+          "$ref": "#/$defs/Id"
+        },
+        "offset": {
+          "$ref": "#/$defs/Point"
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "messages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommentMessage"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "page",
+        "position",
+        "messages"
+      ],
+      "description": "Hilo de comentarios anclado a un punto de una página o a un nodo."
+    },
+    "CommentMessage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "editedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        }
+      },
+      "required": [
+        "id",
+        "author",
+        "body",
+        "createdAt"
+      ],
+      "description": "Un mensaje de un hilo de comentarios."
+    }
+  },
+  "title": "Archivo Oblicua Canvas, formato 1.11"
+}

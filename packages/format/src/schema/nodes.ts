@@ -319,6 +319,17 @@ const BooleanProps = z.object({
   booleanOperation: BooleanOperation.default('union'),
 });
 
+/**
+ * Sección (desde 1.11): una zona con nombre del lienzo para ordenar marcos, como en Figma. No
+ * recorta ni tiene auto-layout; vive en la página o dentro de otra sección.
+ */
+const SectionProps = z.object({
+  type: z.literal('section'),
+  ...sceneBase,
+  ...geometry,
+});
+
+export type SectionNode = z.output<typeof SectionProps> & { children: SceneNode[] };
 export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
 export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
 export type BooleanNode = z.output<typeof BooleanProps> & { children: SceneNode[] };
@@ -326,6 +337,7 @@ export type ComponentNode = z.output<typeof ComponentProps> & { children: SceneN
 export type InstanceNode = z.output<typeof InstanceProps> & { children: SceneNode[] };
 export type ComponentSetNode = z.output<typeof ComponentSetProps> & { children: SceneNode[] };
 export type SceneNode =
+  | SectionNode
   | FrameNode
   | ComponentSetNode
   | ComponentNode
@@ -340,6 +352,9 @@ export type SceneNode =
   | VectorNode
   | TextNode;
 
+type SectionNodeInput = z.input<typeof SectionProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
 type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
 type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
 type BooleanNodeInput = z.input<typeof BooleanProps> & { children: SceneNodeInput[] };
@@ -353,6 +368,7 @@ type ComponentSetNodeInput = z.input<typeof ComponentSetProps> & {
   children?: SceneNodeInput[] | undefined;
 };
 export type SceneNodeInput =
+  | SectionNodeInput
   | FrameNodeInput
   | ComponentSetNodeInput
   | ComponentNodeInput
@@ -369,6 +385,7 @@ export type SceneNodeInput =
 
 export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
   z.discriminatedUnion('type', [
+    SectionNode,
     FrameNode,
     ComponentNode,
     ComponentSetNode,
@@ -384,6 +401,14 @@ export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
     TextNode,
   ]),
 );
+
+export const SectionNode = SectionProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'SectionNode',
+  description:
+    'Sección (desde 1.11): zona con nombre del lienzo para ordenar marcos. Vive en la página o dentro de otra sección; no recorta.',
+});
 
 export const FrameNode = FrameProps.extend({
   children: z.array(SceneNode).default(() => []),
@@ -453,6 +478,8 @@ export const PageNode = z
     variableModes: z.record(z.string(), z.string()).optional(),
     /** Marco donde empieza el prototipo de la página (1.10). */
     prototypeStart: Id.optional(),
+    /** Estado de la página (desde 1.11), como en Figma: en curso, para revisar, completa o archivada. */
+    status: z.enum(['in-progress', 'review', 'done', 'archived']).optional(),
     pluginData: PluginData.default(() => ({})),
     children: z.array(SceneNode).default(() => []),
   })

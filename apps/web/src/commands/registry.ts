@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import type { AlignEdge, Session } from '@oblicua-canvas/core';
+import { type AlignEdge, type Session, updateNodes } from '@oblicua-canvas/core';
 import { i18n } from '@oblicua-canvas/i18n';
 import type { CanvasController } from '../canvas/controller';
 import type { ZoomAction } from '../canvas/navigation';
@@ -9,6 +9,7 @@ import { hasCopiedNodes } from '../clipboard';
 import { useCollabStore } from '../collab/collab';
 import { fileActions } from '../files/actions';
 import { goHome } from '../home/actions';
+import { STATUSES } from '../panels/PagesList';
 import { canRunPlugins, pluginActions } from '../plugins/actions';
 import { usePlugins } from '../plugins/store';
 import { hasCopiedProperties } from '../properties-clipboard';
@@ -317,6 +318,22 @@ const DEFINITIONS: readonly Definition[] = [
     'ungroup',
     anySelected((node) => node.type === 'group' || node.type === 'boolean'),
   ),
+  arrange('section', msg`Crear sección`, undefined, 'section seccion zona agrupar', (session) =>
+    session.selection.every((id) => {
+      const parent = session.doc.parentOf(id);
+      return (
+        parent !== undefined &&
+        (session.doc.typeOf(parent) === 'page' || session.doc.typeOf(parent) === 'section')
+      );
+    }),
+  ),
+  arrange(
+    'unsection',
+    msg`Quitar la sección`,
+    undefined,
+    'remove section quitar seccion',
+    anySelected((node) => node.type === 'section'),
+  ),
   arrange('forward', msg`Traer adelante`, [['mod', ']']], 'bring forward ordenar'),
   arrange('backward', msg`Mandar atrás`, [['mod', '[']], 'send backward ordenar'),
   arrange('front', msg`Traer al frente`, [['mod', 'shift', ']']], 'bring to front ordenar'),
@@ -580,6 +597,31 @@ function extraCommands(readOnly: boolean, session: Session | undefined): Palette
         section: t(S.plugins),
         keywords: 'plugin',
         run: () => void pluginActions.run(entry.manifest.id),
+      });
+    }
+  }
+  if (session && !readOnly) {
+    // Estado de la página actual (formato 1.11), también desde el teclado.
+    const page = session.currentPage;
+    const current = session.doc.get(page);
+    const status = current?.type === 'page' ? current.status : undefined;
+    for (const entry of STATUSES) {
+      if (entry.id === status) continue;
+      commands.push({
+        id: `page.status.${entry.id}`,
+        label: t(msg`Estado de la página: ${t(entry.label)}`),
+        section: t(S.pages),
+        keywords: 'status estado pagina revisar completa archivada en curso',
+        run: () => session.execute(updateNodes, { ids: [page], props: { status: entry.id } }),
+      });
+    }
+    if (status) {
+      commands.push({
+        id: 'page.status.none',
+        label: t(msg`Quitar el estado de la página`),
+        section: t(S.pages),
+        keywords: 'status estado pagina',
+        run: () => session.execute(updateNodes, { ids: [page], props: { status: undefined } }),
       });
     }
   }

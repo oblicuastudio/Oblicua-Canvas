@@ -38,6 +38,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: '1.8', to: '1.9', migrate: (file) => ({ ...file, formatVersion: '1.9' }) },
   // 1.10 suma el prototipado (`interactions`, `prototypeStart`).
   { from: '1.9', to: '1.10', migrate: (file) => ({ ...file, formatVersion: '1.10' }) },
+  // 1.11 suma las secciones, el estado de página, las listas y los hipervínculos.
+  { from: '1.10', to: '1.11', migrate: (file) => ({ ...file, formatVersion: '1.11' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

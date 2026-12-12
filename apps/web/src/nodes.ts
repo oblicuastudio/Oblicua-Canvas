@@ -1,6 +1,12 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { type CreateNodeArgs, createNode, type NodeId, type Session } from '@oblicua-canvas/core';
+import {
+  type CreateNodeArgs,
+  createNode,
+  type NodeId,
+  SECTION_COLOR,
+  type Session,
+} from '@oblicua-canvas/core';
 import type { NodeType } from '@oblicua-canvas/format';
 import {
   Circle,
@@ -8,6 +14,7 @@ import {
   Diamond,
   Frame,
   Group,
+  Hash,
   Hexagon,
   LayoutGrid,
   type LucideIcon,
@@ -23,6 +30,7 @@ import type { ToolId } from './tools';
 /** Nombre visible y ícono de cada tipo de nodo de escena. */
 export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Icon: LucideIcon }>> =
   {
+    section: { label: msg`Sección`, Icon: Hash },
     frame: { label: msg`Marco`, Icon: Frame },
     component: { label: msg`Componente`, Icon: Component },
     componentSet: { label: msg`Conjunto de componentes`, Icon: LayoutGrid },
@@ -38,11 +46,12 @@ export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Ic
     text: { label: msg`Texto`, Icon: Type },
   };
 
-export type CreatableKind = 'frame' | 'rectangle' | 'ellipse' | 'text';
+export type CreatableKind = 'frame' | 'section' | 'rectangle' | 'ellipse' | 'text';
 
 /** Herramientas que crean un nodo con un clic en el lienzo. */
 export const CREATION_TOOLS: Partial<Record<ToolId, CreatableKind>> = {
   frame: 'frame',
+  section: 'section',
   rectangle: 'rectangle',
   ellipse: 'ellipse',
   text: 'text',
@@ -51,6 +60,7 @@ export const CREATION_TOOLS: Partial<Record<ToolId, CreatableKind>> = {
 /** Tamaño de una forma creada con un clic (sin arrastrar). */
 export const DEFAULT_SIZES: Readonly<Record<CreatableKind, { width: number; height: number }>> = {
   frame: { width: 200, height: 150 },
+  section: { width: 640, height: 480 },
   rectangle: { width: 100, height: 100 },
   ellipse: { width: 100, height: 100 },
   text: { width: 100, height: 24 },
@@ -82,6 +92,11 @@ export function creationArgs(
       return {
         type: 'frame',
         props: { name, transform, size: DEFAULT_SIZES.frame, fills: solid(WHITE) },
+      };
+    case 'section':
+      return {
+        type: 'section',
+        props: { name, transform, size: DEFAULT_SIZES.section, fills: solid(SECTION_COLOR) },
       };
     case 'rectangle':
       return {

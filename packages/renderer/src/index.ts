@@ -36,7 +36,7 @@ export {
   imageColorMatrix,
   imageMatrix,
 } from './scene/build';
-export { hitsItem, hitTest, sortTopmostFirst } from './scene/hit';
+export { hitsItem, hitTest, sectionsAt, sortTopmostFirst } from './scene/hit';
 export { Scene, type SceneOptions } from './scene/scene';
 export type * from './scene/types';
 export { SpatialIndex } from './spatial/index';

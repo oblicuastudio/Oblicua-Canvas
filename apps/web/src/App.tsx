@@ -256,10 +256,10 @@ function Tools() {
 
   // Con un enlace de solo lectura solo quedan Mover y Mano (como en Figma).
   const available = readOnly ? TOOLS.filter((tool) => READ_ONLY_TOOLS.includes(tool.id)) : TOOLS;
-  const items = available.map(({ id, label, shortcut, Icon }) => ({
+  const items = available.map(({ id, label, shortcut, shift, Icon }) => ({
     id,
     label: runtime._(label),
-    shortcut,
+    shortcut: shift ? `⇧${shortcut}` : shortcut,
     icon: <Icon aria-hidden="true" />,
   }));
 

@@ -41,6 +41,7 @@ export {
   type PastePropertiesArgs,
   pasteProperties,
 } from './commands/properties';
+export * from './commands/sections';
 export {
   type ReplaceTextArgs,
   replaceText,

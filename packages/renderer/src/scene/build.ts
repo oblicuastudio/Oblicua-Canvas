@@ -222,6 +222,8 @@ function movePaint(paint: ScenePaint, dx: number, dy: number): ScenePaint {
 export function geometryOf(node: ShapeProps): SceneGeometry {
   const { width, height } = node.size;
   switch (node.type) {
+    case 'section':
+      return { kind: 'rect', width, height, radii: [2, 2, 2, 2] };
     case 'frame':
     case 'component':
     case 'componentSet':

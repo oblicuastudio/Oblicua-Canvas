@@ -1,6 +1,7 @@
 import {
   type CreateNodeArgs,
   createNode,
+  createSection,
   type Gesture,
   invert,
   multiply,
@@ -10,6 +11,7 @@ import {
   type Session,
   type TransformNodesArgs,
   transformNodes,
+  transformRect,
   translateNodes,
   translation,
   type UpdateNodesArgs,
@@ -19,7 +21,7 @@ import {
 } from '@oblicua-canvas/core';
 import type { Guide as PageGuide } from '@oblicua-canvas/format';
 import { isFrameLike, isGroupLike } from '@oblicua-canvas/format';
-import { hitTest, outlineOf, type Scene } from '@oblicua-canvas/renderer';
+import { hitTest, outlineOf, type Scene, sectionsAt } from '@oblicua-canvas/renderer';
 import {
   CREATION_TOOLS,
   type CreatableKind,
@@ -212,7 +214,10 @@ export class Interaction {
         kind: 'create',
         start,
         kindOf: creatable,
-        parent: this.frameUnder(start, []) ?? this.page,
+        parent:
+          creatable === 'section'
+            ? (this.sectionUnder(start, []) ?? this.page)
+            : (this.frameUnder(start, []) ?? this.page),
         name: nextName(this.session, creatable, this.host.label(creatable)),
         targets: this.targets([]),
         gesture: undefined,
@@ -292,11 +297,13 @@ export class Interaction {
     }
 
     if (!pointer.shift) this.session.clearSelection();
+    // Dentro de una sección, el rectángulo elige entre lo que tiene adentro.
+    const scope = marqueeScope(this.session.doc, this.page, selection);
     this.state = {
       kind: 'marquee',
       start: pointer.page,
       base: pointer.shift ? [...selection] : [],
-      scope: marqueeScope(this.session.doc, this.page, selection),
+      scope: scope === this.page ? (this.sectionUnder(pointer.page, []) ?? scope) : scope,
       rect: { ...pointer.page, width: 0, height: 0 },
     };
   }
@@ -526,6 +533,14 @@ export class Interaction {
       x: Math.round(center.x - size.width / 2),
       y: Math.round(center.y - size.height / 2),
     };
+    if (kind === 'section') {
+      const parent = this.sectionUnder(center, []) ?? this.page;
+      const toParent = invert(this.session.doc.worldTransform(parent)) ?? [1, 0, 0, 1, 0, 0];
+      const rect = transformRect(toParent, { ...corner, ...size });
+      const section = this.session.execute(createSection, { parent, rect, name });
+      this.host.setTool('move');
+      return section;
+    }
     const parent = this.frameUnder(center, []) ?? this.page;
     const id = this.session.execute(
       createNode,
@@ -697,22 +712,43 @@ export class Interaction {
   ): NodeId | undefined {
     const doc = this.session.doc;
     if (pointer?.mod) return undefined;
-    if (!isFrameLike(doc.typeOf(hit)) || doc.parentOf(hit) !== this.page) return undefined;
+    const parent = doc.parentOf(hit);
+    const topLevel =
+      parent === this.page || (parent !== undefined && doc.typeOf(parent) === 'section');
+    if (!isFrameLike(doc.typeOf(hit)) || !topLevel) return undefined;
     if (doc.childrenOf(hit).length === 0 || selection.includes(hit)) return undefined;
     return hit;
   }
 
-  /** Marco más profundo bajo el punto, que no sea parte de `exclude`. */
+  /**
+   * Marco más profundo bajo el punto, que no sea parte de `exclude`; si no hay, la sección más
+   * profunda (lo que se suelta en una sección queda adentro). Una sección que se mueve solo
+   * entra en otra sección, nunca en un marco.
+   */
   private frameUnder(point: Vec2, exclude: readonly NodeId[]): NodeId | undefined {
     const doc = this.session.doc;
     const excluded = new Set(exclude);
-    return hitTest(this.host.scene, this.page, point).find(
-      (id) =>
-        (doc.typeOf(id) === 'frame' ||
-          doc.typeOf(id) === 'component' ||
-          doc.typeOf(id) === 'componentSet') &&
-        !excluded.has(id) &&
-        !doc.ancestors(id).some((ancestor) => excluded.has(ancestor)),
+    const allowed = (id: NodeId) =>
+      !excluded.has(id) && !doc.ancestors(id).some((ancestor) => excluded.has(ancestor));
+    if (!exclude.some((id) => doc.typeOf(id) === 'section')) {
+      const frame = hitTest(this.host.scene, this.page, point).find(
+        (id) =>
+          (doc.typeOf(id) === 'frame' ||
+            doc.typeOf(id) === 'component' ||
+            doc.typeOf(id) === 'componentSet') &&
+          allowed(id),
+      );
+      if (frame !== undefined) return frame;
+    }
+    return this.sectionUnder(point, exclude);
+  }
+
+  /** Sección más profunda bajo el punto, que no sea parte de `exclude`. */
+  private sectionUnder(point: Vec2, exclude: readonly NodeId[]): NodeId | undefined {
+    const doc = this.session.doc;
+    const excluded = new Set(exclude);
+    return sectionsAt(this.host.scene, this.page, point).find(
+      (id) => !excluded.has(id) && !doc.ancestors(id).some((ancestor) => excluded.has(ancestor)),
     );
   }
 
@@ -837,7 +873,18 @@ export class Interaction {
       const node = doc.require(id);
       if (('visible' in node && !node.visible) || ('locked' in node && node.locked)) return false;
       const box = doc.worldBounds(id);
-      return box !== undefined && rectsIntersect(box, rect);
+      if (box === undefined) return false;
+      // Una sección solo entra si el rectángulo la cubre entera (si no, se elige al arrastrar
+      // dentro de ella).
+      if (node.type === 'section') {
+        return (
+          box.x >= rect.x &&
+          box.y >= rect.y &&
+          box.x + box.width <= rect.x + rect.width &&
+          box.y + box.height <= rect.y + rect.height
+        );
+      }
+      return rectsIntersect(box, rect);
     });
     const next = [...new Set([...state.base, ...touched])];
     this.session.select(next);
@@ -879,6 +926,10 @@ export class Interaction {
   }
 
   private finishCreate(state: Extract<State, { kind: 'create' }>): void {
+    if (state.kindOf === 'section') {
+      this.finishSection(state);
+      return;
+    }
     if (state.gesture) {
       state.gesture.commit();
       const created = this.session.selection[0];
@@ -907,6 +958,31 @@ export class Interaction {
         return;
       }
     }
+    this.host.setTool('move');
+  }
+
+  /**
+   * Una sección se dibuja como cualquier forma, pero al soltar se crea con `createSection`, que
+   * además adopta lo que quedó entero adentro: todo en un solo paso del historial.
+   */
+  private finishSection(state: Extract<State, { kind: 'create' }>): void {
+    const doc = this.session.doc;
+    let rect: Rect;
+    if (state.gesture) {
+      const created = this.session.selection[0];
+      const box = created === undefined ? undefined : doc.worldBounds(created);
+      state.gesture.cancel();
+      rect = box ?? { ...state.start, ...DEFAULT_SIZES.section };
+    } else {
+      rect = {
+        x: Math.round(state.start.x),
+        y: Math.round(state.start.y),
+        ...DEFAULT_SIZES.section,
+      };
+    }
+    const toParent = invert(doc.worldTransform(state.parent)) ?? [1, 0, 0, 1, 0, 0];
+    const local = transformRect(toParent, rect);
+    this.session.execute(createSection, { parent: state.parent, rect: local, name: state.name });
     this.host.setTool('move');
   }
 

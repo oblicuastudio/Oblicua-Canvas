@@ -28,6 +28,8 @@ const WITH_SELECTION: readonly (readonly string[])[] = [
   [
     'arrange.group',
     'arrange.ungroup',
+    'arrange.section',
+    'arrange.unsection',
     'layout.add',
     'layout.remove',
     'arrange.flatten',
