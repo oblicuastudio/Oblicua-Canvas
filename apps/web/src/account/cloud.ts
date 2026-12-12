@@ -17,6 +17,17 @@ export interface CloudFile {
   updatedAt: number;
   /** Token de edición de la sala, firmado por el servidor para esta cuenta. */
   token: string;
+  /** Datos del Inicio, compartidos entre los dispositivos de la cuenta. */
+  favorite?: boolean;
+  trashedAt?: number;
+  project?: string;
+}
+
+/** Un proyecto del Inicio. */
+export interface CloudProject {
+  id: string;
+  name: string;
+  createdAt: number;
 }
 
 interface CloudState {
@@ -96,13 +107,29 @@ export async function addCloudFile(file: {
 
 export async function updateCloudFile(
   roomId: string,
-  changes: { name?: string; updatedAt?: number },
+  changes: {
+    name?: string;
+    updatedAt?: number;
+    favorite?: boolean;
+    trashedAt?: number | null;
+    project?: string | null;
+  },
 ): Promise<void> {
   await call(`/archivos/${encodeURIComponent(roomId)}`, { method: 'PATCH', ...json(changes) });
 }
 
 export async function removeCloudFile(roomId: string): Promise<void> {
   await call(`/archivos/${encodeURIComponent(roomId)}`, { method: 'DELETE' });
+}
+
+export async function listCloudProjects(): Promise<CloudProject[]> {
+  const body = (await (await call('/proyectos')).json()) as { proyectos: CloudProject[] };
+  return body.proyectos;
+}
+
+/** Reemplaza la lista de proyectos de la cuenta. */
+export async function saveCloudProjects(projects: readonly CloudProject[]): Promise<void> {
+  await call('/proyectos', { method: 'PUT', ...json({ proyectos: projects }) });
 }
 
 /** Miniatura que se ve en el Inicio de otros dispositivos (hasta 120 KiB). */
@@ -166,6 +193,16 @@ async function upload(doc: StoredDocument): Promise<string | undefined> {
   return pushed ? roomId : undefined;
 }
 
+/** Lo que el Inicio sabía del documento sin cuenta (favorito, papelera, proyecto) sube con él. */
+async function carryMeta(roomId: string, doc: StoredDocument): Promise<void> {
+  if (!doc.favorite && doc.trashedAt === undefined && doc.project === undefined) return;
+  await updateCloudFile(roomId, {
+    ...(doc.favorite ? { favorite: true } : {}),
+    ...(doc.trashedAt !== undefined ? { trashedAt: doc.trashedAt } : {}),
+    ...(doc.project !== undefined ? { project: doc.project } : {}),
+  });
+}
+
 let uploading: Promise<void> | undefined;
 
 /**
@@ -192,9 +229,11 @@ export function uploadLocalDocuments(): Promise<void> {
                 roomId: room.roomId,
                 token: room.token,
               });
+              await carryMeta(room.roomId, doc);
             }
           } else if (!doc.remote) {
-            await upload(doc);
+            const roomId = await upload(doc);
+            if (roomId) await carryMeta(roomId, doc);
           }
         } catch (error) {
           console.error('Oblicua Canvas: no se pudo subir un documento a la cuenta', error);

@@ -33,6 +33,12 @@ export {
   openLoroSession,
 } from './loro/session';
 export {
+  copyRoomToDevice,
+  duplicateStoredDocument,
+  renameRoomDocument,
+  renameStoredDocument,
+} from './manage';
+export {
   initLoro,
   type NewDocumentNames,
   newDocumentFile,
@@ -73,6 +79,7 @@ export {
 } from './remote';
 export { LocalPersistence, type PersistenceOptions, type SaveStatus } from './storage/persistence';
 export {
+  type DocumentMeta,
   DocumentRepository,
   type RepositoryOptions,
   type StoredContent,

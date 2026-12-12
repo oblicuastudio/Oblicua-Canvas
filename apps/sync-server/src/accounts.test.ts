@@ -189,6 +189,63 @@ describe('archivos de la cuenta', () => {
   });
 });
 
+describe('organizar el Inicio con la cuenta', () => {
+  it('marca favoritos, manda a la papelera y mueve a un proyecto', async () => {
+    const api = handler();
+    const ana = (await register(api, 'ana@prueba.test')).body.token;
+    const { roomId } = (await (
+      await call(api, 'POST', '/api/cuenta/archivos', ana, { name: 'Landing' })
+    ).json()) as { roomId: string };
+    const patch = (body: unknown) =>
+      call(api, 'PATCH', `/api/cuenta/archivos/${roomId}`, ana, body);
+    const listed = async () =>
+      (
+        (await (await call(api, 'GET', '/api/cuenta/archivos', ana)).json()) as {
+          archivos: Record<string, unknown>[];
+        }
+      ).archivos[0];
+
+    expect((await patch({ favorite: true, trashedAt: 5_000, project: 'p-1' })).status).toBe(200);
+    expect(await listed()).toMatchObject({ favorite: true, trashedAt: 5_000, project: 'p-1' });
+    // Renombrar o volver a sumar el archivo no borra esos datos.
+    await patch({ name: 'Landing 2' });
+    expect(await listed()).toMatchObject({ name: 'Landing 2', favorite: true, project: 'p-1' });
+
+    expect((await patch({ favorite: false, trashedAt: null, project: null })).status).toBe(200);
+    const after = await listed();
+    expect(after?.favorite).toBeUndefined();
+    expect(after?.trashedAt).toBeUndefined();
+    expect(after?.project).toBeUndefined();
+
+    expect((await patch({ project: '../x' })).status).toBe(400);
+    expect((await patch({ trashedAt: 'ayer' })).status).toBe(400);
+  });
+
+  it('guarda la lista de proyectos de cada cuenta', async () => {
+    const api = handler();
+    const ana = (await register(api, 'ana@prueba.test')).body.token;
+    const beto = (await register(api, 'beto@prueba.test')).body.token;
+    const path = '/api/cuenta/proyectos';
+    expect(await (await call(api, 'GET', path, ana)).json()).toEqual({ proyectos: [] });
+    const proyectos = [
+      { id: 'p-1', name: '  Clientes  ', createdAt: 1_000 },
+      { id: 'p-2', name: 'Personal', createdAt: 2_000 },
+    ];
+    expect((await call(api, 'PUT', path, ana, { proyectos })).status).toBe(200);
+    expect(await (await call(api, 'GET', path, ana)).json()).toEqual({
+      proyectos: [
+        { id: 'p-1', name: 'Clientes', createdAt: 1_000 },
+        { id: 'p-2', name: 'Personal', createdAt: 2_000 },
+      ],
+    });
+    expect(await (await call(api, 'GET', path, beto)).json()).toEqual({ proyectos: [] });
+    const twice = [proyectos[0], proyectos[0]];
+    expect((await call(api, 'PUT', path, ana, { proyectos: twice })).status).toBe(400);
+    expect((await call(api, 'PUT', path, ana, { proyectos: [{ id: 'p-3' }] })).status).toBe(400);
+    expect((await call(api, 'GET', path)).status).toBe(401);
+  });
+});
+
 describe('importar páginas con cuenta (Cloudflare)', () => {
   it('pide la sesión antes de usar el navegador', async () => {
     let captured = 0;
@@ -220,7 +277,7 @@ describe('importar páginas con cuenta (Cloudflare)', () => {
 });
 
 describe('en disco', () => {
-  it('guarda cuentas, archivos y miniaturas', async () => {
+  it('guarda cuentas, archivos, miniaturas y proyectos', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'oblicua-cuentas-'));
     const id = '11111111-2222-3333-4444-555555555555';
     try {
@@ -247,6 +304,8 @@ describe('en disco', () => {
       expect(await again.thumbnail(id, 'a')).toEqual(new Uint8Array([9, 9]));
       expect(await again.remove(id, 'a')).toBe(true);
       expect(await again.thumbnail(id, 'a')).toBeUndefined();
+      await store.setProjects(id, [{ id: 'p-1', name: 'Clientes', createdAt: 3 }]);
+      expect(await again.projects(id)).toEqual([{ id: 'p-1', name: 'Clientes', createdAt: 3 }]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

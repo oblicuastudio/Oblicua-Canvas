@@ -56,7 +56,7 @@ test.describe('inicio', () => {
     await expect(page.getByRole('row', { name: 'Agenda' })).toBeVisible();
   });
 
-  test('buscar filtra los recientes y eliminar pide confirmación', async ({ page }) => {
+  test('buscar filtra los recientes; borrar pasa por la papelera', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Usar la plantilla Redes sociales' }).click();
     await expect(page.getByRole('row', { name: 'Historia' })).toBeVisible();
@@ -70,9 +70,62 @@ test.describe('inicio', () => {
     await expect(recientes.getByRole('listitem')).toHaveCount(1);
 
     await page.getByRole('button', { name: 'Más opciones para Redes sociales' }).click();
-    await page.getByRole('menuitem', { name: 'Eliminar…' }).click();
-    await expect(page.getByRole('alertdialog')).toContainText('no se puede recuperar');
-    await page.getByRole('button', { name: 'Eliminar', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Mover a la papelera' }).click();
     await expect(page.getByText('No hay archivos con ese nombre.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Papelera' }).click();
+    const papelera = page.getByRole('list', { name: 'Archivos en la papelera' });
+    await expect(papelera.getByText('Redes sociales')).toBeVisible();
+    await page.getByRole('button', { name: 'Más opciones para Redes sociales' }).click();
+    await page.getByRole('menuitem', { name: 'Eliminar para siempre…' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('No se puede deshacer');
+    await page.getByRole('button', { name: 'Eliminar para siempre', exact: true }).click();
+    await expect(page.getByText('La papelera está vacía.')).toBeVisible();
+  });
+
+  test('renombrar, duplicar, favoritos y proyectos desde la tarjeta', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Usar la plantilla Presentación' }).click();
+    await expect(page.getByRole('row', { name: 'Portada' })).toBeVisible();
+    await page.getByRole('button', { name: 'Oblicua Canvas' }).click();
+    const recientes = page.getByRole('list', { name: 'Archivos recientes' });
+
+    await page.getByRole('button', { name: 'Más opciones para Presentación' }).click();
+    await page.getByRole('menuitem', { name: 'Renombrar' }).click();
+    const campo = page.getByRole('textbox', { name: 'Nombre del archivo' });
+    await expect(campo).toBeFocused();
+    await campo.fill('Pitch');
+    await campo.press('Enter');
+    await expect(recientes.getByRole('button', { name: 'Abrir Pitch' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Más opciones para Pitch' }).click();
+    await page.getByRole('menuitem', { name: 'Duplicar' }).click();
+    await expect(recientes.getByRole('button', { name: 'Abrir Pitch (copia)' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Más opciones para Pitch (copia)' }).click();
+    await page.getByRole('menuitem', { name: 'Agregar a favoritos' }).click();
+    await page.getByRole('button', { name: 'Favoritos' }).click();
+    await expect(
+      page
+        .getByRole('list', { name: 'Favoritos' })
+        .getByRole('button', { name: 'Abrir Pitch (copia)' }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
+    await page.getByRole('textbox', { name: 'Nombre del proyecto' }).fill('Clientes');
+    await page.getByRole('button', { name: 'Crear proyecto' }).click();
+    await expect(page.getByRole('heading', { name: 'Clientes', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Inicio' }).click();
+    await page.getByRole('button', { name: 'Más opciones para Pitch', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Mover a un proyecto' }).click();
+    await page.getByRole('menuitem', { name: 'Clientes' }).click();
+    await page.getByRole('button', { name: /^Clientes/ }).click();
+    const proyecto = page.getByRole('list', { name: 'Archivos del proyecto' });
+    await expect(proyecto.getByRole('listitem')).toHaveCount(1);
+    await expect(proyecto.getByRole('button', { name: 'Abrir Pitch' })).toBeVisible();
+
+    // Abrir el archivo renombrado muestra el nombre nuevo.
+    await proyecto.getByRole('button', { name: 'Abrir Pitch' }).click();
+    await expect(page).toHaveTitle('Pitch — Oblicua Canvas');
   });
 });

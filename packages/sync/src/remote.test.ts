@@ -334,3 +334,30 @@ describe('documentos compartidos en el dispositivo', () => {
     ).rejects.toBeInstanceOf(RemoteDeniedError);
   });
 });
+
+describe('organizar documentos de la nube', () => {
+  it('renombra y copia el documento de una sala sin abrirlo', async () => {
+    const { copyRoomToDevice, renameRoomDocument } = await import('./manage');
+    const { documentRoot } = await import('./loro/document');
+    const owner = loroFromFile(exampleFile());
+    const roomId = `sala-nube-${Date.now()}`;
+    const link = { url, roomId, token: 'edición' };
+    const remote = await connectRemote(owner, link);
+    await remote.synced();
+
+    expect(await renameRoomDocument(link, 'Nombre nuevo', { settleMs: 200 })).toBe(true);
+    await until(() => documentRoot(owner)?.data.get('name') === 'Nombre nuevo');
+
+    const repo = await DocumentRepository.open({
+      databaseName: `oblicua-canvas-nube-${Date.now()}`,
+    });
+    const id = await copyRoomToDevice(repo, link, 'Copia');
+    const [copy] = await repo.list();
+    expect(copy).toMatchObject({ id, name: 'Copia' });
+    expect(copy?.remote).toBeUndefined();
+    // La sala sigue con su nombre.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(documentRoot(owner)?.data.get('name')).toBe('Nombre nuevo');
+    await remote.close();
+  });
+});

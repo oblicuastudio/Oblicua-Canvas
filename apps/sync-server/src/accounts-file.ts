@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   type AccountFile,
+  type AccountProject,
   type AccountStore,
   normalizeEmail,
   ROOM_ID_PATTERN,
@@ -103,6 +104,27 @@ export class FileAccountStore implements AccountStore {
     const temp = `${target}.${crypto.randomUUID()}.tmp`;
     await writeFile(temp, png);
     await rename(temp, target);
+  }
+
+  async projects(userId: string): Promise<AccountProject[]> {
+    try {
+      const text = await readFile(join(this.folder(userId), 'proyectos.json'), 'utf8');
+      const value: unknown = JSON.parse(text);
+      return Array.isArray(value) ? (value as AccountProject[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  setProjects(userId: string, projects: AccountProject[]): Promise<void> {
+    return this.serial(userId, async () => {
+      const folder = this.folder(userId);
+      await mkdir(folder, { recursive: true });
+      const target = join(folder, 'proyectos.json');
+      const temp = `${target}.${crypto.randomUUID()}.tmp`;
+      await writeFile(temp, JSON.stringify(projects));
+      await rename(temp, target);
+    });
   }
 }
 

@@ -658,6 +658,195 @@
   translate: 0 0;
 }
 
+/* Favorito: una estrella sobre la miniatura */
+.file-card__star {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgb(15 12 20 / 0.72);
+  color: #ffc94d;
+  backdrop-filter: blur(6px);
+}
+
+.file-card__star svg {
+  fill: currentColor;
+}
+
+/* En la papelera: la tarjeta se apaga un poco y no abre */
+.file-card[data-trashed] .file-card__preview {
+  opacity: 0.6;
+  filter: saturate(0.6);
+}
+
+.file-card[data-trashed] .file-card__open {
+  cursor: default;
+}
+
+/* Renombrar en la tarjeta */
+.file-card__rename {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  margin: -3px 0 0 -6px;
+  padding: 0 6px;
+  border: 1px solid var(--ob-focus);
+  border-radius: 6px;
+  background: var(--ob-surface-1);
+  color: var(--ob-text-1);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+.file-menu__label {
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Proyectos en el costado */
+.home__sidebar {
+  min-height: 0;
+}
+
+.home__projects {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ob-border-subtle);
+}
+
+.home__projects-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 10px;
+}
+
+.home__projects-title {
+  margin: 0;
+  color: var(--ob-text-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.home__projects-add {
+  width: 26px;
+  height: 26px;
+  color: var(--ob-text-2);
+}
+
+.home__projects-add svg,
+.home__project-more svg {
+  width: 15px;
+  height: 15px;
+}
+
+.home__projects-empty {
+  margin: 2px 0 0;
+  padding: 0 10px;
+  color: var(--ob-text-3);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.home__projects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.home__project {
+  position: relative;
+}
+
+.home__project .home__nav-item {
+  width: 100%;
+  padding-right: 34px;
+}
+
+.home__project-name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home__project .home__nav-count {
+  margin-right: 0;
+}
+
+.home__project-more {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  color: var(--ob-text-3);
+  opacity: 0;
+}
+
+.home__project:hover .home__project-more,
+.home__project-more[data-focus-visible],
+.home__project-more[data-pressed],
+.home__project-more[aria-expanded="true"] {
+  opacity: 1;
+}
+
+/* Con el botón de más opciones visible, el contador se corre */
+.home__project:hover .home__nav-count {
+  visibility: hidden;
+}
+
+/* Páginas de favoritos, papelera y proyecto */
+.home__page {
+  padding-top: 26px;
+}
+
+.home__page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.home__page-title {
+  margin: 0 0 6px;
+  font-family: var(--ob-font-brand);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.home__page-head .ob-button {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+/* Ventana de nombre */
+.home__name-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-3);
+}
+
 /* Pie del Inicio */
 .home__footer {
   display: flex;

@@ -8,8 +8,12 @@ msgstr ""
 "Language: pt-BR\n"
 
 #: apps/web/src/home/HomeScreen.tsx
-msgid "¿Eliminar el archivo?"
-msgstr "Excluir o arquivo?"
+msgid "¿Eliminar el proyecto?"
+msgstr "Excluir o projeto?"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "¿Eliminar para siempre?"
+msgstr "Excluir para sempre?"
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "¿No tienes cuenta?"
@@ -22,6 +26,10 @@ msgstr "O que vamos criar hoje, {firstName}?"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "¿Qué vamos a diseñar hoy?"
 msgstr "O que vamos criar hoje?"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "¿Vaciar la papelera?"
+msgstr "Esvaziar a lixeira?"
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "¿Ya tienes cuenta?"
@@ -37,12 +45,12 @@ msgid "«{0}» no es un documento de Oblicua Canvas válido"
 msgstr "“{0}” não é um documento Oblicua Canvas válido"
 
 #: apps/web/src/home/HomeScreen.tsx
-msgid "«{deletingName}» se borra de este dispositivo y no se puede recuperar. Si está compartido, la copia del servidor sigue disponible con su enlace."
-msgstr "“{deletingName}” será excluído deste dispositivo e não poderá ser recuperado. Se estiver compartilhado, a cópia do servidor continua disponível pelo link."
+msgid "«{name}» se borra de este dispositivo. No se puede deshacer. Si está compartido, la copia del servidor sigue disponible con su enlace."
+msgstr "“{name}” será excluído deste dispositivo. Não dá para desfazer. Se estiver compartilhado, a cópia do servidor continua disponível pelo link."
 
 #: apps/web/src/home/HomeScreen.tsx
-msgid "«{deletingName}» se borra de tu cuenta y de este dispositivo. Quienes tengan un enlace para compartirlo todavía pueden abrirlo."
-msgstr "“{deletingName}” será removido da sua conta e deste dispositivo. Quem tiver um link de compartilhamento ainda poderá abri-lo."
+msgid "«{name}» se borra de tu cuenta y de este dispositivo. No se puede deshacer. Quienes tengan un enlace para compartirlo todavía pueden abrirlo."
+msgstr "“{name}” será excluído da sua conta e deste dispositivo. Não dá para desfazer. Quem tiver um link de compartilhamento ainda pode abri-lo."
 
 #. placeholder {0}: visible.length
 #: apps/web/src/home/HomeScreen.tsx
@@ -93,6 +101,10 @@ msgstr "{chip}, {label}"
 msgid "{name} — Oblicua Canvas"
 msgstr "{name} — Oblicua Canvas"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "{name} (copia)"
+msgstr "{name} (cópia)"
+
 #. placeholder {0}: mode.name
 #: apps/web/src/VariablesDialog.tsx
 msgid "{name} en {0}"
@@ -142,7 +154,7 @@ msgstr "Embaixo ao centro"
 msgid "abierto"
 msgstr "aberto"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Abierto · {when}"
 msgstr "Aberto · {when}"
 
@@ -154,11 +166,12 @@ msgstr "Abrindo documento…"
 msgid "Abriendo la página y convirtiéndola en capas… Puede tardar hasta un minuto."
 msgstr "Abrindo a página e convertendo em camadas… Pode levar até um minuto."
 
+#: apps/web/src/home/HomeCards.tsx
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Abrir"
 msgstr "Abrir"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Abrir {name}"
 msgstr "Abrir {name}"
 
@@ -248,6 +261,10 @@ msgstr "Adicione outro quadro à página para vinculá-lo."
 msgid "Agregar {title}"
 msgstr "Adicionar {title}"
 
+#: apps/web/src/home/HomeCards.tsx
+msgid "Agregar a favoritos"
+msgstr "Adicionar aos favoritos"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/LayoutSections.tsx
 #: apps/web/src/shortcuts.ts
@@ -289,6 +306,10 @@ msgstr "Adicionar uma propriedade"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Agregar variante"
 msgstr "Adicionar variante"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Agrupa tus archivos en proyectos: uno por cliente, tema o equipo."
+msgstr "Agrupe seus arquivos em projetos: um por cliente, tema ou equipe."
 
 #: apps/web/src/commands/registry.ts
 msgid "Agrupar la selección"
@@ -447,6 +468,14 @@ msgid "Archivo"
 msgstr "Arquivo"
 
 #: apps/web/src/home/HomeScreen.tsx
+msgid "Archivos del proyecto"
+msgstr "Arquivos do projeto"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Archivos en la papelera"
+msgstr "Arquivos na lixeira"
+
+#: apps/web/src/home/HomeScreen.tsx
 msgid "Archivos recientes"
 msgstr "Arquivos recentes"
 
@@ -585,7 +614,7 @@ msgid "Cambiar la imagen"
 msgstr "Trocar imagem"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeDialogs.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Cancelar"
 msgstr "Cancelar"
@@ -804,7 +833,7 @@ msgstr "Como os outros veem você"
 msgid "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
 msgstr "Compartilhe este documento com um link para vê-lo ou editá-lo com outras pessoas em tempo real. Uma cópia fica no servidor de colaboração."
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Compartido"
 msgstr "Compartilhado"
 
@@ -956,6 +985,10 @@ msgstr "Criar estilo"
 #: apps/web/src/shortcuts.ts
 msgid "Crear la forma en el centro de la vista"
 msgstr "Criar a forma no centro da visualização"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Crear proyecto"
+msgstr "Criar projeto"
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Crear una cuenta"
@@ -1179,6 +1212,7 @@ msgid "Documentos recientes"
 msgstr "Documentos recentes"
 
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/home/HomeCards.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Duplicar"
 msgstr "Duplicar"
@@ -1192,7 +1226,7 @@ msgstr "Duração da interação {number}"
 msgid "Edición"
 msgstr "Edição"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Editado {when}"
 msgstr "Editado {when}"
 
@@ -1287,7 +1321,6 @@ msgstr "Selecionar dentro de grupos e quadros"
 msgid "Elige una capa para ver sus medidas, sus colores y su CSS."
 msgstr "Selecione uma camada para ver suas medidas, cores e CSS."
 
-#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Eliminar"
 msgstr "Excluir"
@@ -1321,6 +1354,18 @@ msgstr "Excluir seleção"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Eliminar la variable {name}"
 msgstr "Excluir a variável {name}"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Eliminar para siempre"
+msgstr "Excluir para sempre"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "Eliminar para siempre…"
+msgstr "Excluir para sempre…"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Eliminar proyecto"
+msgstr "Excluir projeto"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Eliminar…"
@@ -1363,9 +1408,17 @@ msgstr "Em branco"
 msgid "En cola…"
 msgstr "Na fila…"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "En la nube"
 msgstr "Na nuvem"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "En la papelera · se borra en {daysLeft} días"
+msgstr "Na lixeira · excluído em {daysLeft} dias"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "En la papelera · se borra mañana"
+msgstr "Na lixeira · excluído amanhã"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Enlace"
@@ -1448,6 +1501,10 @@ msgstr "Espaço entre itens"
 msgid "Espacio entre filas"
 msgstr "Espaço entre linhas"
 
+#: apps/web/src/home/HomeCards.tsx
+msgid "Está acá"
+msgstr "Está aqui"
+
 #: apps/web/src/VariablesDialog.tsx
 msgid "Esta colección no tiene variables."
 msgstr "Esta coleção não tem variáveis."
@@ -1455,6 +1512,10 @@ msgstr "Esta coleção não tem variáveis."
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Este enlace no permite compartir el documento."
 msgstr "Este link não permite compartilhar o documento."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Este proyecto todavía no tiene archivos."
+msgstr "Este projeto ainda não tem arquivos."
 
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Estilo {n}"
@@ -1533,6 +1594,10 @@ msgstr "Extremidades do traço"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Falso"
 msgstr "Falso"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Favoritos"
+msgstr "Favoritos"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fijo"
@@ -1649,6 +1714,7 @@ msgstr "Salvando…"
 #: apps/web/src/collab/Avatars.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Guardar"
 msgstr "Salvar"
@@ -1724,7 +1790,6 @@ msgstr "Imagens geradas"
 msgid "Importando…"
 msgstr "Importando…"
 
-#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Importar"
 msgstr "Importar"
@@ -1851,6 +1916,10 @@ msgstr "A chave começa com obl_. Copie em OBLICUA → Conta."
 msgid "La página se abre en el servidor de Oblicua Canvas y llega como capas editables: secciones, textos, imágenes e íconos."
 msgstr "A página é aberta no servidor do Oblicua Canvas e chega como camadas editáveis: seções, textos, imagens e ícones."
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "La papelera está vacía."
+msgstr "A lixeira está vazia."
+
 #: apps/web/src/home/templates.ts
 msgid "Landing web"
 msgstr "Landing page"
@@ -1882,6 +1951,14 @@ msgstr "Linha"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Llenar"
 msgstr "Preencher contêiner"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Los archivos de la papelera se borran solos a los {TRASH_DAYS} días."
+msgstr "Os arquivos da lixeira são excluídos automaticamente após {TRASH_DAYS} dias."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Los archivos que marcaste con una estrella."
+msgstr "Os arquivos que você marcou com estrela."
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Los plugins corren aislados del editor y solo hacen lo que su manifiesto declara. Los que importás se guardan en este dispositivo."
@@ -1965,9 +2042,14 @@ msgstr "Preenchimentos independentes"
 msgid "Marketing"
 msgstr "Marketing"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Más opciones para {name}"
 msgstr "Mais opções para {name}"
+
+#. placeholder {0}: project.name
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Más opciones para el proyecto {0}"
+msgstr "Mais opções para o projeto {0}"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Matiz"
@@ -2082,6 +2164,14 @@ msgstr "Mostrar ou ocultar as réguas"
 #: apps/web/src/tools.ts
 msgid "Mover"
 msgstr "Mover"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "Mover a la papelera"
+msgstr "Mover para a lixeira"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "Mover a un proyecto"
+msgstr "Mover para um projeto"
 
 #: apps/web/src/shortcuts.ts
 msgid "Mover en un solo eje"
@@ -2226,6 +2316,10 @@ msgstr "Nome da propriedade {name}"
 msgid "Nombre de la variable {name}"
 msgstr "Nome da variável {name}"
 
+#: apps/web/src/home/HomeCards.tsx
+msgid "Nombre del archivo"
+msgstr "Nome do arquivo"
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Nombre del componente de código"
 msgstr "Nome do componente de código"
@@ -2244,6 +2338,10 @@ msgstr "Nome do novo estilo"
 msgid "Nombre del modo {0}"
 msgstr "Nome do modo {0}"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Nombre del proyecto"
+msgstr "Nome do projeto"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Normal"
 msgstr "Normal"
@@ -2251,6 +2349,18 @@ msgstr "Normal"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Nuevo diseño"
 msgstr "Novo design"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Nuevo diseño en el proyecto"
+msgstr "Novo design no projeto"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Nuevo proyecto"
+msgstr "Novo projeto"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "Nuevo proyecto…"
+msgstr "Novo projeto…"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Número"
@@ -2350,6 +2460,10 @@ msgstr "Páginas"
 msgid "Papel"
 msgstr "Papel"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Papelera"
+msgstr "Lixeira"
+
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Paquete"
 msgstr "Pacote"
@@ -2357,6 +2471,10 @@ msgstr "Pacote"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Paquete del componente de código"
 msgstr "Pacote do componente de código"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Para sumar un archivo, abre su menú y elige Mover a un proyecto."
+msgstr "Para adicionar um arquivo, abra o menu dele e escolha Mover para um projeto."
 
 #. placeholder {0}: i + 1
 #: apps/web/src/panels/properties/PaintList.tsx
@@ -2509,6 +2627,11 @@ msgstr "Propriedades copiadas"
 msgid "Prototipo"
 msgstr "Protótipo"
 
+#: apps/web/src/home/HomeCards.tsx
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Proyectos"
+msgstr "Projetos"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Prueba (no es un modelo real)"
 msgstr "Teste (não é um modelo real)"
@@ -2554,6 +2677,10 @@ msgstr "Remover"
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Quitar {name}"
 msgstr "Remover {name}"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "Quitar de favoritos"
+msgstr "Remover dos favoritos"
 
 #: apps/web/src/VariablesDialog.tsx
 msgid "Quitar el alias"
@@ -2721,9 +2848,18 @@ msgid "Relojes"
 msgstr "Relógios"
 
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/home/HomeCards.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Renombrar"
 msgstr "Renomear"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Renombrar el proyecto"
+msgstr "Renomear o projeto"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Renombrar…"
+msgstr "Renomear…"
 
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Resolver"
@@ -2741,6 +2877,10 @@ msgstr "Subtração"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Restablecer los cambios"
 msgstr "Redefinir alterações"
+
+#: apps/web/src/home/HomeCards.tsx
+msgid "Restaurar"
+msgstr "Restaurar"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Restricción horizontal"
@@ -2776,6 +2916,10 @@ msgstr "Rotação"
 msgid "rueda"
 msgstr "roda"
 
+#: apps/web/src/home/HomeCards.tsx
+msgid "Sacar del proyecto"
+msgstr "Tirar do projeto"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Saturación"
@@ -2801,6 +2945,19 @@ msgstr "“{0}” aberto"
 #: apps/web/src/files/files.ts
 msgid "Se abrió «{0}» y se actualizó a la versión actual del formato"
 msgstr "“{0}” aberto e atualizado para a versão atual do formato"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Se borra el proyecto «{projectName}». Sus archivos no se borran: siguen en Tus archivos."
+msgstr "O projeto “{projectName}” será excluído. Os arquivos dele não: continuam em Seus arquivos."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Se borra para siempre el archivo de la papelera. No se puede deshacer."
+msgstr "O arquivo da lixeira será excluído para sempre. Não dá para desfazer."
+
+#. placeholder {0}: visible.length
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Se borran para siempre los {0} archivos de la papelera. No se puede deshacer."
+msgstr "Os {0} arquivos da lixeira serão excluídos para sempre. Não dá para desfazer."
 
 #: apps/web/src/find/FindPanel.tsx
 msgid "Se reemplazaron {count} coincidencias"
@@ -2908,6 +3065,7 @@ msgstr "Nenhum resultado"
 #: apps/web/src/App.tsx
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/files/files.ts
+#: apps/web/src/home/HomeCards.tsx
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Sin título"
 msgstr "Sem título"
@@ -3078,6 +3236,10 @@ msgstr "Ainda não há arquivos. Crie um ou comece com um modelo da comunidade."
 msgid "Todavía no hay estilos de este tipo."
 msgstr "Ainda não há estilos deste tipo."
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Todavía no hay favoritos. Abre el menú de un archivo y elige Agregar a favoritos."
+msgstr "Ainda não há favoritos. Abra o menu de um arquivo e escolha Adicionar aos favoritos."
+
 #: apps/web/src/files/FileMenu.tsx
 msgid "Todavía no hay otros documentos"
 msgstr "Ainda não há outros documentos"
@@ -3194,7 +3356,7 @@ msgstr "Usar como máscara"
 msgid "Usar como relleno de la selección"
 msgstr "Usar como preenchimento da seleção"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Usar la plantilla {name}"
 msgstr "Usar o modelo {name}"
 
@@ -3210,9 +3372,13 @@ msgstr "Usar OBLICUA AI"
 msgid "Usar otra variable como valor de {label}"
 msgstr "Usar outra variável como valor de {label}"
 
-#: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/home/HomeCards.tsx
 msgid "Usar plantilla"
 msgstr "Usar modelo"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Vaciar la papelera"
+msgstr "Esvaziar a lixeira"
 
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Valor por defecto"

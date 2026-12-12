@@ -58,5 +58,6 @@
 | 0055 | [Cuentas y documentos en la nube](0055-cuentas-y-documentos-en-la-nube.md)                                              | Aceptada; identidad reemplazada por 0057                  |
 | 0056 | [Importar páginas web en lo publicado](0056-importar-paginas-web-en-la-nube.md)                                         | Aceptada                                                  |
 | 0057 | [Cuentas propias de Oblicua Canvas](0057-cuentas-propias.md)                                                            | Aceptada                                                  |
+| 0058 | [Organizar los archivos del Inicio](0058-organizar-el-inicio.md)                                                        | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

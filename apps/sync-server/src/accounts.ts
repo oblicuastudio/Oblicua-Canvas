@@ -10,6 +10,19 @@ export interface AccountFile {
   readonly name: string;
   /** Última modificación, en milisegundos. */
   readonly updatedAt: number;
+  /** Marcado como favorito en el Inicio. */
+  readonly favorite?: true;
+  /** Cuándo se movió a la papelera del Inicio. */
+  readonly trashedAt?: number;
+  /** Proyecto del Inicio en el que está. */
+  readonly project?: string;
+}
+
+/** Un proyecto del Inicio: una carpeta con nombre para ordenar los archivos. */
+export interface AccountProject {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: number;
 }
 
 export interface AccountStore {
@@ -20,10 +33,16 @@ export interface AccountStore {
   /** Miniatura PNG del archivo. */
   thumbnail(userId: string, roomId: string): Promise<Uint8Array | undefined>;
   setThumbnail(userId: string, roomId: string, png: Uint8Array): Promise<void>;
+  /** Proyectos del Inicio de la cuenta. */
+  projects(userId: string): Promise<AccountProject[]>;
+  setProjects(userId: string, projects: AccountProject[]): Promise<void>;
 }
 
 /** Tope de archivos por cuenta. */
 export const MAX_ACCOUNT_FILES = 2000;
+/** Tope de proyectos por cuenta. */
+export const MAX_ACCOUNT_PROJECTS = 200;
+export const PROJECT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 /** Tope de una miniatura (cabe en un valor de Durable Objects, de hasta 128 KiB). */
 export const MAX_THUMBNAIL_BYTES = 120 * 1024;
 export const ROOM_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
@@ -32,6 +51,7 @@ export const USER_ID_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 export class MemoryAccountStore implements AccountStore {
   private readonly files = new Map<string, Map<string, AccountFile>>();
   private readonly thumbnails = new Map<string, Uint8Array>();
+  private readonly projectLists = new Map<string, AccountProject[]>();
 
   private of(userId: string): Map<string, AccountFile> {
     let files = this.files.get(userId);
@@ -65,6 +85,14 @@ export class MemoryAccountStore implements AccountStore {
 
   async setThumbnail(userId: string, roomId: string, png: Uint8Array): Promise<void> {
     this.thumbnails.set(`${userId}/${roomId}`, png);
+  }
+
+  async projects(userId: string): Promise<AccountProject[]> {
+    return [...(this.projectLists.get(userId) ?? [])];
+  }
+
+  async setProjects(userId: string, projects: AccountProject[]): Promise<void> {
+    this.projectLists.set(userId, [...projects]);
   }
 }
 

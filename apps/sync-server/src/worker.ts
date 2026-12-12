@@ -14,6 +14,7 @@
  */
 import {
   type AccountFile,
+  type AccountProject,
   type AccountStore,
   normalizeEmail,
   type StoredUser,
@@ -208,6 +209,11 @@ export class OblicuaAccount {
       case 'setThumbnail':
         await this.storage.put({ [`thumb:${call.roomId}`]: base64ToBytes(call.png) });
         return Response.json(true);
+      case 'projects':
+        return Response.json((await this.storage.get<AccountProject[]>('projects')) ?? []);
+      case 'setProjects':
+        await this.storage.put({ projects: call.projects });
+        return Response.json(true);
       // La cuenta en sí vive en otro objeto, con nombre `usuario:<mail>` (ADR 0057).
       case 'findUser':
         return Response.json((await this.storage.get<StoredUser>('user')) ?? null);
@@ -229,6 +235,8 @@ type AccountCall =
   | { op: 'get' | 'remove' | 'thumbnail'; roomId: string }
   | { op: 'put'; file: AccountFile }
   | { op: 'setThumbnail'; roomId: string; png: string }
+  | { op: 'projects' }
+  | { op: 'setProjects'; projects: AccountProject[] }
   | { op: 'findUser' }
   | { op: 'createUser' | 'updateUser'; user: StoredUser };
 
@@ -285,6 +293,14 @@ export class DurableAccountStore implements AccountStore {
 
   async setThumbnail(userId: string, roomId: string, png: Uint8Array): Promise<void> {
     await this.call(userId, { op: 'setThumbnail', roomId, png: bytesToBase64(png) });
+  }
+
+  async projects(userId: string): Promise<AccountProject[]> {
+    return (await (await this.call(userId, { op: 'projects' })).json()) as AccountProject[];
+  }
+
+  async setProjects(userId: string, projects: AccountProject[]): Promise<void> {
+    await this.call(userId, { op: 'setProjects', projects });
   }
 }
 

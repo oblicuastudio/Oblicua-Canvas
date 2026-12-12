@@ -8,7 +8,22 @@ export interface StoredDocument {
   updatedAt: number;
   /** Sala del servidor de sync con la que está compartido (H19), si lo está. */
   remote?: RemoteLink;
+  /** Marcado como favorito en el Inicio. */
+  favorite?: boolean;
+  /** Cuándo se movió a la papelera del Inicio (sigue guardado hasta vaciarla). */
+  trashedAt?: number;
+  /** Proyecto del Inicio en el que está. */
+  project?: string;
 }
+
+/** Lo que el Inicio puede cambiar de un documento sin abrirlo (`null` borra el dato). */
+export interface DocumentMeta {
+  favorite?: boolean | null;
+  trashedAt?: number | null;
+  project?: string | null;
+}
+
+const META_KEYS = ['favorite', 'trashedAt', 'project'] as const;
 
 export interface StoredContent {
   snapshot: Uint8Array;
@@ -85,11 +100,14 @@ export class DocumentRepository {
     const tx = this.db.transaction(DOCUMENTS, 'readonly');
     const records = (await request(tx.objectStore(DOCUMENTS).getAll())) as DocumentRecord[];
     return records
-      .map(({ id, name, updatedAt, remote }) => ({
+      .map(({ id, name, updatedAt, remote, favorite, trashedAt, project }) => ({
         id,
         name,
         updatedAt,
         ...(remote ? { remote } : {}),
+        ...(favorite ? { favorite } : {}),
+        ...(trashedAt !== undefined ? { trashedAt } : {}),
+        ...(project !== undefined ? { project } : {}),
       }))
       .sort((a, b) => b.updatedAt - a.updatedAt);
   }
@@ -136,6 +154,27 @@ export class DocumentRepository {
     if (record) {
       const { remote: _previous, ...rest } = record;
       documents.put(remote ? { ...rest, remote: { ...remote } } : rest);
+    }
+    await done(tx);
+  }
+
+  /**
+   * Cambia los datos del Inicio (favorito, papelera, proyecto) sin tocar el contenido ni la
+   * fecha de edición. `null` o `false` los borra.
+   */
+  async setMeta(id: string, meta: DocumentMeta): Promise<void> {
+    const tx = this.db.transaction(DOCUMENTS, 'readwrite');
+    const documents = tx.objectStore(DOCUMENTS);
+    const record = (await request(documents.get(id))) as DocumentRecord | undefined;
+    if (record) {
+      const next: Record<string, unknown> = { ...record };
+      for (const key of META_KEYS) {
+        if (!(key in meta)) continue;
+        const value = meta[key];
+        if (value === null || value === undefined || value === false) delete next[key];
+        else next[key] = value;
+      }
+      documents.put(next);
     }
     await done(tx);
   }
