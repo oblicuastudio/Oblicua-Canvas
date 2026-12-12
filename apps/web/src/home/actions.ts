@@ -81,16 +81,16 @@ export async function newDesign(size?: StartSize, name?: string): Promise<void> 
 
 /** Encuadra el contenido apenas el lienzo esté listo (el marco nace antes que la vista). */
 function fitWhenReady(): void {
-  const fit = () => useViewStore.getState().controller?.zoom('fit-all');
+  const showAll = () => useViewStore.getState().controller?.zoom('fit-all');
   if (useViewStore.getState().controller) {
-    fit();
+    showAll();
     return;
   }
   const unsubscribe = useViewStore.subscribe((state) => {
     if (!state.controller) return;
     unsubscribe();
     // Un cuadro después, cuando el lienzo ya midió su tamaño.
-    requestAnimationFrame(fit);
+    requestAnimationFrame(showAll);
   });
   setTimeout(unsubscribe, 10_000);
 }

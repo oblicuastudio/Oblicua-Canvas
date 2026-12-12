@@ -71,7 +71,6 @@ export function NumberField({
     >
       <Group className="number-field__group">
         {prefix !== undefined ? (
-          // biome-ignore lint/a11y/noStaticElementInteractions: arrastrar la etiqueta es un atajo; el campo se edita con teclado.
           <span
             aria-hidden="true"
             className="number-field__prefix"

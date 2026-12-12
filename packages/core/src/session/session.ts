@@ -1,9 +1,9 @@
-import { FORMAT_VERSION, isGroupLike, OblicuaFile } from '@oblicua-canvas/format';
+import { FORMAT_VERSION, isGroupLike, type NodePropsOf, OblicuaFile } from '@oblicua-canvas/format';
 import { applyComponentRules } from '../components/instances';
 import { applyTokenRules } from '../components/tokens';
 import { type Rect, unionRects } from '../geometry/rect';
 import { createId } from '../ids';
-import { applyLayout, type LayoutEngine } from '../layout/layout';
+import { applyLayout, applyLayoutEverywhere, type LayoutEngine } from '../layout/layout';
 import { ModelError } from '../model/errors';
 import type { NodeId, Patch } from '../model/patch';
 import { DocumentStore } from '../model/store';
@@ -19,7 +19,7 @@ import type {
 } from './backend';
 import type { Command, CommandContext } from './command';
 import { History, type HistoryEntry } from './history';
-import { fitTexts, type TextMeasurer } from './text';
+import { fitAllTexts, fitTexts, type TextMeasurer } from './text';
 
 export interface SessionOptions {
   /** Generador de ids (por defecto, aleatorio seguro). Los tests usan uno secuencial. */
@@ -57,6 +57,7 @@ interface RunResult<R> {
 }
 
 const REPAIR_COMMAND = 'model.repair';
+const REFLOW_COMMAND = 'model.reflow';
 
 /**
  * Sesión de edición de un documento: ejecuta comandos, guarda el historial de esta
@@ -167,6 +168,29 @@ export class Session {
    */
   setLayoutEngine(engine: LayoutEngine | undefined): void {
     this.layoutEngine = engine;
+  }
+
+  /**
+   * Vuelve a medir los textos automáticos y a acomodar el auto-layout de todo el documento,
+   * con los motores conectados. El editor lo llama al abrir un documento: lo guardado puede
+   * estar viejo (se editó sin los motores, o con fuentes que todavía no habían cargado). Como
+   * en Figma, no entra en el historial. `measureText` deja afuera textos (por ejemplo, los de
+   * una fuente que no se consiguió: se respeta su tamaño guardado). Devuelve `true` si cambió.
+   */
+  reflow(options: { measureText?: (node: NodePropsOf<'text'>) => boolean } = {}): boolean {
+    if (this.gestureInProgress || this.readOnlyMode) return false;
+    if (!this.measurer && !this.layoutEngine) return false;
+    const tx = new Transaction(this.doc, this.nextId);
+    try {
+      if (this.measurer) fitAllTexts(tx, this.measurer, options.measureText);
+      if (this.layoutEngine) applyLayoutEverywhere(tx, this.layoutEngine);
+    } catch (error) {
+      tx.rollback();
+      throw error;
+    }
+    if (tx.isEmpty) return false;
+    this.emitChange('local', REFLOW_COMMAND, tx.patches, false);
+    return true;
   }
 
   // ── Selección (no forma parte del historial) ─────────────────────────────────

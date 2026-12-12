@@ -1,4 +1,10 @@
-import type { DocumentStore, NodeId, Patch, Rect } from '@oblicua-canvas/core';
+import {
+  type DocumentStore,
+  type NodeId,
+  type Patch,
+  type Rect,
+  unionRects,
+} from '@oblicua-canvas/core';
 import type { PathBoolean } from '@oblicua-canvas/vector';
 import { SpatialIndex } from '../spatial/index';
 import type { TextLayouter } from '../text/engine';
@@ -79,6 +85,25 @@ export class Scene {
   /** Caja de todo lo que dibuja la página, o `undefined` si está vacía. */
   contentBounds(page: NodeId): Rect | undefined {
     return this.indexes.get(page)?.bounds();
+  }
+
+  /**
+   * Caja de lo que se ve en la página: lo que un marco recorta (`clipsContent`) no cuenta, y
+   * lo oculto tampoco. Es la que usa "Ver todo" (como en Figma) y la miniatura.
+   */
+  visibleBounds(page: NodeId): Rect | undefined {
+    const entry = this.pageEntries.get(page);
+    if (!entry) return undefined;
+    const of = (id: NodeId): Rect | undefined => {
+      const item = this.items.get(id);
+      if (!item?.visible) return undefined;
+      let children = unionRects(item.children.map(of).filter((rect) => rect !== undefined));
+      if (children && item.clipsContent) {
+        children = item.bounds ? intersectRects(children, item.bounds) : undefined;
+      }
+      return unionRects([item.bounds, children].filter((rect) => rect !== undefined));
+    };
+    return unionRects(entry.children.map(of).filter((rect) => rect !== undefined));
   }
 
   // ── Cambios ──────────────────────────────────────────────────────────────────
@@ -301,4 +326,14 @@ function pageOf(doc: DocumentStore, id: NodeId): ScenePage {
     background: { r: background.r, g: background.g, b: background.b, a: background.a },
     children: [...doc.childrenOf(id)],
   };
+}
+
+/** Lo que tienen en común dos rectángulos, o `undefined` si no se tocan. */
+function intersectRects(a: Rect, b: Rect): Rect | undefined {
+  const x = Math.max(a.x, b.x);
+  const y = Math.max(a.y, b.y);
+  const right = Math.min(a.x + a.width, b.x + b.width);
+  const bottom = Math.min(a.y + a.height, b.y + b.height);
+  if (right <= x || bottom <= y) return undefined;
+  return { x, y, width: right - x, height: bottom - y };
 }

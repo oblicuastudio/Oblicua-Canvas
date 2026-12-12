@@ -219,7 +219,19 @@ export class CanvasController {
 
     // Las fuentes que usa el documento se cargan en segundo plano; al llegar, los textos se
     // vuelven a dibujar (sin volver a medirlos: el tamaño guardado se respeta).
-    void engine.fonts.ensureDocument(session.doc);
+    // Cuando llegaron, se reacomoda el documento una vez: textos automáticos y auto-layout
+    // pueden haber quedado viejos en lo guardado. Los de una fuente que falta no se miden.
+    void engine.fonts
+      .ensureDocument(session.doc)
+      .catch(() => undefined)
+      .then(() => {
+        if (this.disposed) return;
+        try {
+          session.reflow({ measureText: (node) => !engine.fonts.isMissing(node.style.fontFamily) });
+        } catch (error) {
+          console.error('Oblicua Canvas: no se pudo reacomodar el documento', error);
+        }
+      });
     let refresh = false;
     this.cleanups.push(
       engine.text.onFontsChange(() => {
@@ -330,7 +342,7 @@ export class CanvasController {
         this.applyCamera(zoomAt(this.camera, center, 1));
         return;
       case 'fit-all': {
-        const content = this.scene.contentBounds(this.page);
+        const content = this.scene.visibleBounds(this.page);
         if (content) this.applyCamera(fitRect(content, this.viewport));
         return;
       }
@@ -349,7 +361,7 @@ export class CanvasController {
    * `undefined` si la página está vacía.
    */
   thumbnail(): Uint8Array | undefined {
-    const content = this.scene.contentBounds(this.page);
+    const content = this.scene.visibleBounds(this.page);
     if (!content || content.width <= 0 || content.height <= 0) return undefined;
     const scale = Math.min(1, 480 / Math.max(content.width, content.height));
     const image = this.renderer.rasterize({ page: this.page, rect: content, scale });

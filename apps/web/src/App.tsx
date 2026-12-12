@@ -405,7 +405,8 @@ function StatusBar({ locale }: { locale: Locale }) {
         </span>
       ) : null}
       <span className="statusbar__zoom" data-testid="zoom">{t`Zoom: ${zoom}`}</span>
-      <span>{t`Versión de desarrollo`}</span>
+      {/* Lo publicado no dice nada de la versión, como Figma; en desarrollo sí, para no confundirlos. */}
+      {import.meta.env.DEV ? <span>{t`Versión de desarrollo`}</span> : null}
     </footer>
   );
 }

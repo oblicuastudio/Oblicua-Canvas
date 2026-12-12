@@ -259,11 +259,9 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
    - **Bibliotecas compartidas (H29):** componentes, estilos y variables publicados y usados en otros archivos, con avisos de actualización.
    - **Importar páginas web mejor:** inferir auto-layout desde el flex y el grid de CSS, y reconocer componentes que se repiten.
 5. **Errores conocidos:**
-   - "Ver todo" (Mayús+1) cuenta el contenido que un marco recorta. En la landing importada aleja hasta el 2,3 %; Figma lo ignora.
-   - Al abrir un archivo, el editor no recalcula el auto-layout ni el tamaño de los textos, solo al editar.
-   - La barra de estado del editor publicado dice "Versión de desarrollo".
-   - `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite y pasa sola.
-   - 15 avisos de lint en archivos del editor.
+   - `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite y pasa sola (esperando el diálogo de archivos).
+   - 6 avisos de lint: 1 en el spike de Tauri y 5 en `app.css` (`noDescendingSpecificity`): son falsos positivos entre componentes distintos (`.ai-launcher svg` contra `.layer-row__chevron svg`).
+   - Corregidos el 2026-12-11: "Ver todo" y la miniatura ya no cuentan lo que un marco recorta; al abrir un documento, cuando cargan sus fuentes, se reacomodan los textos automáticos y el auto-layout (sin entrar en el historial, y sin medir los de una fuente que falta); lo publicado ya no dice "Versión de desarrollo".
 6. **Calidad e infraestructura:**
    - unir `feat/p1-figma` a `main` (está subida, sin pull request);
    - publicar desde el CI al unir a `main`, en vez de a mano (ADR 0054);
@@ -308,8 +306,8 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
   - Hecho después de H26: pulido de la interfaz (opciones con íconos, ventanas y comentarios arrastrables, tamaños de marco), Alt + arrastrar en capas chicas y el renombrado a **Oblicua Canvas** (paquetes `@oblicua-canvas/*`, archivos `.ocanvas`, API de plugins `oblicua.*`, variables `OBLICUA_*`). Las claves locales del navegador (IndexedDB, localStorage) conservan el nombre `oblik` a propósito, para no perder lo guardado.
   - Después: Inicio con comunidad de plantillas (`f27f0c8`, `84b4b8a`) e integración con OBLICUA AI (`c434c76`, ADR 0045).
   - Después: variables, estilos y propiedades de componente como mapas por id en Loro (ADR 0046).
-  - `pnpm check` da 15 avisos de lint, en archivos del editor (`home/actions.ts`, `NumberField.tsx`, `PropertiesPanel.tsx`, `shortcuts.ts`…). `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
-  - 677 tests unitarios en verde (2026-12-11); de los E2E se corrieron en Chromium los del Inicio y la cuenta, en verde. La suite E2E completa se corrió por última vez el 2026-12-10 (139 en Chromium). `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
+  - `pnpm check` da 6 avisos de lint: 5 en `app.css` (falsos positivos) y 1 en el spike de Tauri. `pnpm check:size` da 384 KiB de carga inicial (64 %); el WASM de QuickJS se informa aparte, en diferido.
+  - 680 tests unitarios y 142 E2E en Chromium en verde (2026-12-11; `files.spec.ts` pasó solo, ver Errores conocidos). `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite en paralelo y pasa sola. Los E2E levantan solos el editor y el servidor de sync; con los tres motores en paralelo a veces falla uno por carga, y pasa al correrlo solo.
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblicua-canvas/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.

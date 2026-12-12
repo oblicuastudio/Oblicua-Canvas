@@ -366,6 +366,12 @@
   color: var(--ob-text-1);
 }
 
+.layer-row__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
 .layer-item[data-selected] .layer-row__icon {
   color: var(--ob-accent-text);
 }
@@ -377,6 +383,13 @@
 
 .layer-item[data-drop-target] .layer-row {
   box-shadow: inset 0 0 0 2px var(--ob-accent);
+}
+
+.layer-row__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .layer-row[data-hidden] .layer-row__name,
@@ -404,19 +417,6 @@
 
 .layer-item[data-expanded] .layer-row__chevron svg {
   transform: rotate(90deg);
-}
-
-.layer-row__icon {
-  width: 14px;
-  height: 14px;
-  flex: none;
-}
-
-.layer-row__name {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .layer-row__toggle {
@@ -888,10 +888,6 @@
   margin-top: var(--ob-space-1);
 }
 
-.paint-row[data-hidden] .paint-row__swatch {
-  opacity: 0.5;
-}
-
 .paint-row__swatch {
   display: flex;
   align-items: center;
@@ -906,6 +902,10 @@
   font: inherit;
   font-size: var(--ob-text-sm);
   text-align: left;
+}
+
+.paint-row[data-hidden] .paint-row__swatch {
+  opacity: 0.5;
 }
 
 .paint-row__swatch[data-hovered] {
@@ -1516,6 +1516,12 @@
   color: #fff;
 }
 
+.file-menu__keys,
+.file-menu__date {
+  color: var(--ob-text-3);
+  font-size: var(--ob-text-xs);
+}
+
 .file-menu__item[data-focused] .file-menu__keys,
 .file-menu__item[data-focused] .file-menu__date {
   color: rgb(255 255 255 / 0.85);
@@ -1523,12 +1529,6 @@
 
 .file-menu__item[data-disabled] {
   color: var(--ob-text-3);
-}
-
-.file-menu__keys,
-.file-menu__date {
-  color: var(--ob-text-3);
-  font-size: var(--ob-text-xs);
 }
 
 .file-menu__empty {

@@ -99,7 +99,6 @@ export function WebImportDialog({ session }: { session: Session | undefined }) {
                     value={address}
                     disabled={busy}
                     onChange={(event) => setAddress(event.target.value)}
-                    // biome-ignore lint/a11y/noAutofocus: el diálogo existe para escribir la dirección.
                     autoFocus
                   />
                 </div>

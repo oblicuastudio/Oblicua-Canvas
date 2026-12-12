@@ -248,7 +248,7 @@ export function PropertiesPanel({ session }: { session: Session }) {
 function PageProperties({ session }: { session: Session }) {
   const { t } = useLingui();
   const page = session.doc.get(session.currentPage);
-  if (!page || page.type !== 'page') return null;
+  if (page?.type !== 'page') return null;
   const background = { ...page.background };
   return (
     <div className="properties">

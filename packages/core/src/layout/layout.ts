@@ -73,7 +73,28 @@ export function applyLayout(tx: Transaction, engine: LayoutEngine, from = 0): vo
     }
   }
   for (const parent of tx.touchedParents()) touch(parent);
+  layoutRoots(tx, engine, roots);
+}
 
+/**
+ * Acomoda todos los marcos con auto-layout del documento (al abrirlo, cuando llega el motor):
+ * lo guardado puede haber quedado viejo si se editó sin el motor o con otra versión.
+ */
+export function applyLayoutEverywhere(tx: Transaction, engine: LayoutEngine): void {
+  const doc = tx.doc;
+  const roots = new Set<NodeId>();
+  for (const page of doc.pages()) {
+    for (const id of doc.descendants(page)) {
+      if (!hasLayout(doc, id)) continue;
+      const root = layoutRoot(doc, id);
+      if (root !== undefined) roots.add(root);
+    }
+  }
+  layoutRoots(tx, engine, roots);
+}
+
+function layoutRoots(tx: Transaction, engine: LayoutEngine, roots: Iterable<NodeId>): void {
+  const doc = tx.doc;
   for (const root of roots) {
     if (!doc.has(root)) continue;
     const boxes = engine.compute(doc, root);

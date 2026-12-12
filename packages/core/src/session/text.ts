@@ -39,7 +39,29 @@ export function fitTexts(tx: Transaction, measurer: TextMeasurer): void {
       if (node?.type === 'text' && node.autoResize === 'height') touched.add(patch.id);
     }
   }
-  for (const id of touched) {
+  fitTextIds(tx, measurer, touched);
+}
+
+/** Vuelve a medir todos los textos automáticos del documento (al abrirlo). */
+export function fitAllTexts(
+  tx: Transaction,
+  measurer: TextMeasurer,
+  include: (node: NodePropsOf<'text'>) => boolean = () => true,
+): void {
+  const doc = tx.doc;
+  const ids: NodeId[] = [];
+  for (const page of doc.pages()) {
+    for (const id of doc.descendants(page)) {
+      const node = doc.get(id);
+      if (node?.type === 'text' && include(node)) ids.push(id);
+    }
+  }
+  fitTextIds(tx, measurer, ids);
+}
+
+function fitTextIds(tx: Transaction, measurer: TextMeasurer, ids: Iterable<NodeId>): void {
+  const doc = tx.doc;
+  for (const id of ids) {
     const node = doc.get(id);
     if (node?.type !== 'text' || node.autoResize === 'none') continue;
     const size = measurer.measure(node);

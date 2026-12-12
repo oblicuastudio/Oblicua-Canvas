@@ -115,3 +115,38 @@ describe('tamaño automático de los textos', () => {
     expect(sizeOf(session, id)).toEqual({ width: 40, height: 20 });
   });
 });
+
+describe('reacomodar al abrir', () => {
+  it('mide los textos que quedaron viejos, sin entrar en el historial', () => {
+    // Se edita sin medidor (como un archivo guardado antes de que cargaran las fuentes).
+    const session = Session.create({ idGenerator: sequentialIds('r') });
+    const id = session.execute(createNode, {
+      type: 'text',
+      props: { characters: 'Hola mundo', size: { width: 1, height: 1 } },
+    });
+    expect(sizeOf(session, id)).toEqual({ width: 1, height: 1 });
+    const canUndo = session.history.canUndo;
+    const origins: string[] = [];
+    session.onChange((event) => origins.push(event.origin));
+
+    session.setTextMeasurer(new FakeMeasurer());
+    expect(session.reflow()).toBe(true);
+    expect(sizeOf(session, id)).toEqual({ width: 100, height: 20 });
+    expect(origins).toEqual(['local']);
+    // Deshacer no vuelve al tamaño viejo: el reacomodo no es un paso.
+    expect(session.history.canUndo).toBe(canUndo);
+    expect(session.reflow()).toBe(false);
+  });
+
+  it('en solo lectura no cambia nada', () => {
+    const session = Session.create({ idGenerator: sequentialIds('s') });
+    const id = session.execute(createNode, {
+      type: 'text',
+      props: { characters: 'Hola', size: { width: 1, height: 1 } },
+    });
+    session.setTextMeasurer(new FakeMeasurer());
+    session.setReadOnly(true);
+    expect(session.reflow()).toBe(false);
+    expect(sizeOf(session, id)).toEqual({ width: 1, height: 1 });
+  });
+});

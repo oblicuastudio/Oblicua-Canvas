@@ -43,6 +43,32 @@ function sessionWithExample() {
 }
 
 describe('armado de la escena', () => {
+  it('lo que un marco recorta no cuenta en la caja visible (Ver todo)', () => {
+    const session = Session.create({ idGenerator: sequentialIds('v') });
+    const scene = follow(session);
+    const page = session.currentPage;
+    const frame = session.execute(createNode, {
+      type: 'frame',
+      props: {
+        transform: [1, 0, 0, 1, 0, 0],
+        size: { width: 100, height: 100 },
+        clipsContent: true,
+      },
+    });
+    session.execute(createNode, {
+      type: 'rectangle',
+      parent: frame,
+      props: { transform: [1, 0, 0, 1, 50, 50], size: { width: 5000, height: 5000 } },
+    });
+    expect(scene.contentBounds(page)?.width).toBeGreaterThan(1000);
+    expect(scene.visibleBounds(page)).toEqual({ x: 0, y: 0, width: 100, height: 100 });
+
+    session.execute(updateNodes, { ids: [frame], props: { clipsContent: false } });
+    expect(scene.visibleBounds(page)).toEqual({ x: 0, y: 0, width: 5050, height: 5050 });
+    session.execute(updateNodes, { ids: [frame], props: { visible: false } });
+    expect(scene.visibleBounds(page)).toBeUndefined();
+  });
+
   it('tiene un item por nodo de escena y las páginas en orden', () => {
     const session = sessionWithExample();
     const scene = Scene.fromDocument(session.doc);
