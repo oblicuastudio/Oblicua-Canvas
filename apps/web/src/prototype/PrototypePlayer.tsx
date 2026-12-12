@@ -30,6 +30,8 @@ interface Hotspot {
   name: string;
   rect: Rect;
   interactions: Interaction[];
+  /** Vínculo de un texto (formato 1.11). */
+  link?: string;
 }
 
 /** Marco donde empieza: el de la página, el elegido (o el que lo contiene) o el primero. */
@@ -47,6 +49,12 @@ export function startFrame(session: Session): NodeId | undefined {
   return frames[0];
 }
 
+/** Solo se abren direcciones web, de mail o de teléfono. */
+function openableLink(link: string): string | undefined {
+  const value = link.trim();
+  return /^(https?:|mailto:|tel:)/i.test(value) ? value : undefined;
+}
+
 /** Las capas del marco con interacciones (también el marco), en coordenadas del marco. */
 function hotspotsOf(session: Session, frame: NodeId): Hotspot[] {
   const doc = session.doc;
@@ -58,15 +66,24 @@ function hotspotsOf(session: Session, frame: NodeId): Hotspot[] {
       name: string;
       visible?: boolean;
       interactions?: Interaction[];
+      type: string;
+      style?: { link?: string };
+      styleRuns?: { style: { link?: string } }[];
     };
     if (node.visible === false) return;
     const box = doc.worldBounds(id);
-    if (box && node.interactions && node.interactions.length > 0) {
+    // Un texto con vínculo (formato 1.11) lo abre con un clic, como en Figma.
+    const link =
+      node.type === 'text'
+        ? node.style?.link || node.styleRuns?.find((run) => run.style.link)?.style.link
+        : undefined;
+    if (box && ((node.interactions && node.interactions.length > 0) || link)) {
       result.push({
         id,
         name: node.name,
-        interactions: node.interactions,
+        interactions: node.interactions ?? [],
         rect: { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height },
+        ...(link ? { link } : {}),
       });
     }
     for (const child of doc.childrenOf(id)) visit(child);
@@ -242,6 +259,26 @@ export function PrototypePlayer({ session }: { session: Session }) {
         {spots.map((spot) => {
           const click = spot.interactions.find((i) => i.trigger === 'click');
           const hover = spot.interactions.find((i) => i.trigger === 'hover');
+          const link = !click && spot.link ? openableLink(spot.link) : undefined;
+          if (link) {
+            return (
+              <a
+                key={spot.id}
+                className="player__hotspot"
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  left: spot.rect.x,
+                  top: spot.rect.y,
+                  width: spot.rect.width,
+                  height: spot.rect.height,
+                }}
+              >
+                <span className="visually-hidden">{spot.name}</span>
+              </a>
+            );
+          }
           if (!click && !hover) return null;
           return (
             <button

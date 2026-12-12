@@ -17,6 +17,9 @@ import { diffText } from './diff';
 import { useTextEditStore } from './edit-store';
 
 /** Dónde queda el cursor al empezar a editar. */
+
+/** Id del campo "Vínculo" del panel de texto (Ctrl/⌘+K lo enfoca). */
+export const TEXT_LINK_FIELD = 'text-link-field';
 export type EditPlacement =
   | { readonly kind: 'all' }
   | { readonly kind: 'end' }
@@ -384,6 +387,12 @@ export class TextEditor {
     if (mod && !event.altKey && !event.shiftKey && (key === 'b' || key === 'i' || key === 'u')) {
       event.preventDefault();
       void this.toggle(key);
+      return;
+    }
+    // Ctrl/⌘+K: vínculo de lo seleccionado, como en Figma (el campo del panel de texto).
+    if (mod && !event.altKey && !event.shiftKey && key === 'k') {
+      event.preventDefault();
+      document.getElementById(TEXT_LINK_FIELD)?.focus();
       return;
     }
     if (event.key === 'Tab' && !mod && !event.altKey) {

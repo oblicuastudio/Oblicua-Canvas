@@ -675,6 +675,10 @@
           "items": {
             "$ref": "#/$defs/Paint"
           }
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 2048
         }
       },
       "description": "Campos del estilo que cambia un tramo de texto; el resto sale del estilo del texto."
@@ -5095,6 +5099,10 @@
             "lower",
             "title"
           ]
+        },
+        "link": {
+          "type": "string",
+          "maxLength": 2048
         }
       },
       "description": "Estilo tipográfico de un texto."

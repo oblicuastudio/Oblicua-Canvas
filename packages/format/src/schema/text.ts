@@ -24,6 +24,8 @@ const fontStyle = z.enum(['normal', 'italic']);
 const fontSize = z.number().positive();
 const textDecoration = z.enum(['none', 'underline', 'strikethrough']);
 const textCase = z.enum(['original', 'upper', 'lower', 'title']);
+/** Hipervínculo (desde 1.11): una dirección. Vacío o ausente, sin vínculo. */
+const link = z.string().max(2048);
 
 export const TextStyle = z
   .object({
@@ -37,6 +39,8 @@ export const TextStyle = z
     verticalAlign: z.enum(['top', 'center', 'bottom']).default('top'),
     textDecoration: textDecoration.default('none'),
     textCase: textCase.default('original'),
+    /** Hipervínculo de todo el texto (desde 1.11). */
+    link: link.optional(),
   })
   .register(registry, { id: 'TextStyle', description: 'Estilo tipográfico de un texto.' });
 
@@ -55,6 +59,8 @@ export const TextStyleOverride = z
     textDecoration: textDecoration.optional(),
     textCase: textCase.optional(),
     fills: z.array(Paint).optional(),
+    /** Hipervínculo del tramo (desde 1.11). */
+    link: link.optional(),
   })
   .register(registry, {
     id: 'TextStyleOverride',

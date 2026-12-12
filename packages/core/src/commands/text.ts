@@ -26,12 +26,19 @@ export const setTextStyle = defineCommand<SetTextStyleArgs>({
     for (const id of args.ids ?? ctx.selection) {
       const node = ctx.doc.get(id);
       if (node?.type !== 'text') continue;
-      ctx.tx.set(id, 'style', { ...node.style, ...args.patch });
+      ctx.tx.set(id, 'style', withoutEmptyLink({ ...node.style, ...args.patch }));
       if (node.styleRuns.length > 0) ctx.tx.set(id, 'styleRuns', withoutKeys(node.styleRuns, keys));
     }
   },
   mergeKey: (args) => args.mergeKey,
 });
+
+/** Un vínculo vacío es "sin vínculo": no se guarda. */
+function withoutEmptyLink(style: TextStyle): TextStyle {
+  if (style.link !== '') return style;
+  const { link: _link, ...rest } = style;
+  return rest;
+}
 
 function requireText(doc: DocumentStore, id: NodeId): NodePropsOf<'text'> {
   const node = doc.get(id);
@@ -88,7 +95,9 @@ export const setTextRangeStyle = defineCommand<SetTextRangeStyleArgs>({
     if (start === 0 && end === length) {
       const { fills, ...style } = args.patch;
       const keys = Object.keys(args.patch);
-      if (Object.keys(style).length > 0) ctx.tx.set(args.id, 'style', { ...node.style, ...style });
+      if (Object.keys(style).length > 0) {
+        ctx.tx.set(args.id, 'style', withoutEmptyLink({ ...node.style, ...style } as TextStyle));
+      }
       if (fills) ctx.tx.set(args.id, 'fills', fills);
       ctx.tx.set(args.id, 'styleRuns', withoutKeys(node.styleRuns, keys));
       return;

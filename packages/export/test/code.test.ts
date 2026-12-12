@@ -104,3 +104,33 @@ describe('generadores', () => {
     expect(new TextDecoder().decode(entries['index.html'])).toContain('<!doctype html>');
   });
 });
+
+describe('hipervínculos en el texto (formato 1.11)', () => {
+  it('un tramo con vínculo sale como enlace en HTML y en React', () => {
+    const doc = store();
+    const tree = buildUi(doc, 'card');
+    const title = tree.root.children[1];
+    if (!title?.text) throw new Error('Sin texto');
+    const linked = {
+      ...tree,
+      root: {
+        ...tree.root,
+        children: [
+          {
+            ...title,
+            text: [
+              { text: 'Ver ', styles: [] },
+              { text: 'más', styles: [], link: 'oblicua.app/zapatillas' },
+              { text: ' peligro', styles: [], link: 'javascript:alert(1)' },
+            ],
+          },
+        ],
+      },
+    };
+    const html = exportHtml(linked).find((file) => file.name.endsWith('.html'))?.content ?? '';
+    expect(html).toContain('<a href="https://oblicua.app/zapatillas">más</a>');
+    expect(html).toContain('<a href="#"> peligro</a>');
+    const react = exportReact(linked).find((file) => file.name.endsWith('.tsx'))?.content ?? '';
+    expect(react).toContain('<a href={"https://oblicua.app/zapatillas"}>{"más"}</a>');
+  });
+});

@@ -382,6 +382,8 @@ Desde 1.11 hay **secciones** (`section`): zonas con nombre del lienzo para orden
 
 Cada página puede tener `status`: `in-progress` (en curso), `review` (para revisar), `done` (completa) o `archived` (archivada). Sin `status`, la página no tiene estado. Una página llamada solo con guiones (`---`) es un separador en la lista de páginas; no es un tipo aparte.
 
+El estilo de un texto y sus tramos pueden tener `link` (desde 1.11): la dirección de un hipervínculo. Vacío o ausente, sin vínculo; un `link: ""` en un tramo quita en esa parte el vínculo del texto entero.
+
 ## Reglas que el JSON Schema no expresa
 
 Un lector correcto también verifica:
@@ -413,7 +415,7 @@ Un lector correcto también verifica:
 | 1.8     | 0.3.0          | Comentarios (`comments`)                                                                  |
 | 1.9     | 0.3.0          | Componentes de código (`codeBindings`)                                                    |
 | 1.10    | 0.3.0          | Prototipado (`interactions`, `prototypeStart`)                                            |
-| 1.11    | —              | Secciones (`section`) y estado de página (`status`)                                       |
+| 1.11    | —              | Secciones (`section`), estado de página (`status`) y vínculos en el texto (`link`)        |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 

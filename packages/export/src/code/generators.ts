@@ -75,17 +75,26 @@ function svgMarkup(node: UiNode, jsx: boolean, className: string): string {
 
 // ── HTML + CSS ───────────────────────────────────────────────────────────────
 
+/** Solo direcciones web, de mail o de teléfono (o relativas): lo demás queda en "#". */
+export function safeHref(link: string): string {
+  const value = link.trim();
+  if (/^(https?:|mailto:|tel:)/i.test(value) || /^[/#?]/.test(value)) return value;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value)) return '#';
+  return `https://${value}`;
+}
+
 function htmlNode(node: UiNode, depth: number): string {
   const pad = INDENT.repeat(depth);
   const cls = `class="${node.className}"`;
   switch (node.element) {
     case 'text': {
       const content = (node.text ?? [])
-        .map((span) =>
-          span.className
+        .map((span) => {
+          const inner = span.className
             ? `<span class="${span.className}">${escapeHtml(span.text)}</span>`
-            : escapeHtml(span.text),
-        )
+            : escapeHtml(span.text);
+          return span.link ? `<a href="${escapeHtml(safeHref(span.link))}">${inner}</a>` : inner;
+        })
         .join('');
       return `${pad}<p ${cls}>${content}</p>`;
     }
@@ -143,11 +152,14 @@ function jsxNode(node: UiNode, depth: number): string {
   switch (node.element) {
     case 'text': {
       const content = (node.text ?? [])
-        .map((span) =>
-          span.className
+        .map((span) => {
+          const inner = span.className
             ? `<span className={styles.${span.className}}>{${JSON.stringify(span.text)}}</span>`
-            : `{${JSON.stringify(span.text)}}`,
-        )
+            : `{${JSON.stringify(span.text)}}`;
+          return span.link
+            ? `<a href={${JSON.stringify(safeHref(span.link))}}>${inner}</a>`
+            : inner;
+        })
         .join('');
       return `${pad}<p ${cls}>${content}</p>`;
     }

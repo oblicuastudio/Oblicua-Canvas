@@ -23,6 +23,7 @@ export const OVERRIDE_KEYS = [
   'textDecoration',
   'textCase',
   'fills',
+  'link',
 ] as const satisfies readonly (keyof TextStyleOverride)[];
 
 export type OverrideKey = (typeof OVERRIDE_KEYS)[number];
@@ -94,6 +95,8 @@ export function resolve(
     textDecoration: override.textDecoration ?? style.textDecoration,
     textCase: override.textCase ?? style.textCase,
     fills: override.fills ?? text.fills,
+    // Un vínculo vacío en un tramo quita el del texto entero en esa parte.
+    ...((override.link ?? style.link) ? { link: override.link ?? style.link } : {}),
   };
 }
 
@@ -204,6 +207,8 @@ function stripBase(
   for (const key of OVERRIDE_KEYS) {
     const value = override[key];
     if (value === undefined) continue;
+    // Un vínculo vacío es "sin vínculo": solo cuenta si el texto entero tiene uno.
+    if (key === 'link' && value === '' && !base.style.link) continue;
     const baseValue = key === 'fills' ? base.fills : base.style[key];
     if (!jsonEqual(value, baseValue)) result[key] = value;
   }
@@ -212,7 +217,10 @@ function stripBase(
 
 function cleanOverride(override: TextStyleOverride): TextStyleOverride {
   const result: Record<string, unknown> = {};
-  for (const key of OVERRIDE_KEYS) if (override[key] !== undefined) result[key] = override[key];
+  for (const key of OVERRIDE_KEYS) {
+    if (override[key] === undefined || (key === 'link' && override[key] === '')) continue;
+    result[key] = override[key];
+  }
   return result as TextStyleOverride;
 }
 

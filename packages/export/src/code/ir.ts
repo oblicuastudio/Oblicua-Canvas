@@ -19,6 +19,8 @@ import { type CssDeclaration, type CssToken, cssColor, cssNumber, cssPx, nodeCss
 
 export interface UiTextSpan {
   readonly text: string;
+  /** Hipervínculo del tramo (formato 1.11). */
+  readonly link?: string;
   /** Estilos propios del tramo (vacío si usa los del texto). */
   readonly styles: readonly CssDeclaration[];
   readonly className?: string;
@@ -311,17 +313,30 @@ export function buildUi(doc: DocumentStore, rootId: NodeId, options: BuildUiOpti
       let cursor = 0;
       let spanIndex = 0;
       for (const run of runs) {
-        if (run.start > cursor)
-          spans.push({ text: characters.slice(cursor, run.start), styles: [] });
+        if (run.start > cursor) {
+          spans.push({
+            text: characters.slice(cursor, run.start),
+            styles: [],
+            ...(text.style.link ? { link: text.style.link } : {}),
+          });
+        }
         const runStyles = spanCss(run.style);
+        const runLink = run.style.link ?? text.style.link;
         spans.push({
           text: characters.slice(run.start, run.end),
           styles: runStyles,
+          ...(runLink ? { link: runLink } : {}),
           ...(runStyles.length > 0 ? { className: `${className}Tramo${++spanIndex}` } : {}),
         });
         cursor = Math.max(cursor, run.end);
       }
-      if (cursor < characters.length) spans.push({ text: characters.slice(cursor), styles: [] });
+      if (cursor < characters.length) {
+        spans.push({
+          text: characters.slice(cursor),
+          styles: [],
+          ...(text.style.link ? { link: text.style.link } : {}),
+        });
+      }
       styles.push(
         { property: 'margin', value: '0' },
         { property: 'white-space', value: 'pre-wrap' },

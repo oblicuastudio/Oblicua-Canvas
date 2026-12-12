@@ -7,7 +7,11 @@ export function CommitTextField({
   value,
   onCommit,
   className = 'text-field property-field',
+  id,
+  placeholder,
 }: {
+  id?: string;
+  placeholder?: string;
   /** Nombre accesible del campo. */
   label: string;
   /** Texto visible junto al campo (si no, solo el nombre accesible). */
@@ -28,6 +32,8 @@ export function CommitTextField({
       <input
         className="text-field__input"
         aria-label={label}
+        {...(id ? { id } : {})}
+        {...(placeholder ? { placeholder } : {})}
         value={draft ?? value}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {

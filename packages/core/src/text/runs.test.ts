@@ -219,3 +219,31 @@ describe('comandos de edición de texto', () => {
     ).toThrow();
   });
 });
+
+describe('vínculos (formato 1.11)', () => {
+  it('se dan a una parte del texto y un vínculo vacío los quita', () => {
+    const session = Session.create({ idGenerator: sequentialIds('l') });
+    const id = session.execute(createNode, {
+      type: 'text',
+      props: { characters: 'Ver más info', size: { width: 1, height: 1 } },
+    });
+    session.execute(setTextRangeStyle, {
+      id,
+      start: 4,
+      end: 7,
+      patch: { link: 'https://oblicua.app', textDecoration: 'underline' },
+    });
+    const text = () => session.doc.require(id) as StyledText & { type: 'text' };
+    expect(stylesInRange(text(), 4, 7)[0]).toMatchObject({ link: 'https://oblicua.app' });
+    expect(stylesInRange(text(), 0, 3)[0]?.link).toBeUndefined();
+
+    session.execute(setTextRangeStyle, { id, start: 4, end: 7, patch: { link: '' } });
+    expect(text().styleRuns.every((run) => run.style.link === undefined)).toBe(true);
+
+    // Para todo el texto va al estilo del texto, y vacío no se guarda.
+    session.execute(setTextStyle, { ids: [id], patch: { link: 'https://a.b' } });
+    expect(text().style.link).toBe('https://a.b');
+    session.execute(setTextStyle, { ids: [id], patch: { link: '' } });
+    expect('link' in text().style).toBe(false);
+  });
+});

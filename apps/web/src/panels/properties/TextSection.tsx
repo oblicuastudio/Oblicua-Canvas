@@ -47,6 +47,8 @@ import { useFonts } from '../../fonts/react';
 import type { FontService } from '../../fonts/service';
 import { WEIGHT_NAMES } from '../../fonts/sources';
 import { useTextEditStore } from '../../text/edit-store';
+import { TEXT_LINK_FIELD } from '../../text/editor';
+import { CommitTextField } from './CommitTextField';
 import { FontPicker } from './FontPicker';
 import { NumberField } from './NumberField';
 import { appliedStyleId, StyleMenu, StyleRow } from './StylePicker';
@@ -101,6 +103,7 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
   const verticalAlign = paragraph((s) => s.verticalAlign);
   const decoration = style((s) => s.textDecoration);
   const textCase = style((s) => s.textCase);
+  const link = style((s) => s.link ?? '');
   const autoResize = commonValue(session.doc, textIds, (node) =>
     node.type === 'text' ? node.autoResize : undefined,
   );
@@ -290,6 +293,18 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
             { id: 'none', label: msg`Tamaño fijo`, Icon: Square },
           ]}
         />
+        <CommitTextField
+          id={TEXT_LINK_FIELD}
+          label={t`Vínculo`}
+          caption={t`Vínculo`}
+          placeholder={link === MIXED ? t`Mixto` : t`https://…`}
+          value={link === MIXED ? '' : (link ?? '')}
+          onCommit={(value) => {
+            const url = normalizeLink(value);
+            // Como en Figma: un vínculo nuevo se subraya; quitarlo deja el estilo como está.
+            setStyle(url ? { link: url, textDecoration: 'underline' } : { link: '' });
+          }}
+        />
       </div>
     </section>
   );
@@ -464,4 +479,13 @@ function UnitField<T>({
       </div>
     </div>
   );
+}
+
+/** "oblicua.app" → "https://oblicua.app"; mail y teléfono quedan como están. Vacío, sin vínculo. */
+export function normalizeLink(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) || /^[/#]/.test(trimmed)) return trimmed;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return `mailto:${trimmed}`;
+  return `https://${trimmed}`;
 }

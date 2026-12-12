@@ -1865,6 +1865,10 @@ msgstr "Horizontal"
 msgid "Hornero"
 msgstr "Hornero"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "https://…"
+msgstr "https://…"
+
 #: apps/web/src/App.tsx
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Idioma"
@@ -3676,6 +3680,10 @@ msgstr "Vincular a una variable: Opacidad de la capa"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Vincular a una variable: Radio de las esquinas"
 msgstr "Vincular a una variable: Radio de las esquinas"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Vínculo"
+msgstr "Vínculo"
 
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Visibilidad"
