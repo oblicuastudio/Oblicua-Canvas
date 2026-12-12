@@ -62,5 +62,6 @@
 | 0059 | [Historial de versiones con puntos guardados](0059-historial-de-versiones.md)                                           | Aceptada                                                  |
 | 0060 | [Secciones y estado de página](0060-secciones-y-estado-de-pagina.md)                                                    | Aceptada                                                  |
 | 0061 | [Hipervínculos en el texto](0061-hipervinculos-en-el-texto.md)                                                          | Aceptada                                                  |
+| 0062 | [Barra flotante y modos del editor](0062-barra-flotante-y-modos.md)                                                     | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

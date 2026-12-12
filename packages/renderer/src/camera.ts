@@ -71,19 +71,29 @@ export interface FitOptions {
   padding?: number;
   /** Zoom máximo (por defecto 100 %: ajustar algo chico no lo agranda). */
   maxZoom?: number;
+  /** Lo que tapan los paneles flotantes, en píxeles de pantalla: se encuadra en el resto. */
+  insets?: { left: number; right: number; top: number; bottom: number };
 }
 
 /** Cámara que muestra el rectángulo entero y centrado. */
 export function fitRect(rect: Rect, viewport: Viewport, options: FitOptions = {}): Camera {
   const padding = options.padding ?? 48;
   const maxZoom = options.maxZoom ?? 1;
-  const availableWidth = Math.max(1, viewport.width - padding * 2);
-  const availableHeight = Math.max(1, viewport.height - padding * 2);
+  const { left = 0, right = 0, top = 0, bottom = 0 } = options.insets ?? {};
+  const areaWidth = Math.max(1, viewport.width - left - right);
+  const areaHeight = Math.max(1, viewport.height - top - bottom);
+  const availableWidth = Math.max(1, areaWidth - padding * 2);
+  const availableHeight = Math.max(1, areaHeight - padding * 2);
   const candidates = [maxZoom];
   if (rect.width > 0) candidates.push(availableWidth / rect.width);
   if (rect.height > 0) candidates.push(availableHeight / rect.height);
   const zoom = clampZoom(Math.min(...candidates));
-  return centerOn({ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }, viewport, zoom);
+  // El centro del rectángulo va al centro de lo que queda libre.
+  return {
+    x: rect.x + rect.width / 2 - (left + areaWidth / 2) / zoom,
+    y: rect.y + rect.height / 2 - (top + areaHeight / 2) / zoom,
+    zoom,
+  };
 }
 
 /** Cámara con el punto de la página en el centro de la vista. */

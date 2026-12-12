@@ -72,3 +72,29 @@
   font-size: var(--ob-text-md);
   font-weight: 600;
 }
+
+/* Horizontal: en una barra flotante, sin la franja lateral */
+.ob-toolrail[data-orientation="horizontal"] {
+  flex-direction: row;
+  padding: 0;
+}
+
+.ob-toolrail[data-orientation="horizontal"] .ob-toolrail__group {
+  flex-direction: row;
+  gap: 2px;
+}
+
+.ob-toolrail[data-orientation="horizontal"] .ob-toolrail__tool {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.ob-toolrail[data-orientation="horizontal"] .ob-toolrail__tool[data-selected] {
+  background: var(--ob-accent);
+  color: #fff;
+}
+
+.ob-toolrail[data-orientation="horizontal"] .ob-toolrail__tool[data-selected]::before {
+  content: none;
+}

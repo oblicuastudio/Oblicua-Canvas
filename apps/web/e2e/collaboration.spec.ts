@@ -114,7 +114,7 @@ test.describe('colaboración', () => {
 
     // Y puede inspeccionar y exportar con el modo desarrollador.
     await layer(viewer, 'Rectángulo 1').click();
-    await viewer.getByRole('button', { name: 'Modo desarrollador' }).click();
+    await viewer.getByRole('radio', { name: 'Desarrollo' }).click();
     await expect(viewer.getByTestId('css')).toContainText('width: 100px;');
     const downloading = viewer.waitForEvent('download');
     await viewer.getByRole('button', { name: 'SVG', exact: true }).click();
@@ -171,8 +171,8 @@ test.describe('colaboración', () => {
     // Lo que hace con su vista se ve igual.
     await canvas(guest).focus();
     await guest.keyboard.press('ControlOrMeta+=');
-    await expect(zoom(guest)).toHaveText('Zoom: 200 %');
-    await expect(zoom(page)).toHaveText('Zoom: 200 %');
+    await expect(zoom(guest)).toHaveText('200 %');
+    await expect(zoom(page)).toHaveText('200 %');
 
     // Y si cambia de página, también.
     await guest.getByRole('button', { name: 'Agregar página' }).click();

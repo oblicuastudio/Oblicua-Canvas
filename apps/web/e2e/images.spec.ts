@@ -54,10 +54,17 @@ test.describe('imágenes', () => {
     await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
     await page.reload();
     await expect(canvas(page)).toHaveAttribute('data-ready', '');
-    // Al abrir, la vista encuadra el contenido: la imagen queda en el centro del lienzo.
+    // Al abrir, la vista encuadra el contenido en la parte libre, debajo de la barra flotante.
     const box = await canvas(page).boundingBox();
-    if (!box) throw new Error('El lienzo no está en pantalla');
-    await expectPixel(page, Math.round(box.width / 2), Math.round(box.height / 2), [230, 30, 70]);
+    const bar = await page.locator('.floating-bar').boundingBox();
+    if (!box || !bar) throw new Error('El lienzo no está en pantalla');
+    const top = Math.max(0, bar.y + bar.height - box.y);
+    await expectPixel(
+      page,
+      Math.round(box.width / 2),
+      Math.round(top + (box.height - top) / 2),
+      [230, 30, 70],
+    );
   });
 
   test('el modo y los ajustes de la imagen se editan en el panel', async ({ page }) => {

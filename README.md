@@ -47,6 +47,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | —    | Historial de versiones con puntos guardados                           | ✓                      |
 | —    | Secciones y estado de página (formato 1.11)                           | ✓                      |
 | —    | Hipervínculos en el texto (formato 1.11)                              | ✓                      |
+| W1   | Barra flotante con modos: Diseño, Prototipo, Desarrollo y Pizarra     | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 
@@ -96,6 +97,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 - **Organizar los archivos** (ADR 0058), como en Figma: desde el menú de cada tarjeta, renombrar en el lugar, duplicar, agregar a favoritos, mover a un proyecto y mandar a la papelera. En el costado, Favoritos, Papelera (restaurar, eliminar para siempre, vaciar; se vacía sola a los 30 días) y tus proyectos, con "+" para crear uno. Con la cuenta abierta, todo eso se ve igual en cualquier computadora.
 - **Historial de versiones** (ADR 0059), como en Figma: Archivo → "Guardar en el historial de versiones…" (Ctrl/⌘+Alt+S) con nombre y descripción, y un guardado automático cada 30 minutos de trabajo. "Ver el historial de versiones" muestra cada versión por página; desde ahí se restaura (lo de antes queda guardado) o se duplica como archivo nuevo. Lo ve toda la gente del archivo.
 - **Secciones y estado de página** (ADR 0060, formato 1.11): la herramienta Sección (Mayús+S) dibuja una zona con nombre que adopta los marcos que quedan adentro; "Crear sección" y "Quitar la sección" en el clic derecho. Lo de adentro se elige como si estuviera en la página. Con clic derecho (o desde las acciones rápidas) cada página se marca en curso, para revisar, completa o archivada, y una página "---" es un separador.
+- **Barra flotante y modos** (ADR 0062): arriba, el nombre del archivo abre el menú (Archivo, Plugins, Ver, idioma); al centro, una barra flotante con las herramientas, el selector **Diseño · Prototipo · Desarrollo · Pizarra** y OBLICUA AI; a la derecha, Compartir y el zoom. Capas y Propiedades son tarjetas flotantes. Cada modo trae sus herramientas y la barra cambia de tamaño. La **Pizarra** es de la página (formato 1.12): lienzo claro con puntos; sus notas, formas y conectores llegan en los próximos hitos.
 - **Hipervínculos en el texto** (ADR 0061): el campo Vínculo del panel de texto (Ctrl/⌘+K al editar) le pone un vínculo a lo seleccionado o a todo el texto, subrayado. En la vista previa del prototipo se abre con un clic, y HTML y React lo exportan como `<a href>`.
 - **Cuenta y nube** (Inicio → "Iniciar sesión"): cuenta propia de Oblicua Canvas, con mail y contraseña, que se crea sin salir del editor (ADR 0057). Los documentos se guardan en la nube y se ven en cualquier computadora, y siguen en el navegador para trabajar sin conexión. Al entrar por primera vez se suben los que ya estaban en el navegador (ADR 0055).
 - **Importar una página web** (Archivo → "Importar una página web…"): con una dirección y un ancho (escritorio, tableta o celular), el servidor abre la página y llega como un marco con capas editables: secciones y botones con nombre, textos línea por línea, imágenes, degradados, sombras e íconos como vectores. En Figma hace falta un plugin pago (ADR 0053). En la versión publicada usa el navegador de Cloudflare y pide iniciar sesión (ADR 0056).
@@ -234,7 +236,7 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 **P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar), H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica) y H38 (cuentas y documentos en la nube; desde el 2026-12-11 con cuenta propia, ADR 0057). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev, con cuentas (ADR 0055) e importar páginas web también ahí (ADR 0056). El 2026-12-11 el Inicio sumó renombrar, duplicar, favoritos, papelera y proyectos (ADR 0058) y el editor, el historial de versiones (ADR 0059) las secciones con el estado de página (ADR 0060, formato 1.11) y los hipervínculos (ADR 0061). De P1 solo faltan las listas en el texto. La licencia quedó resuelta en el ADR 0047.
 
-**Próximo (2026-12-12): la Pizarra**, un tipo de archivo como FigJam (notas adhesivas, formas con texto, conectores, lapicera, sellos y plantillas). El plan, con las tres decisiones que el equipo tiene que aprobar (formato 1.12, archivo aparte, lienzo claro), está en [docs/informes/plan-pizarra.md](docs/informes/plan-pizarra.md). Se empieza por el hito W1.
+**En curso: la Pizarra** (como FigJam, pero como un modo del mismo editor). El plan está en [docs/informes/plan-pizarra.md](docs/informes/plan-pizarra.md); el formato 1.12 se aprobó el 2026-12-12. Hecho W1 (barra flotante y modos, ADR 0062). Sigue **W2: notas adhesivas**, después formas con texto, conectores, lapicera y sellos, plantillas y extras.
 
 **Arreglos rápidos de la interfaz** (revisión del 2026-12-11): una sección nueva tapa lo que queda a medias adentro (tiene que ir detrás); el texto nuevo sale negro sobre el lienzo oscuro; faltan herramientas de línea, polígono, estrella e imagen; falta el control de zoom arriba; el botón de OBLICUA AI tapa el lienzo; el banner del Inicio empuja los archivos abajo.
 
@@ -319,7 +321,7 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
   - Antes de commitear, correr `pnpm lint` solo (sin tuberías que escondan el código de salida).
 - **Para empezar:** `pnpm install`, `pnpm dev` y, para la colaboración, `NODE_ENV=development pnpm --filter @oblicua-canvas/sync-server start` (en PowerShell: `$env:NODE_ENV='development'; pnpm --filter @oblicua-canvas/sync-server start`).
 - **Forma de trabajo:** el núcleo (`packages/*`) lo hago yo; las interfaces y las piezas bien delimitadas, subagentes Sonnet 5.5 (alto) con un brief cerrado. Lo suyo se revisa y se vuelve a probar antes de cada commit.
-- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3, 0043 para los plugins). El formato está documentado en `docs/formato/README.md` (versión 1.11).
+- **Cómo está hecho:** las decisiones de cada hito están en `docs/adr/` (0028 a 0035 para la Fase 2, 0036 a 0042 para la Fase 3, 0043 para los plugins). El formato está documentado en `docs/formato/README.md` (versión 1.12).
 
 ## Forma de trabajo
 

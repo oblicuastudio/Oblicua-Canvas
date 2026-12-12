@@ -38,16 +38,16 @@ test.describe('lienzo', () => {
 
   test('zoom con el teclado y con Ctrl + rueda', async ({ page }) => {
     await openEditor(page);
-    await expect(zoom(page)).toHaveText('Zoom: 100 %');
+    await expect(zoom(page)).toHaveText('100 %');
     await canvas(page).focus();
 
     await page.keyboard.press('ControlOrMeta+=');
-    await expect(zoom(page)).toHaveText('Zoom: 200 %');
+    await expect(zoom(page)).toHaveText('200 %');
     await page.keyboard.press('ControlOrMeta+-');
     await page.keyboard.press('ControlOrMeta+-');
-    await expect(zoom(page)).toHaveText('Zoom: 50 %');
+    await expect(zoom(page)).toHaveText('50 %');
     await page.keyboard.press('Shift+Digit0');
-    await expect(zoom(page)).toHaveText('Zoom: 100 %');
+    await expect(zoom(page)).toHaveText('100 %');
 
     const box = await canvas(page).boundingBox();
     if (!box) throw new Error('El lienzo no está en pantalla');
@@ -55,7 +55,7 @@ test.describe('lienzo', () => {
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, -100);
     await page.keyboard.up('Control');
-    await expect(zoom(page)).not.toHaveText('Zoom: 100 %');
+    await expect(zoom(page)).not.toHaveText('100 %');
   });
 
   test('ajustar a la selección y a todo', async ({ page }) => {
@@ -63,13 +63,13 @@ test.describe('lienzo', () => {
     await createWith(page, 'r', 40, 40);
     await page.keyboard.press('Shift+Digit2');
     // Un rectángulo de 100 × 100 ajustado a la vista queda bastante más grande que al 100 %.
-    await expect(zoom(page)).not.toHaveText('Zoom: 100 %');
+    await expect(zoom(page)).not.toHaveText('100 %');
     const box = await canvas(page).boundingBox();
     if (!box) throw new Error('El lienzo no está en pantalla');
     await expectPixel(page, Math.round(box.width / 2), Math.round(box.height / 2), SHAPE);
 
     await page.keyboard.press('Shift+Digit1');
-    await expect(zoom(page)).toHaveText('Zoom: 100 %');
+    await expect(zoom(page)).toHaveText('100 %');
   });
 
   test('la Mano y las flechas desplazan la vista', async ({ page }) => {

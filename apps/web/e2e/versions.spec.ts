@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvas, collectErrors, createWith, layer, openEditor } from './helpers';
+import { canvas, collectErrors, createWith, layer, openEditor, openMenu } from './helpers';
 
 /** Historial de versiones (ADR 0059): guardar un punto, verlo y restaurarlo. */
 test.describe('historial de versiones', () => {
@@ -27,7 +27,7 @@ test.describe('historial de versiones', () => {
     await createWith(page, 'o', 260, 160);
     await expect(layer(page, 'Elipse 1')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Archivo' }).click();
+    await openMenu(page, 'Archivo');
     await page.getByRole('menuitem', { name: 'Ver el historial de versiones' }).click();
     const historial = page.getByRole('dialog', { name: 'Historial de versiones' });
     await expect(historial.getByText('Versión actual')).toBeVisible();
@@ -42,7 +42,7 @@ test.describe('historial de versiones', () => {
     await expect(layer(page, 'Rectángulo 1')).toBeVisible();
 
     // Lo de antes de restaurar quedó en el historial: se puede volver.
-    await page.getByRole('button', { name: 'Archivo' }).click();
+    await openMenu(page, 'Archivo');
     await page.getByRole('menuitem', { name: 'Ver el historial de versiones' }).click();
     await expect(historial.getByText(/Antes de restaurar «Con un rectángulo»/)).toBeVisible();
   });

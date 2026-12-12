@@ -58,18 +58,28 @@ interface ToolState {
   active: ToolId;
   /** Documento de solo lectura: solo se puede mover y desplazar (H19). */
   readOnly: boolean;
+  /** Las herramientas del modo del editor (ADR 0062): las demás no se ofrecen ni se eligen. */
+  allowed: readonly ToolId[];
   setActive: (tool: ToolId) => void;
   setReadOnly: (readOnly: boolean) => void;
+  setAllowed: (tools: readonly ToolId[]) => void;
 }
 
 /** Estado solo de interfaz: no forma parte del documento ni se sincroniza. */
 export const useToolStore = create<ToolState>((set, get) => ({
   active: 'move',
   readOnly: false,
+  allowed: TOOLS.map((tool) => tool.id),
   setActive: (tool) => {
     if (get().readOnly && !READ_ONLY_TOOLS.includes(tool)) return;
+    if (!get().allowed.includes(tool)) return;
     set({ active: tool });
   },
+  setAllowed: (allowed) =>
+    set((state) => ({
+      allowed,
+      active: allowed.includes(state.active) ? state.active : 'move',
+    })),
   setReadOnly: (readOnly) =>
     set((state) => ({
       readOnly,

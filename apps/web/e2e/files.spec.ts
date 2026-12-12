@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
-import { canvas, collectErrors, createWith, layer, openEditor } from './helpers';
+import { canvas, collectErrors, createWith, layer, openEditor, openMenu } from './helpers';
 
 const EJEMPLO = fileURLToPath(
   new URL('../../../packages/format/fixtures/ejemplo.ocanvas.json', import.meta.url),
@@ -16,7 +16,7 @@ async function withoutFileSystemAccess(page: Page): Promise<void> {
   });
 }
 
-const menu = (page: Page) => page.getByRole('button', { name: 'Archivo' });
+const menu = (page: Page) => ({ click: () => openMenu(page, 'Archivo') });
 
 /** Archivos (H9): guardar, abrir, recientes, exportar. */
 test.describe('archivos', () => {

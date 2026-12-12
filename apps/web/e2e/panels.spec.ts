@@ -1,6 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { canvas, collectErrors, dragOnCanvas, layer, openEditor, pixel } from './helpers';
+import {
+  canvas,
+  collectErrors,
+  dragOnCanvas,
+  fromMainMenu,
+  layer,
+  openEditor,
+  pixel,
+} from './helpers';
 
 /** Crea una forma solo con el teclado: herramienta y Enter en el centro de la vista. */
 async function createByKeyboard(page: Page, shortcut: string): Promise<void> {
@@ -200,7 +208,7 @@ test.describe('accesibilidad', () => {
     await expect(page.getByRole('textbox', { name: 'Color en hexadecimal' })).toBeVisible();
     const color = await new AxeBuilder({ page }).include('.paint-popover').analyze();
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Atajos de teclado' }).click();
+    await fromMainMenu(page, /^Atajos de teclado/);
     const dialog = await new AxeBuilder({ page }).include('.shortcuts__modal').analyze();
     const serious = [...color.violations, ...dialog.violations].filter(
       (violation) => violation.impact === 'serious' || violation.impact === 'critical',

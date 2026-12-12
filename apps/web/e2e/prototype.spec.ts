@@ -12,6 +12,8 @@ async function twoScreens(page: Page): Promise<void> {
   await createWith(page, 'f', 320, 60);
   await createWith(page, 'r', 80, 80);
   await expect(layer(page, 'Rectángulo 1')).toHaveAttribute('aria-selected', 'true');
+  // Las interacciones están en el modo Prototipo (ADR 0062).
+  await page.getByRole('radio', { name: 'Prototipo' }).click();
 }
 
 test.describe('prototipo', () => {
@@ -60,6 +62,8 @@ test.describe('prototipo', () => {
     await expect(page.locator('.statusbar__save')).toHaveText('Guardado en este dispositivo');
     await page.reload();
     await expect(canvas(page)).toHaveAttribute('data-ready', '');
+    // Al recargar se vuelve al modo Diseño; las interacciones se ven en Prototipo.
+    await page.getByRole('radio', { name: 'Prototipo' }).click();
     await layer(page, 'Marco 1').click();
     await canvas(page).focus();
     await page.keyboard.press('Enter');

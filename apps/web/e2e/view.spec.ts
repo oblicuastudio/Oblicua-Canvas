@@ -6,6 +6,7 @@ import {
   createWith,
   expectPixel,
   openEditor,
+  openMenu,
   SHAPE,
 } from './helpers';
 
@@ -39,21 +40,23 @@ test.describe('opciones de vista', () => {
 
   test('el menú Ver alterna las opciones y las marca', async ({ page }) => {
     await createWith(page, 'r', 100, 100);
-    await page.getByRole('button', { name: 'Ver', exact: true }).click();
+    await openMenu(page, 'Ver');
     const outlines = page.getByRole('menuitemcheckbox', { name: /Modo contornos/ });
     await expect(outlines).toHaveAttribute('aria-checked', 'false');
     await outlines.click();
     await expect(outlines).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
     await expectPixel(page, 150, 150, BACKGROUND);
 
     // La vista previa de píxeles a 100 % dibuja igual que siempre.
-    await page.getByRole('button', { name: 'Ver', exact: true }).click();
+    await openMenu(page, 'Ver');
     await page.getByRole('menuitemcheckbox', { name: /Modo contornos/ }).click();
     await page.getByRole('menuitemcheckbox', { name: /Vista previa de píxeles/ }).click();
     await expect(
       page.getByRole('menuitemcheckbox', { name: /Vista previa de píxeles/ }),
     ).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expectPixel(page, 150, 150, SHAPE);
   });

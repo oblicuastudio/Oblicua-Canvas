@@ -93,3 +93,18 @@ export function collectErrors(page: Page): { check: () => void } {
   });
   return { check: () => expect(errors).toEqual([]) };
 }
+
+/** El botón del nombre del archivo, que abre el menú del archivo (ADR 0062). */
+export const mainMenu = (page: Page) => page.getByRole('button', { name: /^Menú del archivo/ });
+
+/** Abre un submenú del menú del archivo: Archivo, Plugins o Ver (ADR 0062). */
+export async function openMenu(page: Page, name: 'Archivo' | 'Plugins' | 'Ver'): Promise<void> {
+  await mainMenu(page).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
+/** Elige un elemento del menú del archivo (Acciones rápidas, Atajos de teclado…). */
+export async function fromMainMenu(page: Page, name: string | RegExp): Promise<void> {
+  await mainMenu(page).click();
+  await page.getByRole('menuitem', { name }).click();
+}

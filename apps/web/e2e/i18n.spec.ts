@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { openEditor } from './helpers';
+import { mainMenu, openEditor } from './helpers';
 
 /**
  * Auditoría de idiomas del cierre de la Fase 1 (H10): con la interfaz en inglés y en
@@ -35,8 +35,10 @@ for (const [locale, expected] of [
 ] as const) {
   test(`la interfaz en ${locale} no deja textos en español`, async ({ page }) => {
     await openEditor(page);
-    await page.getByRole('button', { name: /Idioma/ }).click();
-    await page.getByRole('option', { name: locale }).click();
+    // El idioma está en el menú del archivo (ADR 0062).
+    await mainMenu(page).click();
+    await page.getByRole('menuitem', { name: 'Idioma' }).click();
+    await page.getByRole('menuitem', { name: locale }).click();
     // El lienzo cambia de nombre con el idioma: se busca por su clase.
     const surface = page.locator('main.editor__canvas');
     await surface.click({ position: { x: 5, y: 5 } });
@@ -46,7 +48,8 @@ for (const [locale, expected] of [
     await page.keyboard.press('Escape');
     // Con un texto elegido se ven las secciones de texto, relleno y exportar.
     const text = await visibleText(page);
-    for (const word of expected) expect(text).toContain(word);
+    // "Archivo" ya no se ve en la barra: es un submenú del menú del archivo (se mira abajo).
+    for (const word of expected.filter((_, i) => i !== 2)) expect(text).toContain(word);
     const words = new Set(text.split(/[^\p{L}]+/u));
     const leftovers = SPANISH.filter((phrase) =>
       phrase.includes(' ') ? text.includes(phrase) : words.has(phrase),
@@ -56,9 +59,10 @@ for (const [locale, expected] of [
     expect(leftovers).toEqual([]);
 
     // El menú Archivo, también.
-    await page.getByRole('button', { name: expected[2] }).click();
+    await page.getByRole('button', { name: /^(File menu|Menu do arquivo)/ }).click();
+    await page.getByRole('menuitem', { name: expected[2], exact: true }).click();
     // biome-ignore lint/performance/useDomNodeTextContent: interesa el texto visible.
-    const menu = await page.getByRole('menu').innerText();
+    const menu = await page.getByRole('menu').last().innerText();
     for (const phrase of ['Documento nuevo', 'Guardar como', 'Recientes']) {
       expect(menu).not.toContain(phrase);
     }

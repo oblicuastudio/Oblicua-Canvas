@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { mainMenu } from './helpers';
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -23,7 +24,7 @@ test.describe('estructura del editor', () => {
     await expect(page.getByRole('complementary', { name: 'Capas' })).toBeVisible();
     await expect(page.getByRole('main', { name: 'Lienzo' })).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Propiedades' })).toBeVisible();
-    await expect(page.getByRole('contentinfo')).toContainText('Herramienta: Mover');
+    await expect(page.getByRole('radio', { name: 'Mover' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Mover' })).toBeChecked();
     expect(errors).toEqual([]);
   });
@@ -36,7 +37,7 @@ test.describe('herramientas', () => {
 
     await page.keyboard.press('r');
     await expect(page.getByRole('radio', { name: 'Rectángulo' })).toBeChecked();
-    await expect(page.getByRole('contentinfo')).toContainText('Herramienta: Rectángulo');
+    await expect(page.getByRole('radio', { name: 'Rectángulo' })).toBeChecked();
 
     await page.keyboard.press('t');
     await expect(page.getByRole('radio', { name: 'Texto' })).toBeChecked();
@@ -47,13 +48,14 @@ test.describe('herramientas', () => {
     await page.goto('/?editor');
     await page.getByRole('radio', { name: 'Pluma' }).click();
     await expect(page.getByRole('radio', { name: 'Pluma' })).toBeChecked();
-    await expect(page.getByRole('contentinfo')).toContainText('Herramienta: Pluma');
+    await expect(page.getByRole('radio', { name: 'Pluma' })).toBeChecked();
   });
 
   test('se recorren con el teclado dentro del grupo', async ({ page }) => {
     await page.goto('/?editor');
     await page.getByRole('radio', { name: 'Mover' }).focus();
-    await page.keyboard.press('ArrowDown');
+    // La barra es horizontal (ADR 0062): se recorre con las flechas a los costados.
+    await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('radio', { name: 'Marco' })).toBeFocused();
     await page.keyboard.press('Space');
     await expect(page.getByRole('radio', { name: 'Marco' })).toBeChecked();
@@ -63,8 +65,9 @@ test.describe('herramientas', () => {
 test.describe('idiomas', () => {
   test('cambia de idioma y lo recuerda al recargar', async ({ page }) => {
     await page.goto('/?editor');
-    await page.getByRole('button', { name: /Idioma/ }).click();
-    await page.getByRole('option', { name: 'English' }).click();
+    await mainMenu(page).click();
+    await page.getByRole('menuitem', { name: 'Idioma' }).click();
+    await page.getByRole('menuitem', { name: 'English' }).click();
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     // El título es el nombre del documento: es contenido, no se traduce con la interfaz.
@@ -78,8 +81,9 @@ test.describe('idiomas', () => {
 
   test('las letras de la lista de idiomas no cambian la herramienta', async ({ page }) => {
     await page.goto('/?editor');
-    await page.getByRole('button', { name: /Idioma/ }).click();
-    await expect(page.getByRole('listbox')).toBeVisible();
+    await mainMenu(page).click();
+    await page.getByRole('menuitem', { name: 'Idioma' }).click();
+    await expect(page.getByRole('menu', { name: 'Idioma' })).toBeVisible();
     await page.keyboard.press('p');
     await expect(page.getByRole('radio', { name: 'Mover' })).toBeChecked();
   });

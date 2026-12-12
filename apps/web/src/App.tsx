@@ -1,32 +1,14 @@
 import { I18nProvider as LinguiProvider, useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import {
-  activateLocale,
-  i18n,
-  isLocale,
-  LOCALE_NAMES,
-  LOCALES,
-  type Locale,
-  rememberLocale,
-} from '@oblicua-canvas/i18n';
-import { Button, EmptyState, Panel, Select, ToolRail } from '@oblicua-canvas/ui';
-import {
-  CodeXml,
-  Eye,
-  Keyboard,
-  LoaderCircle,
-  Play,
-  Search,
-  Share2,
-  TriangleAlert,
-} from 'lucide-react';
-import { useEffect } from 'react';
-import { I18nProvider as AriaI18nProvider, ToggleButton } from 'react-aria-components';
+import { i18n, isLocale, type Locale } from '@oblicua-canvas/i18n';
+import { Button, EmptyState, Panel, ToolRail } from '@oblicua-canvas/ui';
+import { Eye, LoaderCircle, Play, Share2, Sparkles, TriangleAlert } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Button as AriaButton, I18nProvider as AriaI18nProvider } from 'react-aria-components';
 import { AccountDialog } from './account/AccountPanel';
-import { OblicuaPanel } from './ai/OblicuaPanel';
+import { OblicuaPanel, useOblicuaAi } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
-import { ViewMenu } from './canvas/ViewMenu';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
@@ -35,7 +17,6 @@ import { ShareDialog, useStatusText } from './collab/ShareDialog';
 import { CommandPalette } from './commands/CommandPalette';
 import { CommentsPanel } from './comments/CommentsPanel';
 import { ContextMenu } from './context-menu/ContextMenu';
-import { setDevMode, useDevMode } from './devmode/devmode';
 import { InspectPanel } from './devmode/InspectPanel';
 import {
   DocumentProvider,
@@ -43,23 +24,28 @@ import {
   useDocument,
   useDocumentVersion,
   useSaveStatus,
+  useSelection,
   useSession,
 } from './document';
-import { FileMenu } from './files/FileMenu';
 import { openFile, useFileNotice } from './files/files';
 import { FindPanel } from './find/FindPanel';
 import { goHome, useThumbnailAutosave } from './home/actions';
 import { HomeScreen } from './home/HomeScreen';
 import { isPlaceableImage, placeImageFiles } from './images/place';
+import { MODE_TOOLS, useEditorMode } from './modes';
 import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
+import { PrototypeSection } from './panels/properties/PrototypeSection';
 import { PluginsHost } from './plugins/PluginsHost';
-import { PluginsMenu } from './plugins/PluginsMenu';
 import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { READ_ONLY_TOOLS, TOOLS, useToolStore } from './tools';
+import { MainMenu } from './topbar/MainMenu';
+import { ModeSwitch } from './topbar/ModeSwitch';
+import { useAnimatedWidth } from './topbar/useAnimatedWidth';
+import { ZoomMenu } from './topbar/ZoomMenu';
 import { VariablesDialog } from './VariablesDialog';
 import { useVersionAutosave } from './versions/actions';
 import { VersionsDialog } from './versions/VersionsDialog';
@@ -101,6 +87,7 @@ function Editor() {
   const { t, i18n: active } = useLingui();
   const locale: Locale = isLocale(active.locale) ? active.locale : 'es';
   const session = useSession();
+  const mode = useEditorMode(session);
   const documentState = useDocument();
   const versions = documentState.status === 'ready' ? documentState.document.versions : undefined;
   useDocumentVersion(session);
@@ -108,6 +95,10 @@ function Editor() {
 
   useShortcuts({ session, controller: currentController, openHelp, openPalette });
   useThumbnailAutosave(session);
+  // Cada modo trae sus herramientas.
+  useEffect(() => {
+    useToolStore.getState().setAllowed(MODE_TOOLS[mode]);
+  }, [mode]);
   useVersionAutosave(session, versions);
   useClipboard(session, currentController);
 
@@ -121,6 +112,7 @@ function Editor() {
       {/* biome-ignore lint/a11y/noStaticElementInteractions: soltar archivos es un atajo; Abrir está en el menú y en Ctrl/⌘+O. */}
       <div
         className="editor"
+        data-mode={mode}
         onDragOver={(event) => {
           if (event.dataTransfer.types.includes('Files')) event.preventDefault();
         }}
@@ -140,13 +132,12 @@ function Editor() {
         }}
       >
         <TopBar locale={locale} documentName={name} />
-        <Tools />
         <Panel title={t`Capas`} className="editor__layers">
           <LeftPanel />
         </Panel>
         <CanvasView session={session} />
         <RightPanel session={session} />
-        <StatusBar locale={locale} />
+        <StatusBar />
         <ShortcutsDialog />
         <CommandPalette session={session} />
         <ContextMenu session={session} />
@@ -165,49 +156,59 @@ function Editor() {
 
 function TopBar({ locale, documentName }: { locale: Locale; documentName: string }) {
   const { t } = useLingui();
-  const languages = LOCALES.map((id) => ({ id, label: LOCALE_NAMES[id] }));
   const readOnly = useCollabStore((state) => state.readOnly);
-  const devMode = useDevMode((state) => state.active);
   const setShareOpen = useCollabStore((state) => state.setShareOpen);
   const ready = useDocument().status === 'ready';
+  const session = useSession();
+  const aiOpen = useOblicuaAi((state) => state.open);
+  const bar = useRef<HTMLDivElement>(null);
+  useAnimatedWidth(bar);
 
   return (
     <header className="topbar">
-      <h1 className="topbar__heading">
-        <Button
-          variant="ghost"
-          className="topbar__brand"
-          onPress={() => void goHome()}
-          aria-describedby="topbar-home-hint"
-        >
-          <img src="/oblicua-simbolo.png" alt="" width={22} height={22} />
-          <span className="topbar__name">Oblicua Canvas</span>
-        </Button>
-      </h1>
-      <span id="topbar-home-hint" className="visually-hidden">
-        {t`Ir al inicio`}
-      </span>
-      <FileMenu />
-      <PluginsMenu />
-      <ViewMenu />
-      <p className="topbar__document">{documentName}</p>
-      {readOnly ? (
-        <span className="topbar__badge" data-testid="solo-lectura">
-          <Eye size={12} aria-hidden="true" />
-          {t`Solo lectura`}
+      <div className="topbar__start">
+        <h1 className="topbar__heading">
+          <Button
+            variant="ghost"
+            className="topbar__brand"
+            onPress={() => void goHome()}
+            aria-label="Oblicua Canvas"
+            aria-describedby="topbar-home-hint"
+          >
+            <img src="/oblicua-simbolo.png" alt="" width={26} height={26} />
+          </Button>
+        </h1>
+        <span id="topbar-home-hint" className="visually-hidden">
+          {t`Ir al inicio`}
         </span>
-      ) : null}
-      <div className="topbar__actions">
-        <ToggleButton
-          className="devmode-toggle"
-          isSelected={devMode}
-          onChange={setDevMode}
-          isDisabled={!ready}
-          aria-label={t`Desarrollo (modo desarrollador)`}
+        <MainMenu documentName={documentName} locale={locale} />
+        {readOnly ? (
+          <span className="topbar__badge" data-testid="solo-lectura">
+            <Eye size={12} aria-hidden="true" />
+            {t`Solo lectura`}
+          </span>
+        ) : null}
+      </div>
+
+      {/* Barra flotante (ADR 0062): herramientas, modos y OBLICUA AI. */}
+      <div className="floating-bar" ref={bar}>
+        <Tools />
+        <span className="floating-bar__divider" aria-hidden="true" />
+        <ModeSwitch session={session} />
+        <span className="floating-bar__divider" aria-hidden="true" />
+        <AriaButton
+          className="floating-bar__ai"
+          isDisabled={!session}
+          aria-expanded={aiOpen}
+          aria-label={t`Usar OBLICUA AI`}
+          onPress={() => useOblicuaAi.getState().setOpen(!aiOpen)}
         >
-          <CodeXml size={14} aria-hidden="true" />
-          <span>{t`Desarrollo`}</span>
-        </ToggleButton>
+          <Sparkles aria-hidden="true" />
+          <span>OBLICUA AI</span>
+        </AriaButton>
+      </div>
+
+      <div className="topbar__end">
         <Avatars />
         <Button
           variant="ghost"
@@ -226,22 +227,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
           <Share2 size={14} aria-hidden="true" />
           {t`Compartir`}
         </Button>
-        <Button variant="ghost" onPress={openPalette} aria-label={t`Acciones rápidas`}>
-          <Search aria-hidden="true" />
-        </Button>
-        <Button variant="ghost" onPress={openHelp} aria-label={t`Atajos de teclado`}>
-          <Keyboard aria-hidden="true" />
-        </Button>
-        <Select
-          label={t`Idioma`}
-          hideLabel
-          options={languages}
-          value={locale}
-          onChange={async (next) => {
-            await activateLocale(next);
-            rememberLocale(next);
-          }}
-        />
+        <ZoomMenu locale={locale} />
       </div>
     </header>
   );
@@ -253,9 +239,12 @@ function Tools() {
   const active = useToolStore((state) => state.active);
   const setActive = useToolStore((state) => state.setActive);
   const readOnly = useToolStore((state) => state.readOnly);
+  const allowed = useToolStore((state) => state.allowed);
 
-  // Con un enlace de solo lectura solo quedan Mover y Mano (como en Figma).
-  const available = readOnly ? TOOLS.filter((tool) => READ_ONLY_TOOLS.includes(tool.id)) : TOOLS;
+  // Las del modo (ADR 0062); con un enlace de solo lectura, solo Mover, Mano y Comentar.
+  const available = TOOLS.filter(
+    (tool) => allowed.includes(tool.id) && (!readOnly || READ_ONLY_TOOLS.includes(tool.id)),
+  );
   const items = available.map(({ id, label, shortcut, shift, Icon }) => ({
     id,
     label: runtime._(label),
@@ -264,13 +253,14 @@ function Tools() {
   }));
 
   return (
-    <nav className="editor__rail" aria-label={t`Herramientas del lienzo`}>
+    <nav className="floating-bar__tools" aria-label={t`Herramientas del lienzo`}>
       <ToolRail
         label={t`Herramientas`}
         groupLabel={t`Herramienta activa`}
         items={items}
         selected={active}
         onSelect={setActive}
+        orientation="horizontal"
       />
     </nav>
   );
@@ -328,7 +318,7 @@ function RightPanel({ session }: { session: ReturnType<typeof useSession> }) {
   const commenting = useToolStore((state) => state.active === 'comment');
   const state = useDocument();
   const comments = state.status === 'ready' ? state.document.comments : undefined;
-  const devMode = useDevMode((current) => current.active);
+  const mode = useEditorMode(session);
   if (commenting && session && comments) {
     return (
       <Panel title={t`Comentarios`} className="editor__properties">
@@ -336,10 +326,17 @@ function RightPanel({ session }: { session: ReturnType<typeof useSession> }) {
       </Panel>
     );
   }
-  if (devMode && session) {
+  if (mode === 'dev' && session) {
     return (
       <Panel title={t`Inspeccionar`} className="editor__properties">
         <InspectPanel session={session} />
+      </Panel>
+    );
+  }
+  if (mode === 'prototype' && session) {
+    return (
+      <Panel title={t`Prototipo`} className="editor__properties">
+        <PrototypePanel session={session} />
       </Panel>
     );
   }
@@ -364,24 +361,12 @@ function Properties({ session }: { session: NonNullable<ReturnType<typeof useSes
   );
 }
 
-/** "100 %" en español, "100%" en inglés; con un decimal por debajo del 10 %. */
-function formatZoom(zoom: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: zoom < 0.1 ? 1 : 0,
-  }).format(zoom);
-}
-
-function StatusBar({ locale }: { locale: Locale }) {
+/**
+ * Avisos de estado (ADR 0062): ya no hay barra abajo, como en Figma. Un aviso chico flota abajo a
+ * la izquierda del lienzo con lo que se guardó, la conexión y los mensajes de archivo.
+ */
+function StatusBar() {
   const { t } = useLingui();
-  const { i18n: runtime } = useLinguiRuntime();
-  const zoom = formatZoom(
-    useViewStore((state) => state.zoom),
-    locale,
-  );
-  const active = useToolStore((state) => state.active);
-  const tool = TOOLS.find((candidate) => candidate.id === active);
-  const toolName = tool ? runtime._(tool.label) : '';
   const saveStatus = useSaveStatus();
   const notice = useFileNotice((state) => state.notice);
   const remoteStatus = useCollabStore((state) => state.status);
@@ -398,7 +383,6 @@ function StatusBar({ locale }: { locale: Locale }) {
 
   return (
     <footer className="statusbar">
-      <span aria-live="polite">{t`Herramienta: ${toolName}`}</span>
       <span className="statusbar__notice" aria-live="polite" data-kind={notice?.kind}>
         {notice?.text ?? ''}
       </span>
@@ -410,9 +394,27 @@ function StatusBar({ locale }: { locale: Locale }) {
           {statusText(remoteStatus)}
         </span>
       ) : null}
-      <span className="statusbar__zoom" data-testid="zoom">{t`Zoom: ${zoom}`}</span>
-      {/* Lo publicado no dice nada de la versión, como Figma; en desarrollo sí, para no confundirlos. */}
-      {import.meta.env.DEV ? <span>{t`Versión de desarrollo`}</span> : null}
     </footer>
+  );
+}
+
+/** Panel del modo Prototipo: las interacciones de lo elegido. */
+function PrototypePanel({ session }: { session: NonNullable<ReturnType<typeof useSession>> }) {
+  const { t } = useLingui();
+  const selection = useSelection(session);
+  useDocumentVersion(session);
+  if (selection.length !== 1) {
+    return (
+      <EmptyState
+        icon={<Play />}
+        title={t`Elige un marco o una capa`}
+        description={t`Desde acá se agregan interacciones y se elige dónde empieza el prototipo.`}
+      />
+    );
+  }
+  return (
+    <div className="properties">
+      <PrototypeSection session={session} ids={selection} />
+    </div>
   );
 }

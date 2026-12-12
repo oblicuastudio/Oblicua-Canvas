@@ -222,13 +222,13 @@ msgstr "Ação da interação {number}"
 msgid "Acciones"
 msgstr "Ações"
 
-#: apps/web/src/App.tsx
 #: apps/web/src/commands/CommandPalette.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Acciones rápidas"
 msgstr "Ações rápidas"
 
 #: apps/web/src/context-menu/ContextMenu.tsx
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Acciones rápidas…"
 msgstr "Ações rápidas…"
 
@@ -239,6 +239,7 @@ msgstr "Aceito gastar {0} créditos neste pedido"
 
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Acercar"
 msgstr "Aproximar"
 
@@ -359,6 +360,7 @@ msgstr "Ao passar o ponteiro"
 
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Alejar"
 msgstr "Afastar"
 
@@ -526,10 +528,10 @@ msgstr "Em cima e embaixo"
 msgid "Arriba, al medio y abajo"
 msgstr "Em cima, no meio e embaixo"
 
-#: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 #: apps/web/src/ShortcutsDialog.tsx
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Atajos de teclado"
 msgstr "Atalhos de teclado"
 
@@ -1099,13 +1101,9 @@ msgstr "Desanexar instância"
 msgid "Desagrupar"
 msgstr "Desagrupar"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/topbar/ModeSwitch.tsx
 msgid "Desarrollo"
 msgstr "Desenvolvimento"
-
-#: apps/web/src/App.tsx
-msgid "Desarrollo (modo desarrollador)"
-msgstr "Desenvolvimento (modo de desenvolvimento)"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Desbloquear {name}"
@@ -1130,6 +1128,10 @@ msgstr "Descreva a imagem"
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Descripción (opcional)"
 msgstr "Descrição (opcional)"
+
+#: apps/web/src/App.tsx
+msgid "Desde acá se agregan interacciones y se elige dónde empieza el prototipo."
+msgstr "Daqui você adiciona interações e escolhe onde o protótipo começa."
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desenfoque"
@@ -1209,6 +1211,7 @@ msgid "Dirección del auto-layout"
 msgstr "Direção do auto layout"
 
 #: apps/web/src/home/LiveCursors.tsx
+#: apps/web/src/topbar/ModeSwitch.tsx
 msgid "Diseño"
 msgstr "Design"
 
@@ -1367,12 +1370,17 @@ msgid "El trabajo no terminó. No se cobró."
 msgstr "O trabalho não terminou. Não foi cobrado."
 
 #: apps/web/src/panels/PagesList.tsx
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Elegido"
 msgstr "Selecionado"
 
 #: apps/web/src/shortcuts.ts
 msgid "Elegir dentro de grupos y marcos"
 msgstr "Selecionar dentro de grupos e quadros"
+
+#: apps/web/src/App.tsx
+msgid "Elige un marco o una capa"
+msgstr "Escolha um quadro ou uma camada"
 
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Elige una capa para ver sus medidas, sus colores y su CSS."
@@ -1835,10 +1843,6 @@ msgid "Herramienta activa"
 msgstr "Ferramenta ativa"
 
 #: apps/web/src/App.tsx
-msgid "Herramienta: {toolName}"
-msgstr "Ferramenta: {toolName}"
-
-#: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
 msgid "Herramientas"
@@ -1869,8 +1873,8 @@ msgstr "João-de-barro"
 msgid "https://…"
 msgstr "https://…"
 
-#: apps/web/src/App.tsx
 #: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Idioma"
 msgstr "Idioma"
 
@@ -1987,6 +1991,7 @@ msgstr "Ir para o componente principal"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Ir al inicio"
 msgstr "Ir para o início"
 
@@ -2194,6 +2199,14 @@ msgstr "Menu de contexto"
 msgid "Menú contextual de la selección"
 msgstr "Menu de contexto da seleção"
 
+#: apps/web/src/topbar/MainMenu.tsx
+msgid "Menú del archivo"
+msgstr "Menu do arquivo"
+
+#: apps/web/src/topbar/MainMenu.tsx
+msgid "Menú del archivo {name}"
+msgstr "Menu do arquivo {name}"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Miniaturas y redes"
 msgstr "Miniaturas e redes sociais"
@@ -2239,6 +2252,10 @@ msgstr "Modo de mesclagem"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Modo de la imagen"
 msgstr "Modo da imagem"
+
+#: apps/web/src/topbar/ModeSwitch.tsx
+msgid "Modo del editor"
+msgstr "Modo do editor"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
@@ -2635,6 +2652,10 @@ msgstr "Peso"
 msgid "Pingüino"
 msgstr "Pinguim"
 
+#: apps/web/src/topbar/ModeSwitch.tsx
+msgid "Pizarra"
+msgstr "Quadro branco"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Plantillas de la comunidad"
 msgstr "Modelos da comunidade"
@@ -2751,8 +2772,10 @@ msgstr "Propriedades"
 msgid "Propiedades copiadas"
 msgstr "Propriedades copiadas"
 
+#: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PrototypeSection.tsx
+#: apps/web/src/topbar/ModeSwitch.tsx
 msgid "Prototipo"
 msgstr "Protótipo"
 
@@ -3228,6 +3251,7 @@ msgstr "Nenhum resultado"
 #: apps/web/src/files/files.ts
 #: apps/web/src/home/HomeCards.tsx
 #: apps/web/src/home/HomeScreen.tsx
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Sin título"
 msgstr "Sem título"
 
@@ -3533,7 +3557,7 @@ msgstr "Usar o modelo {name}"
 msgid "Usar las fuentes del equipo"
 msgstr "Usar as fontes do computador"
 
-#: apps/web/src/ai/OblicuaPanel.tsx
+#: apps/web/src/App.tsx
 msgid "Usar OBLICUA AI"
 msgstr "Usar OBLICUA AI"
 
@@ -3613,12 +3637,14 @@ msgstr "Ver o histórico de versões"
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
+#: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Ver la selección"
 msgstr "Ver a seleção"
 
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
+#: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Ver todo"
 msgstr "Ver tudo"
 
@@ -3634,10 +3660,6 @@ msgstr "versão"
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Versión actual"
 msgstr "Versão atual"
-
-#: apps/web/src/App.tsx
-msgid "Versión de desarrollo"
-msgstr "Versão de desenvolvimento"
 
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Versión sin nombre"
@@ -3739,12 +3761,17 @@ msgstr "Já existe uma conta com esse e-mail. Entre com sua senha."
 msgid "Yaguareté"
 msgstr "Onça-pintada"
 
+#: apps/web/src/topbar/ZoomMenu.tsx
+msgid "Zoom"
+msgstr "Zoom"
+
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts
+#: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Zoom al 100 %"
 msgstr "Zoom em 100%"
 
-#: apps/web/src/App.tsx
+#: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Zoom: {zoom}"
 msgstr "Zoom: {zoom}"

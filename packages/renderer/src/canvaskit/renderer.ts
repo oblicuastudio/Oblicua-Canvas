@@ -180,7 +180,9 @@ export class CanvasKitRenderer implements Renderer {
     const same =
       Boolean(options.outlines) === Boolean(this.view.outlines) &&
       Boolean(options.pixelPreview) === Boolean(this.view.pixelPreview) &&
-      Boolean(options.pixelGrid) === Boolean(this.view.pixelGrid);
+      Boolean(options.pixelGrid) === Boolean(this.view.pixelGrid) &&
+      Boolean(options.dots) === Boolean(this.view.dots) &&
+      JSON.stringify(options.canvasColor) === JSON.stringify(this.view.canvasColor);
     this.view = options;
     if (!same) this.invalidate();
   }
@@ -201,14 +203,22 @@ export class CanvasKitRenderer implements Renderer {
     const start = this.now();
     const canvas = this.surface.getCanvas();
     const page = this.page === undefined ? undefined : this.scene.page(this.page);
-    canvas.clear(page ? toSkColor(this.ck, page.background) : this.ck.TRANSPARENT);
+    const background = page ? (this.view.canvasColor ?? page.background) : undefined;
+    canvas.clear(background ? toSkColor(this.ck, background) : this.ck.TRANSPARENT);
     const matrix = viewMatrix(this.camera, this.viewport.pixelRatio);
+    if (page && this.view.dots) this.drawDots(canvas, matrix);
     let visible = 0;
     const picture = this.picture;
-    const outline = this.view.outlines && page ? outlineColorFor(page.background) : undefined;
+    const outline = this.view.outlines && background ? outlineColorFor(background) : undefined;
     const pixels = this.view.pixelPreview === true && this.camera.zoom > 1;
     if (page && pixels) {
-      visible = this.drawPixelPreview(canvas, page.id, page.background, matrix, outline);
+      visible = this.drawPixelPreview(
+        canvas,
+        page.id,
+        background ?? page.background,
+        matrix,
+        outline,
+      );
     } else if (page && outline) {
       // Los contornos se dibujan directo: la grabación de la página es la versión normal.
       visible = this.drawer.drawPage(
@@ -316,6 +326,36 @@ export class CanvasKitRenderer implements Renderer {
       offscreen.delete();
     }
     return visible;
+  }
+
+  /**
+   * Puntos de pizarra: una grilla en la página que se agranda o se achica de a dos para que en
+   * la pantalla los puntos queden entre 16 y 32 píxeles de distancia.
+   */
+  private drawDots(canvas: ReturnType<Surface['getCanvas']>, matrix: readonly number[]): void {
+    const ck = this.ck;
+    const view = visibleRect(this.camera, this.viewport);
+    const scale = matrix[0] as number;
+    const ratio = this.viewport.pixelRatio;
+    let step = 24;
+    while (step * scale < 16 * ratio) step *= 2;
+    while (step * scale > 32 * ratio && step > 3) step /= 2;
+    const paint = new ck.Paint();
+    try {
+      paint.setAntiAlias(true);
+      paint.setColor(toSkColor(ck, DOT_COLOR));
+      const radius = 1.1 * ratio;
+      const offsetX = matrix[4] as number;
+      const offsetY = matrix[5] as number;
+      for (let x = Math.floor(view.x / step) * step; x <= view.x + view.width; x += step) {
+        const sx = x * scale + offsetX;
+        for (let y = Math.floor(view.y / step) * step; y <= view.y + view.height; y += step) {
+          canvas.drawCircle(sx, y * scale + offsetY, radius, paint);
+        }
+      }
+    } finally {
+      paint.delete();
+    }
   }
 
   /** Una línea por cada píxel del documento, nítida en la pantalla (desde 800 %). */
@@ -531,6 +571,9 @@ export class CanvasKitRenderer implements Renderer {
 }
 
 /** Contorno claro sobre fondos oscuros y oscuro sobre fondos claros. */
+/** Puntos de la pizarra: grises suaves sobre el lienzo claro. */
+const DOT_COLOR: RGBA = { r: 0.36, g: 0.34, b: 0.42, a: 0.22 };
+
 function outlineColorFor(background: RGBA): RGBA {
   const luminance = 0.2126 * background.r + 0.7152 * background.g + 0.0722 * background.b;
   return luminance < 0.5 ? OUTLINE_LIGHT : OUTLINE_DARK;

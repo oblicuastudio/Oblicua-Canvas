@@ -1,14 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { Key } from 'react-aria-components';
 import {
-  Button,
   Menu,
   MenuItem,
   MenuSection,
-  MenuTrigger,
   Popover,
   Separator,
+  SubmenuTrigger,
 } from 'react-aria-components';
 import { KeyCombo } from '../KeyCombo';
 import type { KeyToken } from '../shortcuts';
@@ -57,12 +56,11 @@ export function ViewMenu() {
   };
 
   return (
-    <MenuTrigger>
-      <Button className="file-menu__trigger">
+    <SubmenuTrigger>
+      <MenuItem id="menu-view" className="file-menu__item">
         {t`Ver`}
-        <ChevronDown aria-hidden="true" className="file-menu__chevron" />
-      </Button>
-      <Popover className="file-menu__popover" placement="bottom start">
+      </MenuItem>
+      <Popover className="file-menu__popover" placement="end top">
         <Menu className="file-menu" aria-label={t`Ver`}>
           <MenuSection
             selectionMode="multiple"
@@ -112,6 +110,6 @@ export function ViewMenu() {
           </MenuSection>
         </Menu>
       </Popover>
-    </MenuTrigger>
+    </SubmenuTrigger>
   );
 }

@@ -1,6 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { canvas, collectErrors, createWith, dragOnCanvas, layer, openEditor } from './helpers';
+import {
+  canvas,
+  collectErrors,
+  createWith,
+  dragOnCanvas,
+  layer,
+  openEditor,
+  openMenu,
+} from './helpers';
 
 /** Comentarios (H21): la herramienta Comentar, los marcadores, los hilos y el panel. */
 
@@ -117,7 +125,7 @@ test.describe('comentarios', () => {
     await page.keyboard.press('ControlOrMeta+s');
     const path = await (await downloading).path();
 
-    await page.getByRole('button', { name: 'Archivo' }).click();
+    await openMenu(page, 'Archivo');
     await page.getByRole('menuitem', { name: 'Documento nuevo' }).click();
     await canvas(page).click({ position: { x: 500, y: 400 } });
     await page.keyboard.press('c');

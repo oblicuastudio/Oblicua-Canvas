@@ -123,6 +123,10 @@ export interface ViewOptions {
   readonly pixelPreview?: boolean | undefined;
   /** Grilla de píxeles, desde `PIXEL_GRID_ZOOM`. */
   readonly pixelGrid?: boolean | undefined;
+  /** Color del lienzo en lugar del fondo de la página (el modo Pizarra lo pone claro). */
+  readonly canvasColor?: RGBA | undefined;
+  /** Grilla de puntos sobre el fondo, como la de una pizarra. */
+  readonly dots?: boolean | undefined;
 }
 
 /** Zoom desde el que se ve la grilla de píxeles (800 %, como Figma). */

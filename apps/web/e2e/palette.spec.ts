@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvas, collectErrors, createWith, layer, openEditor } from './helpers';
+import { canvas, collectErrors, createWith, fromMainMenu, layer, openEditor } from './helpers';
 
 /** Acciones rápidas (H32, ADR 0048): buscar y ejecutar cualquier acción, como en Figma. */
 test.describe('acciones rápidas', () => {
@@ -41,12 +41,12 @@ test.describe('acciones rápidas', () => {
   });
 
   test('cambia de herramienta y avisa cuando no hay resultados', async ({ page }) => {
-    await page.getByRole('button', { name: 'Acciones rápidas' }).click();
+    await fromMainMenu(page, /^Acciones rápidas/);
     await page.keyboard.type('elipse');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('radio', { name: 'Elipse' })).toBeChecked();
 
-    await page.getByRole('button', { name: 'Acciones rápidas' }).click();
+    await fromMainMenu(page, /^Acciones rápidas/);
     await page.keyboard.type('zzzz');
     await expect(palette(page).getByText('Sin resultados')).toBeVisible();
   });

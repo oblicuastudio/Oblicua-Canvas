@@ -5,7 +5,8 @@ import { canvas, collectErrors, createWith, layer, openEditor } from './helpers'
 /** Modo desarrollador (H22): inspección, CSS, medidas y exportar, sin editar. */
 
 const inspect = (page: Page) => page.getByRole('complementary', { name: 'Inspeccionar' });
-const toggle = (page: Page) => page.getByRole('button', { name: 'Modo desarrollador' });
+// El modo desarrollador es la opción Desarrollo del selector de modos (ADR 0062).
+const toggle = (page: Page) => page.getByRole('radio', { name: 'Desarrollo' });
 
 async function twoRectangles(page: Page): Promise<void> {
   await openEditor(page);
@@ -21,7 +22,7 @@ test.describe('modo desarrollador', () => {
     await twoRectangles(page);
     await canvas(page).focus();
     await page.keyboard.press('Shift+D');
-    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle(page)).toBeChecked();
     await expect(inspect(page)).toContainText('Rectángulo 1');
     await expect(inspect(page)).toContainText('#d9d9d9');
     await expect(page.getByTestId('css')).toHaveText(
@@ -36,9 +37,9 @@ test.describe('modo desarrollador', () => {
     await expect(layer(page, 'Rectángulo 1')).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Mover' })).toBeChecked();
 
-    // Al salir se vuelve a editar.
-    await toggle(page).click();
-    await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+    // Al volver a Diseño se vuelve a editar.
+    await page.getByRole('radio', { name: 'Diseño' }).click();
+    await expect(toggle(page)).not.toBeChecked();
     await expect(page.getByRole('complementary', { name: 'Propiedades' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Rectángulo' })).toBeVisible();
     errors.check();

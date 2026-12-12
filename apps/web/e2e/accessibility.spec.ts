@@ -44,9 +44,15 @@ test.describe('accesibilidad de la Fase 1', () => {
 
   test('menú Archivo y Recientes, también con el teclado', async ({ page }) => {
     await openEditor(page);
-    const menu = page.getByRole('button', { name: 'Archivo' });
+    // El menú del archivo (ADR 0062): Archivo es un submenú que se abre con la flecha.
+    const menu = page.getByRole('button', { name: /^Menú del archivo/ });
     await menu.focus();
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('menuitem', { name: 'Ir al inicio' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('menuitem', { name: 'Archivo', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('menuitem', { name: 'Documento nuevo' })).toBeFocused();
     expect(await seriousViolations(page, '.file-menu__popover')).toEqual([]);
     // Recientes (después de Abrir y de la demostración) se abre con la flecha a la derecha.
@@ -56,6 +62,7 @@ test.describe('accesibilidad de la Fase 1', () => {
     await expect(page.getByRole('menuitem', { name: 'Recientes' })).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('menu', { name: /recientes/i })).toBeVisible();
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await expect(menu).toBeFocused();

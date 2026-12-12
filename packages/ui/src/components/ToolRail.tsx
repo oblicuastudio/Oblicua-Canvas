@@ -25,10 +25,12 @@ export interface ToolRailProps<T extends string> {
   items: readonly ToolRailItem<T>[];
   selected: T;
   onSelect: (id: T) => void;
+  /** Vertical (por defecto) o horizontal, para una barra flotante. */
+  orientation?: 'vertical' | 'horizontal';
 }
 
 /**
- * Barra vertical de herramientas. Es un grupo de opción única: siempre hay
+ * Barra de herramientas (vertical u horizontal). Es un grupo de opción única: siempre hay
  * exactamente una herramienta activa. Se recorre con flechas y cada botón
  * muestra su nombre y atajo en un tooltip.
  */
@@ -38,12 +40,18 @@ export function ToolRail<T extends string>({
   items,
   selected,
   onSelect,
+  orientation = 'vertical',
 }: ToolRailProps<T>) {
   return (
-    <Toolbar aria-label={label} orientation="vertical" className={'ob-toolrail'}>
+    <Toolbar
+      aria-label={label}
+      orientation={orientation}
+      className={'ob-toolrail'}
+      data-orientation={orientation}
+    >
       <ToggleButtonGroup
         aria-label={groupLabel}
-        orientation="vertical"
+        orientation={orientation}
         selectionMode="single"
         disallowEmptySelection
         selectedKeys={[selected]}
@@ -59,7 +67,11 @@ export function ToolRail<T extends string>({
             <ToggleButton id={item.id} aria-label={item.label} className={'ob-toolrail__tool'}>
               {item.icon}
             </ToggleButton>
-            <Tooltip placement="end" offset={8} className={'ob-toolrail__tooltip'}>
+            <Tooltip
+              placement={orientation === 'vertical' ? 'end' : 'bottom'}
+              offset={8}
+              className={'ob-toolrail__tooltip'}
+            >
               <span>{item.label}</span>
               {item.shortcut ? <Kbd>{item.shortcut}</Kbd> : null}
             </Tooltip>

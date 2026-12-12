@@ -1,15 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
-import { ChevronDown } from 'lucide-react';
+import { useEffect } from 'react';
 import {
-  Button,
   Header,
   Keyboard,
   Menu,
   MenuItem,
   MenuSection,
-  MenuTrigger,
   Popover,
   Separator,
+  SubmenuTrigger,
 } from 'react-aria-components';
 import { useSession } from '../document';
 import { useToolStore } from '../tools';
@@ -35,17 +34,17 @@ export function PluginsMenu() {
   const hasLast = lastId !== undefined && catalog.some((entry) => entry.manifest.id === lastId);
   const keys = isMac() ? '⌘⌥P' : 'Ctrl+Alt+P';
 
+  // La lista se lee cuando se abre el menú del archivo (este submenú nace con él).
+  useEffect(() => {
+    void pluginActions.refresh();
+  }, []);
+
   return (
-    <MenuTrigger
-      onOpenChange={(open) => {
-        if (open) void pluginActions.refresh();
-      }}
-    >
-      <Button className="file-menu__trigger">
+    <SubmenuTrigger>
+      <MenuItem id="menu-plugins" className="file-menu__item">
         {t`Plugins`}
-        <ChevronDown aria-hidden="true" className="file-menu__chevron" />
-      </Button>
-      <Popover className="file-menu__popover" placement="bottom start">
+      </MenuItem>
+      <Popover className="file-menu__popover" placement="end top">
         <Menu
           className="file-menu"
           aria-label={t`Plugins`}
@@ -90,6 +89,6 @@ export function PluginsMenu() {
           </MenuItem>
         </Menu>
       </Popover>
-    </MenuTrigger>
+    </SubmenuTrigger>
   );
 }

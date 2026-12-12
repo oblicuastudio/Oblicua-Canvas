@@ -1,10 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { canvas, collectErrors, createWith, layer, openEditor } from './helpers';
+import {
+  canvas,
+  collectErrors,
+  createWith,
+  layer,
+  mainMenu,
+  openEditor,
+  openMenu,
+} from './helpers';
 
 /** Plugins (H26): menú, ejecución en el sandbox, interfaz en iframe, importar y quitar. */
 
-const menu = (page: Page) => page.getByRole('button', { name: 'Plugins', exact: true });
+const menu = (page: Page) => ({ click: () => openMenu(page, 'Plugins') });
 const item = (page: Page, name: string) => page.getByRole('menuitem', { name });
 const toast = (page: Page, text: string | RegExp) =>
   page.getByRole('status').filter({ hasText: text });
@@ -294,12 +302,17 @@ test.describe('plugins', () => {
     // Firefox se cuelga cuando axe recorre la barra superior (ADR 0022).
     test.skip(browserName === 'firefox', 'Firefox se cuelga con axe en la barra superior');
     await openEditor(page);
-    await menu(page).focus();
+    // Plugins es un submenú del menú del archivo (ADR 0062).
+    await mainMenu(page).focus();
     await page.keyboard.press('Enter');
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+    await expect(item(page, 'Plugins')).toBeFocused();
+    await page.keyboard.press('ArrowRight');
     await expect(item(page, 'Grilla de rectángulos')).toBeVisible();
     expect(await seriousViolations(page, '.file-menu__popover')).toEqual([]);
     await page.keyboard.press('Escape');
-    await expect(menu(page)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(mainMenu(page)).toBeFocused();
 
     await runFromMenu(page, 'Renombrar en secuencia');
     await expect(errorToast(page, /capas a renombrar/)).toBeVisible();

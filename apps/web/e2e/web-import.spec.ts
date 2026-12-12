@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { collectErrors, openEditor } from './helpers';
+import { collectErrors, openEditor, openMenu } from './helpers';
 
 /**
  * Importar una página web (H37, ADR 0053). El servidor de sync de las pruebas corre en
@@ -21,7 +21,7 @@ test.describe('importar una página web', () => {
   const dialog = (page: Page) => page.getByRole('dialog', { name: 'Importar una página web' });
 
   async function openDialog(page: Page) {
-    await page.getByRole('button', { name: 'Archivo' }).click();
+    await openMenu(page, 'Archivo');
     await page.getByRole('menuitem', { name: 'Importar una página web…' }).click();
     await expect(dialog(page)).toBeVisible();
   }

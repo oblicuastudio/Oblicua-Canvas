@@ -1,15 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import type { StoredDocument } from '@oblicua-canvas/sync';
-import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Button,
   Header,
   Keyboard,
   Menu,
   MenuItem,
   MenuSection,
-  MenuTrigger,
   Popover,
   Separator,
   SubmenuTrigger,
@@ -36,23 +33,20 @@ export function FileMenu() {
   const alt = isMac() ? '⌥' : 'Alt+';
   const date = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'medium', timeStyle: 'short' });
 
+  // Los recientes se leen cuando se abre el menú del archivo (este submenú nace con él).
+  useEffect(() => {
+    void documentRepository()
+      .then((repo) => repo.list())
+      .then((list) => setRecent([...list].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 12)))
+      .catch(() => setRecent([]));
+  }, []);
+
   return (
-    <MenuTrigger
-      onOpenChange={(open) => {
-        if (!open) return;
-        void documentRepository()
-          .then((repo) => repo.list())
-          .then((list) =>
-            setRecent([...list].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 12)),
-          )
-          .catch(() => setRecent([]));
-      }}
-    >
-      <Button className="file-menu__trigger">
+    <SubmenuTrigger>
+      <MenuItem id="menu-file" className="file-menu__item">
         {t`Archivo`}
-        <ChevronDown aria-hidden="true" className="file-menu__chevron" />
-      </Button>
-      <Popover className="file-menu__popover" placement="bottom start">
+      </MenuItem>
+      <Popover className="file-menu__popover" placement="end top">
         <Menu
           className="file-menu"
           aria-label={t`Archivo`}
@@ -153,6 +147,6 @@ export function FileMenu() {
           </MenuSection>
         </Menu>
       </Popover>
-    </MenuTrigger>
+    </SubmenuTrigger>
   );
 }

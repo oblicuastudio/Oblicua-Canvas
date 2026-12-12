@@ -5,6 +5,7 @@ import {
   collectErrors,
   dragOnCanvas,
   expectPixel,
+  fromMainMenu,
   layer,
   openEditor,
   SHAPE,
@@ -147,7 +148,7 @@ test.describe('herramientas', () => {
     await expect(dialog.getByText('Ver la selección')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await page.getByRole('button', { name: 'Atajos de teclado' }).click();
+    await fromMainMenu(page, /^Atajos de teclado/);
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Cerrar' }).click();
     await expect(dialog).toHaveCount(0);

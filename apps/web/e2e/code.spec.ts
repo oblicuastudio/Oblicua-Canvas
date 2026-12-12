@@ -26,7 +26,7 @@ test.describe('código', () => {
   test('una capa con lo que tiene adentro, en React y en HTML, y el .zip', async ({ page }) => {
     const errors = collectErrors(page);
     await frameWithRectangle(page);
-    await page.getByRole('button', { name: /modo desarrollador/ }).click();
+    await page.getByRole('radio', { name: 'Desarrollo' }).click();
 
     await chooseLanguage(page, 'React');
     const code = page.getByTestId('codigo');
@@ -54,7 +54,7 @@ test.describe('código', () => {
 
   test('Roblox, Unity y Flutter, sobre la misma representación', async ({ page }) => {
     await frameWithRectangle(page);
-    await page.getByRole('button', { name: /modo desarrollador/ }).click();
+    await page.getByRole('radio', { name: 'Desarrollo' }).click();
     const code = page.getByTestId('codigo');
 
     await chooseLanguage(page, 'Roblox (Luau)');
@@ -93,7 +93,7 @@ test.describe('código', () => {
       .getByRole('button', { name: 'Crear una instancia' })
       .click();
     await expect(page.getByRole('region', { name: 'Instancia' })).toBeVisible();
-    await page.getByRole('button', { name: /modo desarrollador/ }).click();
+    await page.getByRole('radio', { name: 'Desarrollo' }).click();
     await chooseLanguage(page, 'React');
     const code = page.getByTestId('codigo');
     await expect(code).toContainText('import { Tarjeta } from "@acme/ui";');

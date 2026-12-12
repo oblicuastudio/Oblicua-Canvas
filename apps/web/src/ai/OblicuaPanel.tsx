@@ -140,15 +140,7 @@ export function OblicuaPanel({ session }: { session: Session }) {
           {key ? <Studio session={session} apiKey={key} /> : <Connect />}
         </section>
       ) : null}
-      <Button
-        className="ai-launcher"
-        data-open={open ? '' : undefined}
-        aria-expanded={open}
-        onPress={() => setOpen(!open)}
-      >
-        <Sparkles aria-hidden="true" />
-        {t`Usar OBLICUA AI`}
-      </Button>
+      {/* El botón para abrirlo está en la barra flotante de arriba (ADR 0062). */}
     </div>
   );
 }

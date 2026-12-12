@@ -22,13 +22,23 @@ function words(text: string): string[] {
 }
 
 /** `true` si las letras de `needle` aparecen en orden dentro de `haystack`. */
+/**
+ * Las letras de `needle` en orden dentro de `haystack`, y cerca: en un tramo de hasta el doble
+ * de su largo (así "rect" encuentra "rectángulo", pero "alinear" no encuentra "página: para
+ * revisar").
+ */
 function isSubsequence(needle: string, haystack: string): boolean {
-  let i = 0;
-  for (const char of haystack) {
-    if (char === needle[i]) i++;
-    if (i === needle.length) return true;
+  if (needle.length === 0) return true;
+  const limit = needle.length * 2;
+  for (let start = 0; start < haystack.length; start++) {
+    if (haystack[start] !== needle[0]) continue;
+    let i = 0;
+    for (let j = start; j < haystack.length && j - start < limit; j++) {
+      if (haystack[j] === needle[i]) i++;
+      if (i === needle.length) return true;
+    }
   }
-  return needle.length === 0;
+  return false;
 }
 
 /**

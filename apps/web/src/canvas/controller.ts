@@ -30,6 +30,7 @@ import { assetStore, toBase64 } from '../images/assets';
 import { Interaction, type PointerInfo } from '../interaction/interaction';
 import { PenTool } from '../interaction/pen';
 import { VectorEditor } from '../interaction/vector-edit';
+import { isWhiteboardPage, WHITEBOARD_CANVAS } from '../modes';
 import type { CreatableKind } from '../nodes';
 import { nextName } from '../nodes';
 import { shouldIgnoreShortcut } from '../shortcuts';
@@ -65,6 +66,8 @@ const MULTI_CLICK_PX = 4;
 
 /** Nombres de los marcos sobre el lienzo: gris, y con el acento si están elegidos. */
 const TITLE_COLOR: RGBA = { r: 0.62, g: 0.6, b: 0.67, a: 1 };
+/** Nombres de los marcos sobre el lienzo claro de la Pizarra. */
+const TITLE_COLOR_LIGHT: RGBA = { r: 0.36, g: 0.34, b: 0.42, a: 1 };
 /** Alto de la zona del nombre de un marco que se puede tocar, en píxeles CSS. */
 const TITLE_HEIGHT = 18;
 /** Etiqueta del nombre de una sección. */
@@ -219,14 +222,9 @@ export class CanvasController {
     this.renderer.setPage(this.page);
     this.applyCamera(this.initialCamera(this.page));
     // Contornos, vista previa y grilla de píxeles (H35): cómo se ve, no qué hay.
-    const applyView = (state: ReturnType<typeof useViewStore.getState>) =>
-      this.renderer.setViewOptions({
-        outlines: state.outlines,
-        pixelPreview: state.pixelPreview,
-        pixelGrid: state.pixelGrid,
-      });
-    applyView(useViewStore.getState());
-    this.cleanups.push(useViewStore.subscribe(applyView));
+    // El modo Pizarra (página con `mode: whiteboard`) pone el lienzo claro con puntos.
+    this.cleanups.push(useViewStore.subscribe(() => this.refreshView()));
+    this.refreshView();
 
     // Las fuentes que usa el documento se cargan en segundo plano; al llegar, los textos se
     // vuelven a dibujar (sin volver a medirlos: el tamaño guardado se respeta).
@@ -271,6 +269,9 @@ export class CanvasController {
         // Un error del render no puede cortar el aviso a los demás (paneles, guardado).
         try {
           this.renderer.update(this.scene.apply(session.doc, event.patches));
+          if (event.patches.some((patch) => patch.op === 'set' && patch.key === 'mode')) {
+            this.refreshView();
+          }
           this.updateOverlay();
         } catch (error) {
           console.error('Oblicua Canvas: no se pudo actualizar el lienzo', error);
@@ -354,13 +355,20 @@ export class CanvasController {
         return;
       case 'fit-all': {
         const content = this.scene.visibleBounds(this.page);
-        if (content) this.applyCamera(fitRect(content, this.viewport));
+        if (content) {
+          this.applyCamera(fitRect(content, this.viewport, { insets: this.safeInsets() }));
+        }
         return;
       }
       case 'fit-selection': {
         const bounds = this.session.selectionBounds();
         if (bounds) {
-          this.applyCamera(fitRect(bounds, this.viewport, { maxZoom: FIT_SELECTION_MAX_ZOOM }));
+          this.applyCamera(
+            fitRect(bounds, this.viewport, {
+              maxZoom: FIT_SELECTION_MAX_ZOOM,
+              insets: this.safeInsets(),
+            }),
+          );
         }
         return;
       }
@@ -506,7 +514,33 @@ export class CanvasController {
       this.provisional.add(page);
       return DEFAULT_CAMERA;
     }
-    return fitRect(content, this.viewport);
+    return fitRect(content, this.viewport, { insets: this.safeInsets() });
+  }
+
+  /**
+   * Lo que tapan la barra de arriba y las tarjetas flotantes (ADR 0062), para encuadrar el
+   * contenido en la parte libre del lienzo.
+   */
+  private safeInsets(): { left: number; right: number; top: number; bottom: number } {
+    const area = this.container.getBoundingClientRect();
+    const insets = { left: 0, right: 0, top: 0, bottom: 0 };
+    const root = this.container.closest('.editor') ?? document;
+    const covered = (selector: string) => {
+      const element = root.querySelector(selector);
+      if (!(element instanceof HTMLElement) || element.offsetParent === null) return undefined;
+      return element.getBoundingClientRect();
+    };
+    const layers = covered('.editor__layers');
+    if (layers && layers.left < area.left + area.width / 2) {
+      insets.left = Math.max(0, layers.right - area.left);
+    }
+    const properties = covered('.editor__properties');
+    if (properties && properties.right > area.left + area.width / 2) {
+      insets.right = Math.max(0, area.right - properties.left);
+    }
+    const bar = covered('.floating-bar');
+    if (bar) insets.top = Math.max(0, bar.bottom - area.top);
+    return insets;
   }
 
   private switchPage(page: NodeId): void {
@@ -516,7 +550,20 @@ export class CanvasController {
     this.interaction.cancel();
     this.page = page;
     this.renderer.setPage(page);
+    this.refreshView();
     this.applyCamera(this.cameras.get(page) ?? this.initialCamera(page));
+  }
+
+  /** Cómo se ve el lienzo: contornos, píxeles y, en la Pizarra, el fondo claro con puntos. */
+  private refreshView(): void {
+    const state = useViewStore.getState();
+    const whiteboard = isWhiteboardPage(this.session, this.page);
+    this.renderer.setViewOptions({
+      outlines: state.outlines,
+      pixelPreview: state.pixelPreview,
+      pixelGrid: state.pixelGrid,
+      ...(whiteboard ? { canvasColor: WHITEBOARD_CANVAS, dots: true } : {}),
+    });
   }
 
   private updateOverlay(): void {
@@ -548,6 +595,8 @@ export class CanvasController {
           )
         : [];
     const selected = new Set(this.session.selection);
+    // Sobre el lienzo claro de la Pizarra, los nombres van en un gris oscuro.
+    const titleColor = isWhiteboardPage(this.session, this.page) ? TITLE_COLOR_LIGHT : TITLE_COLOR;
     const labels = this.frameTitles().map((title): OverlayLabel => {
       const active = selected.has(title.id) || view.hoverId === title.id;
       // El nombre de una sección va en una etiqueta, como en Figma.
@@ -562,7 +611,7 @@ export class CanvasController {
             : SECTION_TITLE_COLOR
           : active
             ? this.options.selectionColor
-            : TITLE_COLOR,
+            : titleColor,
         ...(title.section
           ? { background: active ? this.options.selectionColor : SECTION_TITLE_BACKGROUND }
           : {}),
