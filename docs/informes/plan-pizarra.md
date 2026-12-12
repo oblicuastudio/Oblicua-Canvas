@@ -55,6 +55,34 @@ El equipo prefiere **todo en el mismo editor**, cómodo, sin cambiar de archivo.
 
 Recomiendo **lienzo claro con puntos y la interfaz (barras, menús) oscura** en la primera versión: es barato y se lee bien. El tema claro completo del editor ya está en la lista de pendientes y llega después para los dos tipos.
 
+## Referencia visual (2026-12-11)
+
+El equipo armó dos imágenes de referencia: [modo Diseño](../referencias/modo-diseno.webp) y [modo Pizarra](../referencias/modo-pizarra.webp). La captura de cómo estaba el editor antes es [editor-actual.png](../referencias/editor-actual.png). Lo que se toma de ellas:
+
+**En todos los modos**
+
+- **Arriba a la izquierda:** el símbolo de Oblicua y el nombre del archivo con una flecha. Ese menú reúne lo que hoy está en Archivo, Plugins y Ver, y el idioma (como el menú del archivo de Figma).
+- **Arriba al centro, una barra flotante en forma de píldora**, en tres partes separadas por líneas:
+  - las herramientas del modo;
+  - el selector **Diseño · Prototipo · Desarrollo · Pizarra**, con el modo activo en violeta;
+  - el botón **OBLICUA AI** con borde de colores.
+- **Arriba a la derecha:** los avatares de quienes están conectados, presentar (▶), **Compartir** en violeta y el **zoom** como un menú ("43 %").
+- **Capas y Propiedades como tarjetas flotantes** con bordes redondeados y margen. El lienzo ocupa toda la ventana por detrás.
+- **Sin barra de estado abajo.** Lo que mostraba (guardado, conexión, zoom) pasa a la barra de arriba o a avisos.
+
+**Modo Diseño:** las herramientas de siempre (mover, marco, sección, formas, pluma, texto, mano, comentario). Las tarjetas muestran lo mismo que los paneles de hoy.
+
+**Modo Pizarra**
+
+- **Lienzo claro** (#F6F5F8) con puntos. La barra y la tarjeta de Capas siguen oscuras, y los controles de arriba a la derecha se ven sobre fondo claro.
+- **Herramientas:** nota, forma con texto, conector, lapicera, resaltador, sellos y texto.
+- **Sin tarjeta de Propiedades.** Sobre lo elegido aparece una **barra contextual** chica y oscura: colores, tamaño de letra, negrita, cursiva y alineación.
+- **Notas cuadradas** de colores pastel (amarillo, rosa, verde, celeste, violeta), con texto grande y el **nombre de quien la hizo** abajo.
+- **Sellos** (👍 ❤️) pegados a una esquina de la nota.
+- **Formas con texto** con relleno pastel y borde oscuro. **Conectores** con flecha y etiqueta ("Sí", "No").
+- **Títulos grandes** sueltos para separar zonas.
+- **Cursores con nombre**, como hoy en la colaboración.
+
 ## Hitos
 
 Uno por vez, cada uno con tests, E2E, ADR y su commit, como siempre.
