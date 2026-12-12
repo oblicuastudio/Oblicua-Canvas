@@ -234,6 +234,10 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
 
 **P1 de la [investigación de Figma](docs/informes/investigacion-figma.md) (2026-12-09, rama `feat/p1-figma`):** hechos H32 (acciones rápidas), H33 (seleccionar lo igual y propiedades), H34 (menú contextual), H35 (contornos y píxeles), H36 (buscar y reemplazar), H37 (importar páginas web; la landing de OBLICUA AI sale casi idéntica) y H38 (cuentas y documentos en la nube; desde el 2026-12-11 con cuenta propia, ADR 0057). El 2026-12-10 se publicó en Cloudflare (ADR 0054): https://oblicua-canvas.oblicua-canvas-sync-server.workers.dev, con cuentas (ADR 0055) e importar páginas web también ahí (ADR 0056). El 2026-12-11 el Inicio sumó renombrar, duplicar, favoritos, papelera y proyectos (ADR 0058) y el editor, el historial de versiones (ADR 0059) las secciones con el estado de página (ADR 0060, formato 1.11) y los hipervínculos (ADR 0061). De P1 solo faltan las listas en el texto. La licencia quedó resuelta en el ADR 0047.
 
+**Próximo (2026-12-12): la Pizarra**, un tipo de archivo como FigJam (notas adhesivas, formas con texto, conectores, lapicera, sellos y plantillas). El plan, con las tres decisiones que el equipo tiene que aprobar (formato 1.12, archivo aparte, lienzo claro), está en [docs/informes/plan-pizarra.md](docs/informes/plan-pizarra.md). Se empieza por el hito W1.
+
+**Arreglos rápidos de la interfaz** (revisión del 2026-12-11): una sección nueva tapa lo que queda a medias adentro (tiene que ir detrás); el texto nuevo sale negro sobre el lienzo oscuro; faltan herramientas de línea, polígono, estrella e imagen; falta el control de zoom arriba; el botón de OBLICUA AI tapa el lienzo; el banner del Inicio empuja los archivos abajo.
+
 **Lo que falta** (lista completa al 2026-12-10, por prioridad; se actualiza al terminar cada cosa):
 
 1. **Para usarlo todos los días (urgente):**
@@ -340,6 +344,7 @@ Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 - [Decisiones (ADR)](docs/adr/README.md)
 - [Dirección visual](docs/identidad-visual.md)
 - [Investigación de Figma: funciones y oportunidades](docs/informes/investigacion-figma.md)
+- [Plan de la Pizarra (como FigJam)](docs/informes/plan-pizarra.md)
 
 ## Licencia
 
