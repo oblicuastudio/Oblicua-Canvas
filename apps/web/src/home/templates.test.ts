@@ -34,4 +34,26 @@ describe('plantillas de la comunidad', () => {
     const links = actions(screens as Node[]);
     expect(links).toHaveLength(7);
   });
+
+  it('las de pizarra abren en el modo Pizarra, con sus piezas bien unidas (ADR 0067)', async () => {
+    const boards = TEMPLATES.filter((template) => template.kind === 'whiteboard');
+    expect(boards).toHaveLength(6);
+    for (const template of boards) {
+      const session = Session.fromFile(await template.build());
+      const doc = session.doc;
+      const page = doc.require(doc.pages()[0] as string);
+      expect(page.type === 'page' && page.mode, template.id).toBe('whiteboard');
+      const types = new Set([...doc.ids()].map((id) => doc.typeOf(id)));
+      expect(types.has('sticky') || types.has('shapeWithText'), template.id).toBe(true);
+      for (const id of doc.ids()) {
+        if (doc.typeOf(id) !== 'connector') continue;
+        const connector = doc.require(id);
+        if (connector.type !== 'connector') continue;
+        expect(doc.has(connector.start.node ?? ''), template.id).toBe(true);
+        expect(doc.has(connector.end.node ?? ''), template.id).toBe(true);
+        expect(connector.points.length, template.id).toBeGreaterThan(1);
+      }
+      session.dispose();
+    }
+  });
 });

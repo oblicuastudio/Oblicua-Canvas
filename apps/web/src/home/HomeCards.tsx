@@ -1,6 +1,6 @@
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
-import { ArrowRight, Check, Cloud, Link2, MoreHorizontal, Star } from 'lucide-react';
+import { ArrowRight, Check, Cloud, Link2, MoreHorizontal, Star, StickyNote } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   Button,
@@ -302,17 +302,37 @@ export function TemplateCard({ template, onOpen }: { template: Template; onOpen:
   const { t } = useLingui();
   const name = i18n._(template.name);
   const [url, setUrl] = useState<string>();
+  const card = useRef<HTMLLIElement>(null);
+  // La miniatura se pide recién cuando la tarjeta se ve (y de a una, ver thumbnails.ts).
   useEffect(() => {
     let cancelled = false;
-    void renderFileThumbnail(template.id, template.build).then((next) => {
-      if (!cancelled) setUrl(next);
-    });
+    const request = () =>
+      void renderFileThumbnail(template.id, template.build, () => !cancelled).then((next) => {
+        if (!cancelled && next) setUrl(next);
+      });
+    const element = card.current;
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      request();
+      return () => {
+        cancelled = true;
+      };
+    }
+    const observer = new IntersectionObserver(
+      (records) => {
+        if (!records.some((record) => record.isIntersecting)) return;
+        observer.disconnect();
+        request();
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(element);
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, [template]);
   return (
-    <li className="file-card file-card--template">
+    <li ref={card} className="file-card file-card--template">
       <Button
         className="file-card__open"
         onPress={onOpen}
@@ -328,7 +348,15 @@ export function TemplateCard({ template, onOpen }: { template: Template; onOpen:
         <span className="file-card__info">
           <span className="file-card__name">{name}</span>
           <span className="file-card__description">{i18n._(template.description)}</span>
-          <span className="file-card__meta">{template.author}</span>
+          <span className="file-card__meta">
+            {template.kind === 'whiteboard' ? (
+              <span className="file-card__kind">
+                <StickyNote size={12} aria-hidden="true" />
+                {t`Pizarra`}
+              </span>
+            ) : null}
+            {template.author}
+          </span>
         </span>
       </Button>
     </li>

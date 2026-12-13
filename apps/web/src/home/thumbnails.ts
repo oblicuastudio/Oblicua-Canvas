@@ -52,18 +52,28 @@ export async function deleteThumbnail(documentId: string): Promise<void> {
 }
 
 const templateCache = new Map<string, Promise<string | undefined>>();
+/** Las miniaturas se dibujan de a una, para no trabar la pantalla ni abrir un archivo tarde. */
+let queue: Promise<unknown> = Promise.resolve();
+const nextFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
  * URL de una miniatura de la primera página de un archivo (para las plantillas). Se dibuja una
- * sola vez por sesión.
+ * sola vez por sesión, en fila con las demás. Si cuando le toca ya nadie la quiere (`wanted`
+ * da falso: la tarjeta se fue), se saltea y se vuelve a pedir la próxima vez.
  */
 export function renderFileThumbnail(
   key: string,
   build: () => OblicuaFile | Promise<OblicuaFile>,
+  wanted: () => boolean = () => true,
 ): Promise<string | undefined> {
   let cached = templateCache.get(key);
   if (!cached) {
-    cached = (async () => {
+    const run = async (): Promise<string | undefined> => {
+      if (!wanted()) {
+        templateCache.delete(key);
+        return undefined;
+      }
+      await nextFrame();
       const [engine, file] = await Promise.all([loadRenderEngine(), build()]);
       const session = Session.fromFile(file);
       const page = session.doc.pages()[0];
@@ -96,12 +106,14 @@ export function renderFileThumbnail(
         renderer.dispose();
         session.dispose();
       }
-    })().catch((error: unknown) => {
+    };
+    cached = queue.then(run).catch((error: unknown) => {
       console.warn('Oblicua Canvas: no se pudo dibujar la miniatura', error);
       templateCache.delete(key);
       return undefined;
     });
     templateCache.set(key, cached);
+    queue = cached;
   }
   return cached;
 }

@@ -10,7 +10,7 @@ test.describe('inicio', () => {
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Tus archivos' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Comunidad' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Usar la plantilla/ })).toHaveCount(6);
+    await expect(page.getByRole('button', { name: /Usar la plantilla/ })).toHaveCount(12);
     if (browserName === 'chromium') {
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(

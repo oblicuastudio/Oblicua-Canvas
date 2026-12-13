@@ -1029,3 +1029,52 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Filtro de la comunidad (ADR 0067): todas, de diseño o de pizarra, a la vista. */
+.home__filter {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--ob-border);
+  border-radius: 10px;
+  background: var(--ob-surface-1);
+}
+
+.home__filter-option {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ob-text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.home__filter-option[data-hovered] {
+  color: var(--ob-text-1);
+}
+
+.home__filter-option[data-selected] {
+  background: var(--ob-surface-3);
+  color: var(--ob-text-1);
+}
+
+.home__filter-option[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 1px;
+}
+
+.file-card__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ob-accent) 18%, transparent);
+  color: var(--ob-accent-text);
+  font-weight: 600;
+}

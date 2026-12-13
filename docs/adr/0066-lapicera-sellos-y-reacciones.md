@@ -14,7 +14,7 @@ Hito W5 del [plan de la Pizarra](../informes/plan-pizarra.md): dibujar a mano al
 **Lapicera y resaltador** (paquete de vectores, `createFreehand`):
 
 - Lo dibujado se simplifica (Ramer–Douglas–Peucker, con tolerancia de ¾ px de pantalla) y se suaviza (Catmull-Rom llevada a Bézier) en un **vector común**: se edita, se exporta y se colabora como cualquier vector. Sin relleno, con punta y unión redondas. Un clic sin moverse deja un punto.
-- El resaltador es más ancho, con el trazo al 45 % y mezcla *multiply*, como un marcador sobre papel.
+- El resaltador es más ancho, con el trazo al 45 % y mezcla _multiply_, como un marcador sobre papel.
 - Marca: `trazo: marker | highlighter`.
 
 **Borrador:** borra los trazos de la lapicera y del resaltador que toca, nada más. Recorre el tramo entre un movimiento y el siguiente de a medio radio (8 px de pantalla), así un movimiento rápido no saltea trazos. Cada pasada es un solo paso del historial.

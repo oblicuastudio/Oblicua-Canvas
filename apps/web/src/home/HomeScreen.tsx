@@ -35,6 +35,8 @@ import {
   MenuItem,
   MenuTrigger,
   Popover,
+  ToggleButton,
+  ToggleButtonGroup,
 } from 'react-aria-components';
 import { AccountButton } from '../account/AccountPanel';
 import { useAccount } from '../account/auth';
@@ -68,7 +70,7 @@ import {
   TRASH_DAYS,
   useProjects,
 } from './library';
-import { TEMPLATES } from './templates';
+import { TEMPLATES, type TemplateKind } from './templates';
 
 const START_SIZES: readonly (StartSize & { icon: ReactNode; label: MessageDescriptor })[] = [
   {
@@ -123,6 +125,8 @@ export function HomeScreen() {
   const locale: Locale = isLocale(i18n.locale) ? i18n.locale : 'es';
   const [documents, setDocuments] = useState<StoredDocument[]>();
   const [query, setQuery] = useState('');
+  // Filtro de la comunidad (ADR 0067): todas, de diseño o de pizarra, a la vista.
+  const [templateKind, setTemplateKind] = useState<TemplateKind | 'all'>('all');
   const [view, setView] = useState<HomeView>({ kind: 'recents' });
   // La caja grande busca y, con Enter, crea un diseño nuevo con lo escrito como idea.
   const guess = readIdea(query).size;
@@ -192,13 +196,16 @@ export function HomeScreen() {
 
   const templates = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase(locale);
-    if (!needle) return TEMPLATES;
-    return TEMPLATES.filter((template) =>
+    const ofKind = TEMPLATES.filter(
+      (template) => templateKind === 'all' || template.kind === templateKind,
+    );
+    if (!needle) return ofKind;
+    return ofKind.filter((template) =>
       `${runtime._(template.name)} ${runtime._(template.description)}`
         .toLocaleLowerCase(locale)
         .includes(needle),
     );
-  }, [query, locale, runtime]);
+  }, [query, locale, runtime, templateKind]);
 
   const visible = useMemo(() => {
     const needle = view.kind === 'recents' ? query.trim().toLocaleLowerCase(locale) : '';
@@ -612,6 +619,27 @@ export function HomeScreen() {
                     {t`Comunidad`}
                   </h2>
                   <p className="home__section-note">{t`Plantillas para empezar rápido. Abrir una crea tu propia copia.`}</p>
+                  <ToggleButtonGroup
+                    aria-label={t`Tipo de plantilla`}
+                    className="home__filter"
+                    selectionMode="single"
+                    disallowEmptySelection
+                    selectedKeys={[templateKind]}
+                    onSelectionChange={(keys) => {
+                      const [next] = keys;
+                      if (next) setTemplateKind(next as TemplateKind | 'all');
+                    }}
+                  >
+                    <ToggleButton id="all" className="home__filter-option">
+                      {t`Todas`}
+                    </ToggleButton>
+                    <ToggleButton id="design" className="home__filter-option">
+                      {t`Diseño`}
+                    </ToggleButton>
+                    <ToggleButton id="whiteboard" className="home__filter-option">
+                      {t`Pizarra`}
+                    </ToggleButton>
+                  </ToggleButtonGroup>
                 </div>
                 {templates.length === 0 ? (
                   <p className="home__empty">{t`No hay plantillas con ese nombre.`}</p>

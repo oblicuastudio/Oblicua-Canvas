@@ -1262,6 +1262,10 @@ msgid "Dev"
 msgstr "Dev"
 
 #: apps/web/src/home/templates.ts
+msgid "Diagrama de flujo"
+msgstr "Flowchart"
+
+#: apps/web/src/home/templates.ts
 msgid "Diapositivas 16:9 con portada, agenda y resultados."
 msgstr "16:9 slides with cover, agenda and results."
 
@@ -1281,6 +1285,7 @@ msgstr "Address"
 msgid "Dirección del auto-layout"
 msgstr "Auto layout direction"
 
+#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/home/LiveCursors.tsx
 #: apps/web/src/topbar/ModeSwitch.tsx
 msgid "Diseño"
@@ -1423,6 +1428,10 @@ msgstr "The email or password is incorrect."
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "El navegador no pudo cargar el motor de dibujo. Recarga la página para intentarlo de nuevo."
 msgstr "The browser couldn't load the drawing engine. Reload the page to try again."
+
+#: apps/web/src/home/templates.ts
+msgid "El objetivo de la semana y las tareas de cada día."
+msgstr "The week's goal and each day's tasks."
 
 #: apps/web/src/plugins/runtime.ts
 msgid "El plugin «{name}» falló: {reason}"
@@ -1703,6 +1712,10 @@ msgstr "Local styles"
 msgid "Estrella"
 msgstr "Star"
 
+#: apps/web/src/home/templates.ts
+msgid "Etapas, acciones, pensamientos, oportunidades y emociones."
+msgstr "Stages, actions, thoughts, opportunities and feelings."
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/shortcuts.ts
@@ -1806,6 +1819,10 @@ msgstr "Shape with text"
 #: apps/web/src/whiteboard/ShapePicker.tsx
 msgid "Forma que se dibuja"
 msgstr "Shape to draw"
+
+#: apps/web/src/home/templates.ts
+msgid "Formas y conectores para un proceso, con decisiones."
+msgstr "Shapes and connectors for a process, with decisions."
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -2186,6 +2203,10 @@ msgstr "Done"
 msgid "Llenar"
 msgstr "Fill container"
 
+#: apps/web/src/home/templates.ts
+msgid "Lluvia de ideas"
+msgstr "Brainstorm"
+
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Lo que estás viendo en el lienzo"
 msgstr "What you see on the canvas"
@@ -2237,6 +2258,14 @@ msgstr "Send backward"
 #: apps/web/src/tools.ts
 msgid "Mano"
 msgstr "Hand"
+
+#: apps/web/src/home/templates.ts
+msgid "Mapa de recorrido del usuario"
+msgstr "User journey map"
+
+#: apps/web/src/home/templates.ts
+msgid "Mapa mental"
+msgstr "Mind map"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/shortcuts.ts
@@ -2824,9 +2853,15 @@ msgstr "Weight"
 msgid "Pingüino"
 msgstr "Penguin"
 
+#: apps/web/src/home/HomeCards.tsx
+#: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/topbar/ModeSwitch.tsx
 msgid "Pizarra"
 msgstr "Whiteboard"
+
+#: apps/web/src/home/templates.ts
+msgid "Planificación semanal"
+msgstr "Weekly planning"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Plantillas de la comunidad"
@@ -2999,6 +3034,10 @@ msgstr "Start point"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Qué cambiar (opcional)"
 msgstr "What to change (optional)"
+
+#: apps/web/src/home/templates.ts
+msgid "Qué salió bien, qué mejorar, qué aprendimos y acciones."
+msgstr "What went well, what to improve, what we learned and actions."
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Quien tenga el enlace"
@@ -3268,6 +3307,10 @@ msgstr "Resolved"
 #: apps/web/src/commands/CommandPalette.tsx
 msgid "Resultados"
 msgstr "Results"
+
+#: apps/web/src/home/templates.ts
+msgid "Retrospectiva"
+msgstr "Retrospective"
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Revisa el mail y usa una contraseña de al menos 8 caracteres."
@@ -3616,6 +3659,10 @@ msgstr "Mask type"
 msgid "Tipo de pintura"
 msgstr "Paint type"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Tipo de plantilla"
+msgstr "Template type"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Tipo de propiedad"
 msgstr "Property type"
@@ -3631,6 +3678,10 @@ msgstr "Title case"
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Tipografía"
 msgstr "Typography"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Todas"
+msgstr "All"
 
 #: apps/web/src/commands/CommandPalette.tsx
 msgid "Todas las acciones"
@@ -3749,6 +3800,14 @@ msgstr "A tour of what you can do in Oblicua Canvas."
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Una empanada salteña dorada sobre una mesa de madera, luz cálida"
 msgstr "A golden empanada on a wooden table, warm light"
+
+#: apps/web/src/home/templates.ts
+msgid "Una idea central con sus ramas y notas."
+msgstr "A central idea with its branches and notes."
+
+#: apps/web/src/home/templates.ts
+msgid "Una pregunta, ideas en notas, votación con sellos y próximos pasos."
+msgstr "A question, ideas on stickies, voting with stamps and next steps."
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts

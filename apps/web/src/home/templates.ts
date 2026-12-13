@@ -8,6 +8,14 @@ import { msg } from '@lingui/core/macro';
 import { type OblicuaFile, parseOblicua } from '@oblicua-canvas/format';
 import { deliveryApp } from './delivery';
 import { ellipse, file, frame, hex, type Rgb, rect, text } from './template-kit';
+import {
+  brainstorm,
+  flowchart,
+  journeyMap,
+  mindMap,
+  retrospective,
+  weeklyPlan,
+} from './whiteboard-templates';
 
 // ── Paleta de las plantillas ─────────────────────────────────────────────────────
 
@@ -215,8 +223,12 @@ function landing(): OblicuaFile {
   return file('Landing web', 'Sitio', [page], hex('#e8e5ee'));
 }
 
+/** De diseño (marcos y pantallas) o de pizarra (abre en el modo Pizarra, ADR 0067). */
+export type TemplateKind = 'design' | 'whiteboard';
+
 export interface Template {
   readonly id: string;
+  readonly kind: TemplateKind;
   readonly name: MessageDescriptor;
   readonly description: MessageDescriptor;
   readonly author: string;
@@ -230,6 +242,7 @@ export const TEMPLATES: readonly Template[] = [
     name: msg`App de delivery`,
     description: msg`Inicio, restaurante, carrito y seguimiento, con el prototipo armado.`,
     author: 'Oblicua Studio',
+    kind: 'design',
     build: deliveryApp,
   },
   {
@@ -237,6 +250,7 @@ export const TEMPLATES: readonly Template[] = [
     name: msg`App móvil`,
     description: msg`Tres pantallas para iPhone: bienvenida, inicio y perfil.`,
     author: 'Oblicua Studio',
+    kind: 'design',
     build: mobileApp,
   },
   {
@@ -244,6 +258,7 @@ export const TEMPLATES: readonly Template[] = [
     name: msg`Presentación`,
     description: msg`Diapositivas 16:9 con portada, agenda y resultados.`,
     author: 'Oblicua Studio',
+    kind: 'design',
     build: presentation,
   },
   {
@@ -251,6 +266,7 @@ export const TEMPLATES: readonly Template[] = [
     name: msg`Redes sociales`,
     description: msg`Publicación, historia y miniatura de YouTube.`,
     author: 'Oblicua Studio',
+    kind: 'design',
     build: social,
   },
   {
@@ -258,13 +274,63 @@ export const TEMPLATES: readonly Template[] = [
     name: msg`Landing web`,
     description: msg`Página de producto para escritorio, lista para adaptar.`,
     author: 'Oblicua Studio',
+    kind: 'design',
     build: landing,
+  },
+  {
+    id: 'lluvia-de-ideas',
+    kind: 'whiteboard',
+    name: msg`Lluvia de ideas`,
+    description: msg`Una pregunta, ideas en notas, votación con sellos y próximos pasos.`,
+    author: 'Oblicua Studio',
+    build: brainstorm,
+  },
+  {
+    id: 'retrospectiva',
+    kind: 'whiteboard',
+    name: msg`Retrospectiva`,
+    description: msg`Qué salió bien, qué mejorar, qué aprendimos y acciones.`,
+    author: 'Oblicua Studio',
+    build: retrospective,
+  },
+  {
+    id: 'diagrama-de-flujo',
+    kind: 'whiteboard',
+    name: msg`Diagrama de flujo`,
+    description: msg`Formas y conectores para un proceso, con decisiones.`,
+    author: 'Oblicua Studio',
+    build: flowchart,
+  },
+  {
+    id: 'mapa-mental',
+    kind: 'whiteboard',
+    name: msg`Mapa mental`,
+    description: msg`Una idea central con sus ramas y notas.`,
+    author: 'Oblicua Studio',
+    build: mindMap,
+  },
+  {
+    id: 'recorrido-del-usuario',
+    kind: 'whiteboard',
+    name: msg`Mapa de recorrido del usuario`,
+    description: msg`Etapas, acciones, pensamientos, oportunidades y emociones.`,
+    author: 'Oblicua Studio',
+    build: journeyMap,
+  },
+  {
+    id: 'planificacion-semanal',
+    kind: 'whiteboard',
+    name: msg`Planificación semanal`,
+    description: msg`El objetivo de la semana y las tareas de cada día.`,
+    author: 'Oblicua Studio',
+    build: weeklyPlan,
   },
   {
     id: 'demo',
     name: msg`Demostración`,
     description: msg`Un recorrido por lo que se puede hacer en Oblicua Canvas.`,
     author: 'Oblicua Studio',
+    kind: 'design',
     build: async () => {
       const { default: url } = await import(
         '@oblicua-canvas/format/fixtures/demo.ocanvas.json?url'
