@@ -763,6 +763,7 @@ msgstr "Cerrar sesión"
 msgid "Cilindro"
 msgstr "Cilindro"
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 msgid "Círculo"
 msgstr "Círculo"
@@ -953,6 +954,11 @@ msgid "Conectar"
 msgstr "Conectar"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/tools.ts
+msgid "Conector"
+msgstr "Conector"
+
+#: apps/web/src/nodes.ts
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Conjunto de componentes"
 msgstr "Conjunto de componentes"
@@ -1027,6 +1033,22 @@ msgstr "Crear colección"
 msgid "Crear componente"
 msgstr "Crear componente"
 
+#: apps/web/src/whiteboard/ConnectedPlus.tsx
+msgid "Crear conectada a la derecha"
+msgstr "Crear conectada a la derecha"
+
+#: apps/web/src/whiteboard/ConnectedPlus.tsx
+msgid "Crear conectada a la izquierda"
+msgstr "Crear conectada a la izquierda"
+
+#: apps/web/src/whiteboard/ConnectedPlus.tsx
+msgid "Crear conectada abajo"
+msgstr "Crear conectada abajo"
+
+#: apps/web/src/whiteboard/ConnectedPlus.tsx
+msgid "Crear conectada arriba"
+msgstr "Crear conectada arriba"
+
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Crear cuenta"
 msgstr "Crear cuenta"
@@ -1088,6 +1110,10 @@ msgstr "Cuenta de {label}"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Cuesta {0} créditos con {1}."
 msgstr "Cuesta {0} créditos con {1}."
+
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "Curva"
+msgstr "Curva"
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "De {author}"
@@ -1504,6 +1530,10 @@ msgstr "En 7 días"
 msgid "En blanco"
 msgstr "En blanco"
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "En codo"
+msgstr "En codo"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "En cola…"
 msgstr "En cola…"
@@ -1728,6 +1758,7 @@ msgstr "Filas"
 msgid "Filas ocupadas"
 msgstr "Filas ocupadas"
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 msgid "Flecha"
 msgstr "Flecha"
@@ -2881,6 +2912,14 @@ msgstr "Puede ver"
 msgid "Puma"
 msgstr "Puma"
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "Punta del final"
+msgstr "Punta del final"
+
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "Punta del inicio"
+msgstr "Punta del inicio"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Qué cambiar (opcional)"
 msgstr "Qué cambiar (opcional)"
@@ -3004,6 +3043,10 @@ msgstr "Recortar"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Recortar el contenido"
 msgstr "Recortar el contenido"
+
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "Recta"
+msgstr "Recta"
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
@@ -3323,6 +3366,10 @@ msgstr "Sin extremo"
 msgid "Sin marcos para mostrar"
 msgstr "Sin marcos para mostrar"
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "Sin punta"
+msgstr "Sin punta"
+
 #: apps/web/src/commands/CommandPalette.tsx
 #: apps/web/src/find/FindPanel.tsx
 msgid "Sin resultados"
@@ -3467,6 +3514,10 @@ msgstr "Tipo de {name}"
 msgid "Tipo de forma"
 msgstr "Tipo de forma"
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
+msgid "Tipo de línea"
+msgstr "Tipo de línea"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Tipo de máscara"
 msgstr "Tipo de máscara"
@@ -3572,6 +3623,7 @@ msgstr "Trazo"
 msgid "Tres pantallas para iPhone: bienvenida, inicio y perfil."
 msgstr "Tres pantallas para iPhone: bienvenida, inicio y perfil."
 
+#: apps/web/src/whiteboard/ConnectorToolbar.tsx
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 msgid "Triángulo"
 msgstr "Triángulo"

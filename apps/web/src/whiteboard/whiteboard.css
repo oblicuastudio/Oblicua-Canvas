@@ -114,3 +114,39 @@
   box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.55);
   transform: translateX(-50%);
 }
+
+/* El "+" de los lados de una nota o forma (ADR 0065): crea una igual, conectada. */
+.connected-plus {
+  position: absolute;
+  z-index: 14;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1.5px solid var(--ob-accent);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ob-accent);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  transform: translate(-50%, -50%);
+  cursor: default;
+}
+
+.connected-plus[data-hovered] {
+  background: var(--ob-accent);
+  color: #fff;
+}
+
+.connected-plus[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .connected-plus {
+    transition:
+      background-color 120ms ease-out,
+      color 120ms ease-out;
+  }
+}

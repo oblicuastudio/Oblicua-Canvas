@@ -176,7 +176,13 @@ export class TextEditor {
     const parentType = parent === undefined ? undefined : session.doc.typeOf(parent);
     const inBoardPiece = parentType === 'sticky' || parentType === 'shapeWithText';
     if (inBoardPiece && parent !== undefined) session.select([parent]);
-    else if (node && node.characters.length === 0 && !session.gestureActive) {
+    else if (parentType === 'connector' && parent !== undefined) {
+      // El texto de un conector: si quedó vacío se borra, y queda elegido el conector.
+      if (node && node.characters.length === 0 && !session.gestureActive) {
+        session.execute(deleteNodes, { ids: [id] });
+      }
+      session.select([parent]);
+    } else if (node && node.characters.length === 0 && !session.gestureActive) {
       session.execute(deleteNodes, { ids: [id] });
     }
     if (hadFocus) this.host.container.focus({ preventScroll: true });

@@ -574,7 +574,9 @@ export class CanvasController {
     if (!this.interaction) return;
     const outlineOf = this.engine.module.outlineOf;
     // Editando puntos se ve el contorno del vector, no su caja.
+    // Los conectores elegidos se resaltan por su línea (view.connectors), no por su caja.
     const selection = (this.vectorEdit?.active !== undefined ? [] : this.session.selection)
+      .filter((id) => !this.session.doc.has(id) || this.session.doc.typeOf(id) !== 'connector')
       .map((id) => outlineOf(this.session.doc, id))
       .filter((outline): outline is Vec2[] => outline !== undefined);
     const view = this.interaction.view();
@@ -635,6 +637,7 @@ export class CanvasController {
       caret: editing?.caret,
       composition: editing?.composition,
       vectorEdit,
+      connectors: view.connectors,
       labels,
       measures: view.measures.map((measure) => ({
         from: measure.from,

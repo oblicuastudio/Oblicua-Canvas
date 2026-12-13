@@ -18,6 +18,7 @@ export {
   HANDLE_SIZE,
   LABEL_FONT_SIZE,
   type Overlay,
+  type OverlayConnectors,
   type OverlayLabel,
   type OverlayMeasure,
   type OverlayVectorEdit,
@@ -39,7 +40,12 @@ export {
 export { hitsItem, hitTest, sectionsAt, sortTopmostFirst } from './scene/hit';
 export { Scene, type SceneOptions } from './scene/scene';
 export type * from './scene/types';
-export { shapeOutline, shapeWithTextGeometry } from './scene/whiteboard-shapes';
+export {
+  connectorGeometry,
+  connectorPolyline,
+  shapeOutline,
+  shapeWithTextGeometry,
+} from './scene/whiteboard-shapes';
 export { SpatialIndex } from './spatial/index';
 export { applyCase, lineHeightPx, sceneTextOf } from './text/content';
 export {

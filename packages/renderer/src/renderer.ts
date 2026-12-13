@@ -44,6 +44,18 @@ export interface OverlayVectorEdit {
   readonly highlight?: Vec2 | undefined;
 }
 
+/** Conectores de la Pizarra (ADR 0065), en coordenadas de la página. */
+export interface OverlayConnectors {
+  /** Líneas de los conectores elegidos o bajo el puntero, resaltadas. */
+  readonly paths: readonly (readonly Vec2[])[];
+  /** Puntos de anclaje del objeto bajo el puntero (el medio de cada lado). */
+  readonly anchors: readonly Vec2[];
+  /** El anclaje al que se pegaría ahora. */
+  readonly active?: Vec2 | undefined;
+  /** Extremos del conector elegido, para arrastrarlos. */
+  readonly endpoints: readonly Vec2[];
+}
+
 /** Tamaño de letra de las etiquetas del overlay, en píxeles CSS. */
 export const LABEL_FONT_SIZE = 11;
 
@@ -82,6 +94,8 @@ export interface Overlay {
   readonly composition?: readonly (readonly [Vec2, Vec2])[] | undefined;
   /** Vector en edición: contorno, puntos, manijas y la vista previa de la pluma. */
   readonly vectorEdit?: OverlayVectorEdit | undefined;
+  /** Conectores: líneas resaltadas, anclajes y extremos. */
+  readonly connectors?: OverlayConnectors | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };

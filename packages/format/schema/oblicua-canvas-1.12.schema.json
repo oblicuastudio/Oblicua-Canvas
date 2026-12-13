@@ -1026,6 +1026,9 @@
           "$ref": "#/$defs/ShapeWithTextNode"
         },
         {
+          "$ref": "#/$defs/ConnectorNode"
+        },
+        {
           "$ref": "#/$defs/FrameNode"
         },
         {
@@ -2064,6 +2067,334 @@
         "arrow"
       ],
       "description": "Forma de una forma con texto."
+    },
+    "ConnectorNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "connector"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        },
+        "locked": {
+          "default": false,
+          "type": "boolean"
+        },
+        "opacity": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "blendMode": {
+          "default": "normal",
+          "$ref": "#/$defs/BlendMode"
+        },
+        "transform": {
+          "default": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "$ref": "#/$defs/Transform"
+        },
+        "exportSettings": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSetting"
+          }
+        },
+        "effects": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
+        "isMask": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maskType": {
+          "default": "alpha",
+          "type": "string",
+          "enum": [
+            "alpha",
+            "vector",
+            "luminance"
+          ]
+        },
+        "componentRef": {
+          "type": "string"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "propertyRefs": {
+          "type": "object",
+          "properties": {
+            "visible": {
+              "type": "string"
+            },
+            "characters": {
+              "type": "string"
+            },
+            "componentId": {
+              "type": "string"
+            }
+          }
+        },
+        "boundVariables": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "styleIds": {
+          "type": "object",
+          "properties": {
+            "fill": {
+              "type": "string"
+            },
+            "stroke": {
+              "type": "string"
+            },
+            "effect": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "variableModes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layoutChild": {
+          "$ref": "#/$defs/LayoutChild"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "constraints": {
+          "$ref": "#/$defs/Constraints"
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interaction"
+          }
+        },
+        "pluginData": {
+          "default": {},
+          "$ref": "#/$defs/PluginData"
+        },
+        "size": {
+          "$ref": "#/$defs/Size"
+        },
+        "fills": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Paint"
+          }
+        },
+        "strokeWeight": {
+          "default": 1,
+          "type": "number",
+          "minimum": 0
+        },
+        "strokeAlign": {
+          "default": "center",
+          "type": "string",
+          "enum": [
+            "inside",
+            "center",
+            "outside"
+          ]
+        },
+        "strokeDashes": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "strokeCap": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "round",
+            "square"
+          ]
+        },
+        "strokeJoin": {
+          "default": "miter",
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ]
+        },
+        "strokeMiterLimit": {
+          "default": 4,
+          "type": "number",
+          "minimum": 1
+        },
+        "start": {
+          "$ref": "#/$defs/ConnectorEnd"
+        },
+        "end": {
+          "$ref": "#/$defs/ConnectorEnd"
+        },
+        "lineType": {
+          "default": "elbowed",
+          "type": "string",
+          "enum": [
+            "straight",
+            "elbowed",
+            "curved"
+          ]
+        },
+        "startCap": {
+          "default": "none",
+          "$ref": "#/$defs/ConnectorCap"
+        },
+        "endCap": {
+          "default": "arrow",
+          "$ref": "#/$defs/ConnectorCap"
+        },
+        "points": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          }
+        },
+        "textBox": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number"
+            },
+            "height": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ]
+        },
+        "children": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "size",
+        "start",
+        "end"
+      ],
+      "description": "Conector (desde 1.12): une dos objetos o puntos y los sigue; su hijo opcional es el texto del medio."
+    },
+    "ConnectorEnd": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "side": {
+          "default": "auto",
+          "type": "string",
+          "enum": [
+            "auto",
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ]
+        },
+        "position": {
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "position"
+      ],
+      "description": "Extremo de un conector."
+    },
+    "ConnectorCap": {
+      "type": "string",
+      "enum": [
+        "none",
+        "arrow",
+        "triangle",
+        "circle"
+      ],
+      "description": "Punta de un conector."
     },
     "FrameNode": {
       "type": "object",

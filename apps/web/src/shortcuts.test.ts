@@ -24,7 +24,8 @@ describe('toolForKey', () => {
   });
 
   it('ignora teclas sin atajo y combinaciones con modificadores', () => {
-    expect(toolForKey(key('x'))).toBeUndefined();
+    expect(toolForKey(key('x'))).toBe('connector');
+    expect(toolForKey(key('q'))).toBeUndefined();
     expect(toolForKey(key('Enter'))).toBeUndefined();
     expect(toolForKey(key('r', { ctrlKey: true }))).toBeUndefined();
     expect(toolForKey(key('v', { metaKey: true }))).toBeUndefined();
@@ -161,7 +162,8 @@ describe('shortcutAction', () => {
       shortcutAction(press({ key: '?', code: 'Slash', ctrlKey: true, shiftKey: true })),
     ).toEqual({ type: 'help' });
     expect(shortcutAction(press({ key: 'c', ctrlKey: true }))).toBeUndefined();
-    expect(shortcutAction(press({ key: 'x' }))).toBeUndefined();
+    expect(shortcutAction(press({ key: 'x' }))).toEqual({ type: 'tool', tool: 'connector' });
+    expect(shortcutAction(press({ key: 'q' }))).toBeUndefined();
   });
 
   it("Ctrl/⌘+Y alterna los contornos y Mayús+' la grilla de píxeles (H35)", () => {
@@ -200,6 +202,7 @@ describe('shortcutAction', () => {
       'R',
       'O',
       'R',
+      'X',
       'P',
       'T',
       'H',

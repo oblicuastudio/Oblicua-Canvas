@@ -24,6 +24,7 @@ export {
   parseClipboard,
   pasteNodes,
 } from './commands/clipboard';
+export * from './commands/connectors';
 export { documentOrder, sceneTargets, topLevel } from './commands/helpers';
 export {
   imageFill,

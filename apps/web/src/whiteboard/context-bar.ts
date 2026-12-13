@@ -50,8 +50,10 @@ export function contextBarPlacement(
   if (!box) return undefined;
   const top = pageToScreen(camera, { x: box.x + box.width / 2, y: box.y });
   const bottom = pageToScreen(camera, { x: box.x + box.width / 2, y: box.y + box.height });
-  const below = top.y - 60 < TOP_LIMIT;
-  return { left: top.x, top: below ? bottom.y + 14 : top.y - 14, below };
+  // Deja lugar para el "+" de crear conectado (ADR 0065).
+  const gap = 42;
+  const below = top.y - gap - 46 < TOP_LIMIT;
+  return { left: top.x, top: below ? bottom.y + gap : top.y - gap, below };
 }
 
 /** Un color del documento (0 a 1) como color de CSS. */

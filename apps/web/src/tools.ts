@@ -11,6 +11,7 @@ import {
   MousePointer2,
   PenTool,
   Shapes,
+  Spline,
   Square,
   StickyNote,
   Type,
@@ -23,6 +24,7 @@ export type ToolId =
   | 'section'
   | 'sticky'
   | 'shape'
+  | 'connector'
   | 'rectangle'
   | 'ellipse'
   | 'pen'
@@ -53,6 +55,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   { id: 'ellipse', label: msg`Elipse`, shortcut: 'O', Icon: Circle },
   // Pizarra: R dibuja un cuadrado y O un círculo (ver setActive), como en FigJam.
   { id: 'shape', label: msg`Forma con texto`, shortcut: 'R', Icon: Shapes },
+  { id: 'connector', label: msg`Conector`, shortcut: 'X', Icon: Spline },
   { id: 'pen', label: msg`Pluma`, shortcut: 'P', Icon: PenTool },
   { id: 'text', label: msg`Texto`, shortcut: 'T', Icon: Type },
   { id: 'hand', label: msg`Mano`, shortcut: 'H', Icon: Hand },

@@ -270,6 +270,7 @@ export class SceneDrawer {
     }
 
     if (overlay.vectorEdit) this.drawVectorEdit(canvas, overlay, toScreen, px);
+    if (overlay.connectors) this.drawConnectors(canvas, overlay, toScreen, px);
 
     if (overlay.handles && overlay.handles.length > 0) {
       const half = (HANDLE_SIZE * px) / 2;
@@ -282,6 +283,50 @@ export class SceneDrawer {
         canvas.drawRect(rect, paint);
       }
     }
+  }
+
+  /** Conectores: la línea resaltada, los anclajes (puntos blancos) y los extremos. */
+  private drawConnectors(
+    canvas: Canvas,
+    overlay: Overlay,
+    toScreen: (point: Vec2) => [number, number],
+    px: number,
+  ): void {
+    const connectors = overlay.connectors;
+    if (!connectors) return;
+    const ck = this.ck;
+    this.overlayPaint ??= new ck.Paint();
+    const paint = this.overlayPaint;
+    paint.setAntiAlias(true);
+    const white = toSkColor(ck, { r: 1, g: 1, b: 1, a: 1 });
+    const color = toSkColor(ck, overlay.color);
+    paint.setStyle(ck.PaintStyle.Stroke);
+    paint.setColor(color);
+    paint.setStrokeWidth(2 * px);
+    for (const line of connectors.paths) {
+      if (line.length < 2) continue;
+      const flat: number[] = [];
+      for (const [index, point] of line.entries()) {
+        flat.push(index === 0 ? ck.MOVE_VERB : ck.LINE_VERB, ...toScreen(point));
+      }
+      const path = ck.Path.MakeFromCmds(flat);
+      if (!path) continue;
+      canvas.drawPath(path, paint);
+      path.delete();
+    }
+    const dot = (point: Vec2, radius: number, filled: boolean) => {
+      const [x, y] = toScreen(point);
+      paint.setStyle(ck.PaintStyle.Fill);
+      paint.setColor(filled ? color : white);
+      canvas.drawCircle(x, y, radius * px, paint);
+      paint.setStyle(ck.PaintStyle.Stroke);
+      paint.setColor(color);
+      paint.setStrokeWidth(1.5 * px);
+      canvas.drawCircle(x, y, radius * px, paint);
+    };
+    for (const anchor of connectors.anchors) dot(anchor, 4.5, false);
+    if (connectors.active) dot(connectors.active, 6, true);
+    for (const end of connectors.endpoints) dot(end, 5, false);
   }
 
   /** Pluma y edición de puntos: contorno, vista previa, manijas y puntos (estilo Figma). */

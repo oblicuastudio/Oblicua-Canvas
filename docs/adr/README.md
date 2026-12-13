@@ -65,5 +65,6 @@
 | 0062 | [Barra flotante y modos del editor](0062-barra-flotante-y-modos.md)                                                     | Aceptada                                                  |
 | 0063 | [Notas adhesivas](0063-notas-adhesivas.md)                                                                              | Aceptada                                                  |
 | 0064 | [Formas con texto](0064-formas-con-texto.md)                                                                            | Aceptada                                                  |
+| 0065 | [Conectores](0065-conectores.md)                                                                                        | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

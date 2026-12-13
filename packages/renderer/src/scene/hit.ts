@@ -98,6 +98,9 @@ export function hitsItem(item: SceneItem, point: Vec2, tolerance = 0): boolean {
         }
       }
       const reach = stroke ? Math.max(strokeReach, stroke.weight / 2) : 0;
+      // Un conector es una línea fina: se toma con un poco de margen, como en FigJam.
+      if (item.type === 'connector')
+        return distanceToPath(geometry.outline, local) <= reach + slack + 5 * scale;
       return distanceToPath(geometry.outline, local) <= reach + slack;
     }
   }

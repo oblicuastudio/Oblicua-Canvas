@@ -1,4 +1,5 @@
 import { FORMAT_VERSION, isGroupLike, type NodePropsOf, OblicuaFile } from '@oblicua-canvas/format';
+import { fitConnectors } from '../commands/connectors';
 import { fitShapesWithText } from '../commands/shapes-with-text';
 import { fitStickies } from '../commands/stickies';
 import { applyComponentRules } from '../components/instances';
@@ -188,6 +189,7 @@ export class Session {
       fitStickies(tx, true);
       fitShapesWithText(tx, true);
       if (this.layoutEngine) applyLayoutEverywhere(tx, this.layoutEngine);
+      fitConnectors(tx, true);
     } catch (error) {
       tx.rollback();
       throw error;
@@ -375,6 +377,8 @@ export class Session {
       fitShapesWithText(tx);
       // Auto-layout después de medir textos: un hijo que se ajusta usa su tamaño medido.
       if (this.layoutEngine) applyLayout(tx, this.layoutEngine);
+      // Conectores al final: siguen a los objetos ya acomodados.
+      fitConnectors(tx);
       this.finalize(tx);
       // Solo lectura: el comando corre para dar su resultado, pero no deja cambios.
       if (this.readOnlyMode) tx.rollback();

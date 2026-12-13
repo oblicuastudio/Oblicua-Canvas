@@ -2,7 +2,17 @@ import { z } from 'zod';
 import { Effect } from './effect';
 import { AutoLayout, Constraints, LayoutChild } from './layout';
 import { Paint } from './paint';
-import { BlendMode, Color, Id, identity, registry, Size, Transform, unit } from './primitives';
+import {
+  BlendMode,
+  Color,
+  Id,
+  identity,
+  Point,
+  registry,
+  Size,
+  Transform,
+  unit,
+} from './primitives';
 import { Interaction } from './prototype';
 import { TextRun, TextStyle } from './text';
 import { Style, Variable, VariableCollection } from './variables';
@@ -362,7 +372,52 @@ const ShapeWithTextProps = z.object({
   shape: ShapeWithTextKind.default('square'),
 });
 
+/** Extremo de un conector (desde 1.12). */
+export const ConnectorEnd = z
+  .object({
+    /** Id del objeto al que se pega; vacío o ausente: un punto suelto. */
+    node: z.string().optional(),
+    /** Lado del objeto donde se pega; `auto`, el que mira al otro extremo. */
+    side: z.enum(['auto', 'top', 'right', 'bottom', 'left']).default('auto'),
+    /**
+     * El punto, en el espacio del contenedor del conector. Si está pegado, lo calcula el editor
+     * (y queda como respaldo si el objeto se borra).
+     */
+    position: Point,
+  })
+  .register(registry, { id: 'ConnectorEnd', description: 'Extremo de un conector.' });
+
+/** Punta de un conector. */
+export const ConnectorCap = z
+  .enum(['none', 'arrow', 'triangle', 'circle'])
+  .register(registry, { id: 'ConnectorCap', description: 'Punta de un conector.' });
+
+/**
+ * Conector (desde 1.12): una línea que une dos objetos (o puntos) y los sigue cuando se mueven.
+ * Su hijo opcional es un texto en el medio. `points` y `textBox` los calcula el editor.
+ */
+const ConnectorProps = z.object({
+  type: z.literal('connector'),
+  ...sceneBase,
+  ...geometry,
+  start: ConnectorEnd,
+  end: ConnectorEnd,
+  lineType: z.enum(['straight', 'elbowed', 'curved']).default('elbowed'),
+  startCap: ConnectorCap.default('none'),
+  endCap: ConnectorCap.default('arrow'),
+  /**
+   * El camino, en el espacio del conector: los vértices de la línea (recta o en codo) o los
+   * cuatro puntos de la curva (inicio, dos de control, fin).
+   */
+  points: z.array(Point).default(() => []),
+  /** Dónde va el texto, en el espacio del conector: la línea se corta ahí. */
+  textBox: z
+    .object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })
+    .optional(),
+});
+
 export type SectionNode = z.output<typeof SectionProps> & { children: SceneNode[] };
+export type ConnectorNode = z.output<typeof ConnectorProps> & { children: SceneNode[] };
 export type ShapeWithTextNode = z.output<typeof ShapeWithTextProps> & { children: SceneNode[] };
 export type StickyNode = z.output<typeof StickyProps> & { children: SceneNode[] };
 export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
@@ -375,6 +430,7 @@ export type SceneNode =
   | SectionNode
   | StickyNode
   | ShapeWithTextNode
+  | ConnectorNode
   | FrameNode
   | ComponentSetNode
   | ComponentNode
@@ -398,6 +454,9 @@ type StickyNodeInput = z.input<typeof StickyProps> & {
 type ShapeWithTextNodeInput = z.input<typeof ShapeWithTextProps> & {
   children?: SceneNodeInput[] | undefined;
 };
+type ConnectorNodeInput = z.input<typeof ConnectorProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
 type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
 type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
 type BooleanNodeInput = z.input<typeof BooleanProps> & { children: SceneNodeInput[] };
@@ -414,6 +473,7 @@ export type SceneNodeInput =
   | SectionNodeInput
   | StickyNodeInput
   | ShapeWithTextNodeInput
+  | ConnectorNodeInput
   | FrameNodeInput
   | ComponentSetNodeInput
   | ComponentNodeInput
@@ -433,6 +493,7 @@ export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
     SectionNode,
     StickyNode,
     ShapeWithTextNode,
+    ConnectorNode,
     FrameNode,
     ComponentNode,
     ComponentSetNode,
@@ -471,6 +532,14 @@ export const ShapeWithTextNode = ShapeWithTextProps.extend({
   id: 'ShapeWithTextNode',
   description:
     'Forma con texto (desde 1.12): su hijo es el texto centrado que maneja el editor; crece para que entre lo escrito.',
+});
+
+export const ConnectorNode = ConnectorProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'ConnectorNode',
+  description:
+    'Conector (desde 1.12): une dos objetos o puntos y los sigue; su hijo opcional es el texto del medio.',
 });
 
 export const FrameNode = FrameProps.extend({
@@ -572,6 +641,8 @@ export type ExportSetting = z.output<typeof ExportSetting>;
 export type BooleanOperation = z.output<typeof BooleanOperation>;
 export type StickyColor = z.output<typeof StickyColor>;
 export type ShapeWithTextKind = z.output<typeof ShapeWithTextKind>;
+export type ConnectorEnd = z.output<typeof ConnectorEnd>;
+export type ConnectorCap = z.output<typeof ConnectorCap>;
 export type ComponentPropertyDefinition = z.output<typeof ComponentPropertyDefinition>;
 export type CornerRadius = z.output<typeof CornerRadius>;
 export type RectangleNode = z.output<typeof RectangleNode>;

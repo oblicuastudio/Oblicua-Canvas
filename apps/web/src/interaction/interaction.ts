@@ -1,5 +1,7 @@
 import {
+  addConnectorLabel,
   type CreateNodeArgs,
+  connectorLabelOf,
   createNode,
   createSection,
   createShapeWithText,
@@ -37,6 +39,7 @@ import {
 import type { EditPlacement } from '../text/editor';
 import type { ToolId } from '../tools';
 import { type DragNodesArgs, dragNodes } from './commands';
+import { ConnectorTool, type ConnectorView } from './connector-tool';
 import {
   frameAngle,
   frameCorners,
@@ -119,6 +122,8 @@ export interface InteractionView {
   guides: readonly Guide[];
   /** Distancias a los vecinos mientras se mueve, se redimensiona o se crea. */
   measures: readonly Measure[];
+  /** Conectores: anclajes, líneas resaltadas y extremos (ADR 0065). */
+  connectors: ConnectorView;
   cursor: string;
 }
 
@@ -132,6 +137,8 @@ const ROTATE_CURSOR =
 
 type State =
   | { kind: 'idle' }
+  /** Dibujando un conector o arrastrando uno de sus extremos (lo lleva `ConnectorTool`). */
+  | { kind: 'connector' }
   | {
       kind: 'guide';
       axis: 'x' | 'y';
@@ -194,9 +201,17 @@ export class Interaction {
   private measures: readonly Measure[] = [];
   private cursor = 'default';
   private readonly host: InteractionHost;
+  private readonly connectors: ConnectorTool;
 
   constructor(host: InteractionHost) {
     this.host = host;
+    this.connectors = new ConnectorTool({
+      session: host.session,
+      zoom: () => host.zoom(),
+      hitAt: (point) => this.hitAt(point),
+      changed: () => host.changed(),
+      done: () => host.setTool('move'),
+    });
   }
 
   get busy(): boolean {
@@ -233,7 +248,18 @@ export class Interaction {
       };
       return;
     }
+    if (tool === 'connector') {
+      this.connectors.begin(pointer.page);
+      this.state = { kind: 'connector' };
+      return;
+    }
     if (tool !== 'move') return;
+
+    // Los extremos del conector elegido se arrastran para pegarlos a otro objeto.
+    if (this.host.textEditing?.() === undefined && this.connectors.grabEnd(pointer.page)) {
+      this.state = { kind: 'connector' };
+      return;
+    }
 
     const guide = this.guideAt(pointer.page);
     if (guide) {
@@ -323,6 +349,9 @@ export class Interaction {
       case 'idle':
         this.updateHover(pointer.page);
         return;
+      case 'connector':
+        this.connectors.move(pointer.page);
+        return;
       case 'guide':
         this.updateGuide(state, pointer);
         return;
@@ -382,6 +411,9 @@ export class Interaction {
       case 'create':
         this.finishCreate(state);
         break;
+      case 'connector':
+        this.connectors.finish();
+        break;
       default:
         break;
     }
@@ -399,6 +431,21 @@ export class Interaction {
     if (hit === undefined) return;
     const doc = this.session.doc;
     const selection = this.session.selection;
+    // Doble clic en un conector: escribe el texto del medio (lo crea si no está).
+    const connector =
+      doc.typeOf(hit) === 'connector'
+        ? hit
+        : doc.parentOf(hit) !== undefined && doc.typeOf(doc.parentOf(hit) as NodeId) === 'connector'
+          ? doc.parentOf(hit)
+          : undefined;
+    if (connector !== undefined && this.host.editText) {
+      const label =
+        connectorLabelOf(doc, connector) ??
+        this.session.execute(addConnectorLabel, { id: connector });
+      this.host.editText(label, { kind: 'end' });
+      this.host.changed();
+      return;
+    }
     // Una nota adhesiva o una forma con texto se escriben directo con doble clic (FigJam).
     const content = boardTextOf(doc, hit);
     if (content !== undefined && this.host.editText) {
@@ -486,11 +533,13 @@ export class Interaction {
     this.guides = [];
     this.measures = [];
     if ('gesture' in state) state.gesture?.cancel();
+    if (state.kind === 'connector') this.connectors.cancel();
     this.host.changed();
   }
 
   /** El puntero salió del lienzo. */
   leave(): void {
+    this.connectors.clearHover();
     if (this.hover === undefined) return;
     this.hover = undefined;
     this.host.changed();
@@ -589,11 +638,18 @@ export class Interaction {
       state.kind !== 'marquee' &&
       state.kind !== 'move' &&
       selection.length > 0;
-    const frame = showFrame ? selectionFrame(doc, selection) : undefined;
+    // Un conector se muestra por su línea y sus extremos, sin caja ni manijas.
+    const onlyConnectors =
+      selection.length > 0 &&
+      selection.every((id) => doc.has(id) && doc.typeOf(id) === 'connector');
+    const frame = showFrame && !onlyConnectors ? selectionFrame(doc, selection) : undefined;
     const zoom = this.host.zoom();
     return {
       hover:
-        this.hover !== undefined && !selection.includes(this.hover)
+        this.hover !== undefined &&
+        !selection.includes(this.hover) &&
+        doc.has(this.hover) &&
+        doc.typeOf(this.hover) !== 'connector'
           ? outlineOf(doc, this.hover)
           : undefined,
       hoverId: this.hover,
@@ -607,6 +663,7 @@ export class Interaction {
       marquee: state.kind === 'marquee' ? state.rect : undefined,
       guides: this.guides,
       measures: this.measures,
+      connectors: this.connectors.view(showFrame && state.kind !== 'connector'),
       cursor: this.cursor,
     };
   }
@@ -778,6 +835,7 @@ export class Interaction {
   }
 
   private updateHover(point: Vec2): void {
+    if (this.host.tool() !== 'connector') this.connectors.clearHover();
     const selection = this.session.selection;
     let cursor = 'default';
     let hover: NodeId | undefined;
@@ -799,6 +857,9 @@ export class Interaction {
       }
     } else if (CREATION_TOOLS[this.host.tool()]) {
       cursor = 'crosshair';
+    } else if (this.host.tool() === 'connector') {
+      cursor = 'crosshair';
+      this.connectors.hoverAt(point);
     }
     if (hover !== this.hover || cursor !== this.cursor) {
       this.hover = hover;
