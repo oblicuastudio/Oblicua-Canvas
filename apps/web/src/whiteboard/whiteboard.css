@@ -3,6 +3,9 @@
   position: absolute;
   z-index: 15;
   display: flex;
+  flex-wrap: wrap;
+  width: max-content;
+  justify-content: center;
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
@@ -52,4 +55,62 @@
   .sticky-toolbar__color {
     transition: transform 120ms ease-out;
   }
+}
+
+/* Formas con texto (ADR 0064): las formas a la vista en la barra contextual y bajo la barra
+   flotante con la herramienta Forma. */
+.shape-toolbar__shapes {
+  display: flex;
+  gap: 2px;
+}
+
+.shape-toolbar__shape {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ob-text-2);
+  cursor: default;
+}
+
+.shape-toolbar__shape[data-hovered] {
+  background: var(--ob-surface-2);
+  color: var(--ob-text-1);
+}
+
+.shape-toolbar__shape[data-selected] {
+  background: color-mix(in srgb, var(--ob-accent) 22%, transparent);
+  color: var(--ob-text-1);
+}
+
+.shape-toolbar__shape[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 1px;
+}
+
+.shape-toolbar__divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--ob-hairline);
+}
+
+.floating-bar {
+  position: relative;
+}
+
+.shape-picker {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 5px;
+  border: 1px solid var(--ob-border);
+  border-radius: 12px;
+  background: var(--ob-surface-1);
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.55);
+  transform: translateX(-50%);
 }

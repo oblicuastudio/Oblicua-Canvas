@@ -34,6 +34,7 @@ import {
 import { sceneTextOf } from '../text/content';
 import type { TextLayouter } from '../text/engine';
 import type { RGBA, SceneEffect, SceneGeometry, SceneItem, ScenePaint, SceneStroke } from './types';
+import { shapeWithTextGeometry } from './whiteboard-shapes';
 
 type ShapeProps = Extract<NodeProps, { size: unknown }>;
 
@@ -226,6 +227,8 @@ export function geometryOf(node: ShapeProps): SceneGeometry {
       return { kind: 'rect', width, height, radii: [2, 2, 2, 2] };
     case 'sticky':
       return { kind: 'rect', width, height, radii: [4, 4, 4, 4] };
+    case 'shapeWithText':
+      return shapeWithTextGeometry(node.shape, width, height);
     case 'frame':
     case 'component':
     case 'componentSet':

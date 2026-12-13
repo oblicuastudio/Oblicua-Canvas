@@ -42,6 +42,7 @@ export {
   pasteProperties,
 } from './commands/properties';
 export * from './commands/sections';
+export * from './commands/shapes-with-text';
 export * from './commands/stickies';
 export {
   type ReplaceTextArgs,

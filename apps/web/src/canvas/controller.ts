@@ -35,7 +35,7 @@ import type { CreatableKind } from '../nodes';
 import { nextName } from '../nodes';
 import { shouldIgnoreShortcut } from '../shortcuts';
 import { TextEditor } from '../text/editor';
-import type { ToolId } from '../tools';
+import { type ToolId, useToolStore } from '../tools';
 import { versionAuthor } from '../versions/actions';
 import type { RenderEngine } from './engine';
 import { startsPan, wheelAction, type ZoomAction } from './navigation';
@@ -178,6 +178,7 @@ export class CanvasController {
       },
       titleAt: (point) => this.titleAt(point),
       authorName: () => versionAuthor(),
+      shapeKind: () => useToolStore.getState().shapeKind,
       editText: (id, placement) => {
         // Los clics que llevaron hasta acá no cuentan como doble clic adentro.
         this.lastClick = undefined;
@@ -523,7 +524,7 @@ export class CanvasController {
    * Lo que tapan la barra de arriba y las tarjetas flotantes (ADR 0062), para encuadrar el
    * contenido en la parte libre del lienzo.
    */
-  private safeInsets(): { left: number; right: number; top: number; bottom: number } {
+  safeInsets(): { left: number; right: number; top: number; bottom: number } {
     const area = this.container.getBoundingClientRect();
     const insets = { left: 0, right: 0, top: 0, bottom: 0 };
     const root = this.container.closest('.editor') ?? document;

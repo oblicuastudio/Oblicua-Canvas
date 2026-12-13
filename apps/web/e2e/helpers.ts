@@ -84,10 +84,19 @@ export async function dragOnCanvas(
   for (const key of modifiers) await page.keyboard.up(key);
 }
 
+/**
+ * Aviso de WebKit cuando una observación de tamaño cambia otro tamaño en el mismo cuadro (la
+ * barra flotante anima su ancho al cambiar de modo). No es un error: la especificación lo
+ * reporta y el navegador lo entrega en el cuadro siguiente.
+ */
+const BENIGN = /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/;
+
 /** Registra los errores de la página; `check()` falla si hubo alguno. */
 export function collectErrors(page: Page): { check: () => void } {
   const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => {
+    if (!BENIGN.test(error.message)) errors.push(error.message);
+  });
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });

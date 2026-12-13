@@ -13,6 +13,7 @@ import { MeasureLayer } from '../devmode/MeasureLayer';
 import { useDocument, useDocumentVersion, useSelection } from '../document';
 import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
+import { ShapeToolbar } from '../whiteboard/ShapeToolbar';
 import { StickyToolbar } from '../whiteboard/StickyToolbar';
 import { CanvasController } from './controller';
 import { useRenderEngine } from './engine';
@@ -128,6 +129,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       ) : null}
       {ready && session ? <MeasureLayer session={session} container={containerRef} /> : null}
       {ready && session ? <StickyToolbar session={session} /> : null}
+      {ready && session ? <ShapeToolbar session={session} /> : null}
       {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers

@@ -1,4 +1,5 @@
 import { FORMAT_VERSION, isGroupLike, type NodePropsOf, OblicuaFile } from '@oblicua-canvas/format';
+import { fitShapesWithText } from '../commands/shapes-with-text';
 import { fitStickies } from '../commands/stickies';
 import { applyComponentRules } from '../components/instances';
 import { applyTokenRules } from '../components/tokens';
@@ -185,6 +186,7 @@ export class Session {
     try {
       if (this.measurer) fitAllTexts(tx, this.measurer, options.measureText);
       fitStickies(tx, true);
+      fitShapesWithText(tx, true);
       if (this.layoutEngine) applyLayoutEverywhere(tx, this.layoutEngine);
     } catch (error) {
       tx.rollback();
@@ -365,10 +367,12 @@ export class Session {
       applyComponentRules(tx, 0);
       // Estilos y variables: desvincular lo cambiado a mano y volver a resolver.
       applyTokenRules(tx, ownEnd);
-      // Notas adhesivas: los anchos antes de medir los textos, las alturas después.
+      // Notas y formas con texto: los anchos antes de medir los textos, las alturas después.
       fitStickies(tx);
+      fitShapesWithText(tx);
       if (this.measurer) fitTexts(tx, this.measurer);
       fitStickies(tx);
+      fitShapesWithText(tx);
       // Auto-layout después de medir textos: un hijo que se ajusta usa su tamaño medido.
       if (this.layoutEngine) applyLayout(tx, this.layoutEngine);
       this.finalize(tx);

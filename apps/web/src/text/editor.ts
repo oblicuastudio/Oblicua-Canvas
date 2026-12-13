@@ -170,10 +170,12 @@ export class TextEditor {
     useTextEditStore.getState().setApply(undefined);
     const node = this.node(id);
     const session = this.host.session;
-    // El texto de una nota adhesiva es parte de ella: no se borra y queda elegida la nota.
+    // El texto de una nota adhesiva o de una forma con texto es parte de ella: no se borra y
+    // queda elegida la nota o la forma.
     const parent = session.doc.has(id) ? session.doc.parentOf(id) : undefined;
-    const inSticky = parent !== undefined && session.doc.typeOf(parent) === 'sticky';
-    if (inSticky && parent !== undefined) session.select([parent]);
+    const parentType = parent === undefined ? undefined : session.doc.typeOf(parent);
+    const inBoardPiece = parentType === 'sticky' || parentType === 'shapeWithText';
+    if (inBoardPiece && parent !== undefined) session.select([parent]);
     else if (node && node.characters.length === 0 && !session.gestureActive) {
       session.execute(deleteNodes, { ids: [id] });
     }

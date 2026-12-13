@@ -346,7 +346,24 @@ const StickyProps = z.object({
   author: z.string().default(''),
 });
 
+/** Formas de la Pizarra (como las de FigJam). */
+export const ShapeWithTextKind = z
+  .enum(['square', 'ellipse', 'diamond', 'triangle', 'parallelogram', 'cylinder', 'cloud', 'arrow'])
+  .register(registry, { id: 'ShapeWithTextKind', description: 'Forma de una forma con texto.' });
+
+/**
+ * Forma con texto (desde 1.12): una forma de la pizarra con un texto centrado adentro, que maneja
+ * el editor. Crece para que entre lo escrito.
+ */
+const ShapeWithTextProps = z.object({
+  type: z.literal('shapeWithText'),
+  ...sceneBase,
+  ...geometry,
+  shape: ShapeWithTextKind.default('square'),
+});
+
 export type SectionNode = z.output<typeof SectionProps> & { children: SceneNode[] };
+export type ShapeWithTextNode = z.output<typeof ShapeWithTextProps> & { children: SceneNode[] };
 export type StickyNode = z.output<typeof StickyProps> & { children: SceneNode[] };
 export type FrameNode = z.output<typeof FrameProps> & { children: SceneNode[] };
 export type GroupNode = z.output<typeof GroupProps> & { children: SceneNode[] };
@@ -357,6 +374,7 @@ export type ComponentSetNode = z.output<typeof ComponentSetProps> & { children: 
 export type SceneNode =
   | SectionNode
   | StickyNode
+  | ShapeWithTextNode
   | FrameNode
   | ComponentSetNode
   | ComponentNode
@@ -377,6 +395,9 @@ type SectionNodeInput = z.input<typeof SectionProps> & {
 type StickyNodeInput = z.input<typeof StickyProps> & {
   children?: SceneNodeInput[] | undefined;
 };
+type ShapeWithTextNodeInput = z.input<typeof ShapeWithTextProps> & {
+  children?: SceneNodeInput[] | undefined;
+};
 type FrameNodeInput = z.input<typeof FrameProps> & { children?: SceneNodeInput[] | undefined };
 type GroupNodeInput = z.input<typeof GroupProps> & { children: SceneNodeInput[] };
 type BooleanNodeInput = z.input<typeof BooleanProps> & { children: SceneNodeInput[] };
@@ -392,6 +413,7 @@ type ComponentSetNodeInput = z.input<typeof ComponentSetProps> & {
 export type SceneNodeInput =
   | SectionNodeInput
   | StickyNodeInput
+  | ShapeWithTextNodeInput
   | FrameNodeInput
   | ComponentSetNodeInput
   | ComponentNodeInput
@@ -410,6 +432,7 @@ export const SceneNode: z.ZodType<SceneNode, SceneNodeInput> = z.lazy(() =>
   z.discriminatedUnion('type', [
     SectionNode,
     StickyNode,
+    ShapeWithTextNode,
     FrameNode,
     ComponentNode,
     ComponentSetNode,
@@ -440,6 +463,14 @@ export const StickyNode = StickyProps.extend({
   id: 'StickyNode',
   description:
     'Nota adhesiva (desde 1.12): sus hijos son el texto escrito y el nombre de quien la hizo; crece con lo escrito.',
+});
+
+export const ShapeWithTextNode = ShapeWithTextProps.extend({
+  children: z.array(SceneNode).default(() => []),
+}).register(registry, {
+  id: 'ShapeWithTextNode',
+  description:
+    'Forma con texto (desde 1.12): su hijo es el texto centrado que maneja el editor; crece para que entre lo escrito.',
 });
 
 export const FrameNode = FrameProps.extend({
@@ -540,6 +571,7 @@ export const DocumentNode = z
 export type ExportSetting = z.output<typeof ExportSetting>;
 export type BooleanOperation = z.output<typeof BooleanOperation>;
 export type StickyColor = z.output<typeof StickyColor>;
+export type ShapeWithTextKind = z.output<typeof ShapeWithTextKind>;
 export type ComponentPropertyDefinition = z.output<typeof ComponentPropertyDefinition>;
 export type CornerRadius = z.output<typeof CornerRadius>;
 export type RectangleNode = z.output<typeof RectangleNode>;

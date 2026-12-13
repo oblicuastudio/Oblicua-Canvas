@@ -6,6 +6,8 @@ import {
   type NodeId,
   SECTION_COLOR,
   type Session,
+  SHAPE_FILLS,
+  SHAPE_SIZE,
   STICKY_COLORS,
 } from '@oblicua-canvas/core';
 import type { NodeType } from '@oblicua-canvas/format';
@@ -21,6 +23,7 @@ import {
   type LucideIcon,
   Minus,
   PenTool,
+  Shapes,
   Square,
   SquaresUnite,
   Star,
@@ -34,6 +37,7 @@ export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Ic
   {
     section: { label: msg`Sección`, Icon: Hash },
     sticky: { label: msg`Nota`, Icon: StickyNote },
+    shapeWithText: { label: msg`Forma con texto`, Icon: Shapes },
     frame: { label: msg`Marco`, Icon: Frame },
     component: { label: msg`Componente`, Icon: Component },
     componentSet: { label: msg`Conjunto de componentes`, Icon: LayoutGrid },
@@ -49,13 +53,21 @@ export const NODE_KINDS: Partial<Record<NodeType, { label: MessageDescriptor; Ic
     text: { label: msg`Texto`, Icon: Type },
   };
 
-export type CreatableKind = 'frame' | 'section' | 'sticky' | 'rectangle' | 'ellipse' | 'text';
+export type CreatableKind =
+  | 'frame'
+  | 'section'
+  | 'sticky'
+  | 'shapeWithText'
+  | 'rectangle'
+  | 'ellipse'
+  | 'text';
 
 /** Herramientas que crean un nodo con un clic en el lienzo. */
 export const CREATION_TOOLS: Partial<Record<ToolId, CreatableKind>> = {
   frame: 'frame',
   section: 'section',
   sticky: 'sticky',
+  shape: 'shapeWithText',
   rectangle: 'rectangle',
   ellipse: 'ellipse',
   text: 'text',
@@ -66,6 +78,7 @@ export const DEFAULT_SIZES: Readonly<Record<CreatableKind, { width: number; heig
   frame: { width: 200, height: 150 },
   section: { width: 640, height: 480 },
   sticky: { width: 240, height: 240 },
+  shapeWithText: { width: SHAPE_SIZE, height: SHAPE_SIZE },
   rectangle: { width: 100, height: 100 },
   ellipse: { width: 100, height: 100 },
   text: { width: 100, height: 24 },
@@ -106,6 +119,19 @@ export function creationArgs(
           transform,
           size: DEFAULT_SIZES.sticky,
           fills: solid(STICKY_COLORS.yellow),
+        },
+      };
+    case 'shapeWithText':
+      // Solo para dibujar arrastrando: al soltar se crea con su texto (createShapeWithText).
+      return {
+        type: 'shapeWithText',
+        props: {
+          name,
+          transform,
+          size: DEFAULT_SIZES.shapeWithText,
+          fills: solid(SHAPE_FILLS.violet),
+          strokes: solid({ r: 0.11, g: 0.1, b: 0.14, a: 1 }),
+          strokeWeight: 2,
         },
       };
     case 'section':

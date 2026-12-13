@@ -446,6 +446,7 @@ msgstr "Altura"
 msgid "Alto automático"
 msgstr "Altura automática"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Amarillo"
 msgstr "Amarelo"
@@ -559,6 +560,10 @@ msgstr "Automático"
 #: apps/web/src/panels/properties/ModeControls.tsx
 msgid "Automático ({inheritedName})"
 msgstr "Automático ({inheritedName})"
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Blanco"
+msgstr "Branco"
 
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Bloquear {name}"
@@ -680,6 +685,7 @@ msgstr "Carregando…"
 msgid "Carpincho"
 msgstr "Capivara"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Celeste"
 msgstr "Azul-claro"
@@ -752,6 +758,14 @@ msgstr "Fechar OBLICUA AI"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Cerrar sesión"
 msgstr "Sair"
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Cilindro"
+msgstr "Cilindro"
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Círculo"
+msgstr "Círculo"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Clave de OBLICUA AI"
@@ -1052,6 +1066,10 @@ msgstr "Criar variável"
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Croma OKLCH"
 msgstr "Croma OKLCH"
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Cuadrado"
+msgstr "Quadrado"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Cuadrícula"
@@ -1710,6 +1728,10 @@ msgstr "Linhas"
 msgid "Filas ocupadas"
 msgstr "Linhas ocupadas"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Flecha"
+msgstr "Seta"
+
 #: apps/web/src/KeyCombo.tsx
 msgid "Flechas"
 msgstr "Setas"
@@ -1721,6 +1743,15 @@ msgstr "Fundo da página"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Forma"
 msgstr "Forma"
+
+#: apps/web/src/nodes.ts
+#: apps/web/src/tools.ts
+msgid "Forma con texto"
+msgstr "Forma com texto"
+
+#: apps/web/src/whiteboard/ShapePicker.tsx
+msgid "Forma que se dibuja"
+msgstr "Forma a desenhar"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/panels/properties/ExportSection.tsx
@@ -1781,6 +1812,7 @@ msgstr "Grade de pixels"
 msgid "Grilla de píxeles (desde 800 %)"
 msgstr "Grade de pixels (a partir de 800%)"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Gris"
 msgstr "Cinza"
@@ -2338,6 +2370,7 @@ msgstr "Nada selecionado"
 msgid "Ñandú"
 msgstr "Ema"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Naranja"
 msgstr "Laranja"
@@ -2507,6 +2540,10 @@ msgstr "Nota"
 msgid "Nota adhesiva"
 msgstr "Nota adesiva"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Nube"
+msgstr "Nuvem"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Nuevo diseño"
 msgstr "Novo design"
@@ -2654,6 +2691,10 @@ msgstr "Parada {0}"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Paradas del gradiente"
 msgstr "Paradas do gradiente"
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Paralelogramo"
+msgstr "Paralelogramo"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Paso directo"
@@ -3035,6 +3076,10 @@ msgstr "Preencher"
 msgid "Relleno"
 msgstr "Preenchimento"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Relleno de la forma"
+msgstr "Preenchimento da forma"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Relojes"
 msgstr "Relógios"
@@ -3105,6 +3150,11 @@ msgstr "Resultados"
 msgid "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 msgstr "Confira o e-mail e use uma senha de pelo menos 8 caracteres."
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Rombo"
+msgstr "Losango"
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Rosa"
 msgstr "Rosa"
@@ -3413,6 +3463,10 @@ msgstr "Você tem permissão para ver este documento. Pode compartilhar o mesmo 
 msgid "Tipo de {name}"
 msgstr "Tipo de {name}"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Tipo de forma"
+msgstr "Tipo de forma"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Tipo de máscara"
 msgstr "Tipo de máscara"
@@ -3517,6 +3571,10 @@ msgstr "Traço"
 #: apps/web/src/home/templates.ts
 msgid "Tres pantallas para iPhone: bienvenida, inicio y perfil."
 msgstr "Três telas para iPhone: boas-vindas, início e perfil."
+
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
+msgid "Triángulo"
+msgstr "Triângulo"
 
 #: apps/web/src/collab/Avatars.tsx
 msgid "Tu nombre"
@@ -3685,6 +3743,7 @@ msgstr "Ver tudo"
 msgid "Verdadero"
 msgstr "Verdadeiro"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Verde"
 msgstr "Verde"
@@ -3743,6 +3802,7 @@ msgstr "Vincular a uma variável: Raio dos cantos"
 msgid "Vínculo"
 msgstr "Link"
 
+#: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Violeta"
 msgstr "Violeta"

@@ -29,6 +29,7 @@ function setup(zoom = 1) {
         frame: 'Marco',
         section: 'Sección',
         sticky: 'Nota',
+        shapeWithText: 'Forma con texto',
         rectangle: 'Rectángulo',
         ellipse: 'Elipse',
         text: 'Texto',

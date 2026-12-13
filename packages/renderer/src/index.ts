@@ -39,6 +39,7 @@ export {
 export { hitsItem, hitTest, sectionsAt, sortTopmostFirst } from './scene/hit';
 export { Scene, type SceneOptions } from './scene/scene';
 export type * from './scene/types';
+export { shapeOutline, shapeWithTextGeometry } from './scene/whiteboard-shapes';
 export { SpatialIndex } from './spatial/index';
 export { applyCase, lineHeightPx, sceneTextOf } from './text/content';
 export {

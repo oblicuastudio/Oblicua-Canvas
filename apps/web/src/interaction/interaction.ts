@@ -2,6 +2,7 @@ import {
   type CreateNodeArgs,
   createNode,
   createSection,
+  createShapeWithText,
   createSticky,
   type Gesture,
   invert,
@@ -10,6 +11,8 @@ import {
   type Rect,
   rectsIntersect,
   type Session,
+  type ShapeKind,
+  shapeTextOf,
   stickyParts,
   type TransformNodesArgs,
   transformNodes,
@@ -90,6 +93,8 @@ export interface InteractionHost {
   titleAt?(point: Vec2): NodeId | undefined;
   /** Nombre de quien escribe, para firmar las notas adhesivas. */
   authorName?(): string;
+  /** La forma que dibuja la herramienta Forma con texto (por defecto, el cuadrado). */
+  shapeKind?(): ShapeKind;
   /**
    * Empieza a editar un texto en el lienzo. Sin esto (en las pruebas), los textos nuevos se
    * crean con el texto por defecto y el doble clic solo entra un nivel.
@@ -394,15 +399,12 @@ export class Interaction {
     if (hit === undefined) return;
     const doc = this.session.doc;
     const selection = this.session.selection;
-    // Una nota adhesiva se escribe directo con doble clic, como en FigJam.
-    const sticky = stickyOf(doc, hit);
-    if (sticky !== undefined && this.host.editText) {
-      const parts = stickyParts(doc, sticky);
-      if (parts) {
-        this.host.editText(parts.content, { kind: 'point', point: pointer.page });
-        this.host.changed();
-        return;
-      }
+    // Una nota adhesiva o una forma con texto se escriben directo con doble clic (FigJam).
+    const content = boardTextOf(doc, hit);
+    if (content !== undefined && this.host.editText) {
+      this.host.editText(content, { kind: 'point', point: pointer.page });
+      this.host.changed();
+      return;
     }
     const target = enterTarget(doc, hit, selection);
     const editable =
@@ -466,10 +468,10 @@ export class Interaction {
   editSelectedText(): boolean {
     const [only, ...rest] = this.session.selection;
     if (only === undefined || rest.length > 0 || !this.host.editText) return false;
-    // Enter con una nota elegida escribe en ella.
-    const parts = stickyParts(this.session.doc, only);
-    if (parts) {
-      this.host.editText(parts.content, { kind: 'end' });
+    // Enter con una nota o una forma con texto elegida escribe en ella.
+    const content = boardTextOf(this.session.doc, only);
+    if (content !== undefined) {
+      this.host.editText(content, { kind: 'end' });
       return true;
     }
     if (this.session.doc.typeOf(only) !== 'text') return false;
@@ -562,6 +564,9 @@ export class Interaction {
       return section;
     }
     const parent = this.frameUnder(center, []) ?? this.page;
+    if (kind === 'sticky' || kind === 'shapeWithText') {
+      return this.createBoardPiece(kind, parent, { ...corner, ...size });
+    }
     const id = this.session.execute(
       createNode,
       this.shapeArgs(kind, parent, name, { ...corner, ...size }, false),
@@ -950,8 +955,8 @@ export class Interaction {
       this.finishSection(state);
       return;
     }
-    if (state.kindOf === 'sticky') {
-      this.finishSticky(state);
+    if (state.kindOf === 'sticky' || state.kindOf === 'shapeWithText') {
+      this.finishBoardPiece(state);
       return;
     }
     if (state.gesture) {
@@ -1011,37 +1016,51 @@ export class Interaction {
   }
 
   /**
-   * Una nota adhesiva: con un clic, centrada en el puntero (como en FigJam); arrastrando, del
-   * ancho dibujado. Queda lista para escribir.
+   * Una nota adhesiva o una forma con texto: con un clic, centrada en el puntero (como en
+   * FigJam); arrastrando, del tamaño dibujado. Queda lista para escribir.
    */
-  private finishSticky(state: Extract<State, { kind: 'create' }>): void {
+  private finishBoardPiece(state: Extract<State, { kind: 'create' }>): void {
+    const kind = state.kindOf as 'sticky' | 'shapeWithText';
     const doc = this.session.doc;
+    const size = DEFAULT_SIZES[kind];
     let rect: Rect;
     if (state.gesture) {
       const created = this.session.selection[0];
       const box = created === undefined ? undefined : doc.worldBounds(created);
       state.gesture.cancel();
-      rect = box ?? { ...state.start, ...DEFAULT_SIZES.sticky };
+      rect = box ?? { ...state.start, ...size };
     } else {
-      const size = DEFAULT_SIZES.sticky;
-      rect = {
-        x: state.start.x - size.width / 2,
-        y: state.start.y - size.height / 2,
-        ...size,
-      };
+      rect = { x: state.start.x - size.width / 2, y: state.start.y - size.height / 2, ...size };
     }
-    const toParent = invert(doc.worldTransform(state.parent)) ?? [1, 0, 0, 1, 0, 0];
+    this.createBoardPiece(kind, state.parent, rect);
+  }
+
+  /** Crea una nota o una forma con texto que ocupa `rect` (en la página) y empieza a escribir. */
+  private createBoardPiece(kind: 'sticky' | 'shapeWithText', parent: NodeId, rect: Rect): NodeId {
+    const doc = this.session.doc;
+    const toParent = invert(doc.worldTransform(parent)) ?? [1, 0, 0, 1, 0, 0];
     const local = transformRect(toParent, rect);
-    const sticky = this.session.execute(createSticky, {
-      parent: state.parent,
-      x: local.x,
-      y: local.y,
-      width: Math.max(local.width, 120),
-      author: this.host.authorName?.() ?? '',
-    });
+    const id =
+      kind === 'sticky'
+        ? this.session.execute(createSticky, {
+            parent,
+            x: local.x,
+            y: local.y,
+            width: Math.max(local.width, 120),
+            author: this.host.authorName?.() ?? '',
+          })
+        : this.session.execute(createShapeWithText, {
+            parent,
+            x: local.x,
+            y: local.y,
+            width: Math.max(local.width, 40),
+            height: Math.max(local.height, 40),
+            shape: this.host.shapeKind?.() ?? 'square',
+          });
     this.host.setTool('move');
-    const parts = stickyParts(doc, sticky);
-    if (parts) this.host.editText?.(parts.content, { kind: 'end' });
+    const content = boardTextOf(doc, id);
+    if (content !== undefined) this.host.editText?.(content, { kind: 'end' });
+    return id;
   }
 
   /** Datos de una forma nueva que ocupa `rect` (en la página) dentro de `parent`. */
@@ -1065,19 +1084,25 @@ export class Interaction {
         size: { width: rect.width, height: rect.height },
         // Un texto dibujado arrastrando tiene ancho fijo.
         ...(kind === 'text' && dragged ? { autoResize: 'none' as const } : {}),
+        ...(kind === 'shapeWithText' ? { shape: this.host.shapeKind?.() ?? 'square' } : {}),
       },
     } as CreateNodeArgs;
   }
 }
 
-/** La nota adhesiva que contiene al nodo (o el nodo, si es una nota). */
-function stickyOf(doc: Session['doc'], id: NodeId): NodeId | undefined {
+/**
+ * El texto que se escribe en la nota adhesiva o la forma con texto que contiene al nodo (o que
+ * es el nodo), si lo hay.
+ */
+function boardTextOf(doc: Session['doc'], id: NodeId): NodeId | undefined {
   for (
     let current: NodeId | undefined = id;
     current !== undefined;
     current = doc.parentOf(current)
   ) {
-    if (doc.typeOf(current) === 'sticky') return current;
+    const type = doc.typeOf(current);
+    if (type === 'sticky') return stickyParts(doc, current)?.content;
+    if (type === 'shapeWithText') return shapeTextOf(doc, current);
   }
   return undefined;
 }

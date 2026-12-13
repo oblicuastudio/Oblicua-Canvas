@@ -1,5 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import type { ShapeKind } from '@oblicua-canvas/core';
 import {
   Circle,
   Frame,
@@ -9,6 +10,7 @@ import {
   MessageCircle,
   MousePointer2,
   PenTool,
+  Shapes,
   Square,
   StickyNote,
   Type,
@@ -20,6 +22,7 @@ export type ToolId =
   | 'frame'
   | 'section'
   | 'sticky'
+  | 'shape'
   | 'rectangle'
   | 'ellipse'
   | 'pen'
@@ -48,6 +51,8 @@ export const TOOLS: readonly ToolDefinition[] = [
   { id: 'sticky', label: msg`Nota adhesiva`, shortcut: 'S', Icon: StickyNote },
   { id: 'rectangle', label: msg`Rectángulo`, shortcut: 'R', Icon: Square },
   { id: 'ellipse', label: msg`Elipse`, shortcut: 'O', Icon: Circle },
+  // Pizarra: R dibuja un cuadrado y O un círculo (ver setActive), como en FigJam.
+  { id: 'shape', label: msg`Forma con texto`, shortcut: 'R', Icon: Shapes },
   { id: 'pen', label: msg`Pluma`, shortcut: 'P', Icon: PenTool },
   { id: 'text', label: msg`Texto`, shortcut: 'T', Icon: Type },
   { id: 'hand', label: msg`Mano`, shortcut: 'H', Icon: Hand },
@@ -59,11 +64,14 @@ export const READ_ONLY_TOOLS: readonly ToolId[] = ['move', 'hand', 'comment'];
 
 interface ToolState {
   active: ToolId;
+  /** La forma que dibuja la herramienta Forma con texto (ADR 0064). */
+  shapeKind: ShapeKind;
   /** Documento de solo lectura: solo se puede mover y desplazar (H19). */
   readOnly: boolean;
   /** Las herramientas del modo del editor (ADR 0062): las demás no se ofrecen ni se eligen. */
   allowed: readonly ToolId[];
   setActive: (tool: ToolId) => void;
+  setShapeKind: (shape: ShapeKind) => void;
   setReadOnly: (readOnly: boolean) => void;
   setAllowed: (tools: readonly ToolId[]) => void;
 }
@@ -71,13 +79,22 @@ interface ToolState {
 /** Estado solo de interfaz: no forma parte del documento ni se sincroniza. */
 export const useToolStore = create<ToolState>((set, get) => ({
   active: 'move',
+  shapeKind: 'square',
   readOnly: false,
   allowed: TOOLS.map((tool) => tool.id),
   setActive: (tool) => {
     if (get().readOnly && !READ_ONLY_TOOLS.includes(tool)) return;
+    // En la Pizarra, R y O dibujan formas con texto (como en FigJam).
+    if (!get().allowed.includes(tool) && get().allowed.includes('shape')) {
+      if (tool === 'rectangle' || tool === 'ellipse') {
+        set({ active: 'shape', shapeKind: tool === 'rectangle' ? 'square' : 'ellipse' });
+      }
+      return;
+    }
     if (!get().allowed.includes(tool)) return;
     set({ active: tool });
   },
+  setShapeKind: (shapeKind) => set({ shapeKind, active: 'shape' }),
   setAllowed: (allowed) =>
     set((state) => ({
       allowed,

@@ -3,19 +3,18 @@ import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import {
-  type NodeId,
   type Session,
   STICKY_COLORS,
   type StickyColorName,
   setStickyColor,
-  unionRects,
 } from '@oblicua-canvas/core';
 import type { NodePropsOf } from '@oblicua-canvas/format';
-import { pageToScreen } from '@oblicua-canvas/renderer/camera';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { useViewStore } from '../canvas/view-store';
 import { useDocumentVersion, useSelection } from '../document';
 import { useTextEditStore } from '../text/edit-store';
+import { ContextBar } from './ContextBar';
+import { boardTargets, contextBarPlacement, cssColor } from './context-bar';
 import './whiteboard.css';
 
 const COLORS: readonly { id: StickyColorName; label: MessageDescriptor }[] = [
@@ -27,9 +26,6 @@ const COLORS: readonly { id: StickyColorName; label: MessageDescriptor }[] = [
   { id: 'orange', label: msg`Naranja` },
   { id: 'gray', label: msg`Gris` },
 ];
-
-const css = (color: { r: number; g: number; b: number }) =>
-  `rgb(${Math.round(color.r * 255)} ${Math.round(color.g * 255)} ${Math.round(color.b * 255)})`;
 
 /**
  * Barra contextual de las notas adhesivas (ADR 0063), como la de FigJam: flota sobre las notas
@@ -45,40 +41,15 @@ export function StickyToolbar({ session }: { session: Session }) {
   const doc = session.doc;
 
   // Las notas elegidas (o la del texto que se está escribiendo).
-  const ids: NodeId[] = [];
-  const add = (id: NodeId | undefined) => {
-    if (id === undefined || !doc.has(id)) return;
-    if (doc.typeOf(id) === 'sticky') ids.push(id);
-    else {
-      const parent = doc.parentOf(id);
-      if (parent !== undefined && doc.typeOf(parent) === 'sticky') ids.push(parent);
-    }
-  };
-  if (editing) add(editing.id);
-  else for (const id of selection) add(id);
-  const unique = [...new Set(ids)];
-  if (unique.length === 0 || session.readOnly) return null;
-  if (!editing && unique.length !== selection.length) return null;
-
-  const box = unionRects(
-    unique.map((id) => doc.worldBounds(id)).filter((rect) => rect !== undefined),
-  );
-  if (!box) return null;
-  const top = pageToScreen(camera, { x: box.x + box.width / 2, y: box.y });
-  const bottom = pageToScreen(camera, { x: box.x + box.width / 2, y: box.y + box.height });
-  // Arriba de las notas; si ahí la taparía la barra flotante, abajo.
-  const below = top.y - 60 < 72;
+  const unique = boardTargets(session, 'sticky', selection, editing?.id);
+  if (unique.length === 0) return null;
+  const place = contextBarPlacement(session, camera, unique);
+  if (!place) return null;
   const colors = new Set(unique.map((id) => (doc.require(id) as NodePropsOf<'sticky'>).color));
   const current = colors.size === 1 ? [...colors][0] : undefined;
 
   return (
-    <div
-      className="sticky-toolbar"
-      // Interfaz sobre el lienzo: tocarla no cambia la selección.
-      data-canvas-ui=""
-      data-below={below ? '' : undefined}
-      style={{ left: top.x, top: below ? bottom.y + 14 : top.y - 14 }}
-    >
+    <ContextBar className="sticky-toolbar" place={place}>
       <ToggleButtonGroup
         aria-label={t`Color de la nota`}
         className="sticky-toolbar__colors"
@@ -96,10 +67,10 @@ export function StickyToolbar({ session }: { session: Session }) {
             id={color.id}
             className="sticky-toolbar__color"
             aria-label={i18n._(color.label)}
-            style={{ background: css(STICKY_COLORS[color.id]) }}
+            style={{ background: cssColor(STICKY_COLORS[color.id]) }}
           />
         ))}
       </ToggleButtonGroup>
-    </div>
+    </ContextBar>
   );
 }
