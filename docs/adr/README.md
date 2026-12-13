@@ -72,5 +72,6 @@
 | 0069 | [Listas en el texto](0069-listas-en-el-texto.md)                                                                        | Aceptada                                                  |
 | 0070 | [Arreglos de la interfaz y sellos pegados](0070-arreglos-de-la-interfaz-y-sellos-pegados.md)                            | Aceptada                                                  |
 | 0071 | [El MCP de Oblicua Canvas, en el servidor (M1)](0071-mcp-en-el-servidor.md)                                             | Aceptada                                                  |
+| 0072 | [El MCP edita (M2)](0072-mcp-edicion.md)                                                                                | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

@@ -20,6 +20,7 @@ COPY packages/format/package.json packages/format/
 COPY packages/core/package.json packages/core/
 COPY packages/sync/package.json packages/sync/
 COPY packages/mcp/package.json packages/mcp/
+COPY packages/layout/package.json packages/layout/
 RUN pnpm install --frozen-lockfile --prod --filter @oblicua-canvas/sync-server...
 
 # --- Imagen final ---
@@ -34,6 +35,7 @@ COPY --chown=node:node packages/format/src /app/packages/format/src
 COPY --chown=node:node packages/core/src /app/packages/core/src
 COPY --chown=node:node packages/sync/src /app/packages/sync/src
 COPY --chown=node:node packages/mcp/src /app/packages/mcp/src
+COPY --chown=node:node packages/layout/src /app/packages/layout/src
 # Las salas se guardan en /data: se monta como volumen para que sobrevivan al contenedor.
 RUN mkdir -p /data && chown node:node /data
 VOLUME /data

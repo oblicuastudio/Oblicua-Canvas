@@ -9,6 +9,7 @@ import {
   handleRoomMcp,
   type McpPermission,
   PROTOCOL_VERSIONS,
+  READ_TOOLS,
   RpcError,
   SERVER_INFO,
   TOOLS,
@@ -67,7 +68,8 @@ describe('protocolo MCP', () => {
       inputSchema: { type: string };
       annotations: { readOnlyHint: boolean };
     }[];
-    expect(tools.map((tool) => tool.name)).toEqual(TOOLS.map((tool) => tool.name));
+    expect(tools.map((tool) => tool.name)).toEqual(READ_TOOLS.map((tool) => tool.name));
+    expect(TOOLS.length).toBeGreaterThan(READ_TOOLS.length);
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.annotations.readOnlyHint).toBe(true);
@@ -110,7 +112,11 @@ describe('protocolo MCP', () => {
     const options = (permission: McpPermission) => ({
       info: SERVER_INFO,
       tools: [write],
-      context: { permission, file: async () => Promise.reject(new Error('no')) },
+      context: {
+        permission,
+        file: async () => Promise.reject(new Error('no')),
+        edit: async () => Promise.reject(new Error('no')),
+      },
     });
     const list = (await handleMcpMessage(options('read'), {
       jsonrpc: '2.0',

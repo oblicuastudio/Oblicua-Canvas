@@ -40,4 +40,56 @@ test.describe('MCP', () => {
     expect(await call('get_document')).toContain('Páginas:');
     errors.check();
   });
+
+  test('con "Puede editar", lo que crea el agente aparece en vivo en el editor', async ({
+    page,
+    request,
+  }) => {
+    const errors = collectErrors(page);
+    await openEditor(page);
+    await page.getByRole('button', { name: 'Compartir', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Compartir' });
+    await dialog.getByRole('button', { name: 'Compartir con un enlace' }).click();
+    await expect(dialog.getByText('Conectado')).toBeVisible();
+    await dialog.getByRole('button', { name: /Quien tenga el enlace/ }).click();
+    await page.getByRole('option', { name: 'Puede editar' }).click();
+    await dialog.getByRole('button', { name: 'Conectar un agente (MCP)' }).click();
+    const address = dialog.getByRole('textbox', { name: /^Dirección MCP \(puede editar\)/ });
+    const url = await address.inputValue();
+    await dialog.getByRole('button', { name: 'Cerrar' }).click();
+
+    const response = await request.post(url, {
+      data: {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'create_nodes',
+          arguments: {
+            nodes: [
+              {
+                type: 'frame',
+                name: 'Pantalla del agente',
+                x: 40,
+                y: 40,
+                width: 240,
+                fill: '#FFFFFF',
+                layout: { mode: 'vertical', padding: 16, gap: 8, sizing: { vertical: 'hug' } },
+                children: [
+                  { type: 'text', name: 'Saludo', text: 'Hola desde el MCP', fontSize: 20 },
+                  { type: 'rectangle', name: 'Barra', height: 8, sizing: { horizontal: 'fill' } },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    });
+    const body = (await response.json()) as { result: { isError?: boolean } };
+    expect(body.result.isError).toBeUndefined();
+    await expect(layer(page, 'Pantalla del agente')).toBeVisible();
+    // El agente aparece en la presencia, con su nombre.
+    await expect(page.getByText('Agente IA (MCP)').first()).toBeVisible();
+    errors.check();
+  });
 });

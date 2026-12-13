@@ -27,7 +27,13 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
     '@oblicua-canvas/vector',
   ],
   // El MCP lee el documento de una sala (ADR 0071).
-  '@oblicua-canvas/mcp': ['@oblicua-canvas/format', '@oblicua-canvas/sync'],
+  // En sus pruebas, también el motor de auto-layout.
+  '@oblicua-canvas/mcp': [
+    '@oblicua-canvas/core',
+    '@oblicua-canvas/format',
+    '@oblicua-canvas/sync',
+    '@oblicua-canvas/layout',
+  ],
   '@oblicua-canvas/ui': [],
   '@oblicua-canvas/i18n': [],
   '@oblicua-canvas/web': '*',
@@ -35,6 +41,7 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
   // pruebas, el formato y la sincronización para armar una sala de ejemplo.
   '@oblicua-canvas/sync-server': [
     '@oblicua-canvas/mcp',
+    '@oblicua-canvas/layout',
     '@oblicua-canvas/format',
     '@oblicua-canvas/sync',
   ],

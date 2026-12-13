@@ -6,7 +6,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseOblicua } from '@oblicua-canvas/format';
-import { loroFromFile } from '@oblicua-canvas/sync';
+import { fileFromLoro, loroFromFile } from '@oblicua-canvas/sync';
 import { LoroAdaptor, LoroEphemeralAdaptor } from 'loro-adaptors/loro';
 import { EphemeralStore, LoroDoc } from 'loro-crdt';
 import { CrdtType, decode, encode, MessageType } from 'loro-protocol';
@@ -461,6 +461,63 @@ describe('MCP (ADR 0071)', () => {
       await mcp(server, callTool('get_document'), { inPath: encodeURIComponent(reader) })
     ).json()) as { result: { content: { text: string }[] } };
     expect(document.result.content[0]?.text).toContain('"Tarjetas" [demo-pagina-tarjetas]');
+  });
+
+  it('lo que crea el agente llega en vivo a quien tiene la sala abierta', async () => {
+    const server = await start();
+    const room = await createRoom(server);
+    const raw: unknown = JSON.parse(
+      await readFile(
+        new URL('../../../packages/format/fixtures/demo.ocanvas.json', import.meta.url),
+        'utf8',
+      ),
+    );
+    const parsed = parseOblicua(raw);
+    if (!parsed.ok) throw new Error('El ejemplo no es válido');
+    const viewer = await joinRoom(server, room.roomId, room.token, loroFromFile(parsed.file));
+    const presence = new EphemeralStore(30_000);
+    await (await connect(server)).join({
+      roomId: room.roomId,
+      crdtAdaptor: new LoroEphemeralAdaptor(presence),
+      auth: auth(room.token),
+    });
+
+    const create = {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'create_nodes',
+        arguments: {
+          nodes: [
+            {
+              type: 'frame',
+              name: 'Hecho por el agente',
+              layout: { mode: 'vertical', padding: 16, gap: 8 },
+              children: [{ type: 'text', text: 'Hola' }],
+            },
+          ],
+        },
+      },
+    };
+    const response = (await (await mcp(server, create, { token: room.token })).json()) as {
+      result: { isError?: boolean; content: { text: string }[] };
+    };
+    expect(response.result.isError).toBeUndefined();
+    const names = () =>
+      fileFromLoro(viewer.doc).document.children[0]?.children.map((node) => node.name) ?? [];
+    await waitFor(() => names().includes('Hecho por el agente'));
+    // El agente aparece en la presencia de la sala, con lo que creó elegido.
+    await waitFor(() => presence.get('oblicua-canvas:agente-mcp') !== undefined);
+    expect(presence.get('oblicua-canvas:agente-mcp')).toMatchObject({ name: 'Agente IA (MCP)' });
+
+    // Con un enlace de solo ver, no.
+    const reader = await createLink(server, room, 'read');
+    const denied = (await (await mcp(server, create, { token: reader })).json()) as {
+      result: { isError: boolean };
+    };
+    expect(denied.result.isError).toBe(true);
+    expect(names().filter((name) => name === 'Hecho por el agente')).toHaveLength(1);
   });
 
   it('pide el token, responde 202 a las notificaciones y rechaza lo que no es un POST de JSON', async () => {

@@ -199,6 +199,9 @@ importers:
       '@cloudflare/playwright':
         specifier: 1.4.0
         version: 1.4.0(playwright-core@1.65.2)
+      '@oblicua-canvas/layout':
+        specifier: workspace:*
+        version: link:../../packages/layout
       '@oblicua-canvas/mcp':
         specifier: workspace:*
         version: link:../../packages/mcp
@@ -211,6 +214,9 @@ importers:
       playwright-core:
         specifier: 1.65.2
         version: 1.65.2
+      taffy-layout:
+        specifier: 4.1.1
+        version: 4.1.1
       ws:
         specifier: 8.23.1
         version: 8.23.1
@@ -459,6 +465,9 @@ importers:
 
   packages/mcp:
     dependencies:
+      '@oblicua-canvas/core':
+        specifier: workspace:*
+        version: link:../core
       '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format
@@ -472,6 +481,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@oblicua-canvas/layout':
+        specifier: workspace:*
+        version: link:../layout
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))

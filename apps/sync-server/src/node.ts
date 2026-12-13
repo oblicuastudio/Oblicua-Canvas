@@ -18,7 +18,7 @@ import type { AccountStore, UserStore } from './accounts.ts';
 import { FileAccountStore, FileUserStore } from './accounts-file.ts';
 import { createHttpHandler } from './http.ts';
 import { type HubLogger, RoomHub } from './hub.ts';
-import { authorizeMcp, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
+import { authorizeMcp, hubRoom, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
 import type { Storage } from './storage.ts';
 import { FileStorage } from './storage-file.ts';
 import { verifyToken } from './tokens.ts';
@@ -133,14 +133,16 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     ...(options.accounts === undefined ? {} : { accounts: options.accounts }),
   });
 
-  // MCP de Oblicua Canvas (ADR 0071): el token del enlace dice la sala y el permiso.
+  // MCP de Oblicua Canvas (ADR 0071): el token del enlace dice la sala y el permiso. El motor
+  // de auto-layout se carga la primera vez que un agente edita (ADR 0072).
+  const layoutEngine = async () => (await import('@oblicua-canvas/layout')).loadLayoutEngine();
   const mcp = async (request: Request): Promise<Response> => {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: MCP_CORS_HEADERS });
     }
     const access = await authorizeMcp(request, options.secret);
     if (access instanceof Response) return access;
-    return serveMcp(request, access, () => hub.documentSnapshot(access.roomId));
+    return serveMcp(request, access, hubRoom(hub, access.roomId, layoutEngine));
   };
 
   const server: Server = createServer((req, res) => {

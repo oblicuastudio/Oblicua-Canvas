@@ -1,3 +1,4 @@
+import type { CommandContext, NodeId } from '@oblicua-canvas/core';
 import type { OblicuaFile } from '@oblicua-canvas/format';
 import type { z } from 'zod';
 
@@ -9,6 +10,19 @@ export interface ToolContext {
   readonly permission: McpPermission;
   /** El documento tal como está ahora en la sala. */
   file(): Promise<OblicuaFile>;
+  /**
+   * Hace un cambio como un solo paso (si algo falla, no cambia nada) y lo manda a la sala, donde
+   * lo ven en vivo quienes tienen el archivo abierto (M2, ADR 0072).
+   */
+  edit<R>(body: (ctx: CommandContext) => R): Promise<EditOutcome<R>>;
+}
+
+export interface EditOutcome<R> {
+  readonly result: R;
+  /** Capas creadas o cambiadas. */
+  readonly touched: readonly NodeId[];
+  /** El documento después del cambio. */
+  readonly file: OblicuaFile;
 }
 
 export interface ToolResult {

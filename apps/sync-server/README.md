@@ -123,7 +123,7 @@ Todas las respuestas son JSON y llevan cabeceras CORS (`Access-Control-Allow-Ori
 
 ## MCP (ADR 0071)
 
-`POST /mcp` es el MCP de Oblicua Canvas (Streamable HTTP, sin estado, respuestas JSON) para que un agente lea el documento de una sala. El permiso es el token de un enlace de "Compartir": en `Authorization: Bearer <token>` o en la ruta, `POST /mcp/<token>`. Con un token de solo ver no aparecen las herramientas que editan. En el editor, **Compartir → Conectar un agente (MCP)** arma la dirección.
+`POST /mcp` es el MCP de Oblicua Canvas (Streamable HTTP, sin estado, respuestas JSON) para que un agente lea y edite el documento de una sala (ADR 0072: cada cambio se aplica a la sala y se reenvía a los conectados). El permiso es el token de un enlace de "Compartir": en `Authorization: Bearer <token>` o en la ruta, `POST /mcp/<token>`. Con un token de solo ver no aparecen las herramientas que editan. En el editor, **Compartir → Conectar un agente (MCP)** arma la dirección.
 
 ```bash
 claude mcp add --transport http oblicua-canvas https://oblicua-canvas-sync.oblicua-canvas-sync-server.workers.dev/mcp/<token>

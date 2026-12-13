@@ -15,6 +15,7 @@ packages/*
 !packages/core
 !packages/sync
 !packages/mcp
+!packages/layout
 packages/**/*.test.ts
 packages/**/testing
 packages/format/fixtures
@@ -30,3 +31,4 @@ apps/sync-server/README.md
 apps/sync-server/src/**/*.test.ts
 apps/sync-server/src/worker.ts
 apps/sync-server/src/worker-types.ts
+apps/sync-server/src/layout-worker.ts

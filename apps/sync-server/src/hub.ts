@@ -194,6 +194,18 @@ class EphemeralBackend implements RoomBackend {
     });
   }
 
+  /** Escribe una entrada propia del servidor (la presencia del agente MCP) y devuelve qué mandar. */
+  setLocal(key: string, value: unknown): Uint8Array[] {
+    const updates: Uint8Array[] = [];
+    const stop = this.store.subscribeLocalUpdates((bytes) => updates.push(bytes));
+    try {
+      this.store.set(key, value as never);
+    } finally {
+      stop();
+    }
+    return updates;
+  }
+
   forget(owner: object): Uint8Array[] {
     const keys = this.owners.get(owner);
     this.owners.delete(owner);
@@ -280,6 +292,8 @@ interface Member {
 }
 
 const roomKeyOf = (roomId: string, crdt: CrdtType): string => `${crdt}${roomId}`;
+/** Dueño de los cambios que hace el propio servidor (el MCP). */
+const SERVER_OWNER = {};
 const batchKeyOf = (roomKey: string, batchId: string): string => `${roomKey}|${batchId}`;
 const newBatchId = (): HexString => bytesToHex(crypto.getRandomValues(new Uint8Array(8)));
 
@@ -348,6 +362,40 @@ export class RoomHub {
       return room.backend.snapshot();
     } finally {
       this.markIdleIfEmpty(room);
+    }
+  }
+
+  /**
+   * Aplica a una sala un cambio que viene del servidor (del MCP, ADR 0072) y lo manda a todos los
+   * que la tienen abierta, como si fuera de otro miembro. Se guarda enseguida.
+   */
+  async applyDocumentUpdate(roomId: string, update: Uint8Array): Promise<void> {
+    if (this.closing) throw new Error('Servidor detenido');
+    const room = await this.acquire(roomId, CrdtType.Loro);
+    try {
+      room.dirty = true;
+      room.backend.apply([update], SERVER_OWNER);
+      for (const member of room.members) {
+        this.sendUpdates(member, CrdtType.Loro, roomId, [update], newBatchId());
+      }
+      await this.saveRoom(room);
+    } finally {
+      this.markIdleIfEmpty(room);
+    }
+  }
+
+  /**
+   * Publica una entrada de presencia del servidor (el agente MCP) en una sala, si hay alguien
+   * conectado para verla. Vence como cualquier otra.
+   */
+  announce(roomId: string, key: string, value: unknown): void {
+    const room = this.rooms.get(roomKeyOf(roomId, CrdtType.LoroEphemeralStore));
+    if (room === undefined || room.members.size === 0 || room.disposed) return;
+    if (!(room.backend instanceof EphemeralBackend)) return;
+    const updates = room.backend.setLocal(key, value);
+    if (updates.length === 0) return;
+    for (const member of room.members) {
+      this.sendUpdates(member, CrdtType.LoroEphemeralStore, roomId, updates, newBatchId());
     }
   }
 

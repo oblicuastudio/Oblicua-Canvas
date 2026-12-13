@@ -7,7 +7,7 @@
  * El token es el de un enlace de "Compartir": dice la sala y el permiso (ver o editar). El MCP
  * es sin estado: cada pedido lee el documento de la sala en ese momento.
  */
-import { handleRoomMcp, parseErrorResponse } from '@oblicua-canvas/mcp';
+import { handleRoomMcp, parseErrorResponse, type RoomMcpOptions } from '@oblicua-canvas/mcp';
 import { type RoomPermission, verifyToken } from './tokens.ts';
 
 /** Un pedido MCP legítimo es chico; las respuestas pueden ser grandes, los pedidos no. */
@@ -62,11 +62,35 @@ export async function authorizeMcp(
   return { roomId: payload.roomId, permission: payload.permission };
 }
 
-/** Atiende un pedido MCP ya autorizado. `snapshot` da el documento de la sala. */
+/** Lo que el servidor le da al MCP de una sala: leerla, cambiarla y anunciar al agente. */
+export type McpRoom = Omit<RoomMcpOptions, 'permission'>;
+
+/** Lo que hace falta de una sala del hub para el MCP. */
+export interface McpHub {
+  documentSnapshot(roomId: string): Promise<Uint8Array>;
+  applyDocumentUpdate(roomId: string, update: Uint8Array): Promise<void>;
+  announce(roomId: string, key: string, value: unknown): void;
+}
+
+/** La sala del MCP sobre el hub, con el motor de auto-layout de cada entorno. */
+export function hubRoom(
+  hub: McpHub,
+  roomId: string,
+  layoutEngine?: RoomMcpOptions['layoutEngine'],
+): McpRoom {
+  return {
+    snapshot: () => hub.documentSnapshot(roomId),
+    apply: (update) => hub.applyDocumentUpdate(roomId, update),
+    announce: (key, value) => hub.announce(roomId, key, value),
+    ...(layoutEngine ? { layoutEngine } : {}),
+  };
+}
+
+/** Atiende un pedido MCP ya autorizado sobre una sala. */
 export async function serveMcp(
   request: Request,
   access: McpAccess,
-  snapshot: () => Promise<Uint8Array>,
+  room: McpRoom,
 ): Promise<Response> {
   if (request.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: MCP_CORS_HEADERS });
@@ -84,7 +108,7 @@ export async function serveMcp(
   } catch {
     return json(400, parseErrorResponse());
   }
-  const result = await handleRoomMcp({ permission: access.permission, snapshot }, body);
+  const result = await handleRoomMcp({ ...room, permission: access.permission }, body);
   if (result === null) return new Response(null, { status: 202, headers: MCP_CORS_HEADERS });
   return json(200, result);
 }

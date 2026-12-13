@@ -6,13 +6,30 @@
  * documento y el permiso del enlace.
  */
 
+import { type CommandContext, type LayoutEngine, ModelError } from '@oblicua-canvas/core';
 import type { OblicuaFile } from '@oblicua-canvas/format';
-import { fileFromLoro } from '@oblicua-canvas/sync';
+import { fileFromLoro, openLoroSession } from '@oblicua-canvas/sync';
 import { LoroDoc } from 'loro-crdt';
+import {
+  AGENT_PRESENCE_KEY,
+  agentPresence,
+  agentTurn,
+  approximateTextMeasurer,
+  type TurnResult,
+} from './agent';
+import { EDIT_TOOLS } from './edit-tools';
 import { handleMcpMessage, type ServerInfo } from './protocol';
 import { READ_TOOLS } from './read-tools';
-import { type McpPermission, type McpTool, McpToolError, type ToolContext } from './tool';
+import {
+  type EditOutcome,
+  type McpPermission,
+  type McpTool,
+  McpToolError,
+  type ToolContext,
+} from './tool';
 
+export { AGENT_PRESENCE_KEY, approximateTextMeasurer, parseHex } from './agent';
+export { EDIT_TOOLS } from './edit-tools';
 export {
   availableTools,
   handleMcpMessage,
@@ -24,6 +41,7 @@ export {
 export { READ_TOOLS } from './read-tools';
 export {
   defineTool,
+  type EditOutcome,
   type McpPermission,
   type McpTool,
   McpToolError,
@@ -32,7 +50,7 @@ export {
 } from './tool';
 
 /** Todas las herramientas del servidor. */
-export const TOOLS: readonly McpTool[] = [...READ_TOOLS];
+export const TOOLS: readonly McpTool[] = [...READ_TOOLS, ...EDIT_TOOLS];
 
 export const SERVER_INFO: ServerInfo = {
   name: 'oblicua-canvas',
@@ -43,6 +61,7 @@ export const SERVER_INFO: ServerInfo = {
     'Esta conexión es a un solo archivo: el de la sala del enlace con el que te conectaste.',
     'Empezá por get_document para ver las páginas, después get_tree con poca profundidad y get_nodes para el detalle.',
     'Las posiciones son relativas al padre y las capas de cada contenedor van de abajo hacia arriba.',
+    'Si el enlace permite editar, cada herramienta de edición es un solo paso que se ve en vivo en el editor: leé antes de cambiar, preferí frames con auto-layout para armar pantallas y pasá colores en hex.',
   ].join(' '),
 };
 
@@ -70,6 +89,59 @@ export interface RoomMcpOptions {
   permission: McpPermission;
   /** El snapshot de Loro del documento de la sala, tal como está ahora. */
   snapshot(): Promise<Uint8Array>;
+  /** Aplica un cambio de Loro a la sala y lo manda a quienes la tienen abierta. */
+  apply?(update: Uint8Array): Promise<void>;
+  /** Publica la presencia del agente en la sala (si hay alguien para verla). */
+  announce?(key: string, state: Record<string, unknown>): Promise<void> | void;
+  /** Motor de auto-layout; sin él, los auto-layout se acomodan cuando alguien abre el archivo. */
+  layoutEngine?(): Promise<LayoutEngine | undefined>;
+}
+
+/**
+ * Un cambio del agente: abre el documento de la sala en un Loro propio, corre el cambio como un
+ * solo comando del núcleo (con las reglas de siempre: auto-layout, estilos, textos) y manda a
+ * la sala solo lo nuevo. Si algo falla, no se manda nada.
+ */
+async function editRoom<R>(
+  options: RoomMcpOptions,
+  body: (ctx: CommandContext) => R,
+): Promise<EditOutcome<R>> {
+  if (!options.apply) throw new McpToolError('Este servidor no permite editar.');
+  const snapshot = await options.snapshot();
+  if (snapshot.length === 0) throw emptyRoom();
+  const engine = await options.layoutEngine?.();
+  const doc = new LoroDoc();
+  try {
+    doc.import(snapshot);
+    const start = doc.oplogVersion();
+    const { session, backend } = openLoroSession(doc, { textMeasurer: approximateTextMeasurer });
+    try {
+      if (engine) session.setLayoutEngine(engine);
+      let turn: TurnResult<R>;
+      try {
+        turn = session.execute(
+          agentTurn,
+          body as (ctx: CommandContext) => unknown,
+        ) as TurnResult<R>;
+      } catch (error) {
+        if (error instanceof ModelError) throw new McpToolError(error.message);
+        throw error;
+      }
+      const end = doc.oplogVersion();
+      const changed = end.compare(start) !== 0;
+      end.free();
+      if (changed) await options.apply(doc.export({ mode: 'update', from: start }));
+      start.free();
+      const presence = agentPresence(turn);
+      if (presence && options.announce) await options.announce(AGENT_PRESENCE_KEY, presence);
+      return { result: turn.result, touched: turn.touched, file: session.toFile() };
+    } finally {
+      session.dispose();
+      backend.dispose();
+    }
+  } finally {
+    doc.free();
+  }
 }
 
 /** Atiende un mensaje MCP (el cuerpo de un POST) para una sala. */
@@ -77,6 +149,7 @@ export function handleRoomMcp(options: RoomMcpOptions, body: unknown): Promise<u
   const context: ToolContext = {
     permission: options.permission,
     file: async () => fileFromSnapshot(await options.snapshot()),
+    edit: (edit) => editRoom(options, edit),
   };
   return handleMcpMessage({ info: SERVER_INFO, tools: TOOLS, context }, body);
 }

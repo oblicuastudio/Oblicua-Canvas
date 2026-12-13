@@ -11,12 +11,14 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@oblicua-canvas/core": "workspace:*",
     "@oblicua-canvas/format": "workspace:*",
     "@oblicua-canvas/sync": "workspace:*",
     "loro-crdt": "1.19.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@oblicua-canvas/layout": "workspace:*",
     "vitest": "5.1.2"
   }
 }

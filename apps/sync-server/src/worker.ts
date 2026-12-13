@@ -22,7 +22,8 @@ import {
 } from './accounts.ts';
 import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
-import { authorizeMcp, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
+import { workerLayoutEngine } from './layout-worker.ts';
+import { authorizeMcp, hubRoom, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
 import type { Storage } from './storage.ts';
 import { verifyToken } from './tokens.ts';
 import { createWorkerCapture } from './web-capture-worker.ts';
@@ -154,7 +155,11 @@ export class OblicuaRoom {
       }
       this.roomId ??= roomId;
       if (roomId !== this.roomId) return new Response('Sala equivocada', { status: 400 });
-      return serveMcp(request, { roomId, permission }, () => this.hub.documentSnapshot(roomId));
+      return serveMcp(
+        request,
+        { roomId, permission },
+        hubRoom(this.hub, roomId, workerLayoutEngine),
+      );
     }
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return new Response('Se esperaba un WebSocket', { status: 426 });
