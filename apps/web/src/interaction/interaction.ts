@@ -106,6 +106,10 @@ export interface InteractionHost {
   stamp?(): Stamp;
   /** Lanza una reacción (no se guarda; la ven los demás). */
   react?(stamp: Stamp, point: Vec2): void;
+  /** ¿Hay una votación abierta? Mientras tanto, un clic en una nota o forma es un voto. */
+  votingOpen?(): boolean;
+  /** Vota por el objeto (o saca un voto propio, con `remove`). */
+  vote?(id: NodeId, remove: boolean): void;
   /**
    * Empieza a editar un texto en el lienzo. Sin esto (en las pruebas), los textos nuevos se
    * crean con el texto por defecto y el doble clic solo entra un nivel.
@@ -290,6 +294,18 @@ export class Interaction {
     }
     if (tool !== 'move') return;
 
+    // Votación abierta (ADR 0068): un clic en una nota o forma vota; Alt+clic saca un voto.
+    if (this.host.votingOpen?.()) {
+      const doc = this.session.doc;
+      const hit = this.hitAt(pointer.page)[0];
+      const piece = hit === undefined ? undefined : votable(doc, hit);
+      if (piece !== undefined) {
+        this.host.vote?.(piece, pointer.alt);
+        this.host.changed();
+        return;
+      }
+    }
+
     // Los extremos del conector elegido se arrastran para pegarlos a otro objeto.
     if (this.host.textEditing?.() === undefined && this.connectors.grabEnd(pointer.page)) {
       this.state = { kind: 'connector' };
@@ -472,6 +488,8 @@ export class Interaction {
     if (hit === undefined) return;
     const doc = this.session.doc;
     const selection = this.session.selection;
+    // Votando, cada clic ya votó: el doble clic no entra a escribir.
+    if (this.host.votingOpen?.() && votable(doc, hit) !== undefined) return;
     // Doble clic en un conector: escribe el texto del medio (lo crea si no está).
     const connector =
       doc.typeOf(hit) === 'connector'
@@ -1193,6 +1211,19 @@ export class Interaction {
       },
     } as CreateNodeArgs;
   }
+}
+
+/** La nota o forma con texto que contiene al nodo (o el nodo), si la hay: lo que se vota. */
+function votable(doc: Session['doc'], id: NodeId): NodeId | undefined {
+  for (
+    let current: NodeId | undefined = id;
+    current !== undefined;
+    current = doc.parentOf(current)
+  ) {
+    const type = doc.typeOf(current);
+    if (type === 'sticky' || type === 'shapeWithText') return current;
+  }
+  return undefined;
 }
 
 /**

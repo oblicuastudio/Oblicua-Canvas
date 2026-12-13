@@ -7,6 +7,10 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: pt-BR\n"
 
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "¡Tiempo!"
+msgstr "Tempo esgotado!"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "¿Eliminar el proyecto?"
 msgstr "Excluir o projeto?"
@@ -84,6 +88,11 @@ msgstr "{0} créditos"
 msgid "{0} de {1}"
 msgstr "{0} de {1}"
 
+#. placeholder {0}: presenter.name
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "{0} está presentando"
+msgstr "{0} está apresentando"
+
 #. placeholder {0}: matches.length
 #: apps/web/src/find/FindPanel.tsx
 msgid "{0} resultados"
@@ -102,6 +111,14 @@ msgstr "{0}, editar {label}"
 #: apps/web/src/panels/properties/VariablePicker.tsx
 msgid "{chip}, {label}"
 msgstr "{chip}, {label}"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "{count} votos"
+msgstr "{count} votos"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "{minutes} min"
+msgstr "{minutes} min"
 
 #: apps/web/src/App.tsx
 msgid "{name} — Oblicua Canvas"
@@ -132,6 +149,11 @@ msgstr "Mais {rest} pessoas"
 msgid "{visible}, editar {name}"
 msgstr "{visible}, editar {name}"
 
+#: apps/web/src/whiteboard/SessionStatus.tsx
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "+1 min"
+msgstr "+1 min"
+
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "1 respuesta"
 msgstr "1 resposta"
@@ -139,6 +161,10 @@ msgstr "1 resposta"
 #: apps/web/src/find/FindPanel.tsx
 msgid "1 resultado"
 msgstr "1 resultado"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "1 voto"
+msgstr "1 voto"
 
 #: apps/web/src/shortcuts.ts
 msgid "A la izquierda, al centro y a la derecha"
@@ -746,6 +772,7 @@ msgstr "Centro à esquerda"
 #: apps/web/src/VariablesDialog.tsx
 #: apps/web/src/versions/VersionsDialog.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
+#: apps/web/src/whiteboard/SessionStatus.tsx
 msgid "Cerrar"
 msgstr "Fechar"
 
@@ -785,6 +812,10 @@ msgstr "Chave da OBLICUA AI"
 #: apps/web/src/KeyCombo.tsx
 msgid "clic"
 msgstr "clique"
+
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Clic en una nota o forma · Alt+clic quita"
+msgstr "Clique numa nota ou forma · Alt+clique remove"
 
 #: apps/web/src/devmode/CodeSection.tsx
 #: apps/web/src/panels/properties/ComponentSection.tsx
@@ -897,6 +928,10 @@ msgstr "Como os outros veem você"
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Comparte este documento con un enlace para verlo o editarlo con otras personas en tiempo real. Una copia queda en el servidor de colaboración."
 msgstr "Compartilhe este documento com um link para vê-lo ou editá-lo com outras pessoas em tempo real. Uma cópia fica no servidor de colaboração."
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Compartí el archivo para presentar."
+msgstr "Compartilhe o arquivo para apresentar."
 
 #: apps/web/src/home/HomeCards.tsx
 msgid "Compartido"
@@ -1138,7 +1173,13 @@ msgstr "De {author}"
 msgid "Decoración"
 msgstr "Decoração"
 
+#: apps/web/src/whiteboard/SessionStatus.tsx
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Dejar de presentar"
+msgstr "Parar de apresentar"
+
 #: apps/web/src/collab/PresenceLayer.tsx
+#: apps/web/src/whiteboard/SessionStatus.tsx
 msgid "Dejar de seguir"
 msgstr "Deixar de seguir"
 
@@ -1256,6 +1297,11 @@ msgstr "Desvincular"
 #: apps/web/src/panels/properties/StylePicker.tsx
 msgid "Desvincular el estilo {name}"
 msgstr "Desvincular o estilo {name}"
+
+#: apps/web/src/whiteboard/SessionStatus.tsx
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Detener"
+msgstr "Parar"
 
 #: apps/web/src/home/LiveCursors.tsx
 msgid "Dev"
@@ -1530,6 +1576,10 @@ msgstr "Elipse"
 msgid "Empezar el prototipo aquí"
 msgstr "Começar o protótipo aqui"
 
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Empezar la votación"
+msgstr "Começar a votação"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Empujar"
 msgstr "Empurrar"
@@ -1675,6 +1725,10 @@ msgstr "Esta página está vazia."
 #: apps/web/src/commands/registry.ts
 msgid "Estado de la página: {0}"
 msgstr "Status da página: {0}"
+
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Estás presentando: todos te siguen"
+msgstr "Você está apresentando: todos seguem você"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Este enlace no permite compartir el documento."
@@ -1978,6 +2032,10 @@ msgstr "Ferramenta ativa"
 #: apps/web/src/shortcuts.ts
 msgid "Herramientas"
 msgstr "Ferramentas"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Herramientas de la sesión"
+msgstr "Ferramentas da sessão"
 
 #: apps/web/src/App.tsx
 msgid "Herramientas del lienzo"
@@ -2490,6 +2548,10 @@ msgstr "Multiplicar"
 msgid "Nada seleccionado"
 msgstr "Nada selecionado"
 
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Nadie votó."
+msgstr "Ninguém votou."
+
 #: apps/web/src/collab/presence.ts
 msgid "Ñandú"
 msgstr "Ema"
@@ -2916,6 +2978,10 @@ msgstr "Caneta: segmento a 45°"
 msgid "Polígono"
 msgstr "Polígono"
 
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Poner en la pizarra"
+msgstr "Colocar no quadro"
+
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Ponerle nombre…"
 msgstr "Dar um nome…"
@@ -2948,6 +3014,10 @@ msgstr "Apresentação"
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Presentaciones"
 msgstr "Apresentações"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Presentar"
+msgstr "Apresentar"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
@@ -3038,6 +3108,10 @@ msgstr "O que mudar (opcional)"
 #: apps/web/src/home/templates.ts
 msgid "Qué salió bien, qué mejorar, qué aprendimos y acciones."
 msgstr "O que deu certo, o que melhorar, o que aprendemos e ações."
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Que todos me sigan"
+msgstr "Que todos me sigam"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Quien tenga el enlace"
@@ -3307,6 +3381,10 @@ msgstr "Resolvido"
 #: apps/web/src/commands/CommandPalette.tsx
 msgid "Resultados"
 msgstr "Resultados"
+
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Resultados de la votación"
+msgstr "Resultados da votação"
 
 #: apps/web/src/home/templates.ts
 msgid "Retrospectiva"
@@ -3605,9 +3683,30 @@ msgstr "Tamanho fixo"
 msgid "Tamaños de marco"
 msgstr "Tamanhos de quadro"
 
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Te queda 1 voto"
+msgstr "Resta 1 voto"
+
+#. placeholder {0}: voting.remaining
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Te quedan {0} votos"
+msgstr "Restam {0} votos"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Temporizador"
+msgstr "Temporizador"
+
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Terminar"
+msgstr "Encerrar"
+
 #: apps/web/src/shortcuts.ts
 msgid "Terminar la forma o salir"
 msgstr "Terminar a forma ou sair"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Terminar la votación"
+msgstr "Encerrar a votação"
 
 #: apps/web/src/canvas/CanvasView.tsx
 #: apps/web/src/nodes.ts
@@ -4047,6 +4146,14 @@ msgstr "Reabrir"
 msgid "Volver a crear desde cero"
 msgstr "Voltar a criar do zero"
 
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Votación"
+msgstr "Votação"
+
+#: apps/web/src/whiteboard/SessionTools.tsx
+msgid "Votos por persona"
+msgstr "Votos por pessoa"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "X"
 msgstr "X"
@@ -4058,6 +4165,10 @@ msgstr "Y"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Ya hay una cuenta con ese mail. Entra con tu contraseña."
 msgstr "Já existe uma conta com esse e-mail. Entre com sua senha."
+
+#: apps/web/src/whiteboard/SessionStatus.tsx
+msgid "Ya usaste tus votos"
+msgstr "Você usou todos os seus votos"
 
 #: apps/web/src/collab/presence.ts
 msgid "Yaguareté"

@@ -1,7 +1,7 @@
 # Plan: Pizarra de Oblicua Canvas (como FigJam)
 
 - **Fecha:** 2026-12-11
-- **Estado:** propuesta, espera la aprobación del equipo (cambia el formato).
+- **Estado:** hecho. Formato 1.12 aprobado el 2026-12-12; W1–W7 terminados el 2026-12-13 (ADR 0062 a 0068).
 
 ## Qué es
 

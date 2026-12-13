@@ -50,6 +50,7 @@ import { VariablesDialog } from './VariablesDialog';
 import { useVersionAutosave } from './versions/actions';
 import { VersionsDialog } from './versions/VersionsDialog';
 import { WebImportDialog } from './web-import/WebImportDialog';
+import { SessionTools } from './whiteboard/SessionTools';
 import { ToolOptions } from './whiteboard/ToolOptions';
 
 export function App() {
@@ -161,6 +162,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
   const setShareOpen = useCollabStore((state) => state.setShareOpen);
   const ready = useDocument().status === 'ready';
   const session = useSession();
+  const mode = useEditorMode(session);
   const aiOpen = useOblicuaAi((state) => state.open);
   const bar = useRef<HTMLDivElement>(null);
   useAnimatedWidth(bar);
@@ -211,6 +213,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
       </div>
 
       <div className="topbar__end">
+        {mode === 'whiteboard' ? <SessionTools /> : null}
         <Avatars />
         <Button
           variant="ghost"

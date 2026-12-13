@@ -68,5 +68,6 @@
 | 0065 | [Conectores](0065-conectores.md)                                                                                        | Aceptada                                                  |
 | 0066 | [Lapicera, resaltador, sellos y reacciones](0066-lapicera-sellos-y-reacciones.md)                                       | Aceptada                                                  |
 | 0067 | [Plantillas de pizarra](0067-plantillas-de-pizarra.md)                                                                  | Aceptada                                                  |
+| 0068 | [Temporizador, votación y spotlight](0068-temporizador-votacion-y-spotlight.md)                                         | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

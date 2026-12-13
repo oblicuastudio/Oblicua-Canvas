@@ -31,6 +31,32 @@ export interface PresenceReaction {
   readonly y: number;
 }
 
+/**
+ * Temporizador de la Pizarra (ADR 0068), compartido: manda el que se empezó (o se detuvo) más
+ * tarde, sea de quien sea. `endsAt` es la hora de fin (ms desde 1970); `null`, detenido.
+ */
+export interface PresenceTimer {
+  readonly id: string;
+  readonly startedAt: number;
+  readonly endsAt: number | null;
+  readonly duration: number;
+}
+
+/** Votación de la Pizarra (ADR 0068): la abre una persona; manda la más reciente. */
+export interface PresenceVoting {
+  readonly id: string;
+  readonly startedAt: number;
+  /** Votos por persona. */
+  readonly votes: number;
+  readonly ended: boolean;
+}
+
+/** Los votos propios en una votación: un id por voto (puede repetirse). */
+export interface PresenceVotes {
+  readonly voting: string;
+  readonly targets: readonly string[];
+}
+
 export interface PresenceState {
   readonly name: string;
   /** Color de su cursor y su selección (`#rrggbb`). */
@@ -43,6 +69,11 @@ export interface PresenceState {
   readonly view: PresenceRect | null;
   /** La última reacción que lanzó (`null` si ninguna). */
   readonly reaction: PresenceReaction | null;
+  readonly timer: PresenceTimer | null;
+  readonly voting: PresenceVoting | null;
+  readonly votes: PresenceVotes | null;
+  /** Está presentando: los demás la siguen (spotlight). */
+  readonly spotlight: boolean;
 }
 
 export interface Peer extends PresenceState {
@@ -147,7 +178,38 @@ export function readPeer(id: string, value: unknown): Peer | undefined {
     selection,
     view: readRect(raw.view),
     reaction: readReaction(raw.reaction),
+    timer: readTimer(raw.timer),
+    voting: readVoting(raw.voting),
+    votes: readVotes(raw.votes),
+    spotlight: raw.spotlight === true,
   };
+}
+
+const shortId = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 64;
+
+function readTimer(value: unknown): PresenceTimer | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, startedAt, endsAt, duration } = value as Record<string, unknown>;
+  if (!shortId(id) || !finite(startedAt) || !finite(duration)) return null;
+  if (duration <= 0 || duration > 24 * 3600 * 1000) return null;
+  if (endsAt !== null && !finite(endsAt)) return null;
+  return { id, startedAt, endsAt: endsAt as number | null, duration };
+}
+
+function readVoting(value: unknown): PresenceVoting | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, startedAt, votes, ended } = value as Record<string, unknown>;
+  if (!shortId(id) || !finite(startedAt) || !finite(votes)) return null;
+  if (!Number.isInteger(votes) || votes < 1 || votes > 20) return null;
+  return { id, startedAt, votes, ended: ended === true };
+}
+
+function readVotes(value: unknown): PresenceVotes | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { voting, targets } = value as Record<string, unknown>;
+  if (!shortId(voting) || !Array.isArray(targets)) return null;
+  return { voting, targets: targets.filter(shortId).slice(0, 20) };
 }
 
 export interface PresenceOptions {
@@ -194,6 +256,10 @@ export class Presence {
       selection: initial.selection ?? [],
       view: initial.view ?? null,
       reaction: initial.reaction ?? null,
+      timer: initial.timer ?? null,
+      voting: initial.voting ?? null,
+      votes: initial.votes ?? null,
+      spotlight: initial.spotlight ?? false,
     };
     // Lo propio no cambia la lista de los demás (el puntero se mueve muchas veces por segundo).
     this.stopStore = store.subscribe((event) => {
@@ -255,7 +321,7 @@ export class Presence {
   private publish(): void {
     if (this.disposed) return;
     this.lastPublish = Date.now();
-    const { cursor, view, selection, reaction } = this.state;
+    const { cursor, view, selection, reaction, timer, voting, votes, spotlight } = this.state;
     this.store.set(this.key, {
       name: this.state.name,
       color: this.state.color,
@@ -264,6 +330,10 @@ export class Presence {
       selection: [...selection],
       view: view ? { x: view.x, y: view.y, width: view.width, height: view.height } : null,
       reaction: reaction ? { ...reaction } : null,
+      timer: timer ? { ...timer } : null,
+      voting: voting ? { ...voting } : null,
+      votes: votes ? { voting: votes.voting, targets: [...votes.targets] } : null,
+      spotlight,
     });
   }
 

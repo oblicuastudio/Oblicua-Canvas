@@ -7,6 +7,7 @@ import type { Peer, Presence, PresenceRect, RemoteConnection } from '@oblicua-ca
 import { create } from 'zustand';
 import { useViewStore } from '../canvas/view-store';
 import { watchReactions } from '../whiteboard/reactions';
+import { useSessionTools, watchSpotlight } from '../whiteboard/session-tools';
 
 /**
  * Presencia en el editor (H20, ADR 0037): publica el puntero, la selección, la página y la
@@ -98,6 +99,10 @@ export async function startPresence(
     page: session.currentPage,
     selection: session.selection,
     view: view(),
+    // Lo que ya estaba corriendo antes de compartir (temporizador, votación) sigue para todos.
+    timer: useSessionTools.getState().timer,
+    voting: useSessionTools.getState().voting,
+    votes: useSessionTools.getState().votes,
   });
   usePresenceStore.setState({
     presence,
@@ -109,6 +114,7 @@ export async function startPresence(
 
   const cleanups = [
     watchReactions(presence),
+    watchSpotlight(presence, session),
     presence.subscribe((peers) => {
       const { following } = usePresenceStore.getState();
       const stillThere = following && peers.some((peer) => peer.id === following);

@@ -189,6 +189,36 @@ test.describe('colaboración', () => {
     await guest.context().close();
   });
 
+  test('Pizarra en vivo: presentar, temporizador y reacciones para todos (ADR 0068)', async ({
+    page,
+    browser,
+  }) => {
+    await openEditor(page);
+    await page.getByRole('radio', { name: 'Pizarra' }).click();
+    const link = await shareLink(page, 'Puede editar');
+    const guest = await openAsGuest(browser, link);
+    await rename(guest, 'Beto');
+    await expect(guest.getByRole('radio', { name: 'Pizarra' })).toBeChecked();
+
+    // Beto presenta: los demás lo siguen solos.
+    await guest.getByRole('button', { name: 'Herramientas de la sesión' }).click();
+    await guest.getByRole('button', { name: 'Que todos me sigan' }).click();
+    await expect(page.getByText('Beto está presentando')).toBeVisible();
+    await expect(page.getByTestId('siguiendo')).toContainText('Siguiendo a Beto');
+
+    // Su temporizador lo ven todos.
+    await guest.getByRole('button', { name: '3 min' }).click();
+    await expect(page.getByRole('timer')).toContainText(/0[23]:/);
+
+    // Una reacción vuela también del otro lado.
+    await guest.keyboard.press('Escape');
+    await canvas(guest).click({ position: { x: 5, y: 300 } });
+    await guest.keyboard.press('e');
+    await canvas(guest).click({ position: { x: 400, y: 300 }, modifiers: ['Shift'] });
+    await expect(page.locator('.reaction')).toHaveCount(1);
+    await guest.context().close();
+  });
+
   test('comentarios entre dos equipos, y quien solo ve los lee', async ({ page, browser }) => {
     await openEditor(page);
     await createWith(page, 'r', 120, 120);

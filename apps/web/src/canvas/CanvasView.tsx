@@ -16,8 +16,10 @@ import { useToolStore } from '../tools';
 import { ConnectedPlus } from '../whiteboard/ConnectedPlus';
 import { ConnectorToolbar } from '../whiteboard/ConnectorToolbar';
 import { ReactionsLayer } from '../whiteboard/ReactionsLayer';
+import { SessionStatus } from '../whiteboard/SessionStatus';
 import { ShapeToolbar } from '../whiteboard/ShapeToolbar';
 import { StickyToolbar } from '../whiteboard/StickyToolbar';
+import { VotesLayer } from '../whiteboard/VotesLayer';
 import { CanvasController } from './controller';
 import { useRenderEngine } from './engine';
 import { Rulers } from './Rulers';
@@ -136,6 +138,8 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       {ready && session ? <ConnectorToolbar session={session} /> : null}
       {ready && session ? <ConnectedPlus session={session} /> : null}
       {ready && session ? <ReactionsLayer session={session} /> : null}
+      {ready && session ? <VotesLayer session={session} /> : null}
+      {ready && session ? <SessionStatus session={session} /> : null}
       {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers

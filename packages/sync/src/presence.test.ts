@@ -97,6 +97,29 @@ describe('presencia', () => {
     expect(readPeer('x', { name: 'a' })?.reaction).toBeNull();
   });
 
+  it('temporizador, votación, votos y spotlight se validan (ADR 0068)', () => {
+    const peer = readPeer('x', {
+      name: 'a',
+      timer: { id: 't', startedAt: 1, endsAt: null, duration: 60000 },
+      voting: { id: 'v', startedAt: 2, votes: 3, ended: false },
+      votes: { voting: 'v', targets: ['n1', 'n1', 7, 'n2'] },
+      spotlight: true,
+    });
+    expect(peer).toMatchObject({
+      timer: { id: 't', endsAt: null, duration: 60000 },
+      voting: { id: 'v', votes: 3, ended: false },
+      votes: { voting: 'v', targets: ['n1', 'n1', 'n2'] },
+      spotlight: true,
+    });
+    const bad = readPeer('x', {
+      name: 'a',
+      timer: { id: 't', startedAt: 1, endsAt: 'pronto', duration: 60000 },
+      voting: { id: 'v', startedAt: 2, votes: 500 },
+      spotlight: 'sí',
+    });
+    expect(bad).toMatchObject({ timer: null, voting: null, votes: null, spotlight: false });
+  });
+
   it('ignora las claves que no son de Oblicua Canvas', () => {
     const { a, b } = pair();
     b.set('otra-cosa', { name: 'Intrusa' });

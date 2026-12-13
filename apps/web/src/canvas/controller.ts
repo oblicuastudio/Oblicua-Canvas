@@ -45,6 +45,7 @@ import {
 } from '../tools';
 import { versionAuthor } from '../versions/actions';
 import { throwReaction } from '../whiteboard/reactions';
+import { castVote, votingOpen } from '../whiteboard/session-tools';
 import type { RenderEngine } from './engine';
 import { startsPan, wheelAction, type ZoomAction } from './navigation';
 import { useViewStore } from './view-store';
@@ -201,6 +202,8 @@ export class CanvasController {
       },
       stamp: () => useToolStore.getState().stamp,
       react: (stamp, point) => throwReaction(stamp, point, session.currentPage),
+      votingOpen: () => votingOpen(),
+      vote: (id, remove) => castVote(id, remove),
       editText: (id, placement) => {
         // Los clics que llevaron hasta acá no cuentan como doble clic adentro.
         this.lastClick = undefined;

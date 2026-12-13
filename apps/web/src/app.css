@@ -23,7 +23,8 @@
   inset: 0 0 auto;
   z-index: 30;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* Si falta lugar, la barra del medio se corre: nunca tapa los botones de la derecha. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: var(--ob-space-3);
   height: var(--shell-top);
