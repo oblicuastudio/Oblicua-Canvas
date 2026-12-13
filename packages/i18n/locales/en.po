@@ -852,6 +852,7 @@ msgstr "Place image"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/files/FileMenu.tsx
+#: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Colocar una imagen…"
 msgstr "Place image…"
 
@@ -1763,6 +1764,7 @@ msgid "Estilos locales"
 msgstr "Local styles"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/tools.ts
 msgid "Estrella"
 msgstr "Star"
 
@@ -1873,6 +1875,10 @@ msgstr "Shape with text"
 #: apps/web/src/whiteboard/ShapePicker.tsx
 msgid "Forma que se dibuja"
 msgstr "Shape to draw"
+
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Formas"
+msgstr "Shapes"
 
 #: apps/web/src/home/templates.ts
 msgid "Formas y conectores para un proceso, con decisiones."
@@ -2250,6 +2256,7 @@ msgid "Lienzo"
 msgstr "Canvas"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/tools.ts
 msgid "Línea"
 msgstr "Line"
 
@@ -2995,6 +3002,7 @@ msgid "Pluma: segmento a 45°"
 msgstr "Pen: 45° segment"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/tools.ts
 msgid "Polígono"
 msgstr "Polygon"
 

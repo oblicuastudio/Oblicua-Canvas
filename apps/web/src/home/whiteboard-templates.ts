@@ -111,8 +111,22 @@ class Board {
     return id;
   }
 
+  /** Un sello; sobre una nota o forma, queda pegado a ella (la sigue al moverla). */
   stamp(x: number, y: number, stamp: Stamp): NodeId {
-    return this.session.execute(createStamp, { x, y, stamp });
+    const doc = this.session.doc;
+    const on = [...doc.ids()].reverse().find((id) => {
+      const type = doc.typeOf(id);
+      if (type !== 'sticky' && type !== 'shapeWithText') return false;
+      const box = doc.worldBounds(id);
+      return (
+        box !== undefined &&
+        x >= box.x - 24 &&
+        x <= box.x + box.width + 24 &&
+        y >= box.y - 24 &&
+        y <= box.y + box.height + 24
+      );
+    });
+    return this.session.execute(createStamp, { x, y, stamp, ...(on ? { on } : {}) });
   }
 
   file(): OblicuaFile {

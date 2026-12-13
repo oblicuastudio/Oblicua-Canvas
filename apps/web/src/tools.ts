@@ -6,8 +6,10 @@ import {
   Frame,
   Hand,
   Hash,
+  Hexagon,
   type LucideIcon,
   MessageCircle,
+  Minus,
   MousePointer2,
   PenLine,
   PenTool,
@@ -15,6 +17,7 @@ import {
   Spline,
   Square,
   Stamp as StampIcon,
+  Star,
   StickyNote,
   Type,
 } from 'lucide-react';
@@ -30,7 +33,10 @@ export type ToolId =
   | 'marker'
   | 'stamp'
   | 'rectangle'
+  | 'line'
   | 'ellipse'
+  | 'polygon'
+  | 'star'
   | 'pen'
   | 'text'
   | 'hand'
@@ -39,7 +45,7 @@ export type ToolId =
 export interface ToolDefinition {
   id: ToolId;
   label: MessageDescriptor;
-  /** Atajo estándar de la industria, para no romper la memoria muscular. */
+  /** Atajo estándar de la industria, para no romper la memoria muscular (vacío: sin atajo). */
   shortcut: string;
   /** El atajo va con Mayús (Sección: Mayús+S). */
   shift?: boolean;
@@ -56,7 +62,10 @@ export const TOOLS: readonly ToolDefinition[] = [
   { id: 'section', label: msg`Sección`, shortcut: 'S', shift: true, Icon: Hash },
   { id: 'sticky', label: msg`Nota adhesiva`, shortcut: 'S', Icon: StickyNote },
   { id: 'rectangle', label: msg`Rectángulo`, shortcut: 'R', Icon: Square },
+  { id: 'line', label: msg`Línea`, shortcut: 'L', Icon: Minus },
   { id: 'ellipse', label: msg`Elipse`, shortcut: 'O', Icon: Circle },
+  { id: 'polygon', label: msg`Polígono`, shortcut: '', Icon: Hexagon },
+  { id: 'star', label: msg`Estrella`, shortcut: '', Icon: Star },
   // Pizarra: R dibuja un cuadrado y O un círculo (ver setActive), como en FigJam.
   { id: 'shape', label: msg`Forma con texto`, shortcut: 'R', Icon: Shapes },
   { id: 'connector', label: msg`Conector`, shortcut: 'X', Icon: Spline },
@@ -88,6 +97,9 @@ export const HIGHLIGHTER_COLORS = [
 export const MARKER_WEIGHTS = [2, 4, 8] as const;
 export const HIGHLIGHTER_WEIGHTS = [12, 20, 32] as const;
 
+/** Las formas de Diseño: en la barra van en un solo botón, el de la última usada (como Figma). */
+export const SHAPE_TOOLS: readonly ToolId[] = ['rectangle', 'line', 'ellipse', 'polygon', 'star'];
+
 /** Las únicas herramientas que sirven con un enlace de solo lectura (como en Figma). */
 export const READ_ONLY_TOOLS: readonly ToolId[] = ['move', 'hand', 'comment'];
 
@@ -95,6 +107,14 @@ interface ToolState {
   active: ToolId;
   /** La forma que dibuja la herramienta Forma con texto (ADR 0064). */
   shapeKind: ShapeKind;
+  /** La última forma de Diseño elegida: la que muestra su botón en la barra. */
+  lastShape: ToolId;
+  /**
+   * Las formas de Diseño a la vista debajo de la barra: solo al elegir su botón en la barra
+   * (con los atajos, como en Figma, no aparecen y no tapan el lienzo).
+   */
+  shapesOpen: boolean;
+  openShapes: (tool: ToolId) => void;
   /** Lapicera (ADR 0066): qué hace, y el color y grosor elegidos (por posición). */
   drawMode: DrawMode;
   markerColor: number;
@@ -122,6 +142,8 @@ interface ToolState {
 export const useToolStore = create<ToolState>((set, get) => ({
   active: 'move',
   shapeKind: 'square',
+  lastShape: 'rectangle',
+  shapesOpen: false,
   drawMode: 'marker',
   markerColor: 0,
   highlighterColor: 0,
@@ -139,7 +161,15 @@ export const useToolStore = create<ToolState>((set, get) => ({
       return;
     }
     if (!get().allowed.includes(tool)) return;
-    set({ active: tool });
+    set(
+      SHAPE_TOOLS.includes(tool)
+        ? { active: tool, lastShape: tool, shapesOpen: false }
+        : { active: tool, shapesOpen: false },
+    );
+  },
+  openShapes: (tool) => {
+    get().setActive(tool);
+    if (get().active === tool) set({ shapesOpen: true });
   },
   setShapeKind: (shapeKind) => set({ shapeKind, active: 'shape' }),
   setDrawing: (changes) => set({ ...changes, active: 'marker' }),

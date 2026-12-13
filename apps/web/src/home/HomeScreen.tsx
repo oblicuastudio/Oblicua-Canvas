@@ -505,6 +505,8 @@ export function HomeScreen() {
             <>
               <section
                 className="home-hero"
+                // Con archivos, el banner se achica: lo primero son tus archivos (como en Figma).
+                data-compact={entries.length > 0 ? '' : undefined}
                 aria-labelledby="home-hero"
                 onPointerMove={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();

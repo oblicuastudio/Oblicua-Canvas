@@ -41,7 +41,7 @@ import { PluginsHost } from './plugins/PluginsHost';
 import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
-import { READ_ONLY_TOOLS, TOOLS, useToolStore } from './tools';
+import { READ_ONLY_TOOLS, SHAPE_TOOLS, TOOLS, useToolStore } from './tools';
 import { MainMenu } from './topbar/MainMenu';
 import { ModeSwitch } from './topbar/ModeSwitch';
 import { useAnimatedWidth } from './topbar/useAnimatedWidth';
@@ -245,9 +245,12 @@ function Tools() {
   const setActive = useToolStore((state) => state.setActive);
   const readOnly = useToolStore((state) => state.readOnly);
   const allowed = useToolStore((state) => state.allowed);
+  const lastShape = useToolStore((state) => state.lastShape);
 
-  // Las del modo (ADR 0062); con un enlace de solo lectura, solo Mover, Mano y Comentar.
+  // Las del modo (ADR 0062); con un enlace de solo lectura, solo Mover, Mano y Comentar. Las
+  // formas van en un solo botón, el de la última usada (las demás, a la vista al elegirlo).
   const available = allowed
+    .filter((id) => !SHAPE_TOOLS.includes(id) || id === lastShape)
     .map((id) => TOOLS.find((tool) => tool.id === id))
     .filter(
       (tool): tool is (typeof TOOLS)[number] =>
@@ -267,7 +270,11 @@ function Tools() {
         groupLabel={t`Herramienta activa`}
         items={items}
         selected={active}
-        onSelect={setActive}
+        onSelect={(id) => {
+          // El botón de formas muestra las formas a la vista (con los atajos, no).
+          if (SHAPE_TOOLS.includes(id)) useToolStore.getState().openShapes(id);
+          else setActive(id);
+        }}
         orientation="horizontal"
       />
     </nav>

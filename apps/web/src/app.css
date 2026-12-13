@@ -3860,68 +3860,6 @@
   pointer-events: auto;
 }
 
-.ai-launcher {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ob-space-2);
-  height: 40px;
-  padding: 0 18px 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ob-surface-2);
-  color: var(--ob-text-1);
-  font: inherit;
-  font-size: var(--ob-text-md);
-  font-weight: 700;
-  box-shadow:
-    0 0 0 1px var(--ob-border),
-    0 12px 32px -10px rgb(0 0 0 / 0.7);
-  cursor: default;
-  transition:
-    box-shadow var(--ob-duration-base) var(--ob-ease-out),
-    translate var(--ob-duration-base) var(--ob-ease-out);
-}
-
-/* Borde con el gradiente de Oblicua Core: el botón es un momento de marca */
-.ai-launcher::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: var(--ob-core-gradient);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0.75;
-  pointer-events: none;
-  transition: opacity var(--ob-duration-base) var(--ob-ease-out);
-}
-
-.ai-launcher svg {
-  width: 16px;
-  height: 16px;
-  color: var(--ob-accent-text);
-}
-
-.ai-launcher[data-hovered] {
-  translate: 0 -1px;
-  box-shadow:
-    0 0 0 1px transparent,
-    0 16px 40px -12px rgb(178 61 245 / 0.6);
-}
-
-.ai-launcher[data-hovered]::before,
-.ai-launcher[data-open]::before {
-  opacity: 1;
-}
-
-.ai-launcher[data-focus-visible] {
-  outline: 2px solid var(--ob-focus);
-  outline-offset: 3px;
-}
-
 .ai-panel {
   display: flex;
   flex-direction: column;

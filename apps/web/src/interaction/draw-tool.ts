@@ -117,12 +117,19 @@ export class DrawTool {
       return;
     }
     const session = this.host.session;
+    // Sobre una nota o forma, el sello queda pegado a ella (la sigue al moverla).
+    const doc = session.doc;
+    const on = this.host
+      .hitAt(point, 2 / this.host.zoom())
+      .map((id) => pieceOf(doc, id))
+      .find((id) => id !== undefined);
     session.execute(createStamp, {
       parent: session.currentPage,
       x: point.x,
       y: point.y,
       stamp,
       author: this.host.authorName(),
+      ...(on ? { on } : {}),
     });
     this.host.changed();
   }
@@ -171,4 +178,17 @@ export class DrawTool {
     drag.gesture.update({ ids: [...drag.ids] });
     this.host.changed();
   }
+}
+
+/** La nota o forma con texto que contiene al nodo (o el nodo), si la hay. */
+function pieceOf(doc: Session['doc'], id: NodeId): NodeId | undefined {
+  for (
+    let current: NodeId | undefined = id;
+    current !== undefined;
+    current = doc.parentOf(current)
+  ) {
+    const type = doc.typeOf(current);
+    if (type === 'sticky' || type === 'shapeWithText') return current;
+  }
+  return undefined;
 }

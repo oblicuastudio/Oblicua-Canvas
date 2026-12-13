@@ -24,7 +24,20 @@ export const useModeStore = create<ModeState>(() => ({ prototype: false }));
  * Desarrollo solo miran y comentan; la Pizarra suma sus propias piezas en los próximos hitos.
  */
 export const MODE_TOOLS: Readonly<Record<EditorMode, readonly ToolId[]>> = {
-  design: ['move', 'frame', 'section', 'rectangle', 'ellipse', 'pen', 'text', 'hand', 'comment'],
+  design: [
+    'move',
+    'frame',
+    'section',
+    'rectangle',
+    'line',
+    'ellipse',
+    'polygon',
+    'star',
+    'pen',
+    'text',
+    'hand',
+    'comment',
+  ],
   prototype: ['move', 'hand', 'comment'],
   dev: ['move', 'hand', 'comment'],
   whiteboard: [

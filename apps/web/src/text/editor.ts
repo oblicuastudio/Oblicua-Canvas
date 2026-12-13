@@ -571,7 +571,7 @@ export class TextEditor {
     const node = id === undefined ? undefined : this.node(id);
     if (!node || id === undefined || this.anchor !== this.focusIndex) return;
     const paragraph = paragraphsTouching(node, this.focusIndex, this.focusIndex)[0];
-    if (!paragraph || paragraph.list !== 'none') return;
+    if (paragraph?.list !== 'none') return;
     const match = /^([-*•]|1[.)]) /.exec(node.characters.slice(paragraph.start, paragraph.end));
     if (!match) return;
     // Solo si lo recién escrito incluye el espacio que cierra la marca.

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids';
 import { Session } from '../session/session';
-import { createNode, moveNodes } from './nodes';
-import { createSection, removeSections, wrapInSection } from './sections';
+import { createNode, moveNodes, updateNodes } from './nodes';
+import { createSection, removeSections, WHITEBOARD_SECTION_COLOR, wrapInSection } from './sections';
 
 function setup() {
   const session = Session.create({ idGenerator: sequentialIds('s') });
@@ -36,6 +36,30 @@ describe('secciones', () => {
     // Un solo paso: deshacer la quita y devuelve el marco a la página.
     session.undo();
     expect(session.doc.parentOf(a)).toBe(session.currentPage);
+  });
+
+  it('va detrás de lo que queda a medias adentro, para no taparlo', () => {
+    const { session, frame } = setup();
+    const half = frame(250, 50);
+    const section = session.execute(createSection, {
+      rect: { x: 0, y: 0, width: 300, height: 300 },
+      name: 'Zona',
+    });
+    const order = session.doc.childrenOf(session.currentPage);
+    expect(order.indexOf(section)).toBeLessThan(order.indexOf(half));
+  });
+
+  it('en una página de Pizarra sale blanca', () => {
+    const { session } = setup();
+    session.execute(updateNodes, { ids: [session.currentPage], props: { mode: 'whiteboard' } });
+    const section = session.execute(createSection, {
+      rect: { x: 0, y: 0, width: 300, height: 300 },
+      name: 'Ideas',
+    });
+    const node = session.doc.require(section);
+    expect(node.type === 'section' && node.fills[0]).toMatchObject({
+      color: WHITEBOARD_SECTION_COLOR,
+    });
   });
 
   it('envuelve la selección con un margen, y quitarla deja todo en su lugar', () => {

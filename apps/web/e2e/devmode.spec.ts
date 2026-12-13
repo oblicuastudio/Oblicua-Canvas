@@ -30,7 +30,11 @@ test.describe('modo desarrollador', () => {
     );
 
     // Solo Mover, Mano y Comentar; nada cambia el documento.
-    await expect(page.getByRole('radio', { name: 'Rectángulo' })).toHaveCount(0);
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Rectángulo' }),
+    ).toHaveCount(0);
     await canvas(page).focus();
     await page.keyboard.press('Delete');
     await page.keyboard.press('r');
@@ -41,7 +45,11 @@ test.describe('modo desarrollador', () => {
     await page.getByRole('radio', { name: 'Diseño' }).click();
     await expect(toggle(page)).not.toBeChecked();
     await expect(page.getByRole('complementary', { name: 'Propiedades' })).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'Rectángulo' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Rectángulo' }),
+    ).toBeVisible();
     errors.check();
   });
 

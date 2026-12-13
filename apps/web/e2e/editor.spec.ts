@@ -36,12 +36,24 @@ test.describe('herramientas', () => {
     await page.getByRole('main', { name: 'Lienzo' }).click();
 
     await page.keyboard.press('r');
-    await expect(page.getByRole('radio', { name: 'Rectángulo' })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'Rectángulo' })).toBeChecked();
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Rectángulo' }),
+    ).toBeChecked();
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Rectángulo' }),
+    ).toBeChecked();
 
     await page.keyboard.press('t');
     await expect(page.getByRole('radio', { name: 'Texto' })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'Rectángulo' })).not.toBeChecked();
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Rectángulo' }),
+    ).not.toBeChecked();
   });
 
   test('se eligen con el puntero', async ({ page }) => {

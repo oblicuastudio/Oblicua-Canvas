@@ -1078,3 +1078,16 @@
   color: var(--ob-accent-text);
   font-weight: 600;
 }
+
+/* Con archivos, el banner se achica para que "Tus archivos" se vea sin bajar. */
+.home-hero[data-compact] {
+  padding: 30px 32px 14px;
+}
+
+.home-hero[data-compact] .home-hero__title {
+  font-size: clamp(1.5rem, 1rem + 1.4vw, 2.2rem);
+}
+
+.home-hero[data-compact] .home-hero__lead {
+  display: none;
+}

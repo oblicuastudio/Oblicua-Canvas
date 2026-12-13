@@ -313,7 +313,7 @@ export interface ShortcutGroup {
 export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   {
     title: msg`Herramientas`,
-    entries: TOOLS.map((tool) => ({
+    entries: TOOLS.filter((tool) => tool.shortcut !== '').map((tool) => ({
       label: tool.label,
       keys: [tool.shift ? ['shift', tool.shortcut] : [tool.shortcut]],
     })),

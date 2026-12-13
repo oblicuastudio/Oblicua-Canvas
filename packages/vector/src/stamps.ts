@@ -4,6 +4,7 @@ import {
   STAMP_LOOKS,
   STAMP_SIZE,
   type Stamp,
+  stampAnchor,
 } from '@oblicua-canvas/core';
 import type { VectorNetwork } from '@oblicua-canvas/format';
 import { normalizeNetwork, pathToNetwork } from './edit';
@@ -50,6 +51,8 @@ export interface CreateStampArgs {
   y: number;
   stamp: Stamp;
   author?: string;
+  /** Nota o forma sobre la que va: el sello la sigue cuando se mueve (`followStamps`). */
+  on?: NodeId;
 }
 
 /**
@@ -68,7 +71,11 @@ export const createStamp = defineCommand<CreateStampArgs, NodeId>({
         name: args.author ? `Sello · ${args.author}` : 'Sello',
         transform: [1, 0, 0, 1, Math.round(args.x - half), Math.round(args.y - half)],
         pluginData: {
-          [WHITEBOARD_DATA]: { sello: args.stamp, ...(args.author ? { autor: args.author } : {}) },
+          [WHITEBOARD_DATA]: {
+            sello: args.stamp,
+            ...(args.author ? { autor: args.author } : {}),
+            ...(args.on ? stampAnchor(ctx.doc, args.on, args.x - half, args.y - half) : {}),
+          },
         },
       },
       args.parent ?? ctx.currentPage,

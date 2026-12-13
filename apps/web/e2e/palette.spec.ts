@@ -44,7 +44,11 @@ test.describe('acciones rápidas', () => {
     await fromMainMenu(page, /^Acciones rápidas/);
     await page.keyboard.type('elipse');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('radio', { name: 'Elipse' })).toBeChecked();
+    await expect(
+      page
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Elipse' }),
+    ).toBeChecked();
 
     await fromMainMenu(page, /^Acciones rápidas/);
     await page.keyboard.type('zzzz');

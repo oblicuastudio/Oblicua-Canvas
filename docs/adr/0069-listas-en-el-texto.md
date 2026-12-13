@@ -23,7 +23,7 @@ Las listas (con viñetas y numeradas, con sangría) eran lo último de P1 del [i
 
 **En el editor, como en Figma:**
 
-- Escribir **"- "**, **"* "** o **"1. "** al principio de un párrafo empieza una lista (esos caracteres se borran).
+- Escribir **"- "**, _*"* "_* o **"1. "** al principio de un párrafo empieza una lista (esos caracteres se borran).
 - **Ctrl/⌘+Mayús+8** viñetas y **Ctrl/⌘+Mayús+7** numerada (si todos los párrafos tocados ya la tienen, se saca).
 - **Enter** en un ítem sigue la lista; en un ítem vacío sube un nivel o, en el primero, sale de la lista.
 - **Tab** y **Mayús+Tab** en una lista cambian el nivel (fuera de una lista, Tab sigue escribiendo una tabulación).

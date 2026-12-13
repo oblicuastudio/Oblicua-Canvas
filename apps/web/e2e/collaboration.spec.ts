@@ -96,7 +96,11 @@ test.describe('colaboración', () => {
     const viewer = await openAsGuest(browser, link);
     await expect(viewer.getByTestId('solo-lectura')).toBeVisible();
     await expect(viewer.getByRole('radio', { name: 'Mover' })).toBeVisible();
-    await expect(viewer.getByRole('radio', { name: 'Rectángulo' })).toHaveCount(0);
+    await expect(
+      viewer
+        .getByRole('radiogroup', { name: 'Herramienta activa' })
+        .getByRole('radio', { name: 'Rectángulo' }),
+    ).toHaveCount(0);
 
     // Ni las herramientas ni los atajos cambian el documento.
     await canvas(viewer).click({ position: { x: 5, y: 5 } });

@@ -1,4 +1,12 @@
-import { Session, STAMP_SIZE, STAMPS, sequentialIds } from '@oblicua-canvas/core';
+import {
+  createSticky,
+  deleteNodes,
+  Session,
+  STAMP_SIZE,
+  STAMPS,
+  sequentialIds,
+  translateNodes,
+} from '@oblicua-canvas/core';
 import type { NodePropsOf } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import { createStamp, stampIconNetwork } from './stamps';
@@ -23,5 +31,28 @@ describe('sellos', () => {
     for (const stamp of STAMPS) {
       expect(stampIconNetwork(stamp).segments.length).toBeGreaterThan(0);
     }
+  });
+
+  it('pegado a una nota, la sigue al moverla y se despega si se aleja o se borra (ADR 0070)', () => {
+    const session = Session.create({ idGenerator: sequentialIds('n') });
+    const note = session.execute(createSticky, { x: 0, y: 0, text: 'Idea' });
+    const stamp = session.execute(createStamp, { x: 230, y: 10, stamp: 'like', on: note });
+    const at = () => session.doc.worldBounds(stamp);
+    const before = at();
+    session.execute(translateNodes, { ids: [note], dx: 100, dy: 50 });
+    expect(at()?.x).toBe((before?.x ?? 0) + 100);
+    expect(at()?.y).toBe((before?.y ?? 0) + 50);
+    // Movido lejos a mano, se despega: la nota ya no lo lleva.
+    session.execute(translateNodes, { ids: [stamp], dx: 900, dy: 0 });
+    const away = at();
+    session.execute(translateNodes, { ids: [note], dx: 10, dy: 0 });
+    expect(at()).toEqual(away);
+    // Pegado otra vez, borrar la nota lo deja donde estaba.
+    const again = session.execute(createStamp, { x: 340, y: 60, stamp: 'heart', on: note });
+    const where = session.doc.worldBounds(again);
+    session.execute(deleteNodes, { ids: [note] });
+    expect(session.doc.worldBounds(again)).toEqual(where);
+    const group = session.doc.require(again) as NodePropsOf<'group'>;
+    expect(group.pluginData['oblicua.pizarra']?.sobre).toBeUndefined();
   });
 });

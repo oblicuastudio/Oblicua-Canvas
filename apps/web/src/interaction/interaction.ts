@@ -8,10 +8,12 @@ import {
   createSticky,
   type Gesture,
   invert,
+  type Matrix,
   multiply,
   type NodeId,
   type Rect,
   rectsIntersect,
+  rotation,
   type Session,
   type ShapeKind,
   type Stamp,
@@ -36,6 +38,7 @@ import {
   creationArgs,
   DEFAULT_SIZES,
   nextName,
+  readableInk,
 } from '../nodes';
 import type { EditPlacement } from '../text/editor';
 import type { ToolId } from '../tools';
@@ -1060,6 +1063,24 @@ export class Interaction {
       height *= 2;
     }
     state.gesture ??= this.session.beginGesture(createNode);
+    if (state.kindOf === 'line') {
+      // Una línea va del punto de partida al puntero (con Mayús, de a 45°), como en Figma.
+      let angle = Math.atan2(snapped.point.y - state.start.y, snapped.point.x - state.start.x);
+      if (pointer.shift) angle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+      const length = Math.hypot(snapped.point.x - state.start.x, snapped.point.y - state.start.y);
+      const args = this.shapeArgs(
+        'line',
+        state.parent,
+        state.name,
+        { x: state.start.x, y: state.start.y, width: length, height: 0 },
+        true,
+      );
+      const props = args.props as { transform: Matrix };
+      props.transform = multiply(props.transform, rotation(angle)) as Matrix;
+      state.gesture.update(args);
+      this.host.changed();
+      return;
+    }
     state.gesture.update(
       this.shapeArgs(
         state.kindOf,
@@ -1207,6 +1228,14 @@ export class Interaction {
         size: { width: rect.width, height: rect.height },
         // Un texto dibujado arrastrando tiene ancho fijo.
         ...(kind === 'text' && dragged ? { autoResize: 'none' as const } : {}),
+        // Un texto o una línea nuevos se leen sobre lo que tienen detrás (no negro sobre el
+        // lienzo oscuro).
+        ...(kind === 'text'
+          ? { fills: [{ type: 'solid' as const, color: readableInk(this.session, parent) }] }
+          : {}),
+        ...(kind === 'line'
+          ? { strokes: [{ type: 'solid' as const, color: readableInk(this.session, parent) }] }
+          : {}),
         ...(kind === 'shapeWithText' ? { shape: this.host.shapeKind?.() ?? 'square' } : {}),
       },
     } as CreateNodeArgs;

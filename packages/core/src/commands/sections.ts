@@ -13,7 +13,17 @@ import { documentOrder, sceneTargets, topLevel } from './helpers';
 
 /** Color de una sección nueva: un gris apenas más claro que el fondo de la página. */
 export const SECTION_COLOR = { r: 0.173, g: 0.165, b: 0.2, a: 1 };
-const sectionFills = () => [{ type: 'solid' as const, color: { ...SECTION_COLOR } }];
+/** En una página de Pizarra (lienzo claro), las secciones son blancas, como en FigJam. */
+export const WHITEBOARD_SECTION_COLOR = { r: 1, g: 1, b: 1, a: 1 };
+
+/** Relleno de una sección nueva según la página en la que va. */
+function sectionFills(doc: DocumentStore, parent: NodeId) {
+  const page = doc.typeOf(parent) === 'page' ? parent : doc.pageOf(parent);
+  const node = page === undefined ? undefined : doc.get(page);
+  const whiteboard = node?.type === 'page' && node.mode === 'whiteboard';
+  const color = whiteboard ? WHITEBOARD_SECTION_COLOR : SECTION_COLOR;
+  return [{ type: 'solid' as const, color: { ...color } }];
+}
 
 /** Un contenedor que acepta secciones: la página o una sección. */
 export function canHoldSections(doc: DocumentStore, id: NodeId): boolean {
@@ -32,6 +42,9 @@ const inside = (inner: Rect, outer: Rect) =>
   inner.y >= outer.y - 1e-6 &&
   inner.x + inner.width <= outer.x + outer.width + 1e-6 &&
   inner.y + inner.height <= outer.y + outer.height + 1e-6;
+
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
 /** Mete nodos en la sección sin moverlos en pantalla, en su orden. */
 function adopt(ctx: CommandContext, section: NodeId, ids: readonly NodeId[]): void {
@@ -70,19 +83,29 @@ export const createSection = defineCommand<CreateSectionArgs, NodeId>({
       width: Math.max(1, Math.round(args.rect.width)),
       height: Math.max(1, Math.round(args.rect.height)),
     };
-    const contained = doc.childrenOf(parent).filter((id) => {
+    const siblings = doc.childrenOf(parent);
+    const contained = siblings.filter((id) => {
       const box = boxIn(doc, id);
       return box !== undefined && inside(box, rect);
     });
+    // Va detrás de lo que queda a medias adentro (si no, lo taparía), como en Figma.
+    const overlapping = siblings
+      .filter((id) => !contained.includes(id))
+      .filter((id) => {
+        const box = boxIn(doc, id);
+        return box !== undefined && overlaps(box, rect);
+      })
+      .map((id) => doc.indexOf(id));
     const section = tx.create(
       'section',
       {
         name: args.name,
         transform: [1, 0, 0, 1, rect.x, rect.y],
         size: { width: rect.width, height: rect.height },
-        fills: sectionFills(),
+        fills: sectionFills(doc, parent),
       },
       parent,
+      overlapping.length > 0 ? Math.min(...overlapping) : undefined,
     );
     adopt(ctx, section, contained);
     ctx.select([section]);
@@ -127,7 +150,7 @@ export const wrapInSection = defineCommand<WrapInSectionArgs, NodeId>({
           width: Math.round(bounds.width + pad * 2),
           height: Math.round(bounds.height + pad * 2),
         },
-        fills: sectionFills(),
+        fills: sectionFills(doc, parent),
       },
       parent,
       topIndex + 1,

@@ -3,13 +3,17 @@ import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { STAMPS, type Stamp } from '@oblicua-canvas/core';
-import { Eraser, Highlighter, PenLine } from 'lucide-react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Eraser, Highlighter, ImagePlus, PenLine } from 'lucide-react';
+import { Button, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { fileActions } from '../files/actions';
 import {
   type DrawMode,
   HIGHLIGHTER_COLORS,
   MARKER_COLORS,
   MARKER_WEIGHTS,
+  SHAPE_TOOLS,
+  TOOLS,
+  type ToolId,
   useToolStore,
 } from '../tools';
 import { cssColor } from './context-bar';
@@ -156,9 +160,64 @@ function StampPicker() {
   );
 }
 
+/**
+ * Las formas de Diseño, a la vista con una de ellas elegida (como el menú de formas de Figma,
+ * sin desplegable): rectángulo, línea, elipse, polígono, estrella e imagen.
+ */
+function DesignShapes() {
+  const { t } = useLingui();
+  const { i18n } = useLinguiRuntime();
+  const active = useToolStore((state) => state.active);
+  const openShapes = useToolStore((state) => state.openShapes);
+  return (
+    <div className="shape-picker tool-options" data-testid="formas">
+      <ToggleButtonGroup
+        aria-label={t`Formas`}
+        className="shape-toolbar__shapes"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[active]}
+        onSelectionChange={(keys) => {
+          const [next] = keys;
+          if (next) openShapes(next as ToolId);
+        }}
+      >
+        {SHAPE_TOOLS.map((id) => {
+          const tool = TOOLS.find((candidate) => candidate.id === id);
+          if (!tool) return null;
+          const { Icon } = tool;
+          return (
+            <ToggleButton
+              key={id}
+              id={id}
+              className="shape-toolbar__shape"
+              aria-label={i18n._(tool.label)}
+            >
+              <Icon size={17} aria-hidden="true" />
+            </ToggleButton>
+          );
+        })}
+      </ToggleButtonGroup>
+      <span className="shape-toolbar__divider" aria-hidden="true" />
+      <Button
+        className="shape-toolbar__shape"
+        aria-label={t`Colocar una imagen…`}
+        onPress={() => {
+          useToolStore.getState().setActive('move');
+          void fileActions.placeImage();
+        }}
+      >
+        <ImagePlus size={17} aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
+
 /** Las opciones de la herramienta elegida, a la vista debajo de la barra flotante. */
 export function ToolOptions() {
   const active = useToolStore((state) => state.active);
+  const shapesOpen = useToolStore((state) => state.shapesOpen);
+  if (SHAPE_TOOLS.includes(active)) return shapesOpen ? <DesignShapes /> : null;
   if (active === 'shape') return <ShapePicker />;
   if (active === 'marker') return <MarkerOptions />;
   if (active === 'stamp') return <StampPicker />;
