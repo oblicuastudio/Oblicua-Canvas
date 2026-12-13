@@ -9,7 +9,16 @@
 docs
 spikes
 tools
-packages
+# De los paquetes, solo los que usa el MCP (ADR 0071), sin pruebas.
+packages/*
+!packages/format
+!packages/core
+!packages/sync
+!packages/mcp
+packages/**/*.test.ts
+packages/**/testing
+packages/format/fixtures
+packages/format/schema
 apps/web
 **/*.log
 **/.env

@@ -2673,6 +2673,34 @@
   gap: var(--ob-space-2);
 }
 
+.share__agent {
+  padding-top: var(--ob-space-3);
+  border-top: 1px solid var(--ob-border-subtle, var(--ob-border-control));
+}
+
+.share__agent-details {
+  width: 100%;
+}
+
+.share__command {
+  min-width: 0;
+  padding: var(--ob-space-1) var(--ob-space-2);
+  overflow-x: auto;
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-surface-1);
+  color: var(--ob-text-1);
+  font-family: var(--ob-font-mono, ui-monospace, monospace);
+  font-size: var(--ob-text-xs);
+  white-space: nowrap;
+}
+
+.share__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ob-text-3, var(--ob-text-2));
+  font-size: var(--ob-text-xs);
+}
+
 .share__copied {
   display: inline-flex;
   align-items: center;

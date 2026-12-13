@@ -71,5 +71,6 @@
 | 0068 | [Temporizador, votación y spotlight](0068-temporizador-votacion-y-spotlight.md)                                         | Aceptada                                                  |
 | 0069 | [Listas en el texto](0069-listas-en-el-texto.md)                                                                        | Aceptada                                                  |
 | 0070 | [Arreglos de la interfaz y sellos pegados](0070-arreglos-de-la-interfaz-y-sellos-pegados.md)                            | Aceptada                                                  |
+| 0071 | [El MCP de Oblicua Canvas, en el servidor (M1)](0071-mcp-en-el-servidor.md)                                             | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

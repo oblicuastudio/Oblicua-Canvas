@@ -290,6 +290,14 @@ msgstr "Administrar plugins…"
 msgid "Afuera"
 msgstr "Afuera"
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Agentes de IA: conecta Claude u otro agente por MCP para que lea este archivo."
+msgstr "Agentes de IA: conecta Claude u otro agente por MCP para que lea este archivo."
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Agentes de IA: conecta Claude u otro agente por MCP para que lea o edite este archivo, con el permiso y el vencimiento elegidos arriba."
+msgstr "Agentes de IA: conecta Claude u otro agente por MCP para que lea o edite este archivo, con el permiso y el vencimiento elegidos arriba."
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Agrega otro marco a la página para enlazarlo."
 msgstr "Agrega otro marco a la página para enlazarlo."
@@ -1004,6 +1012,10 @@ msgstr "Conectando…"
 msgid "Conectar"
 msgstr "Conectar"
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Conectar un agente (MCP)"
+msgstr "Conectar un agente (MCP)"
+
 #: apps/web/src/nodes.ts
 #: apps/web/src/tools.ts
 msgid "Conector"
@@ -1049,6 +1061,10 @@ msgstr "Copiar"
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Copiar el código"
 msgstr "Copiar el código"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Copiar el comando"
+msgstr "Copiar el comando"
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Copiar enlace"
@@ -1331,6 +1347,14 @@ msgstr "Dirección"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Dirección del auto-layout"
 msgstr "Dirección del auto-layout"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Dirección MCP (puede editar): pégala como conector en Claude"
+msgstr "Dirección MCP (puede editar): pégala como conector en Claude"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Dirección MCP (puede ver): pégala como conector en Claude"
+msgstr "Dirección MCP (puede ver): pégala como conector en Claude"
 
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/home/LiveCursors.tsx
@@ -2801,6 +2825,10 @@ msgstr "o"
 msgid "O empieza con un tamaño"
 msgstr "O empieza con un tamaño"
 
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "O en Claude Code:"
+msgstr "O en Claude Code:"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "OBLICUA → Cuenta"
 msgstr "OBLICUA → Cuenta"
@@ -3144,6 +3172,10 @@ msgstr "Que todos me sigan"
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Quien tenga el enlace"
 msgstr "Quien tenga el enlace"
+
+#: apps/web/src/collab/ShareDialog.tsx
+msgid "Quien tenga esta dirección tiene el mismo permiso que con el enlace: no la publiques."
+msgstr "Quien tenga esta dirección tiene el mismo permiso que con el enlace: no la publiques."
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Quitar"

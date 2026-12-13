@@ -2,9 +2,11 @@
  * Pruebas de integración: el servidor de Node real con el cliente oficial (`loro-websocket`),
  * por WebSocket de verdad en un puerto libre.
  */
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parseOblicua } from '@oblicua-canvas/format';
+import { loroFromFile } from '@oblicua-canvas/sync';
 import { LoroAdaptor, LoroEphemeralAdaptor } from 'loro-adaptors/loro';
 import { EphemeralStore, LoroDoc } from 'loro-crdt';
 import { CrdtType, decode, encode, MessageType } from 'loro-protocol';
@@ -390,6 +392,98 @@ describe('servidor de sincronización', () => {
     await waitFor(() => messages.filter((m) => m.type === MessageType.Ack).length === 2);
     expect(messages.filter((m) => m.type === MessageType.Ack)[1]).toMatchObject({ status: 3 });
     socket.close();
+  });
+});
+
+describe('MCP (ADR 0071)', () => {
+  async function mcp(
+    server: RunningServer,
+    body: unknown,
+    options: { token?: string; inPath?: string; method?: string } = {},
+  ) {
+    const path = options.inPath === undefined ? '/mcp' : `/mcp/${options.inPath}`;
+    return fetch(`${server.httpUrl}${path}`, {
+      method: options.method ?? 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        ...(options.token === undefined ? {} : { Authorization: `Bearer ${options.token}` }),
+      },
+      ...(options.method === 'GET'
+        ? {}
+        : { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+    });
+  }
+
+  const callTool = (name: string) => ({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: { name, arguments: {} },
+  });
+
+  it('lee el documento vivo de la sala con el token de un enlace', async () => {
+    const server = await start();
+    const room = await createRoom(server);
+    const reader = await createLink(server, room, 'read');
+
+    const empty = (await (
+      await mcp(server, callTool('get_document'), { token: reader })
+    ).json()) as {
+      result: { isError: boolean; content: { text: string }[] };
+    };
+    expect(empty.result.isError).toBe(true);
+    expect(empty.result.content[0]?.text).toContain('todavía no tiene un documento');
+
+    const raw: unknown = JSON.parse(
+      await readFile(
+        new URL('../../../packages/format/fixtures/demo.ocanvas.json', import.meta.url),
+        'utf8',
+      ),
+    );
+    const parsed = parseOblicua(raw);
+    if (!parsed.ok) throw new Error('El ejemplo no es válido');
+    await joinRoom(server, room.roomId, room.token, loroFromFile(parsed.file));
+
+    const init = await mcp(
+      server,
+      { jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18' } },
+      { token: reader },
+    );
+    expect(init.status).toBe(200);
+    expect(init.headers.get('Content-Type')).toContain('application/json');
+    expect(
+      ((await init.json()) as { result: { protocolVersion: string } }).result.protocolVersion,
+    ).toBe('2025-06-18');
+
+    // El token también puede ir en la ruta (conectores que no dejan poner cabeceras).
+    const document = (await (
+      await mcp(server, callTool('get_document'), { inPath: encodeURIComponent(reader) })
+    ).json()) as { result: { content: { text: string }[] } };
+    expect(document.result.content[0]?.text).toContain('"Tarjetas" [demo-pagina-tarjetas]');
+  });
+
+  it('pide el token, responde 202 a las notificaciones y rechaza lo que no es un POST de JSON', async () => {
+    const server = await start();
+    const room = await createRoom(server);
+    const ping = { jsonrpc: '2.0', id: 1, method: 'ping' };
+
+    const missing = await mcp(server, ping);
+    expect(missing.status).toBe(401);
+    expect(missing.headers.get('WWW-Authenticate')).toContain('Bearer');
+    expect((await mcp(server, ping, { token: 'v1.falso.token' })).status).toBe(401);
+
+    const notification = await mcp(
+      server,
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      { token: room.token },
+    );
+    expect(notification.status).toBe(202);
+    expect((await mcp(server, null, { token: room.token, method: 'GET' })).status).toBe(405);
+    expect((await mcp(server, '{no es json', { token: room.token })).status).toBe(400);
+    const preflight = await fetch(`${server.httpUrl}/mcp`, { method: 'OPTIONS' });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get('Access-Control-Allow-Headers')).toContain('MCP-Protocol-Version');
   });
 });
 

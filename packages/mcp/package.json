@@ -1,0 +1,22 @@
+{
+  "name": "@oblicua-canvas/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor MCP de Oblicua Canvas: herramientas para que los agentes lean y editen diseños.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@oblicua-canvas/format": "workspace:*",
+    "@oblicua-canvas/sync": "workspace:*",
+    "loro-crdt": "1.19.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

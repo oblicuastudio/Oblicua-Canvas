@@ -22,6 +22,7 @@ import {
 } from './accounts.ts';
 import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
+import { authorizeMcp, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
 import type { Storage } from './storage.ts';
 import { verifyToken } from './tokens.ts';
 import { createWorkerCapture } from './web-capture-worker.ts';
@@ -143,10 +144,22 @@ export class OblicuaRoom {
   }
 
   async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url);
+    // El MCP (ADR 0071): el Worker ya verificó el token y manda la sala y el permiso.
+    if (url.pathname === '/mcp') {
+      const roomId = url.searchParams.get('room');
+      const permission = url.searchParams.get('permission');
+      if (!roomId || (permission !== 'read' && permission !== 'write')) {
+        return new Response('Pedido interno inválido', { status: 400 });
+      }
+      this.roomId ??= roomId;
+      if (roomId !== this.roomId) return new Response('Sala equivocada', { status: 400 });
+      return serveMcp(request, { roomId, permission }, () => this.hub.documentSnapshot(roomId));
+    }
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return new Response('Se esperaba un WebSocket', { status: 426 });
     }
-    const room = new URL(request.url).searchParams.get('room');
+    const room = url.searchParams.get('room');
     if (room === null || room === '') return new Response('Falta ?room=', { status: 400 });
     this.roomId ??= room;
     if (room !== this.roomId) return new Response('Sala equivocada', { status: 400 });
@@ -346,6 +359,27 @@ export default {
         ? { webCapture: createWorkerCapture(env.BROWSER), webCaptureNeedsAccount: true }
         : {}),
     });
+    const path = new URL(request.url).pathname;
+    if (isMcpPath(path)) {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: MCP_CORS_HEADERS });
+      }
+      const access = await authorizeMcp(request, env.OBLICUA_SYNC_SECRET);
+      if (access instanceof Response) return access;
+      // Cada sala vive en su objeto: el pedido sigue ahí, con la sala y el permiso ya verificados.
+      const inner = new URL('https://sala.interna/mcp');
+      inner.searchParams.set('room', access.roomId);
+      inner.searchParams.set('permission', access.permission);
+      const stub = env.OBLICUA_ROOM.get(env.OBLICUA_ROOM.idFromName(access.roomId));
+      return stub.fetch(
+        new Request(inner, {
+          method: request.method,
+          headers: request.headers,
+          body: request.body,
+        }),
+      );
+    }
+
     const response = await api(request);
     if (response !== undefined) return response;
 

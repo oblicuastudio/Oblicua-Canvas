@@ -337,6 +337,20 @@ export class RoomHub {
     };
   }
 
+  /**
+   * El snapshot del documento de una sala, tal como está ahora (para el MCP, ADR 0071). La
+   * carga si no está en memoria y, si nadie la tiene abierta, la deja como cualquier sala ociosa.
+   */
+  async documentSnapshot(roomId: string): Promise<Uint8Array> {
+    if (this.closing) throw new Error('Servidor detenido');
+    const room = await this.acquire(roomId, CrdtType.Loro);
+    try {
+      return room.backend.snapshot();
+    } finally {
+      this.markIdleIfEmpty(room);
+    }
+  }
+
   /** Guarda todas las salas con cambios. */
   async saveAll(): Promise<void> {
     await Promise.all([...this.rooms.values()].map((room) => this.saveRoom(room)));

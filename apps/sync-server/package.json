@@ -5,18 +5,21 @@
   "type": "module",
   "description": "Servidor de sincronización de Oblicua Canvas (Loro por WebSocket), para Node/Docker y Cloudflare Workers.",
   "scripts": {
-    "start": "node src/node.ts",
-    "dev": "node --watch src/node.ts",
+    "start": "node --import ./src/resolve-ts.ts src/node.ts",
+    "dev": "node --watch --import ./src/resolve-ts.ts src/node.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@cloudflare/playwright": "1.4.0",
+    "@oblicua-canvas/mcp": "workspace:*",
     "loro-crdt": "1.19.1",
     "loro-protocol": "0.3.0",
     "playwright-core": "1.65.2",
     "ws": "8.23.1"
   },
   "devDependencies": {
+    "@oblicua-canvas/format": "workspace:*",
+    "@oblicua-canvas/sync": "workspace:*",
     "@types/ws": "8.18.2",
     "loro-adaptors": "0.6.1",
     "loro-websocket": "0.6.2",

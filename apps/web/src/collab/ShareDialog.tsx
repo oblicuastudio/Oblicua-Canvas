@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type { RemotePermission, RemoteStatus } from '@oblicua-canvas/sync';
 import { Button, Select } from '@oblicua-canvas/ui';
-import { Check, Copy, Link2, X } from 'lucide-react';
+import { Bot, Check, Copy, Link2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import { currentDocument } from '../document';
@@ -56,6 +56,9 @@ export function ShareDialog() {
   const [link, setLink] = useState<string>();
   const [copied, setCopied] = useState(false);
   const linkInput = useRef<HTMLInputElement>(null);
+  /** La dirección MCP para un agente (ADR 0071) y si se copió el comando de Claude Code. */
+  const [agent, setAgent] = useState<{ url: string; permission: RemotePermission }>();
+  const [commandCopied, setCommandCopied] = useState(false);
 
   // Cada vez que se abre, empieza limpio.
   useEffect(() => {
@@ -63,6 +66,8 @@ export function ShareDialog() {
     setError(undefined);
     setLink(undefined);
     setCopied(false);
+    setAgent(undefined);
+    setCommandCopied(false);
   }, [open]);
 
   const describe = (caught: unknown): string => {
@@ -100,17 +105,58 @@ export function ShareDialog() {
     }
   };
 
+  /** Un token nuevo con el permiso y el vencimiento elegidos. */
+  const newToken = async (): Promise<string | undefined> => {
+    if (!remote) return undefined;
+    const { createShareToken } = await import('@oblicua-canvas/sync');
+    const expiresInSeconds = EXPIRY_SECONDS[expiry];
+    return createShareToken(remote, {
+      permission,
+      ...(expiresInSeconds ? { expiresInSeconds } : {}),
+    });
+  };
+
+  /**
+   * Conectar un agente (MCP, ADR 0071): la dirección del MCP lleva un token como el de un
+   * enlace, con el mismo permiso. Quien solo ve comparte su propio permiso.
+   */
+  const connectAgent = async () => {
+    if (!remote) return;
+    setBusy(true);
+    setError(undefined);
+    setCommandCopied(false);
+    try {
+      const token = readOnly ? remote.token : await newToken();
+      if (!token) return;
+      const { apiUrl } = await import('@oblicua-canvas/sync');
+      const url = `${apiUrl(SYNC_URL)}/mcp/${token}`;
+      setAgent({ url, permission: readOnly ? 'read' : permission });
+      setLink(undefined);
+      await navigator.clipboard.writeText(url).catch(() => undefined);
+    } catch (caught) {
+      setError(describe(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copyCommand = async (command: string) => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCommandCopied(true);
+    } catch {
+      setCommandCopied(false);
+    }
+  };
+
   const createLink = async () => {
     if (!remote) return;
     setBusy(true);
     setError(undefined);
     try {
-      const { createShareToken } = await import('@oblicua-canvas/sync');
-      const expiresInSeconds = EXPIRY_SECONDS[expiry];
-      const token = await createShareToken(remote, {
-        permission,
-        ...(expiresInSeconds ? { expiresInSeconds } : {}),
-      });
+      const token = await newToken();
+      if (!token) return;
+      setAgent(undefined);
       await show(roomLinkUrl({ roomId: remote.roomId, token }, window.location));
     } catch (caught) {
       setError(describe(caught));
@@ -172,6 +218,7 @@ export function ShareDialog() {
                       onChange={(next) => {
                         setPermission(next);
                         setLink(undefined);
+                        setAgent(undefined);
                       }}
                     />
                     <Select
@@ -186,6 +233,7 @@ export function ShareDialog() {
                       onChange={(next) => {
                         setExpiry(next);
                         setLink(undefined);
+                        setAgent(undefined);
                       }}
                     />
                   </div>
@@ -214,6 +262,57 @@ export function ShareDialog() {
                       <Check size={14} aria-hidden="true" />
                       {t`Copiado`}
                     </span>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {remote ? (
+                <div className="share__section share__agent">
+                  <p className="share__text">
+                    {readOnly
+                      ? t`Agentes de IA: conecta Claude u otro agente por MCP para que lea este archivo.`
+                      : t`Agentes de IA: conecta Claude u otro agente por MCP para que lea o edite este archivo, con el permiso y el vencimiento elegidos arriba.`}
+                  </p>
+                  <Button onPress={connectAgent} isDisabled={busy}>
+                    <Bot size={14} aria-hidden="true" />
+                    {t`Conectar un agente (MCP)`}
+                  </Button>
+                  {agent ? (
+                    <div className="share__link share__agent-details">
+                      <label className="share__link-label" htmlFor="share-mcp">
+                        {agent.permission === 'write'
+                          ? t`Dirección MCP (puede editar): pégala como conector en Claude`
+                          : t`Dirección MCP (puede ver): pégala como conector en Claude`}
+                      </label>
+                      <input
+                        id="share-mcp"
+                        className="share__link-input"
+                        readOnly
+                        value={agent.url}
+                        onFocus={(event) => event.currentTarget.select()}
+                      />
+                      <span />
+                      <span className="share__link-label">{t`O en Claude Code:`}</span>
+                      <code className="share__command">
+                        claude mcp add --transport http oblicua-canvas {agent.url}
+                      </code>
+                      <Button
+                        variant="ghost"
+                        aria-label={t`Copiar el comando`}
+                        onPress={() =>
+                          copyCommand(`claude mcp add --transport http oblicua-canvas ${agent.url}`)
+                        }
+                      >
+                        {commandCopied ? (
+                          <Check size={14} aria-hidden="true" />
+                        ) : (
+                          <Copy size={14} aria-hidden="true" />
+                        )}
+                      </Button>
+                      <p className="share__hint">
+                        {t`Quien tenga esta dirección tiene el mismo permiso que con el enlace: no la publiques.`}
+                      </p>
+                    </div>
                   ) : null}
                 </div>
               ) : null}

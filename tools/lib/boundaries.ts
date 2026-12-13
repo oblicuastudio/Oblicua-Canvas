@@ -26,11 +26,18 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
     '@oblicua-canvas/format',
     '@oblicua-canvas/vector',
   ],
+  // El MCP lee el documento de una sala (ADR 0071).
+  '@oblicua-canvas/mcp': ['@oblicua-canvas/format', '@oblicua-canvas/sync'],
   '@oblicua-canvas/ui': [],
   '@oblicua-canvas/i18n': [],
   '@oblicua-canvas/web': '*',
-  // El servidor de sincronización es independiente: no usa nada del editor.
-  '@oblicua-canvas/sync-server': [],
+  // El servidor de sincronización no usa nada del editor; solo el MCP (ADR 0071) y, en sus
+  // pruebas, el formato y la sincronización para armar una sala de ejemplo.
+  '@oblicua-canvas/sync-server': [
+    '@oblicua-canvas/mcp',
+    '@oblicua-canvas/format',
+    '@oblicua-canvas/sync',
+  ],
 };
 
 /**
@@ -45,6 +52,7 @@ export const DOM_FREE: readonly string[] = [
   '@oblicua-canvas/vector',
   '@oblicua-canvas/plugin-api',
   '@oblicua-canvas/import-web',
+  '@oblicua-canvas/mcp',
 ];
 
 const INTERNAL_SCOPE = '@oblicua-canvas/';

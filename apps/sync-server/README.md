@@ -43,7 +43,7 @@ OBLICUA_SYNC_SECRET=<secreto> pnpm --filter @oblicua-canvas/sync-server start
 pnpm --filter @oblicua-canvas/sync-server dev                             # reinicia al editar (necesita OBLICUA_SYNC_SECRET o NODE_ENV=development)
 ```
 
-Node 26 ejecuta los `.ts` directamente, sin compilar. Para probar:
+Node 26 ejecuta los `.ts` directamente, sin compilar. El MCP usa paquetes del repositorio que importan sin extensión: por eso el servidor arranca con el gancho `--import ./src/resolve-ts.ts` (ya está en los scripts). Para probar:
 
 ```bash
 curl http://localhost:8787/health
@@ -121,6 +121,14 @@ Todas las respuestas son JSON y llevan cabeceras CORS (`Access-Control-Allow-Ori
 | `POST /api/rooms/:id/links` | `Authorization: Bearer <token de escritura de :id>` | `201 { "token": "..." }`                                                            |
 | `POST /api/web/capturar`    | ninguna                                             | cuerpo `{ url, width }`; `200` con la estructura de la página (solo Node, ADR 0053) |
 
+## MCP (ADR 0071)
+
+`POST /mcp` es el MCP de Oblicua Canvas (Streamable HTTP, sin estado, respuestas JSON) para que un agente lea el documento de una sala. El permiso es el token de un enlace de "Compartir": en `Authorization: Bearer <token>` o en la ruta, `POST /mcp/<token>`. Con un token de solo ver no aparecen las herramientas que editan. En el editor, **Compartir → Conectar un agente (MCP)** arma la dirección.
+
+```bash
+claude mcp add --transport http oblicua-canvas https://oblicua-canvas-sync.oblicua-canvas-sync-server.workers.dev/mcp/<token>
+```
+
 Cuerpo de `POST /api/rooms/:id/links`:
 
 ```json
@@ -146,7 +154,11 @@ const room = await client.join({ roomId, crdtAdaptor: adaptor, auth });
 await room.waitForReachingServerVersion();
 
 // Presencia (misma sala, otro tipo de CRDT; solo se retransmite):
-await client.join({ roomId, crdtAdaptor: new LoroEphemeralAdaptor(store), auth });
+await client.join({
+  roomId,
+  crdtAdaptor: new LoroEphemeralAdaptor(store),
+  auth,
+});
 ```
 
 ## Comportamiento del servidor

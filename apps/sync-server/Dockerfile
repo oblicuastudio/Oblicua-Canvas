@@ -15,6 +15,11 @@ RUN npm install --global pnpm@12.16.1
 WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY apps/sync-server/package.json apps/sync-server/
+# El MCP (ADR 0071) usa estos paquetes del repositorio.
+COPY packages/format/package.json packages/format/
+COPY packages/core/package.json packages/core/
+COPY packages/sync/package.json packages/sync/
+COPY packages/mcp/package.json packages/mcp/
 RUN pnpm install --frozen-lockfile --prod --filter @oblicua-canvas/sync-server...
 
 # --- Imagen final ---
@@ -25,6 +30,10 @@ ENV NODE_ENV=production \
 WORKDIR /app/apps/sync-server
 COPY --from=deps --chown=node:node /app /app
 COPY --chown=node:node apps/sync-server/src ./src
+COPY --chown=node:node packages/format/src /app/packages/format/src
+COPY --chown=node:node packages/core/src /app/packages/core/src
+COPY --chown=node:node packages/sync/src /app/packages/sync/src
+COPY --chown=node:node packages/mcp/src /app/packages/mcp/src
 # Las salas se guardan en /data: se monta como volumen para que sobrevivan al contenedor.
 RUN mkdir -p /data && chown node:node /data
 VOLUME /data
@@ -33,4 +42,4 @@ EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
   CMD wget -q -O /dev/null "http://127.0.0.1:${PORT}/health" || exit 1
 # Node ejecuta TypeScript directamente (sin paso de compilación) y responde a SIGTERM guardando todo.
-CMD ["node", "src/node.ts"]
+CMD ["node", "--import", "./src/resolve-ts.ts", "src/node.ts"]

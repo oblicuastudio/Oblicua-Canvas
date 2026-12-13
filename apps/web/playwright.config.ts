@@ -31,7 +31,7 @@ export default defineConfig({
     // Servidor de sync de Node (H19) en el puerto por defecto del editor, con un secreto de
     // desarrollo y las salas en una carpeta temporal.
     {
-      command: 'node ../sync-server/src/node.ts',
+      command: 'node --import ../sync-server/src/resolve-ts.ts ../sync-server/src/node.ts',
       url: 'http://localhost:8787/health',
       reuseExistingServer: !isCI,
       timeout: 30_000,
