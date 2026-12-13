@@ -150,3 +150,90 @@
       color 120ms ease-out;
   }
 }
+
+/* Reacciones (ADR 0066): suben y se desvanecen; no se guardan. */
+.reactions {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.reaction {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  animation: reaction-fly 1800ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.reaction svg {
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.22));
+}
+
+.reaction__name {
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes reaction-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -260%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction {
+    animation: reaction-fade 1800ms ease-out forwards;
+  }
+
+  @keyframes reaction-fade {
+    0%,
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+/* Opciones de la Lapicera y del Sello (ADR 0066), bajo la barra flotante. */
+.tool-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tool-options__weight {
+  display: block;
+  width: 16px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.tool-options__hint {
+  padding: 0 6px 0 4px;
+  color: var(--ob-text-3);
+  font-size: 11px;
+}

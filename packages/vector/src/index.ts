@@ -47,6 +47,15 @@ export {
 } from './edit';
 export { faceAt, type NetworkFace, networkFaces, toggleFaceFill } from './faces';
 export {
+  type CreateFreehandArgs,
+  createFreehand,
+  type FreehandKind,
+  freehandKind,
+  simplifyStroke,
+  smoothNetwork,
+  WHITEBOARD_DATA,
+} from './freehand';
+export {
   distanceToPath,
   distanceToSegment,
   fitRadii,
@@ -73,4 +82,5 @@ export {
   roundedRectPath,
   starPoints,
 } from './shapes';
+export { type CreateStampArgs, createStamp, stampIconNetwork } from './stamps';
 export { arcToCubics, parseSvg, parseSvgColor, parseSvgPath, type SvgShape } from './svg';

@@ -203,6 +203,8 @@ describe('shortcutAction', () => {
       'O',
       'R',
       'X',
+      'M',
+      'E',
       'P',
       'T',
       'H',

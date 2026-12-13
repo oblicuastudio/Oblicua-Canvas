@@ -64,6 +64,7 @@ export {
   Presence,
   type PresenceOptions,
   type PresencePoint,
+  type PresenceReaction,
   type PresenceRect,
   type PresenceState,
   presenceColor,

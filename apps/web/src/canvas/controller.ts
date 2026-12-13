@@ -35,8 +35,16 @@ import type { CreatableKind } from '../nodes';
 import { nextName } from '../nodes';
 import { shouldIgnoreShortcut } from '../shortcuts';
 import { TextEditor } from '../text/editor';
-import { type ToolId, useToolStore } from '../tools';
+import {
+  HIGHLIGHTER_COLORS,
+  HIGHLIGHTER_WEIGHTS,
+  MARKER_COLORS,
+  MARKER_WEIGHTS,
+  type ToolId,
+  useToolStore,
+} from '../tools';
 import { versionAuthor } from '../versions/actions';
+import { throwReaction } from '../whiteboard/reactions';
 import type { RenderEngine } from './engine';
 import { startsPan, wheelAction, type ZoomAction } from './navigation';
 import { useViewStore } from './view-store';
@@ -179,6 +187,20 @@ export class CanvasController {
       titleAt: (point) => this.titleAt(point),
       authorName: () => versionAuthor(),
       shapeKind: () => useToolStore.getState().shapeKind,
+      drawSettings: () => {
+        const tools = useToolStore.getState();
+        const highlighter = tools.drawMode === 'highlighter';
+        const colors = highlighter ? HIGHLIGHTER_COLORS : MARKER_COLORS;
+        const weights = highlighter ? HIGHLIGHTER_WEIGHTS : MARKER_WEIGHTS;
+        const color = colors[highlighter ? tools.highlighterColor : tools.markerColor];
+        return {
+          mode: tools.drawMode,
+          color: { ...(color ?? colors[0]) },
+          weight: weights[tools.markerWeight] ?? weights[1],
+        };
+      },
+      stamp: () => useToolStore.getState().stamp,
+      react: (stamp, point) => throwReaction(stamp, point, session.currentPage),
       editText: (id, placement) => {
         // Los clics que llevaron hasta acá no cuentan como doble clic adentro.
         this.lastClick = undefined;

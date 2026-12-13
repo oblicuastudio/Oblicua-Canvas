@@ -6,6 +6,7 @@ import { visibleRect } from '@oblicua-canvas/renderer/camera';
 import type { Peer, Presence, PresenceRect, RemoteConnection } from '@oblicua-canvas/sync';
 import { create } from 'zustand';
 import { useViewStore } from '../canvas/view-store';
+import { watchReactions } from '../whiteboard/reactions';
 
 /**
  * Presencia en el editor (H20, ADR 0037): publica el puntero, la selección, la página y la
@@ -107,6 +108,7 @@ export async function startPresence(
   });
 
   const cleanups = [
+    watchReactions(presence),
     presence.subscribe((peers) => {
       const { following } = usePresenceStore.getState();
       const stillThere = following && peers.some((peer) => peer.id === following);

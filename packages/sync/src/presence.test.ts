@@ -89,6 +89,14 @@ describe('presencia', () => {
     expect(peer?.color).toBe(presenceColor('x'));
   });
 
+  it('las reacciones solo traen emojis de la Pizarra (ADR 0066)', () => {
+    const good = readPeer('x', { name: 'a', reaction: { id: 'r1', emoji: 'party', x: 4, y: 5 } });
+    expect(good?.reaction).toEqual({ id: 'r1', emoji: 'party', x: 4, y: 5 });
+    const bad = readPeer('x', { name: 'a', reaction: { id: 'r2', emoji: '<b>', x: 4, y: 5 } });
+    expect(bad?.reaction).toBeNull();
+    expect(readPeer('x', { name: 'a' })?.reaction).toBeNull();
+  });
+
   it('ignora las claves que no son de Oblicua Canvas', () => {
     const { a, b } = pair();
     b.set('otra-cosa', { name: 'Intrusa' });

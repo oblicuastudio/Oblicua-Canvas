@@ -1,4 +1,4 @@
-import { createId } from '@oblicua-canvas/core';
+import { createId, isStamp } from '@oblicua-canvas/core';
 import type { EphemeralStore } from 'loro-crdt';
 
 /**
@@ -20,6 +20,17 @@ export interface PresenceRect {
   readonly height: number;
 }
 
+/**
+ * Reacción de la Pizarra (ADR 0066): un emoji que vuela desde un punto y desaparece. No se
+ * guarda; cada una tiene su id, así los demás la muestran una sola vez.
+ */
+export interface PresenceReaction {
+  readonly id: string;
+  readonly emoji: string;
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface PresenceState {
   readonly name: string;
   /** Color de su cursor y su selección (`#rrggbb`). */
@@ -30,6 +41,8 @@ export interface PresenceState {
   readonly cursor: PresencePoint | null;
   readonly selection: readonly string[];
   readonly view: PresenceRect | null;
+  /** La última reacción que lanzó (`null` si ninguna). */
+  readonly reaction: PresenceReaction | null;
 }
 
 export interface Peer extends PresenceState {
@@ -90,6 +103,15 @@ function readPoint(value: unknown): PresencePoint | null {
   return finite(x) && finite(y) ? { x, y } : null;
 }
 
+/** Solo los emojis de la Pizarra, con un id corto y un punto válido. */
+function readReaction(value: unknown): PresenceReaction | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, emoji, x, y } = value as Record<string, unknown>;
+  if (typeof id !== 'string' || id.length === 0 || id.length > 64) return null;
+  if (typeof emoji !== 'string' || !isStamp(emoji) || !finite(x) || !finite(y)) return null;
+  return { id, emoji, x, y };
+}
+
 function readRect(value: unknown): PresenceRect | null {
   if (typeof value !== 'object' || value === null) return null;
   const { x, y, width, height } = value as Record<string, unknown>;
@@ -124,6 +146,7 @@ export function readPeer(id: string, value: unknown): Peer | undefined {
     cursor: readPoint(raw.cursor),
     selection,
     view: readRect(raw.view),
+    reaction: readReaction(raw.reaction),
   };
 }
 
@@ -170,6 +193,7 @@ export class Presence {
       cursor: initial.cursor ?? null,
       selection: initial.selection ?? [],
       view: initial.view ?? null,
+      reaction: initial.reaction ?? null,
     };
     // Lo propio no cambia la lista de los demás (el puntero se mueve muchas veces por segundo).
     this.stopStore = store.subscribe((event) => {
@@ -231,7 +255,7 @@ export class Presence {
   private publish(): void {
     if (this.disposed) return;
     this.lastPublish = Date.now();
-    const { cursor, view, selection } = this.state;
+    const { cursor, view, selection, reaction } = this.state;
     this.store.set(this.key, {
       name: this.state.name,
       color: this.state.color,
@@ -239,6 +263,7 @@ export class Presence {
       cursor: cursor ? { x: cursor.x, y: cursor.y } : null,
       selection: [...selection],
       view: view ? { x: view.x, y: view.y, width: view.width, height: view.height } : null,
+      reaction: reaction ? { ...reaction } : null,
     });
   }
 

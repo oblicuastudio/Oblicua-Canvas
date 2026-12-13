@@ -50,7 +50,7 @@ import { VariablesDialog } from './VariablesDialog';
 import { useVersionAutosave } from './versions/actions';
 import { VersionsDialog } from './versions/VersionsDialog';
 import { WebImportDialog } from './web-import/WebImportDialog';
-import { ShapePicker } from './whiteboard/ShapePicker';
+import { ToolOptions } from './whiteboard/ToolOptions';
 
 export function App() {
   return (
@@ -194,7 +194,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
       {/* Barra flotante (ADR 0062): herramientas, modos y OBLICUA AI. */}
       <div className="floating-bar" ref={bar}>
         <Tools />
-        <ShapePicker />
+        <ToolOptions />
         <span className="floating-bar__divider" aria-hidden="true" />
         <ModeSwitch session={session} />
         <span className="floating-bar__divider" aria-hidden="true" />

@@ -448,6 +448,7 @@ msgstr "Alto automático"
 
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
+#: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Amarillo"
 msgstr "Amarillo"
 
@@ -561,6 +562,10 @@ msgstr "Automático"
 msgid "Automático ({inheritedName})"
 msgstr "Automático ({inheritedName})"
 
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Azul"
+msgstr "Azul"
+
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 msgid "Blanco"
 msgstr "Blanco"
@@ -585,6 +590,10 @@ msgstr "Booleano"
 #: apps/web/src/VariablesDialog.tsx
 msgid "Booleano {n}"
 msgstr "Booleano {n}"
+
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Borrador"
+msgstr "Borrador"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Busca entre tus archivos y plantillas, o escribe una idea y la creamos al instante."
@@ -687,6 +696,7 @@ msgstr "Carpincho"
 
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
+#: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Celeste"
 msgstr "Celeste"
 
@@ -817,6 +827,7 @@ msgstr "Colocar una imagen…"
 #: apps/web/src/panels/properties/LocalStyles.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
+#: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Color"
 msgstr "Color"
 
@@ -831,6 +842,10 @@ msgstr "Color de fondo de la página"
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 msgid "Color de la nota"
 msgstr "Color de la nota"
+
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Color del trazo"
+msgstr "Color del trazo"
 
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Color en hexadecimal"
@@ -1742,6 +1757,10 @@ msgstr "Falso"
 msgid "Favoritos"
 msgstr "Favoritos"
 
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Festejo"
+msgstr "Festejo"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fijo"
 msgstr "Fijo"
@@ -1757,6 +1776,10 @@ msgstr "Filas"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Filas ocupadas"
 msgstr "Filas ocupadas"
+
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Fino"
+msgstr "Fino"
 
 #: apps/web/src/whiteboard/ConnectorToolbar.tsx
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
@@ -1814,6 +1837,10 @@ msgstr "Generando…"
 msgid "Generar"
 msgstr "Generar"
 
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Genial"
+msgstr "Genial"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Gradiente"
 msgstr "Gradiente"
@@ -1848,9 +1875,17 @@ msgstr "Grilla de píxeles (desde 800 %)"
 msgid "Gris"
 msgstr "Gris"
 
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Grosor"
+msgstr "Grosor"
+
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Grosor del trazo"
 msgstr "Grosor del trazo"
+
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Grueso"
+msgstr "Grueso"
 
 #: apps/web/src/nodes.ts
 msgid "Grupo"
@@ -1951,6 +1986,10 @@ msgstr "Hornero"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "https://…"
 msgstr "https://…"
+
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Idea"
+msgstr "Idea"
 
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/topbar/MainMenu.tsx
@@ -2110,6 +2149,11 @@ msgstr "La papelera está vacía."
 msgid "Landing web"
 msgstr "Landing web"
 
+#: apps/web/src/tools.ts
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Lapicera"
+msgstr "Lapicera"
+
 #: apps/web/src/panels/LayersPanel.tsx
 msgid "Las capas que crees aparecerán aquí."
 msgstr "Las capas que crees aparecerán aquí."
@@ -2133,6 +2177,10 @@ msgstr "Lienzo"
 #: apps/web/src/nodes.ts
 msgid "Línea"
 msgstr "Línea"
+
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Listo"
+msgstr "Listo"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Llenar"
@@ -2254,6 +2302,10 @@ msgstr "Matiz"
 msgid "Mayús"
 msgstr "Mayús"
 
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Mayús+clic: reacción"
+msgstr "Mayús+clic: reacción"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Mayúsculas"
 msgstr "Mayúsculas"
@@ -2262,9 +2314,21 @@ msgstr "Mayúsculas"
 msgid "Mayúsculas y minúsculas"
 msgstr "Mayúsculas y minúsculas"
 
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Me encanta"
+msgstr "Me encanta"
+
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Me gusta"
+msgstr "Me gusta"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Medidas"
 msgstr "Medidas"
+
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Medio"
+msgstr "Medio"
 
 #: apps/web/src/shortcuts.ts
 msgid "Medir la distancia a otra capa"
@@ -2410,9 +2474,17 @@ msgstr "Naranja"
 msgid "Navegación del inicio"
 msgstr "Navegación del inicio"
 
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Negro"
+msgstr "Negro"
+
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 msgid "Ninguna"
 msgstr "Ninguna"
+
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "No"
+msgstr "No"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "No hay archivos con ese nombre."
@@ -2829,6 +2901,10 @@ msgstr "Posición X"
 msgid "Posición Y"
 msgstr "Posición Y"
 
+#: apps/web/src/whiteboard/StampBadge.tsx
+msgid "Pregunta"
+msgstr "Pregunta"
+
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/home/templates.ts
 msgid "Presentación"
@@ -3142,6 +3218,10 @@ msgstr "Renombrar el proyecto"
 msgid "Renombrar…"
 msgstr "Renombrar…"
 
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Resaltador"
+msgstr "Resaltador"
+
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Resolver"
 msgstr "Resolver"
@@ -3193,12 +3273,17 @@ msgstr "Resultados"
 msgid "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 msgstr "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Rojo"
+msgstr "Rojo"
+
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 msgid "Rombo"
 msgstr "Rombo"
 
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
+#: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Rosa"
 msgstr "Rosa"
 
@@ -3332,6 +3417,11 @@ msgstr "Seleccionar todo con la misma fuente"
 #: apps/web/src/commands/registry.ts
 msgid "Seleccionar todo con las mismas propiedades"
 msgstr "Seleccionar todo con las mismas propiedades"
+
+#: apps/web/src/tools.ts
+#: apps/web/src/whiteboard/ToolOptions.tsx
+msgid "Sello"
+msgstr "Sello"
 
 #: apps/web/src/panels/PagesList.tsx
 msgid "Separador"
@@ -3797,6 +3887,7 @@ msgstr "Verdadero"
 
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
+#: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Verde"
 msgstr "Verde"
 

@@ -15,6 +15,7 @@ import { CREATION_TOOLS, type CreatableKind, NODE_KINDS } from '../nodes';
 import { useToolStore } from '../tools';
 import { ConnectedPlus } from '../whiteboard/ConnectedPlus';
 import { ConnectorToolbar } from '../whiteboard/ConnectorToolbar';
+import { ReactionsLayer } from '../whiteboard/ReactionsLayer';
 import { ShapeToolbar } from '../whiteboard/ShapeToolbar';
 import { StickyToolbar } from '../whiteboard/StickyToolbar';
 import { CanvasController } from './controller';
@@ -134,6 +135,7 @@ export function CanvasView({ session }: { session: Session | undefined }) {
       {ready && session ? <ShapeToolbar session={session} /> : null}
       {ready && session ? <ConnectorToolbar session={session} /> : null}
       {ready && session ? <ConnectedPlus session={session} /> : null}
+      {ready && session ? <ReactionsLayer session={session} /> : null}
       {ready && session ? <PresenceLayer session={session} container={containerRef} /> : null}
       {rulers && ready && controller ? (
         <Rulers

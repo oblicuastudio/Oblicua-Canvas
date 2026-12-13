@@ -27,7 +27,18 @@ export const MODE_TOOLS: Readonly<Record<EditorMode, readonly ToolId[]>> = {
   design: ['move', 'frame', 'section', 'rectangle', 'ellipse', 'pen', 'text', 'hand', 'comment'],
   prototype: ['move', 'hand', 'comment'],
   dev: ['move', 'hand', 'comment'],
-  whiteboard: ['move', 'sticky', 'shape', 'connector', 'section', 'pen', 'text', 'hand', 'comment'],
+  whiteboard: [
+    'move',
+    'sticky',
+    'shape',
+    'connector',
+    'marker',
+    'stamp',
+    'section',
+    'text',
+    'hand',
+    'comment',
+  ],
 };
 
 /** Color del lienzo en el modo Pizarra (claro, con puntos). */

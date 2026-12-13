@@ -14,6 +14,7 @@ import {
   rectsIntersect,
   type Session,
   type ShapeKind,
+  type Stamp,
   shapeTextOf,
   stickyParts,
   type TransformNodesArgs,
@@ -40,6 +41,7 @@ import type { EditPlacement } from '../text/editor';
 import type { ToolId } from '../tools';
 import { type DragNodesArgs, dragNodes } from './commands';
 import { ConnectorTool, type ConnectorView } from './connector-tool';
+import { type DrawSettings, DrawTool } from './draw-tool';
 import {
   frameAngle,
   frameCorners,
@@ -98,6 +100,12 @@ export interface InteractionHost {
   authorName?(): string;
   /** La forma que dibuja la herramienta Forma con texto (por defecto, el cuadrado). */
   shapeKind?(): ShapeKind;
+  /** Lapicera: qué hace y con qué color y grosor (por defecto, lapicera negra fina). */
+  drawSettings?(): DrawSettings;
+  /** El sello que pone la herramienta Sello (por defecto, 👍). */
+  stamp?(): Stamp;
+  /** Lanza una reacción (no se guarda; la ven los demás). */
+  react?(stamp: Stamp, point: Vec2): void;
   /**
    * Empieza a editar un texto en el lienzo. Sin esto (en las pruebas), los textos nuevos se
    * crean con el texto por defecto y el doble clic solo entra un nivel.
@@ -139,6 +147,8 @@ type State =
   | { kind: 'idle' }
   /** Dibujando un conector o arrastrando uno de sus extremos (lo lleva `ConnectorTool`). */
   | { kind: 'connector' }
+  /** Dibujando con la lapicera o el resaltador, o borrando (lo lleva `DrawTool`). */
+  | { kind: 'draw' }
   | {
       kind: 'guide';
       axis: 'x' | 'y';
@@ -202,6 +212,7 @@ export class Interaction {
   private cursor = 'default';
   private readonly host: InteractionHost;
   private readonly connectors: ConnectorTool;
+  private readonly drawing: DrawTool;
 
   constructor(host: InteractionHost) {
     this.host = host;
@@ -211,6 +222,21 @@ export class Interaction {
       hitAt: (point) => this.hitAt(point),
       changed: () => host.changed(),
       done: () => host.setTool('move'),
+    });
+    this.drawing = new DrawTool({
+      session: host.session,
+      zoom: () => host.zoom(),
+      hitAt: (point, tolerance) => hitTest(host.scene, this.page, point, tolerance),
+      changed: () => host.changed(),
+      settings: () =>
+        host.drawSettings?.() ?? {
+          mode: 'marker',
+          color: { r: 0.11, g: 0.1, b: 0.14, a: 1 },
+          weight: 4,
+        },
+      stamp: () => host.stamp?.() ?? 'like',
+      authorName: () => host.authorName?.() ?? '',
+      react: (stamp, point) => host.react?.(stamp, point),
     });
   }
 
@@ -251,6 +277,15 @@ export class Interaction {
     if (tool === 'connector') {
       this.connectors.begin(pointer.page);
       this.state = { kind: 'connector' };
+      return;
+    }
+    if (tool === 'marker') {
+      this.drawing.begin(pointer.page);
+      this.state = { kind: 'draw' };
+      return;
+    }
+    if (tool === 'stamp') {
+      this.drawing.stampAt(pointer.page, pointer.shift);
       return;
     }
     if (tool !== 'move') return;
@@ -352,6 +387,9 @@ export class Interaction {
       case 'connector':
         this.connectors.move(pointer.page);
         return;
+      case 'draw':
+        this.drawing.move(pointer.page);
+        return;
       case 'guide':
         this.updateGuide(state, pointer);
         return;
@@ -413,6 +451,9 @@ export class Interaction {
         break;
       case 'connector':
         this.connectors.finish();
+        break;
+      case 'draw':
+        this.drawing.finish();
         break;
       default:
         break;
@@ -534,6 +575,7 @@ export class Interaction {
     this.measures = [];
     if ('gesture' in state) state.gesture?.cancel();
     if (state.kind === 'connector') this.connectors.cancel();
+    if (state.kind === 'draw') this.drawing.cancel();
     this.host.changed();
   }
 
@@ -860,6 +902,8 @@ export class Interaction {
     } else if (this.host.tool() === 'connector') {
       cursor = 'crosshair';
       this.connectors.hoverAt(point);
+    } else if (this.host.tool() === 'marker' || this.host.tool() === 'stamp') {
+      cursor = 'crosshair';
     }
     if (hover !== this.hover || cursor !== this.cursor) {
       this.hover = hover;
