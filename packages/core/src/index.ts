@@ -49,8 +49,10 @@ export * from './commands/stickies';
 export {
   type ReplaceTextArgs,
   replaceText,
+  type SetParagraphListArgs,
   type SetTextRangeStyleArgs,
   type SetTextStyleArgs,
+  setParagraphList,
   setTextRangeStyle,
   setTextStyle,
   TEXT_OVERRIDE_KEYS,
@@ -159,6 +161,7 @@ export {
   type SessionOptions,
 } from './session/session';
 export { fitTexts, type TextMeasurer } from './session/text';
+export * from './text/lists';
 export {
   applyRangeStyle,
   type CharacterStyle,

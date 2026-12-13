@@ -26,6 +26,13 @@ const textDecoration = z.enum(['none', 'underline', 'strikethrough']);
 const textCase = z.enum(['original', 'upper', 'lower', 'title']);
 /** Hipervínculo (desde 1.11): una dirección. Vacío o ausente, sin vínculo. */
 const link = z.string().max(2048);
+/**
+ * Lista del párrafo (desde 1.12): con viñetas o numerada. Es del párrafo: vale lo que tiene su
+ * primer carácter (un párrafo vacío al final toma lo del salto de línea que lo empieza).
+ */
+const list = z.enum(['none', 'bullet', 'ordered']);
+/** Sangría del párrafo en niveles (desde 1.12); en una lista, el nivel del ítem. */
+const indent = z.int().min(0).max(5);
 
 export const TextStyle = z
   .object({
@@ -41,6 +48,9 @@ export const TextStyle = z
     textCase: textCase.default('original'),
     /** Hipervínculo de todo el texto (desde 1.11). */
     link: link.optional(),
+    /** Lista y sangría de todos los párrafos (desde 1.12). */
+    list: list.default('none'),
+    indent: indent.default(0),
   })
   .register(registry, { id: 'TextStyle', description: 'Estilo tipográfico de un texto.' });
 
@@ -61,6 +71,9 @@ export const TextStyleOverride = z
     fills: z.array(Paint).optional(),
     /** Hipervínculo del tramo (desde 1.11). */
     link: link.optional(),
+    /** Lista y sangría de los párrafos que empiezan en el tramo (desde 1.12). */
+    list: list.optional(),
+    indent: indent.optional(),
   })
   .register(registry, {
     id: 'TextStyleOverride',

@@ -384,8 +384,20 @@ class SvgWriter {
     const fill = paint ? this.paintAttrs(paint, 'fill') : 'fill="none"';
     const characters = text.spans.map((span) => span.text).join('');
     const lines = this.lines(text, characters);
-    // Cada tramo en su línea, como <tspan> con su estilo.
-    const body = lines
+    // Las viñetas y números de las listas, cada uno como una línea más.
+    const markers = this.markerTexts(text, characters)
+      .map((marker) => this.textLines(marker.text, marker.characters, [marker.line]))
+      .join('');
+    return `<text xml:space="preserve" ${fill}>${this.textLines(text, characters, lines)}${markers}</text>`;
+  }
+
+  /** Cada tramo en su línea, como <tspan> con su estilo. */
+  private textLines(
+    text: SceneText,
+    characters: string,
+    lines: readonly { start: number; end: number; baseline: number; left: number }[],
+  ): string {
+    return lines
       .map((line) => {
         let offset = 0;
         const parts: string[] = [];
@@ -403,27 +415,71 @@ class SvgWriter {
         return `<tspan x="${n(line.left)}" y="${n(line.baseline)}">${parts.join('')}</tspan>`;
       })
       .join('');
-    return `<text xml:space="preserve" ${fill}>${body}</text>`;
   }
 
+  /**
+   * Las líneas del texto y, aparte, las viñetas y números de las listas (ADR 0069): cada una
+   * como una línea de un texto propio, con el estilo del tramo del ítem.
+   */
   private lines(
     text: SceneText,
     characters: string,
   ): { start: number; end: number; baseline: number; left: number }[] {
+    return this.layoutLines(text, characters).lines;
+  }
+
+  private markerTexts(
+    text: SceneText,
+    characters: string,
+  ): {
+    text: SceneText;
+    characters: string;
+    line: { start: number; end: number; baseline: number; left: number };
+  }[] {
+    return this.layoutLines(text, characters).markers.flatMap((marker) => {
+      const span = text.spans[marker.span];
+      if (!span) return [];
+      return [
+        {
+          text: { ...text, spans: [{ ...span, text: marker.text }] },
+          characters: marker.text,
+          line: { start: 0, end: marker.text.length, baseline: marker.baseline, left: marker.left },
+        },
+      ];
+    });
+  }
+
+  private layoutLines(
+    text: SceneText,
+    characters: string,
+  ): {
+    lines: { start: number; end: number; baseline: number; left: number }[];
+    markers: { text: string; left: number; baseline: number; span: number }[];
+  } {
     if (this.options.text) {
       const geometry = this.options.text.geometry(text, characters);
       try {
-        return geometry.lines.map((line) => ({
-          start: line.start,
-          end: line.end,
-          baseline: line.baseline,
-          left: line.left,
-        }));
+        return {
+          lines: geometry.lines.map((line) => ({
+            start: line.start,
+            end: line.end,
+            baseline: line.baseline,
+            left: line.left,
+          })),
+          markers: [...geometry.markers],
+        };
       } finally {
         geometry.dispose();
       }
     }
-    // Sin motor: una línea por salto, con el alto aproximado de la fuente.
+    return { lines: this.approximateLines(text, characters), markers: [] };
+  }
+
+  /** Sin motor: una línea por salto, con el alto aproximado de la fuente. */
+  private approximateLines(
+    text: SceneText,
+    characters: string,
+  ): { start: number; end: number; baseline: number; left: number }[] {
     const size = text.spans[0]?.style.fontSize ?? 16;
     const height = text.spans[0]?.style.lineHeight ?? size * 1.2;
     let start = 0;

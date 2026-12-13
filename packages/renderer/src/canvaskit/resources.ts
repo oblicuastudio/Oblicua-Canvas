@@ -150,7 +150,10 @@ export function buildResources(
     const layers = Math.max(fills.length, ...own.map((list) => list?.length ?? 0));
     for (let layer = 0; layer < layers; layer++) {
       const layout = text.layout(item.text, (span) => (own[span] ?? fills)[layer]);
-      keep(layout.paragraph);
+      for (const block of layout.blocks) {
+        keep(block.paragraph);
+        if (block.marker) keep(block.marker.paragraph);
+      }
       paragraphs.push(layout);
     }
   }

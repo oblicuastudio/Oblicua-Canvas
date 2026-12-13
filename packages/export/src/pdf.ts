@@ -333,44 +333,54 @@ class PdfWriter {
     const page = this.page_;
     if (!page) return false;
     const characters = text.spans.map((span) => span.text).join('');
-    const lines = this.lines(text, characters);
     const body: Op[] = [];
-    for (const line of lines) {
-      let offset = 0;
-      let x = line.left;
-      for (const span of text.spans) {
-        const start = Math.max(line.start, offset);
-        const end = Math.min(line.end, offset + span.text.length);
-        offset += span.text.length;
-        if (end <= start) continue;
-        const piece = characters.slice(start, end).replace(/\n/g, '');
-        if (!piece) continue;
-        const paint = (span.fills ?? item.fills)[0];
-        if (paint?.kind !== 'solid') continue;
-        const font = await this.font(
-          span.style.fontFamily,
-          span.style.fontWeight,
-          span.style.italic,
-        );
-        let encoded: ReturnType<PDFFont['encodeText']>;
-        try {
-          encoded = font.encodeText(piece);
-        } catch {
-          return false;
+    // Las líneas del texto y las viñetas y números de las listas (ADR 0069).
+    const groups = [
+      { text, characters, lines: this.lines(text, characters) },
+      ...this.markerTexts(text, characters).map((marker) => ({
+        text: marker.text,
+        characters: marker.characters,
+        lines: [marker.line],
+      })),
+    ];
+    for (const group of groups)
+      for (const line of group.lines) {
+        const { text, characters } = group;
+        let offset = 0;
+        let x = line.left;
+        for (const span of text.spans) {
+          const start = Math.max(line.start, offset);
+          const end = Math.min(line.end, offset + span.text.length);
+          offset += span.text.length;
+          if (end <= start) continue;
+          const piece = characters.slice(start, end).replace(/\n/g, '');
+          if (!piece) continue;
+          const paint = (span.fills ?? item.fills)[0];
+          if (paint?.kind !== 'solid') continue;
+          const font = await this.font(
+            span.style.fontFamily,
+            span.style.fontWeight,
+            span.style.italic,
+          );
+          let encoded: ReturnType<PDFFont['encodeText']>;
+          try {
+            encoded = font.encodeText(piece);
+          } catch {
+            return false;
+          }
+          const name = page.node.newFontDictionary(font.name, font.ref).asString();
+          body.push(
+            setFillingRgbColor(paint.color.r, paint.color.g, paint.color.b),
+            setFontAndSize(name, span.style.fontSize),
+            // El espacio del nodo tiene la y hacia abajo: el texto se endereza.
+            setTextMatrix(1, 0, 0, -1, x, line.baseline),
+            showText(encoded),
+          );
+          x +=
+            font.widthOfTextAtSize(piece, span.style.fontSize) +
+            span.style.letterSpacing * piece.length;
         }
-        const name = page.node.newFontDictionary(font.name, font.ref).asString();
-        body.push(
-          setFillingRgbColor(paint.color.r, paint.color.g, paint.color.b),
-          setFontAndSize(name, span.style.fontSize),
-          // El espacio del nodo tiene la y hacia abajo: el texto se endereza.
-          setTextMatrix(1, 0, 0, -1, x, line.baseline),
-          showText(encoded),
-        );
-        x +=
-          font.widthOfTextAtSize(piece, span.style.fontSize) +
-          span.style.letterSpacing * piece.length;
       }
-    }
     ops.push(beginText(), ...body, endText());
     return true;
   }
@@ -400,23 +410,69 @@ class PdfWriter {
     return font;
   }
 
+  /**
+   * Las líneas del texto y, aparte, las viñetas y números de las listas (ADR 0069): cada una
+   * como una línea de un texto propio, con el estilo del tramo del ítem.
+   */
   private lines(
     text: SceneText,
     characters: string,
   ): { start: number; end: number; baseline: number; left: number }[] {
+    return this.layoutLines(text, characters).lines;
+  }
+
+  private markerTexts(
+    text: SceneText,
+    characters: string,
+  ): {
+    text: SceneText;
+    characters: string;
+    line: { start: number; end: number; baseline: number; left: number };
+  }[] {
+    return this.layoutLines(text, characters).markers.flatMap((marker) => {
+      const span = text.spans[marker.span];
+      if (!span) return [];
+      return [
+        {
+          text: { ...text, spans: [{ ...span, text: marker.text }] },
+          characters: marker.text,
+          line: { start: 0, end: marker.text.length, baseline: marker.baseline, left: marker.left },
+        },
+      ];
+    });
+  }
+
+  private layoutLines(
+    text: SceneText,
+    characters: string,
+  ): {
+    lines: { start: number; end: number; baseline: number; left: number }[];
+    markers: { text: string; left: number; baseline: number; span: number }[];
+  } {
     if (this.options.text) {
       const geometry = this.options.text.geometry(text, characters);
       try {
-        return geometry.lines.map((line) => ({
-          start: line.start,
-          end: line.end,
-          baseline: line.baseline,
-          left: line.left,
-        }));
+        return {
+          lines: geometry.lines.map((line) => ({
+            start: line.start,
+            end: line.end,
+            baseline: line.baseline,
+            left: line.left,
+          })),
+          markers: [...geometry.markers],
+        };
       } finally {
         geometry.dispose();
       }
     }
+    return { lines: this.approximateLines(text, characters), markers: [] };
+  }
+
+  /** Sin motor: una línea por salto, con el alto aproximado de la fuente. */
+  private approximateLines(
+    text: SceneText,
+    characters: string,
+  ): { start: number; end: number; baseline: number; left: number }[] {
     const size = text.spans[0]?.style.fontSize ?? 16;
     const height = text.spans[0]?.style.lineHeight ?? size * 1.2;
     let start = 0;

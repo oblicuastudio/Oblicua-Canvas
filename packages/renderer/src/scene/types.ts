@@ -134,9 +134,25 @@ export interface SceneTextSpan {
   readonly fills?: readonly ScenePaint[];
 }
 
+/** Un párrafo con lista o sangría (ADR 0069), en índices UTF-16 del texto. */
+export interface SceneParagraph {
+  readonly start: number;
+  /** Fin sin el salto de línea. */
+  readonly end: number;
+  readonly list: 'none' | 'bullet' | 'ordered';
+  readonly indent: number;
+  /** Viñeta o número que se dibuja al costado ("•", "1.", "a."…). */
+  readonly marker?: string;
+}
+
 /** Contenido y diseño de un texto, sin tipos de Skia. */
 export interface SceneText {
   readonly spans: readonly SceneTextSpan[];
+  /**
+   * Párrafos, solo si alguno tiene lista o sangría: entonces cada uno de esos va en su propio
+   * bloque, corrido por su sangría. Sin esto, el texto es un solo bloque.
+   */
+  readonly paragraphs?: readonly SceneParagraph[];
   readonly align: 'left' | 'center' | 'right' | 'justify';
   readonly verticalAlign: 'top' | 'center' | 'bottom';
   readonly autoResize: 'none' | 'height' | 'width-and-height';

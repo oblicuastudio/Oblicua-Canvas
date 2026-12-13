@@ -325,7 +325,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -393,7 +395,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [
                   {
@@ -1009,7 +1013,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -1077,7 +1083,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -1274,7 +1282,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -1342,7 +1352,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -1539,7 +1551,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -1607,7 +1621,9 @@
                   "textAlign": "left",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -1796,7 +1812,9 @@
                   "textAlign": "center",
                   "verticalAlign": "top",
                   "textDecoration": "none",
-                  "textCase": "original"
+                  "textCase": "original",
+                  "list": "none",
+                  "indent": 0
                 },
                 "styleRuns": [],
                 "autoResize": "height"
@@ -2040,7 +2058,9 @@
                       "textAlign": "center",
                       "verticalAlign": "top",
                       "textDecoration": "none",
-                      "textCase": "original"
+                      "textCase": "original",
+                      "list": "none",
+                      "indent": 0
                     },
                     "styleRuns": [],
                     "autoResize": "height"
@@ -2289,7 +2309,9 @@
                       "textAlign": "center",
                       "verticalAlign": "top",
                       "textDecoration": "none",
-                      "textCase": "original"
+                      "textCase": "original",
+                      "list": "none",
+                      "indent": 0
                     },
                     "styleRuns": [],
                     "autoResize": "height"

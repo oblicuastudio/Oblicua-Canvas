@@ -3,6 +3,7 @@ import { ModelError } from '../model/errors';
 import type { NodeId } from '../model/patch';
 import type { DocumentStore } from '../model/store';
 import { defineCommand } from '../session/command';
+import { type ListKind, MAX_INDENT, paragraphStyleRange, paragraphsTouching } from '../text/lists';
 import { applyRangeStyle, OVERRIDE_KEYS, spliceText, withoutKeys } from '../text/runs';
 
 export interface SetTextStyleArgs {
@@ -106,6 +107,43 @@ export const setTextRangeStyle = defineCommand<SetTextRangeStyleArgs>({
     ctx.tx.set(args.id, 'styleRuns', applyRangeStyle(node, start, end, args.patch));
   },
   mergeKey: (args) => args.mergeKey,
+});
+
+export interface SetParagraphListArgs {
+  id: NodeId;
+  /** Lo seleccionado: cambian los párrafos que toca (con el cursor quieto, el suyo). */
+  start: number;
+  end: number;
+  /** Lista nueva para esos párrafos. */
+  list?: ListKind;
+  /** Sube (1) o baja (-1) la sangría de cada uno. */
+  indentBy?: number;
+}
+
+/**
+ * Pone o saca una lista y cambia la sangría de los párrafos tocados (ADR 0069). La lista va en
+ * todos los caracteres del párrafo (con su salto de línea), así sigue al editar.
+ */
+export const setParagraphList = defineCommand<SetParagraphListArgs>({
+  id: 'text.paragraphList',
+  run(ctx, args) {
+    const node = requireText(ctx.doc, args.id);
+    let runs = node.styleRuns;
+    let changed = false;
+    for (const paragraph of paragraphsTouching(node, args.start, args.end)) {
+      const range = paragraphStyleRange(node.characters, paragraph);
+      if (!range) continue;
+      const list = args.list ?? paragraph.list;
+      const indent = Math.max(0, Math.min(MAX_INDENT, paragraph.indent + (args.indentBy ?? 0)));
+      if (list === paragraph.list && indent === paragraph.indent) continue;
+      runs = applyRangeStyle({ ...node, styleRuns: runs }, range.start, range.end, {
+        list,
+        indent,
+      });
+      changed = true;
+    }
+    if (changed) ctx.tx.set(args.id, 'styleRuns', runs);
+  },
 });
 
 /** Campos que se pueden dar por tramo (para validar lo que llega del panel). */

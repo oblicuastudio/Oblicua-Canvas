@@ -679,6 +679,19 @@
         "link": {
           "type": "string",
           "maxLength": 2048
+        },
+        "list": {
+          "type": "string",
+          "enum": [
+            "none",
+            "bullet",
+            "ordered"
+          ]
+        },
+        "indent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
         }
       },
       "description": "Campos del estilo que cambia un tramo de texto; el resto sale del estilo del texto."
@@ -5960,6 +5973,21 @@
         "link": {
           "type": "string",
           "maxLength": 2048
+        },
+        "list": {
+          "default": "none",
+          "type": "string",
+          "enum": [
+            "none",
+            "bullet",
+            "ordered"
+          ]
+        },
+        "indent": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
         }
       },
       "description": "Estilo tipográfico de un texto."

@@ -7,7 +7,7 @@ import type {
   TextStyle as SkTextStyle,
   TypefaceFontProvider,
 } from 'canvaskit-wasm';
-import type { RGBA, SceneText, SceneTextStyle } from '../scene/types';
+import type { RGBA, SceneText, SceneTextSpan, SceneTextStyle } from '../scene/types';
 import { sceneTextOf } from './content';
 import { type FontFace, type FontLibrary, familyKey } from './fonts';
 import { TextGeometry } from './geometry';
@@ -17,15 +17,111 @@ const UNBOUNDED = 1e6;
 /** Cuántas mediciones se guardan (las más recientes). */
 const MEASURE_CACHE_SIZE = 2000;
 
-/** Un párrafo armado y ubicado en el espacio local del nodo. */
-export interface TextLayout {
+/** Viñeta o número de un ítem de lista, armado aparte y ubicado al costado. */
+export interface TextMarker {
   readonly paragraph: Paragraph;
-  /** Desplazamiento del párrafo dentro de la caja (alineación vertical). */
+  readonly text: string;
+  /** Posición dentro del texto armado (como la de los bloques). */
   readonly x: number;
   readonly y: number;
-  /** Ancho con el que se armó el párrafo. */
+  /** Línea de base, para exportar. */
+  readonly baseline: number;
+  /** Tramo del que toma el estilo y el relleno. */
+  readonly span: number;
+}
+
+/**
+ * Un bloque del texto: un párrafo de SkParagraph con un rango del texto. Los párrafos comunes
+ * van juntos en un bloque; cada ítem de lista (o párrafo con sangría) va en el suyo, corrido
+ * por la sangría, así las líneas que siguen quedan alineadas (sangría francesa, ADR 0069).
+ */
+export interface TextBlock {
+  readonly paragraph: Paragraph;
+  /** Posición dentro del texto armado (`x` es la sangría). */
+  readonly x: number;
+  readonly y: number;
+  readonly height: number;
+  /** Rango del texto (sin el salto de línea que separa del bloque siguiente). */
+  readonly start: number;
+  readonly end: number;
+  readonly marker?: TextMarker;
+}
+
+/** Un texto armado y ubicado en el espacio local del nodo. */
+export interface TextLayout {
+  readonly blocks: readonly TextBlock[];
+  /** Desplazamiento de los bloques dentro de la caja (alineación vertical). */
+  readonly x: number;
+  readonly y: number;
+  /** Ancho con el que se armó. */
   readonly width: number;
   readonly height: number;
+}
+
+/** Libera los párrafos de un texto armado. */
+export function disposeLayout(layout: TextLayout): void {
+  for (const block of layout.blocks) {
+    block.paragraph.delete();
+    block.marker?.paragraph.delete();
+  }
+}
+
+/** Un tramo con el índice del tramo original (para pintarlo con su relleno). */
+interface BlockSpan extends SceneTextSpan {
+  readonly source: number;
+}
+
+/** Tramos de `[start, end)` del texto; vacío, el estilo del carácter de antes. */
+function sliceSpans(spans: readonly SceneTextSpan[], start: number, end: number): BlockSpan[] {
+  const result: BlockSpan[] = [];
+  let offset = 0;
+  let before: BlockSpan | undefined;
+  spans.forEach((span, source) => {
+    const from = Math.max(start, offset);
+    const to = Math.min(end, offset + span.text.length);
+    if (to > from)
+      result.push({ ...span, text: span.text.slice(from - offset, to - offset), source });
+    if (offset < Math.max(1, start)) before = { ...span, text: '', source };
+    offset += span.text.length;
+  });
+  if (result.length === 0) {
+    const fallback = before ?? (spans[0] ? { ...spans[0], text: '', source: 0 } : undefined);
+    if (fallback) result.push({ ...fallback, text: '' });
+  }
+  return result;
+}
+
+/** Un bloque por armar: rango, sangría y viñeta. */
+interface BlockPlan {
+  start: number;
+  end: number;
+  indent: number;
+  list: boolean;
+  marker?: string;
+}
+
+function planBlocks(text: SceneText, length: number): BlockPlan[] {
+  const paragraphs = text.paragraphs;
+  if (!paragraphs || paragraphs.length === 0) {
+    return [{ start: 0, end: length, indent: 0, list: false }];
+  }
+  const plans: BlockPlan[] = [];
+  for (const paragraph of paragraphs) {
+    const plain = paragraph.list === 'none' && paragraph.indent === 0;
+    const last = plans.at(-1);
+    if (plain && last && last.indent === 0 && !last.list) {
+      last.end = paragraph.end;
+      continue;
+    }
+    plans.push({
+      start: paragraph.start,
+      end: paragraph.end,
+      indent: paragraph.indent,
+      list: paragraph.list !== 'none',
+      ...(paragraph.marker ? { marker: paragraph.marker } : {}),
+    });
+  }
+  return plans;
 }
 
 /** Lo que necesita la escena para saber cuánto ocupa un texto (puede salirse de su caja). */
@@ -101,7 +197,7 @@ export class TextEngine implements TextLayouter {
   measure(node: MeasurableText): { width: number; height: number } {
     if (node.autoResize === 'none') return { ...node.size };
     const text = sceneTextOf(node);
-    const key = `${node.autoResize === 'height' ? node.size.width : '∞'}|${JSON.stringify(text.spans)}|${text.align}`;
+    const key = `${node.autoResize === 'height' ? node.size.width : '∞'}|${JSON.stringify(text.spans)}|${text.align}|${JSON.stringify(text.paragraphs ?? null)}`;
     const cached = this.measures.get(key);
     if (cached) {
       // Al usarla pasa al final: así se descartan primero las que no se usan.
@@ -109,22 +205,13 @@ export class TextEngine implements TextLayouter {
       this.measures.set(key, cached);
       return { ...cached };
     }
-    const paragraph = this.build(text, undefined);
-    let size: { width: number; height: number };
-    try {
-      if (node.autoResize === 'width-and-height') {
-        paragraph.layout(UNBOUNDED);
-        size = {
-          width: ceil(paragraph.getMaxIntrinsicWidth()),
-          height: ceil(paragraph.getHeight()),
-        };
-      } else {
-        paragraph.layout(Math.max(0, node.size.width));
-        size = { width: node.size.width, height: ceil(paragraph.getHeight()) };
-      }
-    } finally {
-      paragraph.delete();
-    }
+    // Ancho automático: lo que ocupa sin cortar (sin el ancho guardado, que puede quedar viejo).
+    const fit = node.autoResize === 'width-and-height';
+    const layout = this.layout(fit ? { ...text, width: 0 } : text);
+    const size = fit
+      ? { width: ceil(layout.width), height: ceil(layout.height) }
+      : { width: node.size.width, height: ceil(layout.height) };
+    disposeLayout(layout);
     this.measures.set(key, size);
     if (this.measures.size > MEASURE_CACHE_SIZE) {
       const oldest = this.measures.keys().next().value;
@@ -141,22 +228,49 @@ export class TextEngine implements TextLayouter {
   // ── Armar ────────────────────────────────────────────────────────────────────
 
   /**
-   * Arma y ubica el párrafo de un texto, pintado con `paint` (sin pintura: negro). Quien lo
-   * pide es dueño del párrafo y lo libera con `delete`.
+   * Arma y ubica un texto en bloques, pintado con `paint` (sin pintura: negro). Quien lo pide
+   * es dueño de los párrafos y los libera con `disposeLayout`.
    */
   layout(text: SceneText, paint?: Paint | ((span: number) => Paint | undefined)): TextLayout {
-    const paragraph = this.build(text, paint);
+    const length = text.spans.reduce((sum, span) => sum + span.text.length, 0);
+    const fit = text.autoResize === 'width-and-height';
+    const built = planBlocks(text, length).map((plan) => {
+      const spans = sliceSpans(text.spans, plan.start, plan.end);
+      const size = spans[0]?.style.fontSize ?? 16;
+      const step = Math.max(16, size * 1.5);
+      const x = step * (plan.indent + (plan.list ? 1 : 0));
+      const paragraph = this.build(spans, text.align, paint);
+      return { plan, spans, size, x, paragraph };
+    });
+    // El ancho: el guardado o, con ancho automático, lo que ocupa el bloque más ancho (un texto
+    // de ancho automático nunca se corta por ancho, aunque haya cambiado la fuente).
     let width = Math.max(0, text.width);
-    if (text.autoResize === 'width-and-height') {
-      // El ancho guardado puede quedar corto si cambió la fuente: un texto de ancho
-      // automático nunca se corta por ancho.
-      paragraph.layout(UNBOUNDED);
-      width = Math.max(width, ceil(paragraph.getMaxIntrinsicWidth()));
+    if (fit) {
+      for (const block of built) {
+        block.paragraph.layout(UNBOUNDED);
+        width = Math.max(width, ceil(block.x + block.paragraph.getMaxIntrinsicWidth()));
+      }
     }
-    paragraph.layout(width);
-    const height = paragraph.getHeight();
-    const free = text.height - height;
-    const y =
+    let y = 0;
+    const blocks: TextBlock[] = built.map(({ plan, spans, size, x, paragraph }) => {
+      paragraph.layout(Math.max(0, width - x));
+      const height = paragraph.getHeight();
+      const block: TextBlock = {
+        paragraph,
+        x,
+        y,
+        height,
+        start: plan.start,
+        end: plan.end,
+        ...(plan.marker
+          ? { marker: this.marker(plan.marker, spans[0], paragraph, x, y, size, paint) }
+          : {}),
+      };
+      y += height;
+      return block;
+    });
+    const free = text.height - y;
+    const offset =
       text.autoResize === 'none'
         ? text.verticalAlign === 'center'
           ? free / 2
@@ -164,7 +278,36 @@ export class TextEngine implements TextLayouter {
             ? free
             : 0
         : 0;
-    return { paragraph, x: 0, y, width, height };
+    return { blocks, x: 0, y: offset, width, height: y };
+  }
+
+  /** La viñeta o el número de un ítem: a la izquierda de su primera línea, en su línea de base. */
+  private marker(
+    text: string,
+    span: BlockSpan | undefined,
+    paragraph: Paragraph,
+    x: number,
+    y: number,
+    size: number,
+    paint: Paint | ((span: number) => Paint | undefined) | undefined,
+  ): TextMarker {
+    const source = span?.source ?? 0;
+    const markerSpans: BlockSpan[] = span ? [{ ...span, text, source }] : [];
+    const own = this.build(markerSpans, 'left', paint);
+    own.layout(UNBOUNDED);
+    const width = own.getMaxIntrinsicWidth();
+    const line = paragraph.getLineMetrics()[0];
+    const ownLine = own.getLineMetrics()[0];
+    const baseline = y + (line?.baseline ?? size);
+    const left = x + (line?.left ?? 0);
+    return {
+      paragraph: own,
+      text,
+      x: left - size * 0.45 - width,
+      y: baseline - (ownLine?.baseline ?? size),
+      baseline,
+      span: source,
+    };
   }
 
   /**
@@ -176,8 +319,21 @@ export class TextEngine implements TextLayouter {
   }
 
   extent(text: SceneText): Rect {
-    const { paragraph, y, width, height } = this.layout(text);
-    paragraph.delete();
+    const layout = this.layout(text);
+    const { y, width, height } = layout;
+    // Las viñetas pueden salirse a la izquierda de la caja.
+    const left = Math.min(0, ...layout.blocks.map((block) => block.marker?.x ?? 0));
+    disposeLayout(layout);
+    if (left < 0) {
+      const top = Math.min(0, y);
+      const bottom = Math.max(text.height, y + height);
+      return {
+        x: left,
+        y: top,
+        width: Math.max(text.width, width) - left,
+        height: bottom - top,
+      };
+    }
     const top = Math.min(0, y);
     const bottom = Math.max(text.height, y + height);
     return { x: 0, y: top, width: Math.max(text.width, width), height: bottom - top };
@@ -251,20 +407,21 @@ export class TextEngine implements TextLayouter {
   // ── Internos ─────────────────────────────────────────────────────────────────
 
   private build(
-    text: SceneText,
+    spans: readonly BlockSpan[],
+    align: SceneText['align'],
     paint: Paint | ((span: number) => Paint | undefined) | undefined,
   ): Paragraph {
     this.sync();
     const ck = this.ck;
-    const first = text.spans[0]?.style;
+    const first = spans[0]?.style;
     const builder = ck.ParagraphBuilder.MakeFromFontCollection(
       new ck.ParagraphStyle({
         textAlign:
-          text.align === 'center'
+          align === 'center'
             ? ck.TextAlign.Center
-            : text.align === 'right'
+            : align === 'right'
               ? ck.TextAlign.Right
-              : text.align === 'justify'
+              : align === 'justify'
                 ? ck.TextAlign.Justify
                 : ck.TextAlign.Left,
         ...(first ? { textStyle: this.skStyle(first) } : {}),
@@ -281,17 +438,17 @@ export class TextEngine implements TextLayouter {
         return clear;
       })();
       const transparent = this.transparent;
-      text.spans.forEach((span, index) => {
+      for (const span of spans) {
         const style = new ck.TextStyle(this.skStyle(span.style));
         if (paint) {
-          const own = typeof paint === 'function' ? paint(index) : paint;
+          const own = typeof paint === 'function' ? paint(span.source) : paint;
           builder.pushPaintStyle(style, own ?? transparent, transparent);
         } else {
           builder.pushStyle({ ...style, color: ck.BLACK });
         }
         builder.addText(span.text);
         builder.pop();
-      });
+      }
       const paragraph = builder.build();
       return paragraph;
     } finally {

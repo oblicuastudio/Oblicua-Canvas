@@ -3,10 +3,13 @@ import {
   createSticky,
   deleteNodes,
   invert,
+  type ListKind,
   type NodeId,
+  paragraphsTouching,
   type Rect,
   replaceText,
   type Session,
+  setParagraphList,
   setTextRangeStyle,
   stickyParts,
   stylesInRange,
@@ -366,6 +369,9 @@ export class TextEditor {
     this.anchor = this.input.selectionStart;
     this.focusIndex = this.input.selectionEnd;
     this.goalX = undefined;
+    if (change.text.includes(' ') && !this.composing) {
+      this.autoList(change.start, change.start + change.text.length);
+    }
     this.publish();
   }
 
@@ -433,11 +439,47 @@ export class TextEditor {
       document.getElementById(TEXT_LINK_FIELD)?.focus();
       return;
     }
+    // Listas (ADR 0069): Ctrl/⌘+Mayús+8 viñetas y +7 numerada, como en Figma.
+    if (
+      mod &&
+      event.shiftKey &&
+      !event.altKey &&
+      (event.code === 'Digit8' || event.code === 'Digit7')
+    ) {
+      event.preventDefault();
+      this.toggleList(event.code === 'Digit8' ? 'bullet' : 'ordered');
+      return;
+    }
     if (event.key === 'Tab' && !mod && !event.altKey) {
       event.preventDefault();
+      // En una lista, Tab y Mayús+Tab cambian el nivel; si no, Tab escribe una tabulación.
+      if (this.inList()) {
+        this.changeIndent(event.shiftKey ? -1 : 1);
+        return;
+      }
+      if (event.shiftKey) return;
       this.input.setRangeText('\t', this.input.selectionStart, this.input.selectionEnd, 'end');
       this.onInput();
       return;
+    }
+    // Enter en un ítem vacío sale de la lista (o sube un nivel), como en cualquier editor.
+    if (event.key === 'Enter' && !mod && !event.shiftKey && !event.altKey) {
+      const paragraph = this.collapsedParagraph();
+      if (paragraph && paragraph.list !== 'none' && paragraph.start === paragraph.end) {
+        event.preventDefault();
+        if (paragraph.indent > 0) this.changeIndent(-1);
+        else this.setList('none');
+        return;
+      }
+    }
+    // Backspace al principio de un ítem le saca la lista (el texto queda).
+    if (event.key === 'Backspace' && !mod && !event.altKey) {
+      const paragraph = this.collapsedParagraph();
+      if (paragraph && paragraph.list !== 'none' && this.focusIndex === paragraph.start) {
+        event.preventDefault();
+        this.setList('none');
+        return;
+      }
     }
     const vertical = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
     if (vertical !== 0 && !mod && !event.altKey) {
@@ -460,6 +502,107 @@ export class TextEditor {
       return;
     }
     this.goalX = undefined;
+  }
+
+  // ── Listas (ADR 0069) ────────────────────────────────────────────────────────
+
+  private selection(): { start: number; end: number } {
+    return {
+      start: Math.min(this.anchor, this.focusIndex),
+      end: Math.max(this.anchor, this.focusIndex),
+    };
+  }
+
+  /** El párrafo del cursor, si no hay nada seleccionado. */
+  private collapsedParagraph() {
+    const id = this.id;
+    const node = id === undefined ? undefined : this.node(id);
+    if (!node || this.anchor !== this.focusIndex) return undefined;
+    return paragraphsTouching(node, this.focusIndex, this.focusIndex)[0];
+  }
+
+  private inList(): boolean {
+    const id = this.id;
+    const node = id === undefined ? undefined : this.node(id);
+    if (!node) return false;
+    const { start, end } = this.selection();
+    return paragraphsTouching(node, start, end).some((paragraph) => paragraph.list !== 'none');
+  }
+
+  /** Pone o saca la lista: si todos los párrafos tocados ya la tienen, se saca. */
+  toggleList(kind: ListKind): void {
+    const id = this.id;
+    const node = id === undefined ? undefined : this.node(id);
+    if (!node) return;
+    const { start, end } = this.selection();
+    const all = paragraphsTouching(node, start, end).every((paragraph) => paragraph.list === kind);
+    this.setList(all ? 'none' : kind);
+  }
+
+  private setList(list: ListKind): void {
+    this.runParagraphCommand({ list });
+  }
+
+  private changeIndent(by: number): void {
+    this.runParagraphCommand({ indentBy: by });
+  }
+
+  private runParagraphCommand(change: { list?: ListKind; indentBy?: number }): void {
+    const id = this.id;
+    const session = this.host.session;
+    if (id === undefined || session.gestureActive) return;
+    const { start, end } = this.selection();
+    this.applying = true;
+    try {
+      session.execute(setParagraphList, { id, start, end, ...change });
+    } finally {
+      this.applying = false;
+    }
+    this.segment++;
+    this.publish();
+  }
+
+  /**
+   * Escribir "- ", "* " o "1. " al principio de un párrafo sin lista empieza una lista (como en
+   * Figma): esos caracteres se borran y el párrafo pasa a ser un ítem.
+   */
+  private autoList(insertedFrom: number, insertedTo: number): void {
+    const id = this.id;
+    const node = id === undefined ? undefined : this.node(id);
+    if (!node || id === undefined || this.anchor !== this.focusIndex) return;
+    const paragraph = paragraphsTouching(node, this.focusIndex, this.focusIndex)[0];
+    if (!paragraph || paragraph.list !== 'none') return;
+    const match = /^([-*•]|1[.)]) /.exec(node.characters.slice(paragraph.start, paragraph.end));
+    if (!match) return;
+    // Solo si lo recién escrito incluye el espacio que cierra la marca.
+    const space = paragraph.start + match[0].length - 1;
+    if (space < insertedFrom || space >= insertedTo) return;
+    const kind: ListKind = match[1]?.startsWith('1') ? 'ordered' : 'bullet';
+    const session = this.host.session;
+    this.applying = true;
+    try {
+      session.execute(replaceText, {
+        id,
+        start: paragraph.start,
+        end: paragraph.start + match[0].length,
+        text: '',
+      });
+      session.execute(setParagraphList, {
+        id,
+        start: paragraph.start,
+        end: paragraph.start,
+        list: kind,
+      });
+    } finally {
+      this.applying = false;
+    }
+    const caret = Math.max(paragraph.start, this.focusIndex - match[0].length);
+    this.mirror = this.node(id)?.characters ?? this.mirror;
+    this.input.value = this.mirror;
+    this.input.setSelectionRange(caret, caret);
+    this.anchor = caret;
+    this.focusIndex = caret;
+    this.segment++;
   }
 
   /** Negrita, cursiva o subrayado de lo seleccionado (Ctrl/⌘ + B, I o U). */

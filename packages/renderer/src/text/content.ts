@@ -1,7 +1,7 @@
-import { type CharacterStyle, resolveCharacterStyle } from '@oblicua-canvas/core';
+import { type CharacterStyle, paragraphLists, resolveCharacterStyle } from '@oblicua-canvas/core';
 import type { NodePropsOf, Paint, TextRun, TextStyle } from '@oblicua-canvas/format';
 import { paintsOf } from '../scene/build';
-import type { SceneText, SceneTextSpan, SceneTextStyle } from '../scene/types';
+import type { SceneParagraph, SceneText, SceneTextSpan, SceneTextStyle } from '../scene/types';
 
 type TextProps = Pick<NodePropsOf<'text'>, 'characters' | 'style' | 'autoResize' | 'size'> & {
   /** Opcionales: un texto sin tramos (o sin rellenos propios) los puede omitir al medir. */
@@ -45,14 +45,103 @@ export function sceneTextOf(node: TextProps): SceneText {
     index = end;
   }
   if (index < length || spans.length === 0) push(index, length, undefined);
+  const paragraphs = listParagraphs(node, runs);
   return {
     spans,
+    ...(paragraphs ? { paragraphs } : {}),
     align: node.style.textAlign,
     verticalAlign: node.style.verticalAlign,
     autoResize: node.autoResize,
     width: node.size.width,
     height: node.size.height,
   };
+}
+
+/**
+ * Viñetas por nivel. Son caracteres que traen casi todas las fuentes (los círculos huecos y
+ * cuadrados de otros editores dependen de una fuente de símbolos de reemplazo).
+ */
+const BULLETS = ['•', '–', '•'] as const;
+
+/**
+ * Los párrafos con su lista, sangría y viñeta o número (ADR 0069), o `undefined` si ninguno
+ * tiene lista ni sangría. La numeración sigue por nivel; un párrafo sin lista la corta, y un
+ * nivel más afuera reinicia los de adentro.
+ */
+function listParagraphs(node: TextProps, runs: readonly TextRun[]): SceneParagraph[] | undefined {
+  const lists = paragraphLists({
+    characters: node.characters,
+    style: node.style,
+    styleRuns: runs,
+    fills: node.fills ?? [],
+  });
+  if (!lists.some((paragraph) => paragraph.list !== 'none' || paragraph.indent > 0)) {
+    return undefined;
+  }
+  const counters: number[] = [];
+  const kinds: string[] = [];
+  return lists.map((paragraph) => {
+    if (paragraph.list === 'none') {
+      counters.length = 0;
+      kinds.length = 0;
+      return paragraph;
+    }
+    const level = paragraph.indent;
+    counters.length = level + 1;
+    kinds.length = level + 1;
+    if (kinds[level] !== paragraph.list) {
+      kinds[level] = paragraph.list;
+      counters[level] = 0;
+    }
+    const count = (counters[level] ?? 0) + 1;
+    counters[level] = count;
+    const marker =
+      paragraph.list === 'bullet'
+        ? (BULLETS[level % BULLETS.length] as string)
+        : `${ordinal(count, level % 3)}.`;
+    return { ...paragraph, marker };
+  });
+}
+
+/** Número del ítem según el nivel: 1, 2, 3 · a, b, c · i, ii, iii. */
+export function ordinal(value: number, style: number): string {
+  if (style === 1) {
+    let result = '';
+    let n = value;
+    while (n > 0) {
+      n -= 1;
+      result = String.fromCharCode(97 + (n % 26)) + result;
+      n = Math.floor(n / 26);
+    }
+    return result;
+  }
+  if (style === 2) {
+    const numerals: [number, string][] = [
+      [1000, 'm'],
+      [900, 'cm'],
+      [500, 'd'],
+      [400, 'cd'],
+      [100, 'c'],
+      [90, 'xc'],
+      [50, 'l'],
+      [40, 'xl'],
+      [10, 'x'],
+      [9, 'ix'],
+      [5, 'v'],
+      [4, 'iv'],
+      [1, 'i'],
+    ];
+    let result = '';
+    let n = value;
+    for (const [amount, numeral] of numerals) {
+      while (n >= amount) {
+        result += numeral;
+        n -= amount;
+      }
+    }
+    return result;
+  }
+  return String(value);
 }
 
 export function spanStyle(style: TextStyle | CharacterStyle): SceneTextStyle {

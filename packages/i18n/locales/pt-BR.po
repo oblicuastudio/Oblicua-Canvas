@@ -2253,6 +2253,18 @@ msgstr "Tela"
 msgid "Línea"
 msgstr "Linha"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Lista"
+msgstr "Lista"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Lista con viñetas"
+msgstr "Lista com marcadores"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Lista numerada"
+msgstr "Lista numerada"
+
 #: apps/web/src/whiteboard/StampBadge.tsx
 msgid "Listo"
 msgstr "Pronto"
@@ -2381,6 +2393,10 @@ msgstr "Mais opções para {name}"
 msgid "Más opciones para el proyecto {0}"
 msgstr "Mais opções para o projeto {0}"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Más sangría"
+msgstr "Aumentar recuo"
+
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Matiz"
 msgstr "Matiz"
@@ -2420,6 +2436,10 @@ msgstr "Médio"
 #: apps/web/src/shortcuts.ts
 msgid "Medir la distancia a otra capa"
 msgstr "Medir a distância até outra camada"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Menos sangría"
+msgstr "Diminuir recuo"
 
 #: apps/web/src/context-menu/ContextMenu.tsx
 msgid "Menú contextual"
@@ -3421,6 +3441,10 @@ msgstr "roda"
 msgid "Sacar del proyecto"
 msgstr "Tirar do projeto"
 
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Sangría"
+msgstr "Recuo"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Saturación"
@@ -3572,6 +3596,10 @@ msgstr "Sem status"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Sin extremo"
 msgstr "Sem extremidade"
+
+#: apps/web/src/panels/properties/TextSection.tsx
+msgid "Sin lista"
+msgstr "Sem lista"
 
 #: apps/web/src/prototype/PrototypePlayer.tsx
 msgid "Sin marcos para mostrar"

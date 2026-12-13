@@ -4,10 +4,14 @@ import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import {
   type CharacterStyle,
+  type ListKind,
   ModelError,
   type NodeId,
   OVERRIDE_KEYS,
+  paragraphLists,
+  paragraphsTouching,
   type Session,
+  setParagraphList,
   setTextStyle,
   stylesInRange,
   updateNodes,
@@ -27,10 +31,15 @@ import {
   CaseSensitive,
   CaseUpper,
   FoldVertical,
+  IndentDecrease,
+  IndentIncrease,
+  List,
+  ListOrdered,
   type LucideIcon,
   Minus,
   MoveHorizontal,
   MoveVertical,
+  Pilcrow,
   Square,
   Strikethrough,
   TextAlignCenter,
@@ -42,7 +51,7 @@ import {
   UnfoldVertical,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { Button, Group, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import { useFonts } from '../../fonts/react';
 import type { FontService } from '../../fonts/service';
 import { WEIGHT_NAMES } from '../../fonts/sources';
@@ -104,6 +113,24 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
   const decoration = style((s) => s.textDecoration);
   const textCase = style((s) => s.textCase);
   const link = style((s) => s.link ?? '');
+  // Listas (ADR 0069): las de los párrafos tocados si se está editando, o las de todos.
+  const paragraphs = texts.flatMap((node) =>
+    editingThis && editing
+      ? paragraphsTouching(node, editing.start, editing.end)
+      : paragraphLists(node),
+  );
+  const list = commonOf(paragraphs, (paragraph) => paragraph.list);
+  const indented = paragraphs.some((paragraph) => paragraph.indent > 0);
+  const changeParagraphs = (change: { list?: ListKind; indentBy?: number }) => {
+    if (session.gestureActive) return;
+    for (const node of texts) {
+      const range =
+        editingThis && editing
+          ? { start: editing.start, end: editing.end }
+          : { start: 0, end: node.characters.length };
+      session.execute(setParagraphList, { id: node.id, ...range, ...change });
+    }
+  };
   const autoResize = commonValue(session.doc, textIds, (node) =>
     node.type === 'text' ? node.autoResize : undefined,
   );
@@ -279,6 +306,35 @@ export function TextSection({ session, ids }: { session: Session; ids: readonly 
               { id: 'title', label: msg`Tipo título`, Icon: CaseSensitive },
             ]}
           />
+        </div>
+        <div className="text-props__row">
+          <Toggles
+            label={t`Lista`}
+            value={list}
+            onChange={(next) => changeParagraphs({ list: next })}
+            options={[
+              { id: 'none', label: msg`Sin lista`, Icon: Pilcrow },
+              { id: 'bullet', label: msg`Lista con viñetas`, Icon: List },
+              { id: 'ordered', label: msg`Lista numerada`, Icon: ListOrdered },
+            ]}
+          />
+          <Group className="toggle-group" aria-label={t`Sangría`}>
+            <Button
+              className="icon-button"
+              aria-label={t`Menos sangría`}
+              isDisabled={!indented}
+              onPress={() => changeParagraphs({ indentBy: -1 })}
+            >
+              <IndentDecrease aria-hidden="true" />
+            </Button>
+            <Button
+              className="icon-button"
+              aria-label={t`Más sangría`}
+              onPress={() => changeParagraphs({ indentBy: 1 })}
+            >
+              <IndentIncrease aria-hidden="true" />
+            </Button>
+          </Group>
         </div>
         <Toggles
           label={t`Tamaño automático`}

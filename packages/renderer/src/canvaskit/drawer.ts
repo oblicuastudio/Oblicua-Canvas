@@ -12,7 +12,7 @@ import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
 import { HANDLE_SIZE, LABEL_FONT_SIZE, type Overlay, type OverlayLabel } from '../renderer';
 import type { Scene } from '../scene/scene';
 import type { RGBA, SceneChanges, SceneItem } from '../scene/types';
-import type { TextEngine } from '../text/engine';
+import type { TextEngine, TextLayout } from '../text/engine';
 import { hasRadii, toSkColor, toSkMatrix, toSkRRect } from './convert';
 import type { ImageLibrary } from './images';
 import { buildResources, type ItemResources } from './resources';
@@ -634,9 +634,7 @@ export class SceneDrawer {
     if (hits.has(item.id) && geometry) {
       if (item.text) {
         canvas.saveLayer(this.outlineText);
-        for (const layout of resources.paragraphs) {
-          canvas.drawParagraph(layout.paragraph, layout.x, layout.y);
-        }
+        for (const layout of resources.paragraphs) drawTextLayout(canvas, layout);
         canvas.restore();
       } else {
         switch (geometry.kind) {
@@ -674,19 +672,21 @@ export class SceneDrawer {
       const paint = resources.fills[0];
       if (scale !== undefined && largest * scale < GREEK_PX && first && paint) {
         // Texto diminuto: una barra por línea, del ancho de la línea (como Figma).
-        for (const line of first.paragraph.getLineMetrics()) {
-          if (line.width <= 0) continue;
-          const top = first.y + line.baseline - line.ascent * 0.75;
-          canvas.drawRect(
-            this.ck.XYWHRect(first.x + line.left, top, line.width, line.ascent * 0.7),
-            paint,
-          );
+        for (const block of first.blocks) {
+          for (const line of block.paragraph.getLineMetrics()) {
+            if (line.width <= 0) continue;
+            const top = first.y + block.y + line.baseline - line.ascent * 0.75;
+            canvas.drawRect(
+              this.ck.XYWHRect(first.x + block.x + line.left, top, line.width, line.ascent * 0.7),
+              paint,
+            );
+          }
         }
         return;
       }
       for (const layout of resources.paragraphs) {
-        canvas.drawParagraph(layout.paragraph, layout.x, layout.y);
-        this.text?.reportMissing(layout.paragraph);
+        drawTextLayout(canvas, layout);
+        for (const block of layout.blocks) this.text?.reportMissing(block.paragraph);
       }
       return;
     }
@@ -765,5 +765,14 @@ export class SceneDrawer {
   private drop(id: NodeId): void {
     this.cache.get(id)?.dispose();
     this.cache.delete(id);
+  }
+}
+
+/** Dibuja un texto armado: cada bloque en su lugar y las viñetas de las listas (ADR 0069). */
+function drawTextLayout(canvas: Canvas, layout: TextLayout): void {
+  for (const block of layout.blocks) {
+    canvas.drawParagraph(block.paragraph, layout.x + block.x, layout.y + block.y);
+    const marker = block.marker;
+    if (marker) canvas.drawParagraph(marker.paragraph, layout.x + marker.x, layout.y + marker.y);
   }
 }

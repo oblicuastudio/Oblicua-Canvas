@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   applyCase,
   type CanvasKit,
+  disposeLayout,
   FontLibrary,
   loadCanvasKit,
   paragraphAt,
@@ -113,9 +114,11 @@ describe('medición de texto', () => {
     const missing: number[] = [];
     engine.onMissingCharacters((codepoints) => missing.push(...codepoints));
     const layout = engine.layout(sceneTextOf(node('Hola مرحبا')));
-    engine.reportMissing(layout.paragraph);
-    engine.reportMissing(layout.paragraph);
-    layout.paragraph.delete();
+    const [block] = layout.blocks;
+    if (!block) throw new Error('Sin bloque');
+    engine.reportMissing(block.paragraph);
+    engine.reportMissing(block.paragraph);
+    disposeLayout(layout);
     expect(missing).toContain('م'.codePointAt(0));
     // Cada carácter se avisa una sola vez.
     expect(new Set(missing).size).toBe(missing.length);
@@ -259,6 +262,68 @@ describe('geometría para editar', () => {
     expect(trailing.caret(2).top).toBeGreaterThan(trailing.caret(0).top);
     trailing.dispose();
     engine.dispose();
+  });
+
+  it('listas: sangría francesa, viñeta al costado y cursor en todo el texto (ADR 0069)', () => {
+    const engine = new TextEngine(ck, testFontLibrary());
+    const characters = 'Compras\nleche entera y pan del día\nhuevos';
+    const runs = [{ start: 8, end: characters.length, style: { list: 'bullet' as const } }];
+    const text = sceneTextOf({
+      characters,
+      style: style(),
+      styleRuns: runs,
+      autoResize: 'height',
+      size: { width: 120, height: 200 },
+    });
+    expect(text.paragraphs?.map((paragraph) => paragraph.marker ?? '')).toEqual(['', '•', '•']);
+    const geometry = engine.geometry(text, characters);
+    const first = geometry.lines[0];
+    const item = geometry.lines.filter((line) => line.start >= 8 && line.start < 34);
+    // El ítem se corta en varias líneas, todas corridas por la sangría.
+    expect(item.length).toBeGreaterThan(1);
+    for (const line of item) expect(line.left).toBeGreaterThan((first?.left ?? 0) + 10);
+    // La viñeta va a la izquierda del ítem, en su línea de base.
+    expect(geometry.markers).toHaveLength(2);
+    expect(geometry.markers[0]?.left).toBeLessThan(item[0]?.left ?? 0);
+    expect(geometry.markers[0]?.baseline).toBeCloseTo(item[0]?.baseline ?? 0, 3);
+    // El cursor recorre los bloques: antes del salto, al final del título; después, en el ítem.
+    expect(geometry.caret(7).top).toBe(geometry.caret(0).top);
+    expect(geometry.caret(8).x).toBeCloseTo(item[0]?.left ?? 0, 0);
+    expect(geometry.indexAt({ x: 1000, y: 1000 })).toBe(characters.length);
+    expect(geometry.selectionRects(0, characters.length).length).toBeGreaterThan(3);
+    geometry.dispose();
+    // Medir cuenta la sangría.
+    const plain = engine.measure({
+      characters,
+      style: style(),
+      autoResize: 'width-and-height',
+      size: { width: 1, height: 1 },
+    });
+    const listed = engine.measure({
+      characters,
+      style: style(),
+      styleRuns: runs,
+      autoResize: 'width-and-height',
+      size: { width: 1, height: 1 },
+    });
+    expect(listed.width).toBeGreaterThan(plain.width);
+    engine.dispose();
+  });
+
+  it('las listas numeradas cuentan por nivel', () => {
+    const characters = 'a\nb\nc\nd';
+    const text = sceneTextOf({
+      characters,
+      style: style(),
+      styleRuns: [
+        { start: 0, end: 4, style: { list: 'ordered' as const } },
+        { start: 4, end: 6, style: { list: 'ordered' as const, indent: 1 } },
+        { start: 6, end: 7, style: { list: 'ordered' as const } },
+      ],
+      autoResize: 'height',
+      size: { width: 120, height: 200 },
+    });
+    expect(text.paragraphs?.map((paragraph) => paragraph.marker)).toEqual(['1.', '2.', 'a.', '3.']);
   });
 
   it('palabras y párrafos para el doble y el triple clic', () => {

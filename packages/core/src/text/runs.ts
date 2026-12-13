@@ -24,6 +24,8 @@ export const OVERRIDE_KEYS = [
   'textCase',
   'fills',
   'link',
+  'list',
+  'indent',
 ] as const satisfies readonly (keyof TextStyleOverride)[];
 
 export type OverrideKey = (typeof OVERRIDE_KEYS)[number];
@@ -95,6 +97,8 @@ export function resolve(
     textDecoration: override.textDecoration ?? style.textDecoration,
     textCase: override.textCase ?? style.textCase,
     fills: override.fills ?? text.fills,
+    list: override.list ?? style.list,
+    indent: override.indent ?? style.indent,
     // Un vínculo vacío en un tramo quita el del texto entero en esa parte.
     ...((override.link ?? style.link) ? { link: override.link ?? style.link } : {}),
   };

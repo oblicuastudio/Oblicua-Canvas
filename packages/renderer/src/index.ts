@@ -47,13 +47,16 @@ export {
   shapeWithTextGeometry,
 } from './scene/whiteboard-shapes';
 export { SpatialIndex } from './spatial/index';
-export { applyCase, lineHeightPx, sceneTextOf } from './text/content';
+export { applyCase, lineHeightPx, ordinal, sceneTextOf } from './text/content';
 export {
+  disposeLayout,
   type LabelStyle,
   type MeasurableText,
+  type TextBlock,
   TextEngine,
   type TextLayout,
   type TextLayouter,
+  type TextMarker,
 } from './text/engine';
 export {
   FALLBACK_FAMILY,
