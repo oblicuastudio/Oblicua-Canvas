@@ -282,6 +282,8 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
    - **Importar páginas web mejor:** inferir auto-layout desde el flex y el grid de CSS, y reconocer componentes que se repiten.
 5. **Errores conocidos:**
    - `files.spec.ts` (guardar y volver a abrir) a veces falla con toda la suite y pasa sola (esperando el diálogo de archivos).
+   - En WebKit, `home.spec.ts` "un diseño con tamaño…" falla (no aparece la miniatura del archivo reciente); ya fallaba antes de la Pizarra. Otras de WebKit fallan de vez en cuando y pasan al repetirlas.
+   - Los emojis y los símbolos fuera de la fuente del texto (◦, ▪, ⭐…) salen como un cuadrado rayado en el lienzo: la fuente de reemplazo no se dibuja bien en CanvasKit. Por eso los sellos usan íconos y las viñetas, •/–.
    - 6 avisos de lint: 1 en el spike de Tauri y 5 en `app.css` (`noDescendingSpecificity`): son falsos positivos entre componentes distintos (`.ai-launcher svg` contra `.layer-row__chevron svg`).
    - Corregidos el 2026-12-11: "Ver todo" y la miniatura ya no cuentan lo que un marco recorta; al abrir un documento, cuando cargan sus fuentes, se reacomodan los textos automáticos y el auto-layout (sin entrar en el historial, y sin medir los de una fuente que falta); lo publicado ya no dice "Versión de desarrollo".
 6. **Calidad e infraestructura:**
@@ -324,7 +326,7 @@ El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor,
 - **Colaborar:** leer y responder comentarios; leer los flujos del prototipo.
 - **Cómo se conecta:** MCP por HTTP en el servidor de Oblicua Canvas, con un enlace o token de la sala como permiso (lectura o edición), y una habilidad para Claude Code.
 
-- **Estado del repositorio (2026-12-11):** `main` está subido a `origin`, y P1 y la publicación están en la rama `feat/p1-figma`, sin unir. Todo está subido, y el 2026-12-11 se volvió a publicar en Cloudflare el editor y el servidor (con las rutas de proyectos y los datos del Inicio). El repositorio es [oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas) (privado) y todo está ahí, menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
+- **Estado del repositorio (2026-12-13):** `main` está subido a `origin`, y P1, la Pizarra y la publicación están en la rama `feat/p1-figma`, sin unir. Todo está subido (hasta `ac3fd5a`), y el 2026-12-13 se volvió a publicar el editor en Cloudflare (el servidor no cambió desde el 2026-12-11). El repositorio es [oblicuastudio/Oblicua-Canvas](https://github.com/oblicuastudio/Oblicua-Canvas) (privado) y todo está ahí, menos H27, que está en `git stash` ("H27 en pausa"; al recuperarlo hay que pasarlo por el renombrado: `@oblik/*` → `@oblicua-canvas/*`). Último tag: `v0.3.0`.
   - Hecho después de H26: pulido de la interfaz (opciones con íconos, ventanas y comentarios arrastrables, tamaños de marco), Alt + arrastrar en capas chicas y el renombrado a **Oblicua Canvas** (paquetes `@oblicua-canvas/*`, archivos `.ocanvas`, API de plugins `oblicua.*`, variables `OBLICUA_*`). Las claves locales del navegador (IndexedDB, localStorage) conservan el nombre `oblik` a propósito, para no perder lo guardado.
   - Después: Inicio con comunidad de plantillas (`f27f0c8`, `84b4b8a`) e integración con OBLICUA AI (`c434c76`, ADR 0045).
   - Después: variables, estilos y propiedades de componente como mapas por id en Loro (ADR 0046).
