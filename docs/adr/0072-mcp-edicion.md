@@ -24,3 +24,4 @@ M1 (ADR 0071) dejó el MCP de Oblicua Canvas en el servidor de sync, con herrami
 - Cada pedido de edición agrega un par nuevo al vector de versiones de Loro.
 - El Worker pesa 2,8 MB comprimido con el MCP y Taffy.
 - Notas, formas con texto, conectores, comentarios y código quedan para M3.
+- Al publicar el servidor, una sala que tiene gente conectada puede seguir con el código anterior hasta que se vacía (el 2026-12-13, una sala abierta desde antes siguió sin las herramientas nuevas y una nueva ya las tenía). Para probar algo recién publicado, conviene usar un archivo compartido nuevo o cerrar el que está abierto.
