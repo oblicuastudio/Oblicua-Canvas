@@ -305,7 +305,7 @@ El tag `v0.3.0` (local) marca el cierre de la Fase 3: colaboración en tiempo re
    - horas por semana de cada integrante;
    - después: la app de escritorio (H30) y el formato compartido con la suite (H31).
 
-El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor, como el MCP de Figma):
+El MCP de Oblicua Canvas (para que Claude y otros agentes diseñen en el editor, como el MCP de Figma). El plan, con la decisión de dónde corre por aprobar, está en [docs/informes/plan-mcp.md](docs/informes/plan-mcp.md):
 
 - **Leer:**
   - documentos del dispositivo o de una sala, páginas y árbol de capas;
