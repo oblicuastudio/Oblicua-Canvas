@@ -19,6 +19,7 @@ Con M1 (ADR 0071) y M2 (ADR 0072) el agente lee y edita las capas de un archivo 
 
 ## Consecuencias
 
-- El MCP tiene 23 herramientas: 11 de lectura (también con "Puede ver") y 12 que editan.
+- El MCP tiene 24 herramientas: 11 de lectura (también con "Puede ver") y 13 que editan.
 - El Worker pesa 2,84 MB comprimido; el motor del lienzo sigue afuera.
 - Las imágenes del código exportado salen como nombres de archivo, sin los bytes.
+- Publicado el 2026-12-14 (servidor `7851dfec`) y probado en producción con un archivo nuevo: página de Pizarra, diagrama de flujo con conectores y textos, nota y comentario del agente.
