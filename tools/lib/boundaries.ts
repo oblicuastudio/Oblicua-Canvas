@@ -33,6 +33,7 @@ export const RULES: Readonly<Record<string, readonly string[] | '*'>> = {
     '@oblicua-canvas/format',
     '@oblicua-canvas/sync',
     '@oblicua-canvas/layout',
+    '@oblicua-canvas/export',
   ],
   '@oblicua-canvas/ui': [],
   '@oblicua-canvas/i18n': [],

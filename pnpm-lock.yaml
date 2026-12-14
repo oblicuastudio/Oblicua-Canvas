@@ -468,6 +468,9 @@ importers:
       '@oblicua-canvas/core':
         specifier: workspace:*
         version: link:../core
+      '@oblicua-canvas/export':
+        specifier: workspace:*
+        version: link:../export
       '@oblicua-canvas/format':
         specifier: workspace:*
         version: link:../format

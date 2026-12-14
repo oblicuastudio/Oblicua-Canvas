@@ -1,5 +1,6 @@
 import type { CommandContext, NodeId } from '@oblicua-canvas/core';
 import type { OblicuaFile } from '@oblicua-canvas/format';
+import type { CommentStore } from '@oblicua-canvas/sync';
 import type { z } from 'zod';
 
 /** Qué puede hacer el agente: lo dice el token del enlace con el que se conectó. */
@@ -15,6 +16,8 @@ export interface ToolContext {
    * lo ven en vivo quienes tienen el archivo abierto (M2, ADR 0072).
    */
   edit<R>(body: (ctx: CommandContext) => R): Promise<EditOutcome<R>>;
+  /** Cambia los comentarios de la sala (abrir hilos, responder, resolver) y lo manda a la sala. */
+  comments<R>(body: (store: CommentStore) => R): Promise<R>;
 }
 
 export interface EditOutcome<R> {

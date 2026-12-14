@@ -39,8 +39,8 @@ Nombres en inglés, como las de Figma y el resto del ecosistema MCP; descripcion
 | **Leer**      | `get_document` (páginas y resumen), `get_tree` (árbol de capas, con profundidad), `get_nodes` (propiedades), `find_nodes` (por tipo, nombre o texto), `get_components`, `get_variables`, `get_styles` |
 | **Editar**    | `create_nodes` (varios en un paso, con hijos), `update_nodes`, `move_nodes`, `delete_nodes`, `group_nodes`, `set_text`, `set_auto_layout`, `apply_style`, `bind_variable`, `create_instance`          |
 | **Pizarra**   | `create_sticky`, `create_shape_with_text`, `connect` (conector entre dos piezas)                                                                                                                      |
-| **Código**    | `export_code` (React, HTML + CSS, Flutter, Roblox, Unity), `get_css` (CSS y tokens de una capa), `export_svg`                                                                                         |
-| **Colaborar** | `get_comments`, `reply_comment`, `get_prototype` (flujos del prototipo)                                                                                                                               |
+| **Código**    | `export_code` (React, HTML + CSS, Flutter, Roblox, Unity), `get_css` (CSS y tokens de una capa); `export_svg` en M4                                                                                   |
+| **Colaborar** | `get_comments`, `add_comment`, `reply_comment`, `resolve_comment`, `get_prototype` (flujos del prototipo)                                                                                             |
 
 Más una **habilidad para Claude Code** ("diseñar en Oblicua Canvas"): leer antes de editar, usar auto-layout y variables, y revisar lo hecho.
 
@@ -59,8 +59,8 @@ Uno por vez, cada uno con pruebas, ADR y su commit.
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **M1. Base y lectura**                | Paquete `@oblicua-canvas/mcp`, protocolo, ruta `/mcp` en Cloudflare y Node con el token, herramientas de lectura, "Conectar un agente" en Compartir.                               |
 | **M2. Editar**                        | Crear, cambiar, mover, agrupar y borrar; textos (medida aproximada); auto-layout; estilos y variables; instancias. Cada pedido, un cambio que se ve en vivo. Presencia del agente. |
-| **M3. Pizarra, comentarios y código** | Notas, formas con texto y conectores; comentarios; prototipo; `export_code`, `get_css`, `export_svg`.                                                                              |
-| **M4. Capturas**                      | Evaluar y, si anda, `get_screenshot` con el navegador de Cloudflare.                                                                                                               |
+| **M3. Pizarra, comentarios y código** | Notas, formas con texto y conectores; comentarios; prototipo; `export_code`, `get_css`. Hecho (ADR 0073).                                                                          |
+| **M4. Capturas**                      | Evaluar y, si anda, `get_screenshot` y `export_svg` con el navegador de Cloudflare (necesitan el motor del lienzo).                                                                |
 | **M5. Habilidad y documentación**     | Habilidad para Claude Code, guía de conexión (Claude Code y claude.ai) y una prueba de punta a punta que diseña una pantalla.                                                      |
 
 ## Riesgos

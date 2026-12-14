@@ -73,5 +73,6 @@
 | 0070 | [Arreglos de la interfaz y sellos pegados](0070-arreglos-de-la-interfaz-y-sellos-pegados.md)                            | Aceptada                                                  |
 | 0071 | [El MCP de Oblicua Canvas, en el servidor (M1)](0071-mcp-en-el-servidor.md)                                             | Aceptada                                                  |
 | 0072 | [El MCP edita (M2)](0072-mcp-edicion.md)                                                                                | Aceptada                                                  |
+| 0073 | [El MCP en la Pizarra, los comentarios y el código (M3)](0073-mcp-pizarra-comentarios-codigo.md)                        | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

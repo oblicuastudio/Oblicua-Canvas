@@ -231,6 +231,110 @@ describe('herramientas de edición', () => {
   });
 });
 
+describe('Pizarra, comentarios, prototipo y código (M3)', () => {
+  it('crea notas y formas con texto en una pizarra y las conecta con un texto', async () => {
+    const r = room();
+    const board = await r.call('create_page', { name: 'Flujo', mode: 'whiteboard' });
+    const page = r.file().document.children.find((p) => p.id === board.id);
+    expect(page?.background).toMatchObject({ r: 0.965 });
+
+    const shapes = await r.call('create_shapes_with_text', {
+      pageId: board.id,
+      shapes: [
+        { text: '¿Tiene cuenta?', x: 0, y: 0, shape: 'diamond', fill: 'yellow' },
+        { text: 'Entrar', x: 400, y: 0 },
+      ],
+    });
+    expect(shapes.ids).toHaveLength(2);
+    const [question, enter] = shapes.ids as [string, string];
+    const linked = await r.call('connect', {
+      connections: [{ from: question, to: enter, label: 'Sí' }],
+    });
+    expect(linked.isError).toBe(false);
+    const connector = r.find(linked.ids[0] as string) as {
+      type: string;
+      start: { node?: string };
+      end: { node?: string };
+      children: { type: string; characters?: string }[];
+    };
+    expect(connector.type).toBe('connector');
+    expect(connector.start.node).toBe(question);
+    expect(connector.end.node).toBe(enter);
+    expect(connector.children[0]?.characters).toBe('Sí');
+
+    const notes = await r.call('create_stickies', {
+      pageId: board.id,
+      stickies: [{ text: 'Revisar el texto del botón', x: 0, y: 300, color: 'pink' }],
+    });
+    const sticky = r.find(notes.ids[0] as string) as {
+      author: string;
+      color: string;
+      children: { characters?: string }[];
+    };
+    expect(sticky).toMatchObject({ author: 'Agente IA', color: 'pink' });
+    expect(sticky.children[0]?.characters).toBe('Revisar el texto del botón');
+
+    const crossPage = await r.call('connect', {
+      connections: [{ from: question, to: 'demo-forma-7' }],
+    });
+    expect(crossPage.isError).toBe(true);
+    expect(crossPage.text).toContain('misma página');
+  });
+
+  it('abre, responde y resuelve comentarios', async () => {
+    const r = room();
+    const opened = await r.call('add_comment', {
+      nodeId: 'demo-marco-10',
+      text: 'El título queda chico.',
+    });
+    expect(opened.isError).toBe(false);
+    const listed = await r.call('get_comments', {});
+    expect(listed.text).toContain('en "Local-first" [demo-marco-10]');
+    expect(listed.text).toContain('Agente IA');
+    const threadId = /Hilo \[([^\]]+)\]/.exec(listed.text)?.[1] as string;
+    await r.call('reply_comment', { threadId, text: 'Listo, lo agrando.' });
+    expect((await r.call('get_comments', {})).text).toContain('Listo, lo agrando.');
+    await r.call('resolve_comment', { threadId });
+    expect((await r.call('get_comments', {})).text).toBe('No hay comentarios abiertos.');
+    expect((await r.call('get_comments', { includeResolved: true })).text).toContain('resuelto');
+    const missing = await r.call('reply_comment', { threadId: 'nada', text: 'Hola' });
+    expect(missing.isError).toBe(true);
+  });
+
+  it('get_prototype lista las interacciones', async () => {
+    const r = room();
+    await r.call('update_nodes', {
+      updates: [
+        {
+          id: 'demo-marco-10',
+          props: {
+            interactions: [
+              { trigger: 'click', action: { type: 'navigate', destination: 'demo-marco-14' } },
+            ],
+          },
+        },
+      ],
+    });
+    const prototype = await r.call('get_prototype', { pageId: 'demo-pagina-tarjetas' });
+    expect(prototype.text).toContain('"Local-first" [demo-marco-10]');
+    expect(prototype.text).toContain('clic → ir a "Formato abierto" [demo-marco-14]');
+  });
+
+  it('export_code y get_css', async () => {
+    const r = room();
+    const react = await r.call('export_code', { nodeId: 'demo-marco-10', target: 'react' });
+    expect(react.text).toMatch(/### \w+\.tsx/);
+    expect(react.text).toContain('export');
+    const flutter = await r.call('export_code', { nodeId: 'demo-marco-10', target: 'flutter' });
+    expect(flutter.text).toContain('```dart');
+    const css = await r.call('get_css', { nodeId: 'demo-forma-11' });
+    expect(css.text).toContain('.capa {');
+    expect(css.text).toContain('width:');
+    const page = await r.call('get_css', { nodeId: 'demo-pagina-portada' });
+    expect(page.isError).toBe(true);
+  });
+});
+
 describe('medida aproximada de textos', () => {
   const text = (props: Partial<NodePropsOf<'text'>>) =>
     ({

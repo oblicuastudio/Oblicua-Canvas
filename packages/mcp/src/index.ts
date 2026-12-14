@@ -8,7 +8,12 @@
 
 import { type CommandContext, type LayoutEngine, ModelError } from '@oblicua-canvas/core';
 import type { OblicuaFile } from '@oblicua-canvas/format';
-import { fileFromLoro, openLoroSession } from '@oblicua-canvas/sync';
+import {
+  CommentStore,
+  CommentsReadOnlyError,
+  fileFromLoro,
+  openLoroSession,
+} from '@oblicua-canvas/sync';
 import { LoroDoc } from 'loro-crdt';
 import {
   AGENT_PRESENCE_KEY,
@@ -17,6 +22,9 @@ import {
   approximateTextMeasurer,
   type TurnResult,
 } from './agent';
+import { BOARD_TOOLS } from './board-tools';
+import { CODE_TOOLS } from './code-tools';
+import { COLLAB_TOOLS } from './collab-tools';
 import { EDIT_TOOLS } from './edit-tools';
 import { handleMcpMessage, type ServerInfo } from './protocol';
 import { READ_TOOLS } from './read-tools';
@@ -50,7 +58,13 @@ export {
 } from './tool';
 
 /** Todas las herramientas del servidor. */
-export const TOOLS: readonly McpTool[] = [...READ_TOOLS, ...EDIT_TOOLS];
+export const TOOLS: readonly McpTool[] = [
+  ...READ_TOOLS,
+  ...EDIT_TOOLS,
+  ...BOARD_TOOLS,
+  ...COLLAB_TOOLS,
+  ...CODE_TOOLS,
+];
 
 export const SERVER_INFO: ServerInfo = {
   name: 'oblicua-canvas',
@@ -144,12 +158,45 @@ async function editRoom<R>(
   }
 }
 
+/** Cambia los comentarios de la sala sobre una copia de su documento y manda solo lo nuevo. */
+async function editComments<R>(
+  options: RoomMcpOptions,
+  body: (store: CommentStore) => R,
+): Promise<R> {
+  if (!options.apply) throw new McpToolError('Este servidor no permite editar.');
+  const snapshot = await options.snapshot();
+  if (snapshot.length === 0) throw emptyRoom();
+  const doc = new LoroDoc();
+  try {
+    doc.import(snapshot);
+    const start = doc.oplogVersion();
+    const store = new CommentStore(doc);
+    try {
+      let result: R;
+      try {
+        result = body(store);
+      } catch (error) {
+        if (error instanceof CommentsReadOnlyError) throw new McpToolError(error.message);
+        throw error;
+      }
+      await options.apply(doc.export({ mode: 'update', from: start }));
+      return result;
+    } finally {
+      start.free();
+      store.dispose();
+    }
+  } finally {
+    doc.free();
+  }
+}
+
 /** Atiende un mensaje MCP (el cuerpo de un POST) para una sala. */
 export function handleRoomMcp(options: RoomMcpOptions, body: unknown): Promise<unknown | null> {
   const context: ToolContext = {
     permission: options.permission,
     file: async () => fileFromSnapshot(await options.snapshot()),
     edit: (edit) => editRoom(options, edit),
+    comments: (body) => editComments(options, body),
   };
   return handleMcpMessage({ info: SERVER_INFO, tools: TOOLS, context }, body);
 }

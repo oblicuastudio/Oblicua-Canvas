@@ -68,8 +68,17 @@ describe('protocolo MCP', () => {
       inputSchema: { type: string };
       annotations: { readOnlyHint: boolean };
     }[];
-    expect(tools.map((tool) => tool.name)).toEqual(READ_TOOLS.map((tool) => tool.name));
-    expect(TOOLS.length).toBeGreaterThan(READ_TOOLS.length);
+    // Con un enlace de solo ver, solo las que leen (también comentarios, prototipo y código).
+    expect(tools.map((tool) => tool.name)).toEqual(
+      TOOLS.filter((tool) => tool.readOnly).map((tool) => tool.name),
+    );
+    expect(tools.map((tool) => tool.name)).toEqual(
+      expect.arrayContaining([
+        ...READ_TOOLS.map((tool) => tool.name),
+        'get_comments',
+        'export_code',
+      ]),
+    );
     for (const tool of tools) {
       expect(tool.inputSchema.type).toBe('object');
       expect(tool.annotations.readOnlyHint).toBe(true);
@@ -116,6 +125,7 @@ describe('protocolo MCP', () => {
         permission,
         file: async () => Promise.reject(new Error('no')),
         edit: async () => Promise.reject(new Error('no')),
+        comments: async () => Promise.reject(new Error('no')),
       },
     });
     const list = (await handleMcpMessage(options('read'), {

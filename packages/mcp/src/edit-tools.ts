@@ -29,7 +29,7 @@ import { defineTool, type EditOutcome, type McpTool, McpToolError } from './tool
 const CONTAINER_TYPES = new Set(['page', 'frame', 'section', 'component', 'group', 'instance']);
 
 /** El contenedor donde va lo nuevo: una capa, una página o, si no se dice, la primera página. */
-function containerOf(ctx: CommandContext, parentId?: string, pageId?: string): NodeId {
+export function containerOf(ctx: CommandContext, parentId?: string, pageId?: string): NodeId {
   if (parentId !== undefined) {
     const parent = ctx.doc.get(parentId);
     if (!parent) throw new McpToolError(`No hay ninguna capa con id ${parentId}.`);
@@ -61,7 +61,11 @@ function requireNode(ctx: CommandContext, id: string): Record<string, unknown> &
 }
 
 /** El árbol (poco profundo) de las capas indicadas, como queda después del cambio. */
-function describeAfter(outcome: EditOutcome<unknown>, ids: readonly NodeId[], depth = 2): string {
+export function describeAfter(
+  outcome: EditOutcome<unknown>,
+  ids: readonly NodeId[],
+  depth = 2,
+): string {
   const index = new DocumentIndex(outcome.file);
   const lines: string[] = [];
   const walk = (node: SceneNode, level: number) => {
@@ -298,7 +302,8 @@ export const createPageTool = defineTool({
       const id = createPage.run(ctx, { name });
       if (mode === 'whiteboard') {
         ctx.tx.set(id, 'mode', 'whiteboard');
-        ctx.tx.set(id, 'background', { r: 0.96, g: 0.96, b: 0.95, a: 1 });
+        // El mismo fondo claro que las plantillas de pizarra del editor.
+        ctx.tx.set(id, 'background', { r: 0.965, g: 0.961, b: 0.973, a: 1 });
       }
       return id;
     });

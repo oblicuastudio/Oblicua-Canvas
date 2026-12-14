@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@oblicua-canvas/core": "workspace:*",
+    "@oblicua-canvas/export": "workspace:*",
     "@oblicua-canvas/format": "workspace:*",
     "@oblicua-canvas/sync": "workspace:*",
     "loro-crdt": "1.19.1",
