@@ -359,6 +359,7 @@ Ver la sección 10 de la [arquitectura](docs/arquitectura.md):
 - [Especificación del formato `.ocanvas`](docs/formato/README.md)
 - [Decisiones (ADR)](docs/adr/README.md)
 - [Dirección visual](docs/identidad-visual.md)
+- [Contexto para ChatGPT](docs/README-para-ChatGPT.md): el proyecto explicado para pedir ayuda con la parte visual
 - [Investigación de Figma: funciones y oportunidades](docs/informes/investigacion-figma.md)
 - [Plan de la Pizarra (como FigJam)](docs/informes/plan-pizarra.md)
 
