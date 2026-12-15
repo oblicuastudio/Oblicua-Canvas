@@ -81,6 +81,7 @@ export class Session {
   private readonly backend: DocBackend | undefined;
   private measurer: TextMeasurer | undefined;
   private layoutEngine: LayoutEngine | undefined;
+  private mergeScope: string | undefined;
   private readonly unsubscribe: (() => void) | undefined;
 
   /** Documento nuevo con una página vacía. */
@@ -285,6 +286,15 @@ export class Session {
     };
   }
 
+  /**
+   * Mientras hay un alcance, los pasos seguidos se fusionan en uno solo del historial (por
+   * ejemplo, al arrastrar un campo numérico: cada cambio es un comando, el deshacer es uno).
+   * `undefined` lo termina.
+   */
+  setMergeScope(key: string | undefined): void {
+    this.mergeScope = key;
+  }
+
   /** Deshace el último paso propio. Devuelve `false` si no había nada para deshacer. */
   undo(): boolean {
     return this.replay('undo');
@@ -461,7 +471,7 @@ export class Session {
       selectionAfter: run.selection,
       pageBefore: before.page,
       pageAfter: run.page,
-      mergeKey: command.mergeKey?.(args),
+      mergeKey: command.mergeKey?.(args) ?? this.mergeScope,
       time: this.now(),
     };
   }

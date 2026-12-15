@@ -284,6 +284,22 @@ describe('deshacer y rehacer', () => {
     expect(opacity('rect00000001')).toBe(0.7);
   });
 
+  it('un alcance de fusión junta pasos sin clave (arrastrar un campo numérico)', () => {
+    session.setMergeScope('arrastre');
+    for (const opacity of [0.9, 0.8, 0.7]) {
+      clock += 50;
+      session.execute(updateNodes, { ids: ['rect00000001'], props: { opacity } });
+    }
+    session.setMergeScope(undefined);
+    clock += 50;
+    session.execute(updateNodes, { ids: ['rect00000001'], props: { opacity: 0.5 } });
+    expect(session.history.undoCount).toBe(2);
+    session.undo();
+    expect(opacity('rect00000001')).toBe(0.7);
+    session.undo();
+    expect(opacity('rect00000001')).toBe(1);
+  });
+
   it('los eventos indican el origen', () => {
     session.execute(createNode, rectangle());
     session.undo();

@@ -4413,6 +4413,10 @@ msgstr "Zoom"
 msgid "Zoom al 100 %"
 msgstr "Zoom al 100 %"
 
+#: apps/web/src/App.tsx
+msgid "Zoom: {percent}"
+msgstr "Zoom: {percent}"
+
 #: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Zoom: {zoom}"
 msgstr "Zoom: {zoom}"

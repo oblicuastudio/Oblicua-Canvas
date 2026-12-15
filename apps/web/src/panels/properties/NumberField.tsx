@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { NumberField as AriaNumberField, Group, Input } from 'react-aria-components';
+import { useSession } from '../../document';
 
 export interface NumberFieldProps {
   /** Nombre accesible (también el texto de la etiqueta si no hay `prefix`). */
@@ -29,7 +30,9 @@ export interface NumberFieldProps {
 
 /**
  * Campo numérico del panel de propiedades. Se escribe, se cambia con las flechas (±1, ±10
- * con Mayús, lo hace React Aria) o se arrastra la etiqueta hacia los lados.
+ * con Mayús, lo hace React Aria) o se arrastra la etiqueta hacia los lados, como en Figma.
+ * Sin `onScrub`, arrastrar usa `onChange` y la sesión junta todo el arrastre en un solo paso
+ * del historial (ADR 0078).
  */
 export function NumberField({
   label,
@@ -49,6 +52,10 @@ export function NumberField({
   onScrubEnd,
 }: NumberFieldProps) {
   const scrub = useRef<{ start: number; startX: number; value: number } | undefined>(undefined);
+  const session = useSession();
+  // Sin manejo propio del arrastre, cada cambio pasa por onChange en un alcance de fusión.
+  const custom = onScrub !== undefined;
+  const scrubTo = custom ? onScrub : onChange;
   const clamp = (next: number) =>
     Math.min(
       maxValue ?? Number.POSITIVE_INFINITY,
@@ -75,11 +82,12 @@ export function NumberField({
             aria-hidden="true"
             className="number-field__prefix"
             onPointerDown={(event) => {
-              if (isDisabled || event.button !== 0 || !onScrub) return;
+              if (isDisabled || event.button !== 0) return;
               event.currentTarget.setPointerCapture(event.pointerId);
               const start = value ?? 0;
               scrub.current = { start, startX: event.clientX, value: start };
-              onScrubStart?.();
+              if (custom) onScrubStart?.();
+              else session?.setMergeScope(`arrastre:${label}:${Date.now()}`);
             }}
             onPointerMove={(event) => {
               const state = scrub.current;
@@ -92,12 +100,19 @@ export function NumberField({
               );
               if (next === state.value) return;
               state.value = next;
-              onScrub?.(next);
+              scrubTo(next);
             }}
             onPointerUp={() => {
               if (!scrub.current) return;
               scrub.current = undefined;
-              onScrubEnd?.();
+              if (custom) onScrubEnd?.();
+              else session?.setMergeScope(undefined);
+            }}
+            onPointerCancel={() => {
+              if (!scrub.current) return;
+              scrub.current = undefined;
+              if (custom) onScrubEnd?.();
+              else session?.setMergeScope(undefined);
             }}
           >
             {prefix}

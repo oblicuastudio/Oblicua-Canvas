@@ -79,6 +79,41 @@
   bottom: calc(100% + 8px);
 }
 
+/* El zoom desplegado (ADR 0078): alejar, porcentaje, acercar y ver todo. */
+.zoom-control {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zoom-control__button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ob-text-2);
+  cursor: default;
+}
+
+.zoom-control__button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zoom-control__button[data-hovered] {
+  background: var(--ob-hover);
+  color: var(--ob-text-1);
+}
+
+.zoom-control__button[data-focus-visible] {
+  outline: 2px solid var(--ob-focus);
+  outline-offset: 1px;
+}
+
 /* El zoom, dentro de la barra de abajo: solo el porcentaje. */
 .tool-dock .zoom-menu {
   height: 34px;

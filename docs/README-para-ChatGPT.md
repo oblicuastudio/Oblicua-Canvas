@@ -177,7 +177,7 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 3. **Tema claro** completo (los tokens están preparados para un segundo tema).
 4. **Ventanas angostas:** con la barra abajo ya entra mejor; falta definir qué pasa por debajo de unos 1000 px (los paneles ocupan casi todo).
 5. **Dirección visual actualizada:** `docs/identidad-visual.md` todavía habla de un riel vertical de herramientas a la izquierda; desde el 2026-12-14 las herramientas van abajo y los modos arriba (ADR 0075). Hay que reescribirla.
-6. **Panel de Recursos:** ya está (ADR 0076); falta Fotos (elegir un proveedor) y poder arrastrar los recursos al lienzo.
+6. **Panel de Recursos:** ya está (ADR 0076); falta Fotos (elegir un proveedor), poder arrastrar los recursos al lienzo y plugins como Iconify (más colecciones de íconos), como tiene Figma.
 7. **Diálogo de Compartir:** hoy usa dos desplegables (permiso y vencimiento), contra el principio de "sin desplegables". Proponer una versión con opciones a la vista, y que la sección "Conectar un agente (MCP)" se entienda para alguien que no sabe qué es un MCP.
 8. **Primera vez (onboarding)** y **estados vacíos** (archivo vacío, sin comentarios, sin componentes, sin resultados).
 9. **Presencia del agente de IA:** cómo se ve un agente trabajando en el archivo (hoy es un cursor violeta con la etiqueta "Agente IA (MCP)") y cómo se distingue de una persona.

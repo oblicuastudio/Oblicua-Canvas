@@ -78,5 +78,6 @@
 | 0075 | [Estructura nueva del editor (modos arriba, herramientas abajo)](0075-estructura-nueva-del-editor.md)                   | Aceptada                                                  |
 | 0076 | [Panel de Recursos](0076-panel-de-recursos.md)                                                                          | Aceptada                                                  |
 | 0077 | [Imágenes livianas en memoria y zoom simple](0077-imagenes-livianas-y-zoom-simple.md)                                   | Aceptada                                                  |
+| 0078 | [Zoom que se despliega y arrastre en todos los campos numéricos](0078-zoom-desplegable-y-arrastre-en-campos.md)         | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

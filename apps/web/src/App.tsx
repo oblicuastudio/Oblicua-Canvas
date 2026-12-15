@@ -2,7 +2,17 @@ import { I18nProvider as LinguiProvider, useLingui as useLinguiRuntime } from '@
 import { useLingui } from '@lingui/react/macro';
 import { i18n, isLocale, type Locale } from '@oblicua-canvas/i18n';
 import { Button, EmptyState, Panel, ToolRail } from '@oblicua-canvas/ui';
-import { Eye, LoaderCircle, Play, Share2, Sparkles, TriangleAlert } from 'lucide-react';
+import {
+  Eye,
+  LoaderCircle,
+  Minus,
+  Play,
+  Plus,
+  Scan,
+  Share2,
+  Sparkles,
+  TriangleAlert,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   Button as AriaButton,
@@ -16,6 +26,7 @@ import { AccountDialog } from './account/AccountPanel';
 import { OblicuaPanel, useOblicuaAi } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
+import type { ZoomAction } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
@@ -54,7 +65,7 @@ import { READ_ONLY_TOOLS, SHAPE_TOOLS, TOOLS, useToolStore } from './tools';
 import { MainMenu } from './topbar/MainMenu';
 import { ModeSwitch } from './topbar/ModeSwitch';
 import { useAnimatedWidth } from './topbar/useAnimatedWidth';
-import { ZoomMenu } from './topbar/ZoomMenu';
+import { formatZoom, ZoomMenu } from './topbar/ZoomMenu';
 import { VariablesDialog } from './VariablesDialog';
 import { useVersionAutosave } from './versions/actions';
 import { VersionsDialog } from './versions/VersionsDialog';
@@ -253,8 +264,8 @@ function ToolDock({ locale }: { locale: Locale }) {
         <Sparkles aria-hidden="true" />
       </AriaButton>
       <span className="floating-bar__divider" aria-hidden="true" />
-      {/* El zoom, chico: el porcentaje abre acercar, alejar, 100 % y ver todo. */}
-      <ZoomMenu locale={locale} />
+      {/* El zoom, chico: un clic lo despliega con alejar, acercar y ver todo (ADR 0078). */}
+      <ZoomControl locale={locale} />
     </div>
   );
 }
@@ -299,6 +310,75 @@ function Tools() {
         orientation="horizontal"
       />
     </nav>
+  );
+}
+
+/**
+ * Zoom de la barra de abajo: el porcentaje solo; con un clic se despliega con alejar, acercar
+ * y ver todo, y el porcentaje abre el menú completo. Se pliega al tocar afuera o con Esc.
+ */
+function ZoomControl({ locale }: { locale: Locale }) {
+  const { t } = useLingui();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const zoom = (action: ZoomAction) => useViewStore.getState().controller?.zoom(action);
+  const percent = formatZoom(
+    useViewStore((state) => state.zoom),
+    locale,
+  );
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('pointerdown', outside, true);
+    window.addEventListener('keydown', onEscape);
+    return () => {
+      window.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [open]);
+  if (!open) {
+    return (
+      <AriaButton
+        className="zoom-menu"
+        data-testid="zoom"
+        aria-label={t`Zoom: ${percent}`}
+        aria-expanded={false}
+        onPress={() => setOpen(true)}
+      >
+        <span>{percent}</span>
+      </AriaButton>
+    );
+  }
+  return (
+    <div className="zoom-control" ref={box}>
+      <AriaButton
+        className="zoom-control__button"
+        aria-label={t`Alejar`}
+        onPress={() => zoom('out')}
+      >
+        <Minus aria-hidden="true" />
+      </AriaButton>
+      <ZoomMenu locale={locale} />
+      <AriaButton
+        className="zoom-control__button"
+        aria-label={t`Acercar`}
+        onPress={() => zoom('in')}
+      >
+        <Plus aria-hidden="true" />
+      </AriaButton>
+      <AriaButton
+        className="zoom-control__button"
+        aria-label={t`Ver todo`}
+        onPress={() => zoom('fit-all')}
+      >
+        <Scan aria-hidden="true" />
+      </AriaButton>
+    </div>
   );
 }
 
