@@ -151,7 +151,7 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 - **Arriba a la derecha:** herramientas de la sesión (en la Pizarra), avatares, Presentar y **Compartir** (botón violeta).
 - **Abajo al centro, la barra de herramientas** (`apps/web/src/App.tsx`): Mover, Marco, Sección, un botón de Formas con la última usada, Pluma, Texto, Mano, Comentar y **OBLICUA AI** (ícono con el gradiente de marca). En la Pizarra cambian (Nota, Forma con texto, Conector, Lapicera, Sello…). **Encima de la barra**, cuando corresponde, una tira de opciones a la vista (formas, colores y grosores, sellos).
 - **Abajo a la derecha, el zoom** (alejar, porcentaje con menú, acercar, ver todo); **abajo a la izquierda, el aviso de guardado**.
-- **Panel izquierdo** (`panels/LayersPanel.tsx`, `PagesList.tsx`): páginas y árbol de capas.
+- **Panel izquierdo** con pestañas **Capas** (`panels/LayersPanel.tsx`, `PagesList.tsx`: páginas y árbol de capas) y **Recursos** (`resources/ResourcesPanel.tsx`: Elementos con formas e íconos, Texto, Subidos, Marca e IA; las fotos de stock están pendientes).
 - **Panel derecho** (`panels/properties/`), con pestañas **Diseño** y **Variables** (`panels/VariablesTab.tsx`): secciones según lo elegido (transformación, capa, auto-layout, relleno, trazo, efectos, texto, componente, exportar, prototipo…). En Desarrollo, inspección y código (`devmode/`).
 - **Sobre el lienzo (dibujado por el motor):** selección con manijas, guías inteligentes y medidas, cursores y selección de otras personas, comentarios, y en la Pizarra la **barra contextual** flotante sobre la nota o forma elegida (color, forma, relleno), los "+" para crear otra conectada, votos y sellos.
 - **Diálogos:** Compartir (enlace y "Conectar un agente (MCP)"), atajos, variables, versiones, cuenta, plugins, paleta de comandos, buscar y reemplazar.
@@ -177,7 +177,7 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 3. **Tema claro** completo (los tokens están preparados para un segundo tema).
 4. **Ventanas angostas:** con la barra abajo ya entra mejor; falta definir qué pasa por debajo de unos 1000 px (los paneles ocupan casi todo).
 5. **Dirección visual actualizada:** `docs/identidad-visual.md` todavía habla de un riel vertical de herramientas a la izquierda; desde el 2026-12-14 las herramientas van abajo y los modos arriba (ADR 0075). Hay que reescribirla.
-6. **Panel de Recursos** (lo que sigue del diseño nuevo): Elementos, Íconos, Subidos, Marca y Fotos.
+6. **Panel de Recursos:** ya está (ADR 0076); falta Fotos (elegir un proveedor) y poder arrastrar los recursos al lienzo.
 7. **Diálogo de Compartir:** hoy usa dos desplegables (permiso y vencimiento), contra el principio de "sin desplegables". Proponer una versión con opciones a la vista, y que la sección "Conectar un agente (MCP)" se entienda para alguien que no sabe qué es un MCP.
 8. **Primera vez (onboarding)** y **estados vacíos** (archivo vacío, sin comentarios, sin componentes, sin resultados).
 9. **Presencia del agente de IA:** cómo se ve un agente trabajando en el archivo (hoy es un cursor violeta con la etiqueta "Agente IA (MCP)") y cómo se distingue de una persona.
