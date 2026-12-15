@@ -24,7 +24,7 @@ Actualizado al 2026-12-14.
 - **Auto-layout** (como el de Figma, con grilla) y constraints.
 - **Prototipo:** interacciones, transiciones y vista previa.
 - **Desarrollo:** inspección, medidas, CSS y tokens, y exportación a React, HTML + CSS, Flutter, Roblox y Unity.
-- **Pizarra:** notas adhesivas, formas con texto, conectores, lapicera y resaltador, sellos y reacciones, plantillas, temporizador, votación y "seguirme" (spotlight).
+- **Pizarra** (un espacio aparte del mismo archivo, en blanco, para diagramas de casos de uso, arquitectura de la información y flujos): notas adhesivas, formas con texto, conectores, lapicera y resaltador, sellos y reacciones, plantillas, temporizador, votación y "seguirme" (spotlight).
 - **Colaboración:** compartir con enlace (ver o editar, con vencimiento), presencia en vivo, comentarios con hilos, historial de versiones, cuentas propias con archivos en la nube.
 - **Extras:** paleta de comandos, buscar y reemplazar, menú contextual, plugins, importar una página web como capas, generación de imágenes con OBLICUA AI.
 - **MCP (nuevo):** un agente de IA (como Claude) puede conectarse a un archivo compartido, leerlo y crear o cambiar capas; aparece en vivo con su cursor ("Agente IA (MCP)").

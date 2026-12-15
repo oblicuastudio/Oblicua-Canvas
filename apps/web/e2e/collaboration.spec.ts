@@ -202,6 +202,8 @@ test.describe('colaboración', () => {
     const link = await shareLink(page, 'Puede editar');
     const guest = await openAsGuest(browser, link);
     await rename(guest, 'Beto');
+    // La Pizarra es un espacio aparte del archivo (ADR 0074): Beto entra a ella.
+    await guest.getByRole('radio', { name: 'Pizarra' }).click();
     await expect(guest.getByRole('radio', { name: 'Pizarra' })).toBeChecked();
 
     // Beto presenta: los demás lo siguen solos.

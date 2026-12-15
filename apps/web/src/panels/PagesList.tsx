@@ -3,7 +3,6 @@ import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import {
-  createPage,
   deleteNodes,
   ModelError,
   moveNodes,
@@ -26,6 +25,7 @@ import {
   useDragAndDrop,
 } from 'react-aria-components';
 import { useDocumentVersion, useSelection } from '../document';
+import { createSpacePage, isWhiteboardPage, spacePages } from '../modes';
 import { usePanelStore } from './panel-store';
 import { RenameInput } from './RenameInput';
 
@@ -54,7 +54,9 @@ export function PagesList({ session }: { session: Session }) {
   useDocumentVersion(session);
   useSelection(session);
   const doc = session.doc;
-  const pages = doc.pages().map((id) => ({ id }));
+  // Solo las páginas del espacio de ahora: las de la Pizarra o las de diseño (ADR 0074).
+  const board = isWhiteboardPage(session);
+  const pages = spacePages(session, board).map((id) => ({ id }));
   const current = session.currentPage;
 
   const run = (action: () => void) => {
@@ -98,7 +100,12 @@ export function PagesList({ session }: { session: Session }) {
           className="icon-button"
           aria-label={t`Agregar página`}
           onPress={() =>
-            run(() => session.execute(createPage, { name: t`Página ${doc.pages().length + 1}` }))
+            run(() =>
+              session.execute(createSpacePage, {
+                name: board ? t`Pizarra ${pages.length + 1}` : t`Página ${pages.length + 1}`,
+                whiteboard: board,
+              }),
+            )
           }
         >
           <Plus aria-hidden="true" />

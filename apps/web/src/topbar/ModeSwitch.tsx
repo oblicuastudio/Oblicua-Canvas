@@ -5,7 +5,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { Session } from '@oblicua-canvas/core';
 import { CodeXml, Layers, type LucideIcon, Play, StickyNote } from 'lucide-react';
 import { ToggleButton, ToggleButtonGroup } from 'react-aria-components';
-import { type EditorMode, isWhiteboardPage, setEditorMode, useEditorMode } from '../modes';
+import { type EditorMode, setEditorMode, spacePages, useEditorMode } from '../modes';
 
 const MODES: readonly { id: EditorMode; label: MessageDescriptor; Icon: LucideIcon }[] = [
   { id: 'design', label: msg`Diseño`, Icon: Layers },
@@ -19,8 +19,12 @@ export function ModeSwitch({ session }: { session: Session | undefined }) {
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
   const mode = useEditorMode(session);
-  // Con un enlace de solo lectura no se puede marcar la página como pizarra.
-  const lockWhiteboard = !session || (session.readOnly && !isWhiteboardPage(session));
+  // Con un enlace de solo lectura no se puede crear la primera pizarra si no hay ninguna.
+  const lockWhiteboard = !session || (session.readOnly && spacePages(session, true).length === 0);
+  const names = {
+    board: (number: number) => t`Pizarra ${number}`,
+    design: (number: number) => t`Página ${number}`,
+  };
   return (
     <ToggleButtonGroup
       aria-label={t`Modo del editor`}
@@ -31,7 +35,7 @@ export function ModeSwitch({ session }: { session: Session | undefined }) {
       isDisabled={!session}
       onSelectionChange={(keys) => {
         const [next] = keys;
-        if (next && next !== mode) setEditorMode(session, next as EditorMode);
+        if (next && next !== mode) setEditorMode(session, next as EditorMode, names);
       }}
     >
       {MODES.map(({ id, label, Icon }) => (

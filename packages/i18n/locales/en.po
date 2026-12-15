@@ -2889,10 +2889,14 @@ msgstr "Darken"
 msgid "Página"
 msgstr "Page"
 
-#. placeholder {0}: doc.pages().length + 1
+#. placeholder {0}: pages.length + 1
 #: apps/web/src/panels/PagesList.tsx
 msgid "Página {0}"
 msgstr "Page {0}"
+
+#: apps/web/src/topbar/ModeSwitch.tsx
+msgid "Página {number}"
+msgstr "Page {number}"
 
 #: apps/web/src/App.tsx
 msgid "Página 1"
@@ -2975,6 +2979,15 @@ msgstr "Penguin"
 #: apps/web/src/topbar/ModeSwitch.tsx
 msgid "Pizarra"
 msgstr "Whiteboard"
+
+#. placeholder {0}: pages.length + 1
+#: apps/web/src/panels/PagesList.tsx
+msgid "Pizarra {0}"
+msgstr "Board {0}"
+
+#: apps/web/src/topbar/ModeSwitch.tsx
+msgid "Pizarra {number}"
+msgstr "Board {number}"
 
 #: apps/web/src/home/templates.ts
 msgid "Planificación semanal"
