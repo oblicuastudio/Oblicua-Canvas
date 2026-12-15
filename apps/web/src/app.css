@@ -79,56 +79,21 @@
   bottom: calc(100% + 8px);
 }
 
-/* Zoom abajo a la derecha, junto a la tarjeta de Propiedades. */
-.zoom-dock {
-  position: absolute;
-  right: calc(var(--ob-panel-width) + var(--shell-gap) * 2);
-  bottom: var(--shell-gap);
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 40px;
-  padding: 0 4px;
-  border: 1px solid var(--ob-border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ob-surface-1) 92%, transparent);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-}
-
-.zoom-dock__button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
+/* El zoom, dentro de la barra de abajo: solo el porcentaje. */
+.tool-dock .zoom-menu {
+  height: 34px;
+  min-width: 52px;
+  justify-content: center;
+  padding: 0 8px;
   border: 0;
-  border-radius: 8px;
   background: transparent;
   color: var(--ob-text-2);
-  cursor: default;
+  font-size: 13px;
 }
 
-.zoom-dock__button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.zoom-dock__button[data-hovered] {
+.tool-dock .zoom-menu[data-hovered] {
   background: var(--ob-hover);
   color: var(--ob-text-1);
-}
-
-.zoom-dock__button[data-focus-visible] {
-  outline: 2px solid var(--ob-focus);
-  outline-offset: 1px;
-}
-
-.zoom-dock .zoom-menu {
-  border: 0;
-  background: transparent;
-  min-width: 56px;
-  justify-content: center;
 }
 
 .topbar__start,
@@ -219,11 +184,12 @@
   padding: 0 6px;
   border: 1px solid var(--ob-border);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--ob-surface-1) 92%, transparent);
+  /* Opaco y sin desenfoque (ADR 0077): el desenfoque sobre el lienzo se recalcula en cada
+     cuadro y en compus sin placa de video traba. */
+  background: var(--ob-surface-1);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.3),
     0 14px 34px -14px rgb(0 0 0 / 0.65);
-  backdrop-filter: blur(14px);
 }
 
 .floating-bar__divider {
@@ -4720,15 +4686,6 @@
 
   .topbar__file {
     max-width: 180px;
-  }
-}
-
-/* Si no entra al lado de la barra de herramientas, el zoom pasa arriba, junto a Propiedades
-   (ADR 0075). */
-@media (max-width: 1240px) {
-  .zoom-dock {
-    top: var(--shell-top);
-    bottom: auto;
   }
 }
 

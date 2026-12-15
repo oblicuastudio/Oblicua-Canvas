@@ -1,6 +1,6 @@
 # ADR 0075: Estructura nueva del editor (modos arriba, herramientas abajo)
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada (el zoom: reemplazado por el ADR 0077)
 - **Fecha:** 2026-12-14
 
 ## Contexto

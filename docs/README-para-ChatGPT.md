@@ -141,7 +141,7 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 │ Páginas    │                  LIENZO                       │ (propiedades  │
 │ árbol de   │           (dibujado por CanvasKit)            │  de lo        │
 │ capas      │                                               │  elegido)     │
-│            │        [ herramientas · IA ]      [ − 75 % + ⛶ ] │               │
+│            │        [ herramientas · IA · 75 % ]                │               │
 └────────────┴───────────────────────────────────────────────┴───────────────┘
   Guardado
 ```
@@ -150,7 +150,7 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 - **Arriba al centro:** los **modos como pestañas** (Diseño, Prototipo, Desarrollo, Pizarra). La Pizarra es otro espacio del mismo archivo (ADR 0074).
 - **Arriba a la derecha:** herramientas de la sesión (en la Pizarra), avatares, Presentar y **Compartir** (botón violeta).
 - **Abajo al centro, la barra de herramientas** (`apps/web/src/App.tsx`): Mover, Marco, Sección, un botón de Formas con la última usada, Pluma, Texto, Mano, Comentar y **OBLICUA AI** (ícono con el gradiente de marca). En la Pizarra cambian (Nota, Forma con texto, Conector, Lapicera, Sello…). **Encima de la barra**, cuando corresponde, una tira de opciones a la vista (formas, colores y grosores, sellos).
-- **Abajo a la derecha, el zoom** (alejar, porcentaje con menú, acercar, ver todo); **abajo a la izquierda, el aviso de guardado**.
+- **El zoom** es solo el porcentaje, al final de la barra de abajo (abre un menú con acercar, alejar, 100 % y ver todo; ADR 0077); **abajo a la izquierda, el aviso de guardado**.
 - **Panel izquierdo** con pestañas **Capas** (`panels/LayersPanel.tsx`, `PagesList.tsx`: páginas y árbol de capas) y **Recursos** (`resources/ResourcesPanel.tsx`: Elementos con formas e íconos, Texto, Subidos, Marca e IA; las fotos de stock están pendientes).
 - **Panel derecho** (`panels/properties/`), con pestañas **Diseño** y **Variables** (`panels/VariablesTab.tsx`): secciones según lo elegido (transformación, capa, auto-layout, relleno, trazo, efectos, texto, componente, exportar, prototipo…). En Desarrollo, inspección y código (`devmode/`).
 - **Sobre el lienzo (dibujado por el motor):** selección con manijas, guías inteligentes y medidas, cursores y selección de otras personas, comentarios, y en la Pizarra la **barra contextual** flotante sobre la nota o forma elegida (color, forma, relleno), los "+" para crear otra conectada, votos y sellos.

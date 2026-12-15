@@ -199,7 +199,8 @@ async function openTime(
   });
   const file = join(mkdtempSync(join(tmpdir(), 'oblicua-canvas-')), 'diez-mil.ocanvas.json');
   writeFileSync(file, serializeOblicuaJson(makeSyntheticFile(NODES)));
-  await page.goto('/');
+  // Desde que existe el Inicio, el editor se abre con ?editor.
+  await page.goto('/?editor');
   await expect(page.getByRole('main', { name: 'Lienzo' })).toHaveAttribute('data-ready', '');
   const choosing = page.waitForEvent('filechooser');
   await page.keyboard.press('ControlOrMeta+o');

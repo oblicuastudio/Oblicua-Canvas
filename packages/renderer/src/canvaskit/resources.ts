@@ -1,4 +1,4 @@
-import { invert } from '@oblicua-canvas/core';
+import { invert, multiply, scaling } from '@oblicua-canvas/core';
 import type { BlendMode as OblicuaBlendMode } from '@oblicua-canvas/format';
 import { ellipsePath } from '@oblicua-canvas/vector';
 import type { CanvasKit, ImageFilter, Paint, Path, RuntimeEffect, Shader } from 'canvaskit-wasm';
@@ -326,12 +326,17 @@ function makePaint(
       return result;
     }
     const tile = paint.tile === 'repeat' ? ck.TileMode.Repeat : ck.TileMode.Decal;
+    // La copia en memoria puede ser más chica que la real (MAX_IMAGE_SIDE): la matriz va en
+    // píxeles reales, así que se escala para que la imagen ocupe lo mismo.
+    const ratio = paint.imageSize.width / image.width();
+    const matrix =
+      Math.abs(ratio - 1) < 1e-6 ? paint.matrix : multiply(paint.matrix, scaling(ratio));
     const shader = image.makeShaderOptions(
       tile,
       tile,
       ck.FilterMode.Linear,
       ck.MipmapMode.Linear,
-      toSkMatrix(paint.matrix),
+      toSkMatrix(matrix),
     );
     result.setShader(shader);
     shader.delete();

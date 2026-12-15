@@ -2,17 +2,7 @@ import { I18nProvider as LinguiProvider, useLingui as useLinguiRuntime } from '@
 import { useLingui } from '@lingui/react/macro';
 import { i18n, isLocale, type Locale } from '@oblicua-canvas/i18n';
 import { Button, EmptyState, Panel, ToolRail } from '@oblicua-canvas/ui';
-import {
-  Eye,
-  LoaderCircle,
-  Minus,
-  Play,
-  Plus,
-  Scan,
-  Share2,
-  Sparkles,
-  TriangleAlert,
-} from 'lucide-react';
+import { Eye, LoaderCircle, Play, Share2, Sparkles, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   Button as AriaButton,
@@ -26,7 +16,6 @@ import { AccountDialog } from './account/AccountPanel';
 import { OblicuaPanel, useOblicuaAi } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
-import type { ZoomAction } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
@@ -156,8 +145,7 @@ function Editor() {
         <TopBar locale={locale} documentName={name} />
         <LeftCard />
         <CanvasView session={session} />
-        <ToolDock />
-        <ZoomDock locale={locale} />
+        <ToolDock locale={locale} />
         <RightPanel session={session} />
         <StatusBar />
         <ShortcutsDialog />
@@ -244,7 +232,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
  * Barra de herramientas abajo al centro (ADR 0075), como en Figma: las herramientas del modo,
  * sus opciones a la vista (encima de la barra) y OBLICUA AI.
  */
-function ToolDock() {
+function ToolDock({ locale }: { locale: Locale }) {
   const { t } = useLingui();
   const session = useSession();
   const aiOpen = useOblicuaAi((state) => state.open);
@@ -264,30 +252,9 @@ function ToolDock() {
       >
         <Sparkles aria-hidden="true" />
       </AriaButton>
-    </div>
-  );
-}
-
-/** Zoom abajo a la derecha (ADR 0075): alejar, el porcentaje con su menú, acercar y ver todo. */
-function ZoomDock({ locale }: { locale: Locale }) {
-  const { t } = useLingui();
-  const zoom = (action: ZoomAction) => useViewStore.getState().controller?.zoom(action);
-  return (
-    <div className="zoom-dock">
-      <AriaButton className="zoom-dock__button" aria-label={t`Alejar`} onPress={() => zoom('out')}>
-        <Minus aria-hidden="true" />
-      </AriaButton>
+      <span className="floating-bar__divider" aria-hidden="true" />
+      {/* El zoom, chico: el porcentaje abre acercar, alejar, 100 % y ver todo. */}
       <ZoomMenu locale={locale} />
-      <AriaButton className="zoom-dock__button" aria-label={t`Acercar`} onPress={() => zoom('in')}>
-        <Plus aria-hidden="true" />
-      </AriaButton>
-      <AriaButton
-        className="zoom-dock__button"
-        aria-label={t`Ver todo`}
-        onPress={() => zoom('fit-all')}
-      >
-        <Scan aria-hidden="true" />
-      </AriaButton>
     </div>
   );
 }
