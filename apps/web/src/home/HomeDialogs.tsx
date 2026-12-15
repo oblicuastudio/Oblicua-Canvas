@@ -135,3 +135,80 @@ export function ConfirmDialog({
     </ModalOverlay>
   );
 }
+
+/** "A medida": pide el ancho y el alto del primer marco (Enter acepta, Esc cancela). */
+export function SizeDialog({
+  open,
+  onClose,
+  onCreate,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (width: number, height: number) => void;
+}) {
+  const { t } = useLingui();
+  const [width, setWidth] = useState('1280');
+  const [height, setHeight] = useState('800');
+  const w = Math.round(Number(width));
+  const h = Math.round(Number(height));
+  const valid = w >= 1 && h >= 1 && w <= 20_000 && h <= 20_000;
+  return (
+    <ModalOverlay
+      isOpen={open}
+      onOpenChange={(isOpen) => !isOpen && onClose()}
+      isDismissable
+      className="shortcuts__overlay"
+    >
+      <Modal className="share__modal">
+        <Dialog className="share">
+          <form
+            className="home__name-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!valid) return;
+              onClose();
+              onCreate(w, h);
+            }}
+          >
+            <Heading slot="title" className="shortcuts__title">
+              {t`Tamaño a medida`}
+            </Heading>
+            <div className="home__size-fields">
+              <label className="share__link-label">
+                {t`Ancho (px)`}
+                <input
+                  className="share__link-input"
+                  type="number"
+                  min={1}
+                  max={20000}
+                  value={width}
+                  autoFocus
+                  onChange={(event) => setWidth(event.target.value)}
+                />
+              </label>
+              <label className="share__link-label">
+                {t`Alto (px)`}
+                <input
+                  className="share__link-input"
+                  type="number"
+                  min={1}
+                  max={20000}
+                  value={height}
+                  onChange={(event) => setHeight(event.target.value)}
+                />
+              </label>
+            </div>
+            <div className="home__dialog-actions">
+              <UiButton variant="secondary" onPress={onClose}>
+                {t`Cancelar`}
+              </UiButton>
+              <UiButton variant="primary" type="submit" isDisabled={!valid}>
+                {t`Crear`}
+              </UiButton>
+            </div>
+          </form>
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  );
+}

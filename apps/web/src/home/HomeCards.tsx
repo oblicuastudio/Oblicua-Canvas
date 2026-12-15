@@ -333,11 +333,9 @@ export function TemplateCard({ template, onOpen }: { template: Template; onOpen:
   }, [template]);
   return (
     <li ref={card} className="file-card file-card--template">
-      <Button
-        className="file-card__open"
-        onPress={onOpen}
-        aria-label={t`Usar la plantilla ${name}`}
-      >
+      {/* Sin aria-label: el nombre accesible incluye lo que se ve (WCAG 2.5.3). */}
+      <Button className="file-card__open" onPress={onOpen}>
+        <span className="visually-hidden">{t`Usar la plantilla`} </span>
         <span className="file-card__preview" data-loading={url ? undefined : ''}>
           {url ? <img src={url} alt="" draggable={false} /> : null}
           <span className="file-card__use" aria-hidden="true">

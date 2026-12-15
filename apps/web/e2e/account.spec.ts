@@ -45,7 +45,7 @@ test('crear la cuenta sube los archivos de este navegador, y se abren desde otro
   const page = await first.newPage();
   const errors = collectErrors(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /Celular/ }).click();
+  await page.getByRole('button', { name: 'App móvil', exact: true }).click();
   await expect(page.getByRole('row', { name: 'iPhone 17 Pro' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
   await page.getByRole('button', { name: 'Oblicua Canvas' }).click();

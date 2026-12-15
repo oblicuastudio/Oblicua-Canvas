@@ -6,6 +6,10 @@ test.describe('plantillas de pizarra', () => {
   test('filtrar por Pizarra y abrir una: abre en el modo Pizarra', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
+    await page
+      .getByRole('navigation', { name: 'Secciones' })
+      .getByRole('button', { name: 'Comunidad' })
+      .click();
     const filter = page.getByRole('radiogroup', { name: 'Tipo de plantilla' });
     await filter.getByRole('radio', { name: 'Pizarra' }).click();
     const list = page.getByRole('list', { name: 'Plantillas de la comunidad' });

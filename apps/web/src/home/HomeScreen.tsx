@@ -1,36 +1,37 @@
-import type { MessageDescriptor } from '@lingui/core';
-import { msg } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { Plural, useLingui } from '@lingui/react/macro';
-import {
-  activateLocale,
-  isLocale,
-  LOCALE_NAMES,
-  LOCALES,
-  type Locale,
-  rememberLocale,
-} from '@oblicua-canvas/i18n';
+import { isLocale, type Locale } from '@oblicua-canvas/i18n';
 import type { StoredDocument } from '@oblicua-canvas/sync';
-import { Select, Button as UiButton } from '@oblicua-canvas/ui';
+import { Button as UiButton } from '@oblicua-canvas/ui';
 import {
-  FileUp,
+  AppWindow,
+  ArrowRight,
   Folder,
+  FolderOpen,
   House,
-  Monitor,
+  Image as ImageIcon,
+  Layers,
+  LayoutGrid,
+  List,
   MoreHorizontal,
   Plus,
   Presentation,
+  Scaling,
   Search,
+  Settings,
   Smartphone,
   Sparkles,
-  SquareUser,
   Star,
+  StickyNote,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Button as AriaButton,
   I18nProvider as AriaI18nProvider,
   Button,
+  Group,
   Menu,
   MenuItem,
   MenuTrigger,
@@ -41,15 +42,22 @@ import {
 import { AccountButton } from '../account/AccountPanel';
 import { useAccount } from '../account/auth';
 import { refreshCloud, useCloud } from '../account/cloud';
+import { useOblicuaAi } from '../ai/OblicuaPanel';
 import { SYNC_URL } from '../collab/collab';
 import { currentDocument, documentRepository, openDocumentTarget } from '../document';
 import { pickAndOpen } from '../files/files';
+import { setEditorMode } from '../modes';
 import { newDesign, openTemplate, type StartSize } from './actions';
 import { type CardAction, RecentCard, TemplateCard } from './HomeCards';
-import { ConfirmDialog, type ConfirmRequest, NameDialog, type NameRequest } from './HomeDialogs';
+import {
+  ConfirmDialog,
+  type ConfirmRequest,
+  NameDialog,
+  type NameRequest,
+  SizeDialog,
+} from './HomeDialogs';
 import './home.css';
 import { readIdea } from './idea';
-import { LiveCursors } from './LiveCursors';
 import {
   buildEntries,
   createProject,
@@ -70,38 +78,20 @@ import {
   TRASH_DAYS,
   useProjects,
 } from './library';
+import { SettingsDialog } from './SettingsDialog';
 import { TEMPLATES, type TemplateKind } from './templates';
 
-const START_SIZES: readonly (StartSize & { icon: ReactNode; label: MessageDescriptor })[] = [
-  {
-    name: 'iPhone 17 Pro',
-    width: 402,
-    height: 874,
-    icon: <Smartphone aria-hidden="true" />,
-    label: msg`Celular`,
-  },
-  {
-    name: 'Escritorio',
-    width: 1440,
-    height: 1024,
-    icon: <Monitor aria-hidden="true" />,
-    label: msg`Escritorio`,
-  },
-  {
-    name: 'Diapositiva 16:9',
-    width: 1920,
-    height: 1080,
-    icon: <Presentation aria-hidden="true" />,
-    label: msg`Presentación`,
-  },
-  {
-    name: 'Instagram (vertical)',
-    width: 1080,
-    height: 1350,
-    icon: <SquareUser aria-hidden="true" />,
-    label: msg`Publicación`,
-  },
-];
+/** Tamaños de las tarjetas de crear (ADR 0079). */
+const START_SIZES = {
+  web: { name: 'Escritorio', width: 1440, height: 1024 },
+  app: { name: 'iPhone 17 Pro', width: 402, height: 874 },
+  slides: { name: 'Diapositiva 16:9', width: 1920, height: 1080 },
+  social: { name: 'Instagram (vertical)', width: 1080, height: 1350 },
+} satisfies Record<string, StartSize>;
+
+/** Cuántos archivos recientes se ven en el Inicio (el resto, en Mis archivos). */
+const RECENT_LIMIT = 8;
+const LAYOUT_KEY = 'oblik:home-layout';
 
 /** "hace 5 minutos", "ayer", o la fecha si pasó más de un mes. */
 function edited(at: number, locale: string, now = Date.now()): string {
@@ -139,8 +129,24 @@ export function HomeScreen() {
   const projects = useProjects((state) => state.projects);
   const firstName = profileName?.trim().split(/\s+/)[0];
   const [busy, setBusy] = useState(false);
-  const community = useRef<HTMLElement>(null);
   const main = useRef<HTMLElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const [sizing, setSizing] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const [layout, setLayout] = useState<'grid' | 'list'>(() =>
+    localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid',
+  );
+  // Ctrl/⌘+K lleva al buscador, como en el mockup.
+  useEffect(() => {
+    const focus = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        search.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', focus);
+    return () => window.removeEventListener('keydown', focus);
+  }, []);
 
   const refresh = () => {
     void documentRepository()
@@ -331,14 +337,67 @@ export function HomeScreen() {
       },
     });
 
-  const languages = LOCALES.map((id) => ({ id, label: LOCALE_NAMES[id] }));
+  const startWith = (size?: StartSize) => act(() => newDesign(size));
+  const startBoard = () =>
+    act(async () => {
+      await newDesign();
+      const session = currentDocument()?.session;
+      setEditorMode(session, 'whiteboard', {
+        board: (number) => t`Pizarra ${number}`,
+        design: (number) => t`Página ${number}`,
+      });
+    });
+  const startWithAi = () =>
+    act(async () => {
+      await newDesign();
+      useOblicuaAi.getState().setOpen(true);
+    });
 
-  const grid = (empty: string, label = t`Archivos recientes`) =>
+  const creates: readonly { id: string; label: string; icon: ReactNode; onPress: () => void }[] = [
+    {
+      id: 'web',
+      label: t`Sitio web`,
+      icon: <AppWindow aria-hidden="true" />,
+      onPress: () => startWith(START_SIZES.web),
+    },
+    {
+      id: 'app',
+      label: t`App móvil`,
+      icon: <Smartphone aria-hidden="true" />,
+      onPress: () => startWith(START_SIZES.app),
+    },
+    {
+      id: 'slides',
+      label: t`Presentación`,
+      icon: <Presentation aria-hidden="true" />,
+      onPress: () => startWith(START_SIZES.slides),
+    },
+    {
+      id: 'social',
+      label: t`Redes sociales`,
+      icon: <ImageIcon aria-hidden="true" />,
+      onPress: () => startWith(START_SIZES.social),
+    },
+    {
+      id: 'board',
+      label: t`Pizarra`,
+      icon: <StickyNote aria-hidden="true" />,
+      onPress: startBoard,
+    },
+    {
+      id: 'custom',
+      label: t`A medida`,
+      icon: <Scaling aria-hidden="true" />,
+      onPress: () => setSizing(true),
+    },
+  ];
+
+  const grid = (empty: string, label = t`Archivos recientes`, limit?: number) =>
     documents === undefined ? null : visible.length === 0 ? (
       <p className="home__empty">{empty}</p>
     ) : (
-      <ul className="home__grid" aria-label={label}>
-        {visible.map((entry) => (
+      <ul className="home__grid" data-layout={layout} aria-label={label}>
+        {(limit ? visible.slice(0, limit) : visible).map((entry) => (
           <RecentCard
             key={entry.key}
             entry={entry}
@@ -351,74 +410,95 @@ export function HomeScreen() {
       </ul>
     );
 
+  const layoutSwitch = (
+    <ToggleButtonGroup
+      aria-label={t`Cómo ver los archivos`}
+      className="home__layout"
+      selectionMode="single"
+      disallowEmptySelection
+      selectedKeys={[layout]}
+      onSelectionChange={(keys) => {
+        const [next] = keys;
+        if (next !== 'grid' && next !== 'list') return;
+        setLayout(next);
+        localStorage.setItem(LAYOUT_KEY, next);
+      }}
+    >
+      <ToggleButton id="grid" className="home__layout-option" aria-label={t`En cuadrícula`}>
+        <LayoutGrid aria-hidden="true" />
+      </ToggleButton>
+      <ToggleButton id="list" className="home__layout-option" aria-label={t`En lista`}>
+        <List aria-hidden="true" />
+      </ToggleButton>
+    </ToggleButtonGroup>
+  );
+
+  const templateGrid = (items: typeof templates, label: string) =>
+    items.length === 0 ? (
+      <p className="home__empty">{t`No hay plantillas con ese nombre.`}</p>
+    ) : (
+      <ul className="home__grid home__grid--community" aria-label={label}>
+        {items.map((template) => (
+          <TemplateCard
+            key={template.id}
+            template={template}
+            onOpen={() => act(() => openTemplate(template))}
+          />
+        ))}
+      </ul>
+    );
+
+  const navItem = (next: HomeView, icon: ReactNode, label: string, count?: number) => {
+    const current = view.kind === next.kind;
+    return (
+      <Button
+        className="home__nav-item"
+        data-current={current ? '' : undefined}
+        aria-current={current ? 'page' : false}
+        onPress={() => go(next)}
+      >
+        {icon}
+        {label}
+        {count ? <span className="home__nav-count">{count}</span> : null}
+      </Button>
+    );
+  };
+
+  const searching = view.kind === 'recents' && query.trim() !== '';
+
   return (
     <AriaI18nProvider locale={locale}>
       <div className="home" data-busy={busy ? '' : undefined}>
         <aside className="home__sidebar" aria-label={t`Navegación del inicio`}>
           <div className="home__brand">
-            <img src="/oblicua-simbolo.png" alt="" width={32} height={32} />
-            <span className="home__brand-name">
-              Oblicua <strong>Canvas</strong>
+            <img src="/oblicua-simbolo.png" alt="" width={34} height={34} />
+            <span className="home__brand-text">
+              <span className="home__brand-name">Oblicua Canvas</span>
+              <span className="home__brand-by">by Oblicua Core</span>
             </span>
           </div>
-          <UiButton
-            variant="primary"
-            className="home__create"
-            onPress={() => act(() => newDesign())}
-          >
-            <Plus size={16} aria-hidden="true" />
+          <UiButton variant="primary" className="home__create" onPress={() => startWith()}>
+            <Plus size={18} aria-hidden="true" />
             {t`Nuevo diseño`}
           </UiButton>
           <nav className="home__nav" aria-label={t`Secciones`}>
-            <Button
-              className="home__nav-item"
-              data-current={view.kind === 'recents' ? '' : undefined}
-              aria-current={view.kind === 'recents' ? 'page' : false}
-              onPress={() => go({ kind: 'recents' })}
-            >
-              <House aria-hidden="true" />
-              {t`Inicio`}
-            </Button>
-            <Button
-              className="home__nav-item"
-              data-current={view.kind === 'favorites' ? '' : undefined}
-              aria-current={view.kind === 'favorites' ? 'page' : false}
-              onPress={() => go({ kind: 'favorites' })}
-            >
-              <Star aria-hidden="true" />
-              {t`Favoritos`}
-              {counts.favorites > 0 ? (
-                <span className="home__nav-count">{counts.favorites}</span>
-              ) : null}
-            </Button>
-            <Button
-              className="home__nav-item"
-              onPress={() => {
-                setView({ kind: 'recents' });
-                requestAnimationFrame(() =>
-                  community.current?.scrollIntoView({ behavior: 'smooth' }),
-                );
-              }}
-            >
-              <Sparkles aria-hidden="true" />
-              {t`Comunidad`}
-            </Button>
-            <Button
-              className="home__nav-item"
-              data-current={view.kind === 'trash' ? '' : undefined}
-              aria-current={view.kind === 'trash' ? 'page' : false}
-              onPress={() => go({ kind: 'trash' })}
-            >
-              <Trash2 aria-hidden="true" />
-              {t`Papelera`}
-              {counts.trash > 0 ? <span className="home__nav-count">{counts.trash}</span> : null}
-            </Button>
+            {navItem({ kind: 'recents' }, <House aria-hidden="true" />, t`Inicio`)}
+            {navItem({ kind: 'files' }, <FolderOpen aria-hidden="true" />, t`Mis archivos`)}
+            {navItem({ kind: 'projects' }, <Layers aria-hidden="true" />, t`Proyectos`)}
+            {navItem(
+              { kind: 'favorites' },
+              <Star aria-hidden="true" />,
+              t`Favoritos`,
+              counts.favorites,
+            )}
+            {navItem({ kind: 'community' }, <Users aria-hidden="true" />, t`Comunidad`)}
+            {navItem({ kind: 'trash' }, <Trash2 aria-hidden="true" />, t`Papelera`, counts.trash)}
           </nav>
 
           <section className="home__projects" aria-labelledby="home-projects">
             <div className="home__projects-head">
               <h2 id="home-projects" className="home__projects-title">
-                {t`Proyectos`}
+                {t`Proyectos fijados`}
               </h2>
               <Button
                 className="icon-button home__projects-add"
@@ -434,7 +514,7 @@ export function HomeScreen() {
               </p>
             ) : (
               <ul className="home__projects-list">
-                {projects.map((project) => {
+                {projects.map((project, index) => {
                   const current = view.kind === 'project' && view.id === project.id;
                   const count = counts.byProject.get(project.id) ?? 0;
                   return (
@@ -445,7 +525,11 @@ export function HomeScreen() {
                         aria-current={current ? 'page' : false}
                         onPress={() => go({ kind: 'project', id: project.id })}
                       >
-                        <Folder aria-hidden="true" />
+                        <Folder
+                          aria-hidden="true"
+                          className="home__project-icon"
+                          data-tone={index % 3}
+                        />
                         <span className="home__project-name">{project.name}</span>
                         {count > 0 ? <span className="home__nav-count">{count}</span> : null}
                       </Button>
@@ -481,258 +565,308 @@ export function HomeScreen() {
           </section>
 
           <div className="home__sidebar-footer">
-            <Button className="home__nav-item" onPress={() => act(pickAndOpen)}>
-              <FileUp aria-hidden="true" />
-              {t`Abrir un archivo`}
+            <Button className="home__nav-item" onPress={() => setSettings(true)}>
+              <Settings aria-hidden="true" />
+              {t`Configuración`}
             </Button>
-            <AccountButton />
-            <Select
-              label={t`Idioma`}
-              hideLabel
-              options={languages}
-              value={locale}
-              onChange={(next) => {
-                if (!isLocale(next)) return;
-                rememberLocale(next);
-                void activateLocale(next);
-              }}
-            />
+            <div className="home__account">
+              <AccountButton />
+            </div>
           </div>
         </aside>
 
         <main className="home__main" ref={main}>
-          {view.kind === 'recents' ? (
-            <>
-              <section
-                className="home-hero"
-                // Con archivos, el banner se achica: lo primero son tus archivos (como en Figma).
-                data-compact={entries.length > 0 ? '' : undefined}
-                aria-labelledby="home-hero"
-                onPointerMove={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  event.currentTarget.style.setProperty(
-                    '--spot-x',
-                    `${event.clientX - rect.left}px`,
-                  );
-                  event.currentTarget.style.setProperty(
-                    '--spot-y',
-                    `${event.clientY - rect.top}px`,
-                  );
+          <div className="home__topbar">
+            <form
+              className="home__search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!query.trim()) return;
+                const { name, size } = readIdea(query);
+                act(() => newDesign(size, name || undefined));
+              }}
+            >
+              <Search className="home__search-icon" aria-hidden="true" />
+              <input
+                ref={search}
+                className="home__search-input"
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  if (view.kind !== 'recents') setView({ kind: 'recents' });
                 }}
-              >
-                <div className="home-hero__spotlight" aria-hidden="true" />
-                <LiveCursors className="home-hero__cursors" />
-                <h1 id="home-hero" className="home-hero__title">
-                  {firstName
-                    ? t`¿Qué vamos a diseñar hoy, ${firstName}?`
-                    : t`¿Qué vamos a diseñar hoy?`}
-                </h1>
-                <p className="home-hero__lead">
-                  {t`Busca entre tus archivos y plantillas, o escribe una idea y la creamos al instante.`}
-                </p>
-                <form
-                  className="home-hero__prompt"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const { name, size } = readIdea(query);
-                    act(() => newDesign(size, name || undefined));
-                  }}
-                >
-                  <Search className="home-hero__prompt-icon" aria-hidden="true" />
-                  <input
-                    className="home-hero__input"
-                    type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    aria-label={t`Buscar archivos o describir un diseño nuevo`}
-                    aria-describedby="hero-hint"
-                    placeholder={t`Busca tus archivos o escribe una idea: una app de delivery, un post…`}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                  {query.trim() ? <kbd className="home-hero__kbd">Enter</kbd> : null}
+                aria-label={t`Buscar archivos y plantillas`}
+                placeholder={t`Buscar archivos y plantillas`}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <span className="home__search-keys" aria-hidden="true">
+                <kbd>Ctrl</kbd>
+                <kbd>K</kbd>
+              </span>
+            </form>
+            <AriaButton className="home__ai" onPress={startWithAi}>
+              <Sparkles aria-hidden="true" />
+              OBLICUA AI
+            </AriaButton>
+          </div>
+
+          {view.kind === 'recents' ? (
+            searching ? (
+              <>
+                <section className="home__section" aria-labelledby="home-results">
+                  <div className="home__section-head">
+                    <h1 id="home-results" className="home__section-title">
+                      {t`Resultados para «${query.trim()}»`}
+                    </h1>
+                  </div>
                   <UiButton
                     variant="primary"
-                    type="submit"
-                    className="home-hero__go"
-                    data-ready={query.trim() ? '' : undefined}
-                  >
-                    <Sparkles size={15} aria-hidden="true" />
-                    {t`Crear diseño`}
-                  </UiButton>
-                </form>
-                <p id="hero-hint" className="home-hero__hint" aria-live="polite">
-                  {guess
-                    ? t`Se abre con un marco ${guess.name} · ${guess.width} × ${guess.height}`
-                    : query.trim()
-                      ? t`Enter crea un diseño nuevo con esa idea.`
-                      : ''}
-                </p>
-              </section>
-
-              <fieldset className="home-starts">
-                <legend className="home-starts__label">{t`O empieza con un tamaño`}</legend>
-                <Button className="home-start" onPress={() => act(() => newDesign())}>
-                  <Plus aria-hidden="true" />
-                  {t`En blanco`}
-                </Button>
-                {START_SIZES.map((size) => (
-                  <Button
-                    key={size.name}
-                    className="home-start"
-                    onPress={() => act(() => newDesign(size))}
-                    aria-label={`${runtime._(size.label)} · ${size.width} × ${size.height}`}
-                  >
-                    {size.icon}
-                    {runtime._(size.label)}
-                  </Button>
-                ))}
-                <Button className="home-start" onPress={() => act(pickAndOpen)}>
-                  <FileUp aria-hidden="true" />
-                  {t`Abrir`}
-                </Button>
-              </fieldset>
-
-              <section className="home__section" aria-labelledby="home-recents">
-                <div className="home__section-head">
-                  <h2 id="home-recents" className="home__section-title">
-                    {t`Tus archivos`}
-                  </h2>
-                  {visible.length > 0 ? (
-                    <p className="home__section-note">
-                      <Plural value={visible.length} one="# archivo" other="# archivos" />
-                    </p>
-                  ) : null}
-                </div>
-                {grid(
-                  query
-                    ? t`No hay archivos con ese nombre.`
-                    : t`Todavía no hay archivos. Crea uno o empieza con una plantilla de la comunidad.`,
-                )}
-              </section>
-
-              <section
-                ref={community}
-                className="home__section home__community"
-                aria-labelledby="home-community"
-              >
-                <div className="home__section-head">
-                  <h2 id="home-community" className="home__section-title">
-                    {t`Comunidad`}
-                  </h2>
-                  <p className="home__section-note">{t`Plantillas para empezar rápido. Abrir una crea tu propia copia.`}</p>
-                  <ToggleButtonGroup
-                    aria-label={t`Tipo de plantilla`}
-                    className="home__filter"
-                    selectionMode="single"
-                    disallowEmptySelection
-                    selectedKeys={[templateKind]}
-                    onSelectionChange={(keys) => {
-                      const [next] = keys;
-                      if (next) setTemplateKind(next as TemplateKind | 'all');
+                    className="home__idea"
+                    onPress={() => {
+                      const { name, size } = readIdea(query);
+                      act(() => newDesign(size, name || undefined));
                     }}
                   >
-                    <ToggleButton id="all" className="home__filter-option">
-                      {t`Todas`}
-                    </ToggleButton>
-                    <ToggleButton id="design" className="home__filter-option">
-                      {t`Diseño`}
-                    </ToggleButton>
-                    <ToggleButton id="whiteboard" className="home__filter-option">
-                      {t`Pizarra`}
-                    </ToggleButton>
-                  </ToggleButtonGroup>
+                    <Sparkles size={15} aria-hidden="true" />
+                    {guess
+                      ? t`Crear «${query.trim()}» · ${guess.name} ${guess.width} × ${guess.height}`
+                      : t`Crear un diseño con esta idea`}
+                  </UiButton>
+                </section>
+                <section className="home__section" aria-labelledby="home-recents">
+                  <div className="home__section-head">
+                    <h2 id="home-recents" className="home__section-title">
+                      {t`Archivos`}
+                    </h2>
+                  </div>
+                  {grid(t`No hay archivos con ese nombre.`)}
+                </section>
+                <section className="home__section" aria-labelledby="home-templates">
+                  <div className="home__section-head">
+                    <h2 id="home-templates" className="home__section-title">
+                      {t`Plantillas`}
+                    </h2>
+                  </div>
+                  {templateGrid(templates, t`Plantillas de la comunidad`)}
+                </section>
+              </>
+            ) : (
+              <>
+                <div className="home__hero">
+                  <h1 className="home__hero-title">
+                    {firstName
+                      ? t`¿Qué quieres crear hoy, ${firstName}?`
+                      : t`¿Qué quieres crear hoy?`}
+                  </h1>
+                  <UiButton variant="secondary" onPress={() => act(pickAndOpen)}>
+                    <FolderOpen size={16} aria-hidden="true" />
+                    {t`Abrir archivo`}
+                  </UiButton>
                 </div>
-                {templates.length === 0 ? (
-                  <p className="home__empty">{t`No hay plantillas con ese nombre.`}</p>
-                ) : (
-                  <ul
-                    className="home__grid home__grid--community"
-                    aria-label={t`Plantillas de la comunidad`}
-                  >
-                    {templates.map((template) => (
-                      <TemplateCard
-                        key={template.id}
-                        template={template}
-                        onOpen={() => act(() => openTemplate(template))}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </section>
-            </>
+                <Group className="home__creates" aria-label={t`Crear`}>
+                  {creates.map((item) => (
+                    <Button key={item.id} className="home__create-tile" onPress={item.onPress}>
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </Button>
+                  ))}
+                </Group>
+
+                <section className="home__section" aria-labelledby="home-recents">
+                  <div className="home__section-head">
+                    <h2 id="home-recents" className="home__section-title">
+                      {t`Recientes`}
+                    </h2>
+                    {visible.length > 0 ? (
+                      <Button className="home__more" onPress={() => go({ kind: 'files' })}>
+                        {t`Ver todos`}
+                        <ArrowRight aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                    {visible.length > 0 ? layoutSwitch : null}
+                  </div>
+                  {grid(
+                    t`Todavía no hay archivos. Crea uno o empieza con una plantilla.`,
+                    t`Archivos recientes`,
+                    RECENT_LIMIT,
+                  )}
+                </section>
+
+                <section className="home__section" aria-labelledby="home-featured">
+                  <div className="home__section-head">
+                    <h2 id="home-featured" className="home__section-title">
+                      {t`Plantillas destacadas`}
+                    </h2>
+                    <Button className="home__more" onPress={() => go({ kind: 'community' })}>
+                      {t`Explorar comunidad`}
+                      <ArrowRight aria-hidden="true" />
+                    </Button>
+                  </div>
+                  {templateGrid(TEMPLATES.slice(0, 4), t`Plantillas destacadas`)}
+                </section>
+              </>
+            )
+          ) : view.kind === 'community' ? (
+            <section className="home__section home__page" aria-labelledby="home-page">
+              <div className="home__page-head">
+                <div>
+                  <h1 id="home-page" className="home__page-title">
+                    {t`Comunidad`}
+                  </h1>
+                  <p className="home__section-note">{t`Plantillas para empezar rápido. Abrir una crea tu propia copia.`}</p>
+                </div>
+                <ToggleButtonGroup
+                  aria-label={t`Tipo de plantilla`}
+                  className="home__filter"
+                  selectionMode="single"
+                  disallowEmptySelection
+                  selectedKeys={[templateKind]}
+                  onSelectionChange={(keys) => {
+                    const [next] = keys;
+                    if (next) setTemplateKind(next as TemplateKind | 'all');
+                  }}
+                >
+                  <ToggleButton id="all" className="home__filter-option">
+                    {t`Todas`}
+                  </ToggleButton>
+                  <ToggleButton id="design" className="home__filter-option">
+                    {t`Diseño`}
+                  </ToggleButton>
+                  <ToggleButton id="whiteboard" className="home__filter-option">
+                    {t`Pizarra`}
+                  </ToggleButton>
+                </ToggleButtonGroup>
+              </div>
+              {templateGrid(templates, t`Plantillas de la comunidad`)}
+            </section>
+          ) : view.kind === 'projects' ? (
+            <section className="home__section home__page" aria-labelledby="home-page">
+              <div className="home__page-head">
+                <div>
+                  <h1 id="home-page" className="home__page-title">
+                    {t`Proyectos`}
+                  </h1>
+                  <p className="home__section-note">{t`Agrupa tus archivos en proyectos: uno por cliente, tema o equipo.`}</p>
+                </div>
+                <UiButton variant="primary" onPress={() => askNewProject()}>
+                  <Plus size={15} aria-hidden="true" />
+                  {t`Nuevo proyecto`}
+                </UiButton>
+              </div>
+              {projects.length === 0 ? (
+                <p className="home__empty">{t`Todavía no hay proyectos.`}</p>
+              ) : (
+                <ul className="home__projects-grid" aria-label={t`Proyectos`}>
+                  {projects.map((project, index) => (
+                    <li key={project.id}>
+                      <Button
+                        className="home__project-card"
+                        onPress={() => go({ kind: 'project', id: project.id })}
+                      >
+                        <Folder
+                          aria-hidden="true"
+                          className="home__project-icon"
+                          data-tone={index % 3}
+                        />
+                        <span className="home__project-card-name">{project.name}</span>
+                        <span className="home__section-note">
+                          <Plural
+                            value={counts.byProject.get(project.id) ?? 0}
+                            one="# archivo"
+                            other="# archivos"
+                          />
+                        </span>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           ) : (
             <section className="home__section home__page" aria-labelledby="home-page">
               <div className="home__page-head">
                 <div>
                   <h1 id="home-page" className="home__page-title">
-                    {view.kind === 'favorites'
-                      ? t`Favoritos`
-                      : view.kind === 'trash'
-                        ? t`Papelera`
-                        : (currentProject?.name ?? '')}
+                    {view.kind === 'files'
+                      ? t`Mis archivos`
+                      : view.kind === 'favorites'
+                        ? t`Favoritos`
+                        : view.kind === 'trash'
+                          ? t`Papelera`
+                          : (currentProject?.name ?? '')}
                   </h1>
                   <p className="home__section-note">
-                    {view.kind === 'favorites'
-                      ? t`Los archivos que marcaste con una estrella.`
-                      : view.kind === 'trash'
-                        ? t`Los archivos de la papelera se borran solos a los ${TRASH_DAYS} días.`
-                        : t`Para sumar un archivo, abre su menú y elige Mover a un proyecto.`}
+                    {view.kind === 'files'
+                      ? t`Todos tus archivos, del más reciente al más viejo.`
+                      : view.kind === 'favorites'
+                        ? t`Los archivos que marcaste con una estrella.`
+                        : view.kind === 'trash'
+                          ? t`Los archivos de la papelera se borran solos a los ${TRASH_DAYS} días.`
+                          : t`Para sumar un archivo, abre su menú y elige Mover a un proyecto.`}
                   </p>
                 </div>
-                {view.kind === 'trash' && visible.length > 0 ? (
-                  <UiButton
-                    variant="secondary"
-                    onPress={() =>
-                      setConfirming({
-                        title: t`¿Vaciar la papelera?`,
-                        text:
-                          visible.length === 1
-                            ? t`Se borra para siempre el archivo de la papelera. No se puede deshacer.`
-                            : t`Se borran para siempre los ${visible.length} archivos de la papelera. No se puede deshacer.`,
-                        action: t`Vaciar la papelera`,
-                        confirm: async () => {
-                          for (const entry of visible) {
-                            await deleteForever(entry).catch(() => undefined);
+                <div className="home__page-actions">
+                  {visible.length > 0 ? layoutSwitch : null}
+                  {view.kind === 'trash' && visible.length > 0 ? (
+                    <UiButton
+                      variant="secondary"
+                      onPress={() =>
+                        setConfirming({
+                          title: t`¿Vaciar la papelera?`,
+                          text:
+                            visible.length === 1
+                              ? t`Se borra para siempre el archivo de la papelera. No se puede deshacer.`
+                              : t`Se borran para siempre los ${visible.length} archivos de la papelera. No se puede deshacer.`,
+                          action: t`Vaciar la papelera`,
+                          confirm: async () => {
+                            for (const entry of visible) {
+                              await deleteForever(entry).catch(() => undefined);
+                            }
+                            refresh();
+                          },
+                        })
+                      }
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                      {t`Vaciar la papelera`}
+                    </UiButton>
+                  ) : view.kind === 'project' && currentProject ? (
+                    <UiButton
+                      variant="primary"
+                      onPress={() =>
+                        act(async () => {
+                          await newDesign();
+                          const open = currentDocument();
+                          if (open) {
+                            const repository = await documentRepository();
+                            await repository.setMeta(open.id, { project: currentProject.id });
                           }
-                          refresh();
-                        },
-                      })
-                    }
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                    {t`Vaciar la papelera`}
-                  </UiButton>
-                ) : view.kind === 'project' && currentProject ? (
-                  <UiButton
-                    variant="primary"
-                    onPress={() =>
-                      act(async () => {
-                        await newDesign();
-                        const open = currentDocument();
-                        if (open) {
-                          const repository = await documentRepository();
-                          await repository.setMeta(open.id, { project: currentProject.id });
-                        }
-                      })
-                    }
-                  >
-                    <Plus size={15} aria-hidden="true" />
-                    {t`Nuevo diseño en el proyecto`}
-                  </UiButton>
-                ) : null}
+                        })
+                      }
+                    >
+                      <Plus size={15} aria-hidden="true" />
+                      {t`Nuevo diseño en el proyecto`}
+                    </UiButton>
+                  ) : null}
+                </div>
               </div>
               {grid(
-                view.kind === 'favorites'
-                  ? t`Todavía no hay favoritos. Abre el menú de un archivo y elige Agregar a favoritos.`
-                  : view.kind === 'trash'
-                    ? t`La papelera está vacía.`
-                    : t`Este proyecto todavía no tiene archivos.`,
-                view.kind === 'favorites'
-                  ? t`Favoritos`
-                  : view.kind === 'trash'
-                    ? t`Archivos en la papelera`
-                    : t`Archivos del proyecto`,
+                view.kind === 'files'
+                  ? t`Todavía no hay archivos. Crea uno o empieza con una plantilla.`
+                  : view.kind === 'favorites'
+                    ? t`Todavía no hay favoritos. Abre el menú de un archivo y elige Agregar a favoritos.`
+                    : view.kind === 'trash'
+                      ? t`La papelera está vacía.`
+                      : t`Este proyecto todavía no tiene archivos.`,
+                view.kind === 'files'
+                  ? t`Archivos recientes`
+                  : view.kind === 'favorites'
+                    ? t`Favoritos`
+                    : view.kind === 'trash'
+                      ? t`Archivos en la papelera`
+                      : t`Archivos del proyecto`,
               )}
             </section>
           )}
@@ -743,6 +877,12 @@ export function HomeScreen() {
 
         <NameDialog request={naming} onClose={() => setNaming(undefined)} />
         <ConfirmDialog request={confirming} onClose={() => setConfirming(undefined)} />
+        <SizeDialog
+          open={sizing}
+          onClose={() => setSizing(false)}
+          onCreate={(width, height) => startWith({ name: t`Marco`, width, height })}
+        />
+        <SettingsDialog open={settings} onClose={() => setSettings(false)} />
       </div>
     </AriaI18nProvider>
   );

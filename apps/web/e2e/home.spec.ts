@@ -6,10 +6,13 @@ test.describe('inicio', () => {
     await page.goto('/');
     await expect(page).toHaveTitle('Inicio — Oblicua Canvas');
     await expect(
-      page.getByRole('heading', { name: '¿Qué vamos a diseñar hoy?', level: 1 }),
+      page.getByRole('heading', { name: '¿Qué quieres crear hoy?', level: 1 }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Tus archivos' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Comunidad' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Recientes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Plantillas destacadas' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Usar la plantilla/ })).toHaveCount(4);
+    // Explorar comunidad muestra todas.
+    await page.getByRole('button', { name: 'Explorar comunidad' }).click();
     await expect(page.getByRole('button', { name: /Usar la plantilla/ })).toHaveCount(12);
     if (browserName === 'chromium') {
       const results = await new AxeBuilder({ page }).analyze();
@@ -24,7 +27,7 @@ test.describe('inicio', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /Celular/ }).click();
+    await page.getByRole('button', { name: 'App móvil', exact: true }).click();
     await expect(page.getByRole('row', { name: 'iPhone 17 Pro' })).toBeVisible();
     await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
     await page.getByRole('button', { name: 'Oblicua Canvas' }).click();
@@ -40,9 +43,7 @@ test.describe('inicio', () => {
     await page.goto('/');
     const idea = page.getByRole('searchbox', { name: 'Buscar archivos' });
     await idea.fill('una presentación para inversores');
-    await expect(
-      page.getByText('Se abre con un marco Diapositiva 16:9 · 1920 × 1080'),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: /Diapositiva 16:9 1920 × 1080/ })).toBeVisible();
     await idea.press('Enter');
     await expect(page).toHaveTitle('Una presentación para inversores — Oblicua Canvas');
     await expect(page.getByRole('row', { name: 'Diapositiva 16:9' })).toBeVisible();

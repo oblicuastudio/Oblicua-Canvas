@@ -124,12 +124,13 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 
 ## 5. Mapa de la interfaz
 
-### Inicio (`apps/web/src/home/`)
+### Inicio (`apps/web/src/home/`, ADR 0079, según el mockup del equipo)
 
-- Barra lateral izquierda: logo, **Nuevo diseño**, Inicio, Favoritos, Comunidad, Papelera, Proyectos, Abrir un archivo, Iniciar sesión, idioma.
-- Banner superior: "¿Qué vamos a diseñar hoy?" con un buscador que también crea diseños desde una idea, cursores de colores animados con categorías (Diseño, Producto, Dev, Marketing, Contenido, Ilustración) y tamaños rápidos (En blanco, Celular, Escritorio, Presentación, Publicación, Abrir). Cuando ya hay archivos, el banner se achica.
-- **Tus archivos:** tarjetas con miniatura, nombre y "Editado hace…", menú de más opciones.
-- **Comunidad:** plantillas de Diseño y de Pizarra, con filtro Todas · Diseño · Pizarra.
+- **Barra lateral:** marca, **Nuevo diseño**, Inicio, Mis archivos, Proyectos, Favoritos, Comunidad, Papelera, **Proyectos fijados**, Configuración y la cuenta.
+- **Arriba:** buscador de archivos y plantillas (Ctrl/⌘+K; con algo escrito ofrece crear un diseño con esa idea) y el botón **OBLICUA AI**.
+- **"¿Qué quieres crear hoy?"** con Abrir archivo y seis tarjetas: Sitio web, App móvil, Presentación, Redes sociales, Pizarra y A medida.
+- **Recientes** (cuadrícula o lista, "Ver todos") y **Plantillas destacadas** ("Explorar comunidad").
+- Pendiente: notificaciones (la campanita del mockup), fijar proyectos y miniaturas más vistosas para las plantillas.
 
 ### Editor (estructura del ADR 0075, 2026-12-14)
 

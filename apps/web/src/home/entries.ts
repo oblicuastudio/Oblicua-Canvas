@@ -21,6 +21,9 @@ export interface Entry {
 /** Qué muestra el Inicio. */
 export type HomeView =
   | { kind: 'recents' }
+  | { kind: 'files' }
+  | { kind: 'projects' }
+  | { kind: 'community' }
   | { kind: 'favorites' }
   | { kind: 'trash' }
   | { kind: 'project'; id: string };
