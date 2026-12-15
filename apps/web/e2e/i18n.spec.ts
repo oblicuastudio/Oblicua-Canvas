@@ -30,8 +30,8 @@ async function visibleText(page: Page): Promise<string> {
 }
 
 for (const [locale, expected] of [
-  ['English', ['Layers', 'Properties', 'File', 'Text', 'Export']],
-  ['Português (Brasil)', ['Camadas', 'Propriedades', 'Arquivo', 'Texto', 'Exportar']],
+  ['English', ['Layers', 'Variables', 'File', 'Text', 'Export']],
+  ['Português (Brasil)', ['Camadas', 'Variáveis', 'Arquivo', 'Texto', 'Exportar']],
 ] as const) {
   test(`la interfaz en ${locale} no deja textos en español`, async ({ page }) => {
     await openEditor(page);

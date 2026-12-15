@@ -2,13 +2,31 @@ import { I18nProvider as LinguiProvider, useLingui as useLinguiRuntime } from '@
 import { useLingui } from '@lingui/react/macro';
 import { i18n, isLocale, type Locale } from '@oblicua-canvas/i18n';
 import { Button, EmptyState, Panel, ToolRail } from '@oblicua-canvas/ui';
-import { Eye, LoaderCircle, Play, Share2, Sparkles, TriangleAlert } from 'lucide-react';
+import {
+  Eye,
+  LoaderCircle,
+  Minus,
+  Play,
+  Plus,
+  Scan,
+  Share2,
+  Sparkles,
+  TriangleAlert,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Button as AriaButton, I18nProvider as AriaI18nProvider } from 'react-aria-components';
+import {
+  Button as AriaButton,
+  I18nProvider as AriaI18nProvider,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+} from 'react-aria-components';
 import { AccountDialog } from './account/AccountPanel';
 import { OblicuaPanel, useOblicuaAi } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
+import type { ZoomAction } from './canvas/navigation';
 import { useViewStore } from './canvas/view-store';
 import { useClipboard } from './clipboard';
 import { Avatars } from './collab/Avatars';
@@ -37,6 +55,7 @@ import { LayersPanel } from './panels/LayersPanel';
 import { PagesList } from './panels/PagesList';
 import { PropertiesPanel } from './panels/properties/PropertiesPanel';
 import { PrototypeSection } from './panels/properties/PrototypeSection';
+import { VariablesTab } from './panels/VariablesTab';
 import { PluginsHost } from './plugins/PluginsHost';
 import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -138,6 +157,8 @@ function Editor() {
           <LeftPanel />
         </Panel>
         <CanvasView session={session} />
+        <ToolDock />
+        <ZoomDock locale={locale} />
         <RightPanel session={session} />
         <StatusBar />
         <ShortcutsDialog />
@@ -163,9 +184,6 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
   const ready = useDocument().status === 'ready';
   const session = useSession();
   const mode = useEditorMode(session);
-  const aiOpen = useOblicuaAi((state) => state.open);
-  const bar = useRef<HTMLDivElement>(null);
-  useAnimatedWidth(bar);
 
   return (
     <header className="topbar">
@@ -193,23 +211,9 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
         ) : null}
       </div>
 
-      {/* Barra flotante (ADR 0062): herramientas, modos y OBLICUA AI. */}
-      <div className="floating-bar" ref={bar}>
-        <Tools />
-        <ToolOptions />
-        <span className="floating-bar__divider" aria-hidden="true" />
+      {/* Los modos, al centro y a la vista (ADR 0075). */}
+      <div className="topbar__modes">
         <ModeSwitch session={session} />
-        <span className="floating-bar__divider" aria-hidden="true" />
-        <AriaButton
-          className="floating-bar__ai"
-          isDisabled={!session}
-          aria-expanded={aiOpen}
-          aria-label={t`Usar OBLICUA AI`}
-          onPress={() => useOblicuaAi.getState().setOpen(!aiOpen)}
-        >
-          <Sparkles aria-hidden="true" />
-          <span>OBLICUA AI</span>
-        </AriaButton>
       </div>
 
       <div className="topbar__end">
@@ -232,9 +236,60 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
           <Share2 size={14} aria-hidden="true" />
           {t`Compartir`}
         </Button>
-        <ZoomMenu locale={locale} />
       </div>
     </header>
+  );
+}
+
+/**
+ * Barra de herramientas abajo al centro (ADR 0075), como en Figma: las herramientas del modo,
+ * sus opciones a la vista (encima de la barra) y OBLICUA AI.
+ */
+function ToolDock() {
+  const { t } = useLingui();
+  const session = useSession();
+  const aiOpen = useOblicuaAi((state) => state.open);
+  const bar = useRef<HTMLDivElement>(null);
+  useAnimatedWidth(bar);
+  return (
+    <div className="floating-bar tool-dock" ref={bar}>
+      <Tools />
+      <ToolOptions />
+      <span className="floating-bar__divider" aria-hidden="true" />
+      <AriaButton
+        className="floating-bar__ai"
+        isDisabled={!session}
+        aria-expanded={aiOpen}
+        aria-label={t`Usar OBLICUA AI`}
+        onPress={() => useOblicuaAi.getState().setOpen(!aiOpen)}
+      >
+        <Sparkles aria-hidden="true" />
+      </AriaButton>
+    </div>
+  );
+}
+
+/** Zoom abajo a la derecha (ADR 0075): alejar, el porcentaje con su menú, acercar y ver todo. */
+function ZoomDock({ locale }: { locale: Locale }) {
+  const { t } = useLingui();
+  const zoom = (action: ZoomAction) => useViewStore.getState().controller?.zoom(action);
+  return (
+    <div className="zoom-dock">
+      <AriaButton className="zoom-dock__button" aria-label={t`Alejar`} onPress={() => zoom('out')}>
+        <Minus aria-hidden="true" />
+      </AriaButton>
+      <ZoomMenu locale={locale} />
+      <AriaButton className="zoom-dock__button" aria-label={t`Acercar`} onPress={() => zoom('in')}>
+        <Plus aria-hidden="true" />
+      </AriaButton>
+      <AriaButton
+        className="zoom-dock__button"
+        aria-label={t`Ver todo`}
+        onPress={() => zoom('fit-all')}
+      >
+        <Scan aria-hidden="true" />
+      </AriaButton>
+    </div>
   );
 }
 
@@ -355,10 +410,26 @@ function RightPanel({ session }: { session: ReturnType<typeof useSession> }) {
       </Panel>
     );
   }
+  // Diseño y Variables en pestañas, como en Figma (ADR 0075).
   return (
-    <Panel title={t`Propiedades`} className="editor__properties">
-      {session ? <Properties session={session} /> : null}
-    </Panel>
+    <aside className="ob-panel editor__properties" aria-label={t`Propiedades`}>
+      <Tabs className="panel-tabs" defaultSelectedKey="design">
+        <TabList className="panel-tabs__list" aria-label={t`Panel de la derecha`}>
+          <Tab id="design" className="panel-tabs__tab">
+            {t`Diseño`}
+          </Tab>
+          <Tab id="variables" className="panel-tabs__tab">
+            {t`Variables`}
+          </Tab>
+        </TabList>
+        <TabPanel id="design" className="ob-panel__body">
+          {session ? <Properties session={session} /> : null}
+        </TabPanel>
+        <TabPanel id="variables" className="ob-panel__body">
+          {session ? <VariablesTab session={session} /> : null}
+        </TabPanel>
+      </Tabs>
+    </aside>
   );
 }
 

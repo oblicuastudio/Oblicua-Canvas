@@ -54,6 +54,8 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | W5   | Lapicera, resaltador, borrador, sellos y reacciones                   | ✓                      |
 | W6   | Plantillas de pizarra en la comunidad                                 | ✓                      |
 | W7   | Temporizador, votación y spotlight                                    | ✓                      |
+| —    | La Pizarra como espacio aparte del archivo (ADR 0074)                 | ✓                      |
+| —    | Estructura nueva: modos arriba, herramientas abajo (ADR 0075)         | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 

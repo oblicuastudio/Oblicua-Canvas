@@ -1,6 +1,6 @@
 # ADR 0062: Barra flotante y modos del editor
 
-- **Estado:** Aceptada (cómo se entra a la Pizarra: reemplazado por el ADR 0074)
+- **Estado:** Aceptada (la Pizarra: reemplazado por el ADR 0074; la ubicación de la barra y el zoom: por el ADR 0075)
 - **Fecha:** 2026-12-12
 
 ## Contexto

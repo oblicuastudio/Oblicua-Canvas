@@ -263,6 +263,7 @@ msgstr "Ações rápidas…"
 msgid "Acepto gastar {0} créditos en este pedido"
 msgstr "Aceito gastar {0} créditos neste pedido"
 
+#: apps/web/src/App.tsx
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/topbar/ZoomMenu.tsx
@@ -392,6 +393,7 @@ msgstr "Pelo menos 8 caracteres. Guarde bem: por enquanto não dá para recupera
 msgid "Al pasar el puntero"
 msgstr "Ao passar o ponteiro"
 
+#: apps/web/src/App.tsx
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/topbar/ZoomMenu.tsx
@@ -1152,6 +1154,10 @@ msgstr "Criar instância"
 msgid "Crear variable"
 msgstr "Criar variável"
 
+#: apps/web/src/panels/VariablesTab.tsx
+msgid "Crear variables"
+msgstr "Criar variáveis"
+
 #: apps/web/src/panels/properties/ColorEditor.tsx
 msgid "Croma OKLCH"
 msgstr "Croma OKLCH"
@@ -1356,6 +1362,7 @@ msgstr "Endereço MCP (pode editar): cole como conector no Claude"
 msgid "Dirección MCP (puede ver): pégala como conector en Claude"
 msgstr "Endereço MCP (pode ver): cole como conector no Claude"
 
+#: apps/web/src/App.tsx
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/home/LiveCursors.tsx
 #: apps/web/src/topbar/ModeSwitch.tsx
@@ -1436,6 +1443,10 @@ msgstr "Editar o nome…"
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Editar el texto «{name}»"
 msgstr "Editar o texto “{name}”"
+
+#: apps/web/src/panels/VariablesTab.tsx
+msgid "Editar en la tabla"
+msgstr "Editar na tabela"
 
 #: apps/web/src/shortcuts.ts
 msgid "Editar los puntos"
@@ -1995,6 +2006,10 @@ msgstr "Grupo"
 #: apps/web/src/shortcuts.ts
 msgid "Grupo de máscara"
 msgstr "Grupo de máscara"
+
+#: apps/web/src/panels/VariablesTab.tsx
+msgid "Guarda colores, números y textos con nombre para usarlos en todo el archivo, con modos como claro y oscuro."
+msgstr "Salve cores, números e textos com nome para usar em todo o arquivo, com modos como claro e escuro."
 
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Guardado automático"
@@ -2911,6 +2926,10 @@ msgstr "Página de produto para desktop, pronta para adaptar."
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Páginas"
 msgstr "Páginas"
+
+#: apps/web/src/App.tsx
+msgid "Panel de la derecha"
+msgstr "Painel da direita"
 
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Papel"
@@ -3887,6 +3906,10 @@ msgstr "Ainda não há favoritos. Abra o menu de um arquivo e escolha Adicionar 
 msgid "Todavía no hay otros documentos"
 msgstr "Ainda não há outros documentos"
 
+#: apps/web/src/panels/VariablesTab.tsx
+msgid "Todavía no hay variables"
+msgstr "Ainda não há variáveis"
+
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Todavía no hay versiones. Se guarda una automática cada 30 minutos de trabajo, y puedes guardar una con nombre cuando quieras (Ctrl+Alt+S)."
 msgstr "Ainda não há versões. Uma é salva automaticamente a cada 30 minutos de trabalho, e você pode salvar uma com nome quando quiser (Ctrl+Alt+S)."
@@ -4052,6 +4075,7 @@ msgstr "Valor padrão"
 msgid "Valor por defecto de {name}"
 msgstr "Valor padrão de {name}"
 
+#: apps/web/src/App.tsx
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Variables"
 msgstr "Variáveis"
@@ -4112,6 +4136,7 @@ msgstr "Ver o histórico de versões"
 msgid "Ver la selección"
 msgstr "Ver a seleção"
 
+#: apps/web/src/App.tsx
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/shortcuts.ts

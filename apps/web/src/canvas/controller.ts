@@ -566,8 +566,11 @@ export class CanvasController {
     if (properties && properties.right > area.left + area.width / 2) {
       insets.right = Math.max(0, area.right - properties.left);
     }
-    const bar = covered('.floating-bar');
-    if (bar) insets.top = Math.max(0, bar.bottom - area.top);
+    // Arriba, la barra de los modos; abajo, la de herramientas (ADR 0075).
+    const top = covered('.topbar__modes');
+    if (top) insets.top = Math.max(0, top.bottom + 8 - area.top);
+    const dock = covered('.tool-dock');
+    if (dock) insets.bottom = Math.max(0, area.bottom - dock.top + 8);
     return insets;
   }
 

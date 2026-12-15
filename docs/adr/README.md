@@ -75,5 +75,6 @@
 | 0072 | [El MCP edita (M2)](0072-mcp-edicion.md)                                                                                | Aceptada                                                  |
 | 0073 | [El MCP en la Pizarra, los comentarios y el código (M3)](0073-mcp-pizarra-comentarios-codigo.md)                        | Aceptada                                                  |
 | 0074 | [La Pizarra es un espacio aparte del archivo](0074-pizarra-espacio-aparte.md)                                           | Aceptada                                                  |
+| 0075 | [Estructura nueva del editor (modos arriba, herramientas abajo)](0075-estructura-nueva-del-editor.md)                   | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

@@ -56,10 +56,10 @@
   --ob-font-ui: "Manrope Variable", system-ui, sans-serif;
   --ob-font-brand: "Montserrat Variable", "Manrope Variable", system-ui, sans-serif;
   --ob-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --ob-text-xs: 0.6875rem; /* 11px */
-  --ob-text-sm: 0.75rem; /* 12px: texto de paneles */
-  --ob-text-md: 0.8125rem; /* 13px: menús y controles */
-  --ob-text-lg: 0.9375rem; /* 15px */
+  --ob-text-xs: 0.75rem; /* 12px */
+  --ob-text-sm: 0.8125rem; /* 13px: texto de paneles (ADR 0075) */
+  --ob-text-md: 0.875rem; /* 14px: menús, controles y pestañas */
+  --ob-text-lg: 1rem; /* 16px */
 
   /* Espaciado (base 4px) */
   --ob-space-1: 0.25rem;
@@ -76,7 +76,7 @@
   /* Medidas del editor */
   --ob-topbar-height: 48px;
   --ob-rail-width: 48px;
-  --ob-panel-width: 248px;
+  --ob-panel-width: 272px;
   --ob-statusbar-height: 26px;
 
   /* Elevación */

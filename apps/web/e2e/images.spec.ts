@@ -54,15 +54,18 @@ test.describe('imágenes', () => {
     await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
     await page.reload();
     await expect(canvas(page)).toHaveAttribute('data-ready', '');
-    // Al abrir, la vista encuadra el contenido en la parte libre, debajo de la barra flotante.
+    // Al abrir, la vista encuadra el contenido en la parte libre: debajo de los modos y encima
+    // de la barra de herramientas (ADR 0075).
     const box = await canvas(page).boundingBox();
-    const bar = await page.locator('.floating-bar').boundingBox();
-    if (!box || !bar) throw new Error('El lienzo no está en pantalla');
-    const top = Math.max(0, bar.y + bar.height - box.y);
+    const modes = await page.locator('.topbar__modes').boundingBox();
+    const dock = await page.locator('.tool-dock').boundingBox();
+    if (!box || !modes || !dock) throw new Error('El lienzo no está en pantalla');
+    const top = Math.max(0, modes.y + modes.height + 8 - box.y);
+    const bottom = Math.min(box.height, dock.y - 8 - box.y);
     await expectPixel(
       page,
       Math.round(box.width / 2),
-      Math.round(top + (box.height - top) / 2),
+      Math.round((top + bottom) / 2),
       [230, 30, 70],
     );
   });

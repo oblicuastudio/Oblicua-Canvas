@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import type { Locale } from '@oblicua-canvas/i18n';
-import { ChevronDown } from 'lucide-react';
 import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 import type { ZoomAction } from '../canvas/navigation';
 import { useViewStore } from '../canvas/view-store';
@@ -15,7 +14,7 @@ export function formatZoom(zoom: number, locale: Locale): string {
   }).format(zoom);
 }
 
-/** Zoom arriba a la derecha (ADR 0062), como en Figma: el porcentaje y sus acciones. */
+/** El porcentaje de zoom y sus acciones (abajo a la derecha, ADR 0075). */
 export function ZoomMenu({ locale }: { locale: Locale }) {
   const { t } = useLingui();
   const zoom = formatZoom(
@@ -33,9 +32,8 @@ export function ZoomMenu({ locale }: { locale: Locale }) {
     <MenuTrigger>
       <Button className="zoom-menu" data-testid="zoom" aria-label={t`Zoom: ${zoom}`}>
         <span>{zoom}</span>
-        <ChevronDown aria-hidden="true" />
       </Button>
-      <Popover className="file-menu__popover" placement="bottom end" offset={6}>
+      <Popover className="file-menu__popover" placement="top end" offset={8}>
         <Menu
           className="file-menu"
           aria-label={t`Zoom`}

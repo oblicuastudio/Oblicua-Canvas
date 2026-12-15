@@ -365,7 +365,8 @@
 /* Avisos de la sesión: abajo al centro del lienzo. */
 .session-status {
   position: absolute;
-  bottom: 52px;
+  /* Encima de la barra de herramientas de abajo (ADR 0075). */
+  bottom: 84px;
   left: 50%;
   z-index: 17;
   display: flex;

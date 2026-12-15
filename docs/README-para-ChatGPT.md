@@ -106,13 +106,13 @@ La **Pizarra** usa un lienzo claro (casi blanco, `#F6F5F8` aprox.) y secciones b
 | Marca    | **Montserrat** (variable)     | Títulos de marca, el logotipo   |
 | Código   | **JetBrains Mono** (variable) | Modo Desarrollo, comandos       |
 
-Escala: **11 px** (`--ob-text-xs`), **12 px** (`--ob-text-sm`, texto de paneles), **13 px** (`--ob-text-md`, menús y controles), **15 px** (`--ob-text-lg`). Las fuentes van incluidas en la app (funciona sin conexión).
+Escala: **12 px** (`--ob-text-xs`), **13 px** (`--ob-text-sm`, texto de paneles), **14 px** (`--ob-text-md`, menús, controles y pestañas), **16 px** (`--ob-text-lg`). Las fuentes van incluidas en la app (funciona sin conexión).
 
 ### Espacio, forma, sombra y movimiento
 
 - Espaciado base 4 px: 4, 8, 12, 16, 24 (`--ob-space-1` … `--ob-space-6`).
 - Radios: 4 px (teclas, opciones chicas), 6 px (controles), 12 px (paneles flotantes y diálogos).
-- Medidas del editor: barra superior 48 px, paneles laterales 248 px, barra de estado 26 px.
+- Medidas del editor: barra superior 64 px, paneles laterales 272 px (tarjetas flotantes con 12 px de margen), barra de herramientas de abajo 52 px.
 - Sombras: `--ob-shadow-popover` (menús, popovers) y `--ob-shadow-dialog` (diálogos), ambas con un borde de 1 px blanco muy tenue.
 - Movimiento: 120 ms (rápido) y 180 ms (base), curva `cubic-bezier(0.2, 0.8, 0.2, 1)`. Con "reducir movimiento", las animaciones rápidas se apagan.
 
@@ -131,26 +131,28 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 - **Tus archivos:** tarjetas con miniatura, nombre y "Editado hace…", menú de más opciones.
 - **Comunidad:** plantillas de Diseño y de Pizarra, con filtro Todas · Diseño · Pizarra.
 
-### Editor
+### Editor (estructura del ADR 0075, 2026-12-14)
 
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ [logo] Nombre ▾   [ herramientas | modos | IA ]   avatares ▶ [Compartir] 100% ▾ │  ← barra superior
-├────────────┬─────────────────────────────────────────────┬───────────────┤
-│ Capas      │                                             │ Propiedades   │
-│ Páginas    │                 LIENZO                      │ (según lo     │
-│ árbol de   │          (dibujado por CanvasKit)           │  elegido)     │
-│ capas      │                                             │               │
-│            │       ( Guardado en este dispositivo · Conectado )            │  ← estado, abajo al centro
-└────────────┴─────────────────────────────────────────────┴───────────────┘
+┌────────────────────────────────────────────────────────────────────────────┐
+│ [logo] Nombre ▾      [ Diseño | Prototipo | Desarrollo | Pizarra ]   avatares ▶ [Compartir] │
+├────────────┬───────────────────────────────────────────────┬───────────────┤
+│ Capas      │                                               │ Diseño│Variables │
+│ Páginas    │                  LIENZO                       │ (propiedades  │
+│ árbol de   │           (dibujado por CanvasKit)            │  de lo        │
+│ capas      │                                               │  elegido)     │
+│            │        [ herramientas · IA ]      [ − 75 % + ⛶ ] │               │
+└────────────┴───────────────────────────────────────────────┴───────────────┘
+  Guardado
 ```
 
 - **Arriba a la izquierda:** logo y el menú principal (Archivo, Ver, Plugins, idioma…) junto al nombre del archivo.
-- **Barra flotante central** (`apps/web/src/App.tsx`, `topbar/`): herramientas (Mover, Marco, Sección, un botón de Formas con la última usada, Pluma, Texto, Mano, Comentar), el **selector de modo** (Diseño, Prototipo, Desarrollo, Pizarra) y el botón de **OBLICUA AI** (con el gradiente de marca). En la Pizarra cambian las herramientas (Nota, Forma con texto, Conector, Lapicera, Sello…).
-- **Debajo de la barra**, cuando corresponde: una tira de opciones a la vista (formas, colores y grosores de la lapicera, sellos).
-- **Arriba a la derecha:** avatares de quienes están conectados, Presentar (vista previa del prototipo), **Compartir** (botón violeta) y el zoom.
+- **Arriba al centro:** los **modos como pestañas** (Diseño, Prototipo, Desarrollo, Pizarra). La Pizarra es otro espacio del mismo archivo (ADR 0074).
+- **Arriba a la derecha:** herramientas de la sesión (en la Pizarra), avatares, Presentar y **Compartir** (botón violeta).
+- **Abajo al centro, la barra de herramientas** (`apps/web/src/App.tsx`): Mover, Marco, Sección, un botón de Formas con la última usada, Pluma, Texto, Mano, Comentar y **OBLICUA AI** (ícono con el gradiente de marca). En la Pizarra cambian (Nota, Forma con texto, Conector, Lapicera, Sello…). **Encima de la barra**, cuando corresponde, una tira de opciones a la vista (formas, colores y grosores, sellos).
+- **Abajo a la derecha, el zoom** (alejar, porcentaje con menú, acercar, ver todo); **abajo a la izquierda, el aviso de guardado**.
 - **Panel izquierdo** (`panels/LayersPanel.tsx`, `PagesList.tsx`): páginas y árbol de capas.
-- **Panel derecho** (`panels/properties/`): secciones según lo elegido (transformación, capa, auto-layout, relleno, trazo, efectos, texto, componente, exportar, prototipo…). En Desarrollo, inspección y código (`devmode/`).
+- **Panel derecho** (`panels/properties/`), con pestañas **Diseño** y **Variables** (`panels/VariablesTab.tsx`): secciones según lo elegido (transformación, capa, auto-layout, relleno, trazo, efectos, texto, componente, exportar, prototipo…). En Desarrollo, inspección y código (`devmode/`).
 - **Sobre el lienzo (dibujado por el motor):** selección con manijas, guías inteligentes y medidas, cursores y selección de otras personas, comentarios, y en la Pizarra la **barra contextual** flotante sobre la nota o forma elegida (color, forma, relleno), los "+" para crear otra conectada, votos y sellos.
 - **Diálogos:** Compartir (enlace y "Conectar un agente (MCP)"), atajos, variables, versiones, cuenta, plugins, paleta de comandos, buscar y reemplazar.
 - **Estilos:** casi todo está en `apps/web/src/app.css` (≈ 4200 líneas, CSS común con los tokens), más `home/home.css` y `whiteboard/whiteboard.css`.
@@ -173,13 +175,14 @@ En `packages/ui`: `Button` (variantes `primary`, `secondary`, `ghost`), `Select`
 1. **Logo en SVG.** Hoy es un recorte PNG del ícono de Oblicua Core; hace falta el vectorial, nítido en cualquier tamaño, más el favicon y el ícono de la app de escritorio.
 2. **Iconografía propia** para las herramientas (Mover, Marco, Sección, Pluma, Nota, Conector, Sello…), coherente con la marca.
 3. **Tema claro** completo (los tokens están preparados para un segundo tema).
-4. **Barra superior en ventanas angostas:** cómo se compacta o se agrupa cuando no entra.
-5. **Dirección visual actualizada:** `docs/identidad-visual.md` todavía habla de un riel vertical de herramientas a la izquierda; desde el 2026-12-12 es una barra flotante arriba. Hay que reescribirla.
-6. **Diálogo de Compartir:** hoy usa dos desplegables (permiso y vencimiento), contra el principio de "sin desplegables". Proponer una versión con opciones a la vista, y que la sección "Conectar un agente (MCP)" se entienda para alguien que no sabe qué es un MCP.
-7. **Primera vez (onboarding)** y **estados vacíos** (archivo vacío, sin comentarios, sin componentes, sin resultados).
-8. **Presencia del agente de IA:** cómo se ve un agente trabajando en el archivo (hoy es un cursor violeta con la etiqueta "Agente IA (MCP)") y cómo se distingue de una persona.
-9. **Plantillas de la comunidad:** más plantillas de Diseño y de Pizarra, y sus miniaturas.
-10. **Pizarra:** pulido de la barra contextual, de las notas y de los conectores (el codo todavía no esquiva otros objetos).
+4. **Ventanas angostas:** con la barra abajo ya entra mejor; falta definir qué pasa por debajo de unos 1000 px (los paneles ocupan casi todo).
+5. **Dirección visual actualizada:** `docs/identidad-visual.md` todavía habla de un riel vertical de herramientas a la izquierda; desde el 2026-12-14 las herramientas van abajo y los modos arriba (ADR 0075). Hay que reescribirla.
+6. **Panel de Recursos** (lo que sigue del diseño nuevo): Elementos, Íconos, Subidos, Marca y Fotos.
+7. **Diálogo de Compartir:** hoy usa dos desplegables (permiso y vencimiento), contra el principio de "sin desplegables". Proponer una versión con opciones a la vista, y que la sección "Conectar un agente (MCP)" se entienda para alguien que no sabe qué es un MCP.
+8. **Primera vez (onboarding)** y **estados vacíos** (archivo vacío, sin comentarios, sin componentes, sin resultados).
+9. **Presencia del agente de IA:** cómo se ve un agente trabajando en el archivo (hoy es un cursor violeta con la etiqueta "Agente IA (MCP)") y cómo se distingue de una persona.
+10. **Plantillas de la comunidad:** más plantillas de Diseño y de Pizarra, y sus miniaturas.
+11. **Pizarra:** pulido de la barra contextual, de las notas y de los conectores (el codo todavía no esquiva otros objetos).
 
 ---
 
