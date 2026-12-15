@@ -161,23 +161,40 @@
   border-radius: 6px;
 }
 
-/* El nombre del archivo abre el menú del archivo, como en Figma. */
+/* El nombre del archivo se edita con un clic; la flecha abre el menú (ADR 0080). */
 .topbar__file {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
-  max-width: 280px;
+}
+
+.topbar__file-name-button,
+.topbar__file-menu {
+  display: inline-flex;
+  align-items: center;
   height: 36px;
-  padding: 0 10px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--ob-text-1);
   font: inherit;
+  cursor: default;
+}
+
+.topbar__file-name-button {
+  min-width: 0;
+  max-width: 280px;
+  padding: 0 10px;
   font-size: 15px;
   font-weight: 650;
-  cursor: default;
+  cursor: text;
+}
+
+.topbar__file-menu {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
 }
 
 .topbar__file-name {
@@ -193,14 +210,30 @@
   color: var(--ob-text-2);
 }
 
-.topbar__file[data-hovered],
-.topbar__file[data-pressed] {
+.topbar__file-name-button[data-hovered],
+.topbar__file-menu[data-hovered],
+.topbar__file-menu[data-pressed] {
   background: var(--ob-hover);
 }
 
-.topbar__file[data-focus-visible] {
+.topbar__file-name-button[data-focus-visible],
+.topbar__file-menu[data-focus-visible] {
   outline: 2px solid var(--ob-focus);
   outline-offset: 1px;
+}
+
+.topbar__file-input {
+  width: 240px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--ob-focus);
+  border-radius: 10px;
+  background: var(--ob-surface-1);
+  color: var(--ob-text-1);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  outline: none;
 }
 
 .topbar__share.ob-button {
@@ -4662,7 +4695,13 @@
   background: #f6f5f8;
 }
 
-.editor[data-mode="whiteboard"] .topbar__file {
+.editor[data-mode="whiteboard"] .topbar__file,
+.editor[data-mode="whiteboard"] .topbar__file-name-button {
+  color: #1d1a24;
+}
+
+.editor[data-mode="whiteboard"] .topbar__file-input {
+  background: #fff;
   color: #1d1a24;
 }
 
@@ -4670,8 +4709,8 @@
   color: #5b5566;
 }
 
-.editor[data-mode="whiteboard"] .topbar__file[data-hovered],
-.editor[data-mode="whiteboard"] .topbar__file[data-pressed],
+.editor[data-mode="whiteboard"] .topbar__file-name-button[data-hovered],
+.editor[data-mode="whiteboard"] .topbar__file-menu[data-hovered],
 .editor[data-mode="whiteboard"] .topbar__brand.ob-button[data-hovered] {
   background: rgb(29 26 36 / 0.07);
 }

@@ -2872,6 +2872,7 @@ msgid "Nombre de la versión"
 msgstr "Nome da versão"
 
 #: apps/web/src/home/HomeCards.tsx
+#: apps/web/src/topbar/MainMenu.tsx
 msgid "Nombre del archivo"
 msgstr "Nome do arquivo"
 
@@ -3537,6 +3538,10 @@ msgstr "Relógios"
 #: apps/web/src/shortcuts.ts
 msgid "Renombrar"
 msgstr "Renomear"
+
+#: apps/web/src/topbar/MainMenu.tsx
+msgid "Renombrar el archivo {name}"
+msgstr "Renomear o arquivo {name}"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Renombrar el proyecto"

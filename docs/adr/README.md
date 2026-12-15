@@ -80,5 +80,6 @@
 | 0077 | [Imágenes livianas en memoria y zoom simple](0077-imagenes-livianas-y-zoom-simple.md)                                   | Aceptada                                                  |
 | 0078 | [Zoom que se despliega y arrastre en todos los campos numéricos](0078-zoom-desplegable-y-arrastre-en-campos.md)         | Aceptada                                                  |
 | 0079 | [Inicio nuevo](0079-inicio-nuevo.md)                                                                                    | Aceptada                                                  |
+| 0080 | [El nombre del archivo se edita con un clic](0080-nombre-del-archivo-editable.md)                                       | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

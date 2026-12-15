@@ -37,3 +37,28 @@ test.describe('campos y zoom', () => {
     await expect(acercar).toHaveCount(0);
   });
 });
+
+test.describe('nombre del archivo', () => {
+  test('un clic en el nombre lo deja escribir y el logo vuelve al Inicio', async ({ page }) => {
+    await page.goto('/?editor');
+    await page.getByRole('button', { name: /^Renombrar el archivo/ }).click();
+    const field = page.getByRole('textbox', { name: 'Nombre del archivo' });
+    await field.fill('Mi landing');
+    await field.press('Enter');
+    await expect(
+      page.getByRole('button', { name: 'Renombrar el archivo Mi landing' }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle('Mi landing — Oblicua Canvas');
+    // Esc cancela.
+    await page.getByRole('button', { name: /^Renombrar el archivo/ }).click();
+    await page.getByRole('textbox', { name: 'Nombre del archivo' }).fill('Otro');
+    await page.keyboard.press('Escape');
+    await expect(
+      page.getByRole('button', { name: 'Renombrar el archivo Mi landing' }),
+    ).toBeVisible();
+    // El logo lleva al Inicio, donde aparece con su nombre nuevo.
+    await page.getByRole('button', { name: 'Oblicua Canvas' }).click();
+    await expect(page.getByRole('heading', { name: '¿Qué quieres crear hoy?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Abrir Mi landing' })).toBeVisible();
+  });
+});
