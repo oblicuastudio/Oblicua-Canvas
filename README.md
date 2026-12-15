@@ -56,6 +56,7 @@ Antes se llamaba **Oblik** (hasta el 2026-12-08). Los archivos `.oblik` se sigue
 | W7   | Temporizador, votación y spotlight                                    | ✓                      |
 | —    | La Pizarra como espacio aparte del archivo (ADR 0074)                 | ✓                      |
 | —    | Estructura nueva: modos arriba, herramientas abajo (ADR 0075)         | ✓                      |
+| —    | Panel de Recursos: formas, íconos, textos, subidos, marca e IA (0076) | ✓                      |
 
 **Qué se puede hacer hoy en el editor:**
 

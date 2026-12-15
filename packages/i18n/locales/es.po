@@ -219,6 +219,10 @@ msgstr "Abrir la demostración"
 msgid "Abrir mis documentos"
 msgstr "Abrir mis documentos"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Abrir OBLICUA AI"
+msgstr "Abrir OBLICUA AI"
+
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Abrir un archivo"
@@ -328,6 +332,10 @@ msgstr "Agregar página"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Agregar parada"
 msgstr "Agregar parada"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Agregar texto"
+msgstr "Agregar texto"
 
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Agregar un comentario"
@@ -654,6 +662,10 @@ msgstr "Buscar acciones, herramientas, plugins y páginas…"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Buscar archivos o describir un diseño nuevo"
 msgstr "Buscar archivos o describir un diseño nuevo"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Buscar elementos"
+msgstr "Buscar elementos"
 
 #: apps/web/src/find/FindPanel.tsx
 msgid "Buscar en la página…"
@@ -1178,6 +1190,10 @@ msgstr "Cuando alguien comente, lo verás aquí."
 msgid "Cuenta de {label}"
 msgstr "Cuenta de {label}"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Cuerpo"
+msgstr "Cuerpo"
+
 #. placeholder {0}: cost.creditos
 #. placeholder {1}: cost.modelo
 #: apps/web/src/ai/OblicuaPanel.tsx
@@ -1540,9 +1556,17 @@ msgstr "Elegido"
 msgid "Elegir dentro de grupos y marcos"
 msgstr "Elegir dentro de grupos y marcos"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Elementos"
+msgstr "Elementos"
+
 #: apps/web/src/App.tsx
 msgid "Elige un marco o una capa"
 msgstr "Elige un marco o una capa"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Elige una capa para rellenarla con un color."
+msgstr "Elige una capa para rellenarla con un color."
 
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Elige una capa para ver sus medidas, sus colores y su CSS."
@@ -1604,6 +1628,7 @@ msgid "Eliminar…"
 msgstr "Eliminar…"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/tools.ts
 msgid "Elipse"
 msgstr "Elipse"
@@ -1786,6 +1811,10 @@ msgstr "Estilo de la fuente"
 msgid "Estilos de {title}"
 msgstr "Estilos de {title}"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Estilos de color"
+msgstr "Estilos de color"
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Estilos de efectos"
 msgstr "Estilos de efectos"
@@ -1794,11 +1823,16 @@ msgstr "Estilos de efectos"
 msgid "Estilos de texto"
 msgstr "Estilos de texto"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Estilos del archivo"
+msgstr "Estilos del archivo"
+
 #: apps/web/src/panels/properties/LocalStyles.tsx
 msgid "Estilos locales"
 msgstr "Estilos locales"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/tools.ts
 msgid "Estrella"
 msgstr "Estrella"
@@ -1911,6 +1945,7 @@ msgstr "Forma con texto"
 msgid "Forma que se dibuja"
 msgstr "Forma que se dibuja"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Formas"
 msgstr "Formas"
@@ -1936,6 +1971,10 @@ msgstr "Fuente"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Fuente no disponible: se muestra con otra."
 msgstr "Fuente no disponible: se muestra con otra."
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Genera imágenes con OBLICUA AI y colócalas en el lienzo."
+msgstr "Genera imágenes con OBLICUA AI y colócalas en el lienzo."
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Genera imágenes con tu cuenta de OBLICUA AI y úsalas en el diseño. Cada generación gasta créditos de tu cuenta; antes de generar ves cuánto cuesta."
@@ -2107,6 +2146,14 @@ msgstr "Hornero"
 msgid "https://…"
 msgstr "https://…"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "IA"
+msgstr "IA"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Íconos"
+msgstr "Íconos"
+
 #: apps/web/src/whiteboard/StampBadge.tsx
 msgid "Idea"
 msgstr "Idea"
@@ -2178,6 +2225,20 @@ msgstr "Inicio — Oblicua Canvas"
 #: apps/web/src/home/templates.ts
 msgid "Inicio, restaurante, carrito y seguimiento, con el prototipo armado."
 msgstr "Inicio, restaurante, carrito y seguimiento, con el prototipo armado."
+
+#. placeholder {0}: shapeLabels[kind] ?? kind
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Insertar {0}"
+msgstr "Insertar {0}"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Insertar el ícono {name}"
+msgstr "Insertar el ícono {name}"
+
+#. placeholder {0}: image.name
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Insertar la imagen {0}"
+msgstr "Insertar la imagen {0}"
 
 #: apps/web/src/App.tsx
 msgid "Inspeccionar"
@@ -2282,9 +2343,17 @@ msgstr "Las capas que crees aparecerán aquí."
 msgid "Las capas tienen exportaciones distintas."
 msgstr "Las capas tienen exportaciones distintas."
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Las imágenes que subas al archivo aparecen aquí para volver a usarlas."
+msgstr "Las imágenes que subas al archivo aparecen aquí para volver a usarlas."
+
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Lenguaje"
 msgstr "Lenguaje"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Leyenda"
+msgstr "Leyenda"
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Leyendo tu saldo…"
@@ -2295,6 +2364,7 @@ msgid "Lienzo"
 msgstr "Lienzo"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/tools.ts
 msgid "Línea"
 msgstr "Línea"
@@ -2334,6 +2404,10 @@ msgstr "Los archivos de la papelera se borran solos a los {TRASH_DAYS} días."
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Los archivos que marcaste con una estrella."
 msgstr "Los archivos que marcaste con una estrella."
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Los colores de la marca son los estilos de color y las variables de color del archivo. Créalos desde el panel Diseño o la pestaña Variables."
+msgstr "Los colores de la marca son los estilos de color y las variables de color del archivo. Créalos desde el panel Diseño o la pestaña Variables."
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Los plugins corren aislados del editor y solo hacen lo que su manifiesto declara. Los que importás se guardan en este dispositivo."
@@ -2383,7 +2457,12 @@ msgstr "Mapa de recorrido del usuario"
 msgid "Mapa mental"
 msgstr "Mapa mental"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Marca"
+msgstr "Marca"
+
 #: apps/web/src/nodes.ts
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/shortcuts.ts
 #: apps/web/src/tools.ts
 msgid "Marco"
@@ -2654,6 +2733,10 @@ msgstr "No hay comentarios"
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "No hay fuentes con ese nombre"
 msgstr "No hay fuentes con ese nombre"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "No hay íconos con ese nombre."
+msgstr "No hay íconos con ese nombre."
 
 #: apps/web/src/files/actions.ts
 msgid "No hay nada para exportar"
@@ -2931,6 +3014,10 @@ msgstr "Páginas"
 msgid "Panel de la derecha"
 msgstr "Panel de la derecha"
 
+#: apps/web/src/App.tsx
+msgid "Panel de la izquierda"
+msgstr "Panel de la izquierda"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Papel"
 msgstr "Papel"
@@ -3062,6 +3149,7 @@ msgid "Pluma: segmento a 45°"
 msgstr "Pluma: segmento a 45°"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/tools.ts
 msgid "Polígono"
 msgstr "Polígono"
@@ -3330,9 +3418,14 @@ msgid "Recta"
 msgstr "Recta"
 
 #: apps/web/src/nodes.ts
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/tools.ts
 msgid "Rectángulo"
 msgstr "Rectángulo"
+
+#: apps/web/src/App.tsx
+msgid "Recursos"
+msgstr "Recursos"
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Red"
@@ -3574,6 +3667,10 @@ msgstr "Sección"
 msgid "Secciones"
 msgstr "Secciones"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Secciones de recursos"
+msgstr "Secciones de recursos"
+
 #. placeholder {0}: peer.name
 #: apps/web/src/collab/Avatars.tsx
 msgid "Seguir a {0}"
@@ -3727,13 +3824,25 @@ msgstr "Sombra interior"
 msgid "Subexponer color"
 msgstr "Subexponer color"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Subidos"
+msgstr "Subidos"
+
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Subiendo a la nube…"
 msgstr "Subiendo a la nube…"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Subir imágenes"
+msgstr "Subir imágenes"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Subrayado"
 msgstr "Subrayado"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Subtítulo"
+msgstr "Subtítulo"
 
 #: apps/web/src/panels/properties/ExportSection.tsx
 msgid "Sufijo del archivo"
@@ -3813,6 +3922,7 @@ msgstr "Terminar la votación"
 #: apps/web/src/panels/properties/ComponentProperties.tsx
 #: apps/web/src/panels/properties/LocalStyles.tsx
 #: apps/web/src/panels/properties/TextSection.tsx
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/tools.ts
 #: apps/web/src/VariablesDialog.tsx
 msgid "Texto"
@@ -3877,6 +3987,10 @@ msgstr "Tipo título"
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Tipografía"
 msgstr "Tipografía"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Título"
+msgstr "Título"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Todas"
@@ -3992,6 +4106,10 @@ msgstr "Tus archivos"
 msgid "Tus archivos están en la nube"
 msgstr "Tus archivos están en la nube"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Un clic rellena lo elegido con ese color."
+msgstr "Un clic rellena lo elegido con ese color."
+
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Un punto con nombre al que puedes volver cuando quieras. Lo ve toda la gente del archivo."
 msgstr "Un punto con nombre al que puedes volver cuando quieras. Lo ve toda la gente del archivo."
@@ -4079,6 +4197,10 @@ msgstr "Valor por defecto de {name}"
 #: apps/web/src/devmode/CodeSection.tsx
 msgid "Variables"
 msgstr "Variables"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Variables de color"
+msgstr "Variables de color"
 
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/panels/properties/PropertiesPanel.tsx

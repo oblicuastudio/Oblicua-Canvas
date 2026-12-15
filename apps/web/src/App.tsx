@@ -13,7 +13,7 @@ import {
   Sparkles,
   TriangleAlert,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Button as AriaButton,
   I18nProvider as AriaI18nProvider,
@@ -58,6 +58,7 @@ import { PrototypeSection } from './panels/properties/PrototypeSection';
 import { VariablesTab } from './panels/VariablesTab';
 import { PluginsHost } from './plugins/PluginsHost';
 import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
+import { ResourcesPanel } from './resources/ResourcesPanel';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
 import { READ_ONLY_TOOLS, SHAPE_TOOLS, TOOLS, useToolStore } from './tools';
@@ -153,9 +154,7 @@ function Editor() {
         }}
       >
         <TopBar locale={locale} documentName={name} />
-        <Panel title={t`Capas`} className="editor__layers">
-          <LeftPanel />
-        </Panel>
+        <LeftCard />
         <CanvasView session={session} />
         <ToolDock />
         <ZoomDock locale={locale} />
@@ -333,6 +332,40 @@ function Tools() {
         orientation="horizontal"
       />
     </nav>
+  );
+}
+
+/**
+ * Tarjeta de la izquierda con pestañas Capas y Recursos (ADR 0076). Con Recursos se ensancha
+ * para su columna de secciones. Se sigue llamando "Capas" para los lectores de pantalla.
+ */
+function LeftCard() {
+  const { t } = useLingui();
+  const session = useSession();
+  const [tab, setTab] = useState<'layers' | 'resources'>('layers');
+  return (
+    <aside className="ob-panel editor__layers" aria-label={t`Capas`} data-tab={tab}>
+      <Tabs
+        className="panel-tabs"
+        selectedKey={tab}
+        onSelectionChange={(key) => setTab(key === 'resources' ? 'resources' : 'layers')}
+      >
+        <TabList className="panel-tabs__list" aria-label={t`Panel de la izquierda`}>
+          <Tab id="layers" className="panel-tabs__tab">
+            {t`Capas`}
+          </Tab>
+          <Tab id="resources" className="panel-tabs__tab">
+            {t`Recursos`}
+          </Tab>
+        </TabList>
+        <TabPanel id="layers" className="ob-panel__body">
+          <LeftPanel />
+        </TabPanel>
+        <TabPanel id="resources" className="ob-panel__body">
+          {session ? <ResourcesPanel session={session} /> : null}
+        </TabPanel>
+      </Tabs>
+    </aside>
   );
 }
 

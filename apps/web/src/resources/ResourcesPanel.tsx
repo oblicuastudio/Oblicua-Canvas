@@ -1,0 +1,613 @@
+import { useLingui } from '@lingui/react/macro';
+import {
+  applyStyle,
+  bindVariable,
+  collectionsOf,
+  createNode,
+  defineCommand,
+  type NodeId,
+  placeImages,
+  type Session,
+  stylesOf,
+  variablesOf,
+} from '@oblicua-canvas/core';
+import type { Paint, VariableValue } from '@oblicua-canvas/format';
+import { parseSvg, pasteSvg } from '@oblicua-canvas/vector';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Battery,
+  Bell,
+  Bookmark,
+  Calendar,
+  Camera,
+  Check,
+  ChevronRight,
+  Clock,
+  Coffee,
+  CreditCard,
+  Download,
+  Eye,
+  Filter,
+  Gift,
+  Globe,
+  Heart,
+  House,
+  Image as ImageIcon,
+  Landmark,
+  Lock,
+  type LucideIcon,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Moon,
+  Music,
+  Palette,
+  Pencil,
+  Phone,
+  Play,
+  Plus,
+  QrCode,
+  Search,
+  Settings,
+  Shapes,
+  Share2,
+  ShoppingCart,
+  Sparkles,
+  Star,
+  Sun,
+  ThumbsUp,
+  Trash2,
+  Type,
+  Upload,
+  User,
+  Wifi,
+  X,
+} from 'lucide-react';
+import { createElement, useMemo, useState } from 'react';
+import {
+  Button,
+  Input,
+  SearchField,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  Tooltip,
+  TooltipTrigger,
+} from 'react-aria-components';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { useOblicuaAi } from '../ai/OblicuaPanel';
+import { useViewStore } from '../canvas/view-store';
+import { pasteParent } from '../clipboard';
+import { useDocumentVersion, useSelection } from '../document';
+import { pickImages, placeImageFiles } from '../images/place';
+import { useAssetUrl } from '../images/react';
+import { type CreatableKind, creationArgs, nextName, readableInk } from '../nodes';
+import { colorCss } from '../panels/properties/VariablePicker';
+import { toHex } from '../panels/properties/values';
+
+/**
+ * Panel de Recursos (ADR 0076), a la izquierda junto a Capas, como en el diseño nuevo:
+ * elementos (formas e íconos), estilos de texto, imágenes subidas, colores de la marca y
+ * OBLICUA AI. Un clic coloca el recurso en el centro de la vista.
+ */
+export function ResourcesPanel({ session }: { session: Session }) {
+  const { t } = useLingui();
+  const sections = [
+    { id: 'elements', label: t`Elementos`, Icon: Shapes },
+    { id: 'text', label: t`Texto`, Icon: Type },
+    { id: 'uploads', label: t`Subidos`, Icon: Upload },
+    { id: 'brand', label: t`Marca`, Icon: Palette },
+    { id: 'ai', label: t`IA`, Icon: Sparkles },
+  ] as const;
+  return (
+    <Tabs className="resources" orientation="vertical" defaultSelectedKey="elements">
+      <TabList className="resources__rail" aria-label={t`Secciones de recursos`}>
+        {sections.map(({ id, label, Icon }) => (
+          <Tab key={id} id={id} className="resources__section">
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </Tab>
+        ))}
+      </TabList>
+      <TabPanel id="elements" className="resources__body">
+        <Elements session={session} />
+      </TabPanel>
+      <TabPanel id="text" className="resources__body">
+        <TextStyles session={session} />
+      </TabPanel>
+      <TabPanel id="uploads" className="resources__body">
+        <Uploads session={session} />
+      </TabPanel>
+      <TabPanel id="brand" className="resources__body">
+        <Brand session={session} />
+      </TabPanel>
+      <TabPanel id="ai" className="resources__body">
+        <Ai />
+      </TabPanel>
+    </Tabs>
+  );
+}
+
+/** El centro de la vista, en coordenadas de la página. */
+function viewCenter(): { x: number; y: number } {
+  const view = useViewStore.getState().controller?.view;
+  return view ? { x: view.x + view.width / 2, y: view.y + view.height / 2 } : { x: 0, y: 0 };
+}
+
+/** Coloca un nodo nuevo centrado en la vista, dentro del marco elegido si hay uno. */
+function insertAtCenter(session: Session, args: ReturnType<typeof creationArgs>): NodeId {
+  const center = viewCenter();
+  const size = (args.props as { size?: { width: number; height: number } }).size ?? {
+    width: 0,
+    height: 0,
+  };
+  const transform = [
+    1,
+    0,
+    0,
+    1,
+    Math.round(center.x - size.width / 2),
+    Math.round(center.y - size.height / 2),
+  ] as [number, number, number, number, number, number];
+  return session.execute(createNode, {
+    ...args,
+    props: { ...args.props, transform },
+    parent: pasteParent(session),
+  } as Parameters<typeof createNode.run>[1]);
+}
+
+const SHAPES: readonly { kind: CreatableKind }[] = [
+  { kind: 'rectangle' },
+  { kind: 'ellipse' },
+  { kind: 'star' },
+  { kind: 'polygon' },
+  { kind: 'line' },
+  { kind: 'frame' },
+];
+
+/** Íconos de Lucide (licencia ISC), con palabras para buscarlos también en castellano. */
+const ICONS: readonly { name: string; Icon: LucideIcon; words: string }[] = [
+  { name: 'House', Icon: House, words: 'inicio casa home' },
+  { name: 'Search', Icon: Search, words: 'buscar lupa' },
+  { name: 'Bell', Icon: Bell, words: 'notificaciones campana' },
+  { name: 'User', Icon: User, words: 'usuario perfil persona' },
+  { name: 'Settings', Icon: Settings, words: 'ajustes configuracion' },
+  { name: 'Heart', Icon: Heart, words: 'favorito corazon me gusta' },
+  { name: 'Star', Icon: Star, words: 'estrella favorito' },
+  { name: 'ShoppingCart', Icon: ShoppingCart, words: 'carrito compras tienda' },
+  { name: 'CreditCard', Icon: CreditCard, words: 'tarjeta pago' },
+  { name: 'Landmark', Icon: Landmark, words: 'banco' },
+  { name: 'ArrowRight', Icon: ArrowRight, words: 'flecha derecha siguiente' },
+  { name: 'ArrowLeft', Icon: ArrowLeft, words: 'flecha izquierda volver' },
+  { name: 'ChevronRight', Icon: ChevronRight, words: 'flecha mas' },
+  { name: 'Plus', Icon: Plus, words: 'mas agregar sumar' },
+  { name: 'X', Icon: X, words: 'cerrar cruz' },
+  { name: 'Check', Icon: Check, words: 'listo tilde ok' },
+  { name: 'Menu', Icon: Menu, words: 'menu hamburguesa' },
+  { name: 'Mail', Icon: Mail, words: 'correo mail email' },
+  { name: 'Phone', Icon: Phone, words: 'telefono llamar' },
+  { name: 'MessageCircle', Icon: MessageCircle, words: 'mensaje chat' },
+  { name: 'Calendar', Icon: Calendar, words: 'calendario fecha' },
+  { name: 'Clock', Icon: Clock, words: 'reloj hora tiempo' },
+  { name: 'MapPin', Icon: MapPin, words: 'mapa ubicacion lugar' },
+  { name: 'Camera', Icon: Camera, words: 'camara foto' },
+  { name: 'Image', Icon: ImageIcon, words: 'imagen foto' },
+  { name: 'Lock', Icon: Lock, words: 'candado seguridad contraseña' },
+  { name: 'Eye', Icon: Eye, words: 'ver ojo mostrar' },
+  { name: 'Share2', Icon: Share2, words: 'compartir' },
+  { name: 'Download', Icon: Download, words: 'descargar bajar' },
+  { name: 'Upload', Icon: Upload, words: 'subir cargar' },
+  { name: 'Trash2', Icon: Trash2, words: 'borrar papelera eliminar' },
+  { name: 'Pencil', Icon: Pencil, words: 'editar lapiz' },
+  { name: 'Filter', Icon: Filter, words: 'filtrar filtro' },
+  { name: 'Bookmark', Icon: Bookmark, words: 'guardar marcador' },
+  { name: 'ThumbsUp', Icon: ThumbsUp, words: 'me gusta pulgar' },
+  { name: 'Gift', Icon: Gift, words: 'regalo' },
+  { name: 'Coffee', Icon: Coffee, words: 'cafe comida' },
+  { name: 'Music', Icon: Music, words: 'musica' },
+  { name: 'Play', Icon: Play, words: 'reproducir play video' },
+  { name: 'Wifi', Icon: Wifi, words: 'wifi conexion internet' },
+  { name: 'Battery', Icon: Battery, words: 'bateria' },
+  { name: 'QrCode', Icon: QrCode, words: 'qr codigo' },
+  { name: 'Globe', Icon: Globe, words: 'mundo idioma web' },
+  { name: 'Sun', Icon: Sun, words: 'sol claro dia' },
+  { name: 'Moon', Icon: Moon, words: 'luna oscuro noche' },
+];
+
+const fold = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+function Elements({ session }: { session: Session }) {
+  const { t } = useLingui();
+  const [query, setQuery] = useState('');
+  const icons = useMemo(() => {
+    const words = fold(query.trim());
+    if (!words) return ICONS;
+    return ICONS.filter((icon) => fold(`${icon.name} ${icon.words}`).includes(words));
+  }, [query]);
+  const shapeLabels: Record<string, string> = {
+    rectangle: t`Rectángulo`,
+    ellipse: t`Elipse`,
+    star: t`Estrella`,
+    polygon: t`Polígono`,
+    line: t`Línea`,
+    frame: t`Marco`,
+  };
+
+  const insertShape = (kind: CreatableKind) => {
+    if (session.readOnly) return;
+    const label = shapeLabels[kind] ?? kind;
+    insertAtCenter(session, creationArgs(kind, 0, 0, nextName(session, kind, label), ''));
+  };
+
+  const insertIcon = (name: string, Icon: LucideIcon) => {
+    if (session.readOnly) return;
+    const parent = pasteParent(session);
+    const color = toHex(readableInk(session, parent));
+    // Los íconos de Lucide se dibujan en 24 × 24, con el trazo puesto en el <svg> (que el
+    // importador no hereda): se agrandan al doble y se les pone el trazo, sin relleno.
+    const svg = renderToStaticMarkup(createElement(Icon, { size: 24 }));
+    const shapes = parseSvg(svg).map((shape) => ({
+      ...shape,
+      commands: shape.commands.map(
+        (command) =>
+          command.map((value) =>
+            typeof value === 'number' ? value * 2 : value,
+          ) as unknown as typeof command,
+      ),
+      fill: 'none',
+      stroke: color,
+      strokeWidth: 3,
+    }));
+    if (shapes.length === 0) return;
+    session.execute(pasteSvg, { shapes, parent, center: viewCenter(), name, groupName: name });
+  };
+
+  return (
+    <div className="resources__content">
+      <SearchField
+        className="resources__search"
+        aria-label={t`Buscar elementos`}
+        value={query}
+        onChange={setQuery}
+      >
+        <Search aria-hidden="true" />
+        <Input placeholder={t`Buscar elementos`} />
+      </SearchField>
+      {!query ? (
+        <section className="resources__group">
+          <h3 className="resources__title">{t`Formas`}</h3>
+          <div className="resources__grid resources__grid--shapes">
+            {SHAPES.map(({ kind }) => (
+              <Button
+                key={kind}
+                className="resources__tile"
+                aria-label={t`Insertar ${shapeLabels[kind] ?? kind}`}
+                isDisabled={session.readOnly}
+                onPress={() => insertShape(kind)}
+              >
+                <span className={`resources__shape resources__shape--${kind}`} aria-hidden="true" />
+              </Button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      <section className="resources__group">
+        <h3 className="resources__title">{t`Íconos`}</h3>
+        {icons.length === 0 ? (
+          <p className="resources__empty">{t`No hay íconos con ese nombre.`}</p>
+        ) : (
+          <div className="resources__grid">
+            {icons.map(({ name, Icon }) => (
+              <TooltipTrigger key={name} delay={500}>
+                <Button
+                  className="resources__tile"
+                  aria-label={t`Insertar el ícono ${name}`}
+                  isDisabled={session.readOnly}
+                  onPress={() => insertIcon(name, Icon)}
+                >
+                  <Icon aria-hidden="true" />
+                </Button>
+                <Tooltip className="ob-toolrail__tooltip icon-choice__tooltip" offset={6}>
+                  {name}
+                </Tooltip>
+              </TooltipTrigger>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function TextStyles({ session }: { session: Session }) {
+  const { t } = useLingui();
+  const presets = [
+    { label: t`Título`, fontSize: 32, fontWeight: 700 },
+    { label: t`Subtítulo`, fontSize: 20, fontWeight: 600 },
+    { label: t`Cuerpo`, fontSize: 16, fontWeight: 400 },
+    { label: t`Leyenda`, fontSize: 12, fontWeight: 500 },
+  ];
+  const textStyles = stylesOf(session.doc).filter((style) => style.type === 'text');
+  useDocumentVersion(session);
+
+  const insert = (label: string, style: Record<string, unknown>) => {
+    if (session.readOnly) return;
+    const parent = pasteParent(session);
+    const args = creationArgs('text', 0, 0, label, label);
+    insertAtCenter(session, {
+      ...args,
+      props: {
+        ...args.props,
+        fills: [solidPaint(readableInk(session, parent))],
+        style,
+      },
+    } as ReturnType<typeof creationArgs>);
+  };
+
+  return (
+    <div className="resources__content">
+      <section className="resources__group">
+        <h3 className="resources__title">{t`Agregar texto`}</h3>
+        {presets.map((preset) => (
+          <Button
+            key={preset.label}
+            className="resources__text"
+            isDisabled={session.readOnly}
+            onPress={() =>
+              insert(preset.label, { fontSize: preset.fontSize, fontWeight: preset.fontWeight })
+            }
+          >
+            <span
+              style={{ fontSize: Math.min(preset.fontSize, 26), fontWeight: preset.fontWeight }}
+            >
+              {preset.label}
+            </span>
+          </Button>
+        ))}
+      </section>
+      {textStyles.length > 0 ? (
+        <section className="resources__group">
+          <h3 className="resources__title">{t`Estilos del archivo`}</h3>
+          {textStyles.map((style) =>
+            style.type === 'text' ? (
+              <Button
+                key={style.id}
+                className="resources__text"
+                isDisabled={session.readOnly}
+                onPress={() => insert(style.name, { ...style.style })}
+              >
+                <span>{style.name}</span>
+                <span className="resources__meta">
+                  {style.style.fontFamily} · {style.style.fontSize}
+                </span>
+              </Button>
+            ) : null,
+          )}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+const solidPaint = (color: { r: number; g: number; b: number; a: number }): Paint => ({
+  type: 'solid',
+  color,
+  opacity: 1,
+  visible: true,
+  blendMode: 'normal',
+});
+
+interface Uploaded {
+  asset: string;
+  width: number;
+  height: number;
+  name: string;
+}
+
+/** Las imágenes que ya usa el archivo, una vez cada una. */
+function uploadedImages(session: Session): Uploaded[] {
+  const found = new Map<string, Uploaded>();
+  for (const id of session.doc.ids()) {
+    const node = session.doc.get(id) as { name?: string; fills?: readonly Paint[] } | undefined;
+    for (const paint of node?.fills ?? []) {
+      if (paint.type === 'image' && !found.has(paint.asset)) {
+        found.set(paint.asset, {
+          asset: paint.asset,
+          width: paint.imageSize.width,
+          height: paint.imageSize.height,
+          name: node?.name ?? '',
+        });
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+function Uploads({ session }: { session: Session }) {
+  const { t } = useLingui();
+  useDocumentVersion(session);
+  const images = uploadedImages(session);
+  const upload = async () => {
+    const files = await pickImages();
+    if (files.length > 0) await placeImageFiles(session, files, viewCenter());
+  };
+  return (
+    <div className="resources__content">
+      <Button
+        className="ob-button resources__upload"
+        data-variant="primary"
+        isDisabled={session.readOnly}
+        onPress={() => void upload()}
+      >
+        <Upload size={14} aria-hidden="true" />
+        {t`Subir imágenes`}
+      </Button>
+      {images.length === 0 ? (
+        <p className="resources__empty">{t`Las imágenes que subas al archivo aparecen aquí para volver a usarlas.`}</p>
+      ) : (
+        <div className="resources__photos">
+          {images.map((image) => (
+            <UploadedTile
+              key={image.asset}
+              image={image}
+              disabled={session.readOnly}
+              onPress={() =>
+                session.execute(placeImages, {
+                  images: [image],
+                  parent: pasteParent(session),
+                  center: viewCenter(),
+                })
+              }
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UploadedTile({
+  image,
+  disabled,
+  onPress,
+}: {
+  image: Uploaded;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const { t } = useLingui();
+  const url = useAssetUrl(image.asset);
+  return (
+    <Button
+      className="resources__photo"
+      aria-label={t`Insertar la imagen ${image.name}`}
+      isDisabled={disabled}
+      onPress={onPress}
+    >
+      {url ? <img src={url} alt="" /> : <ImageIcon aria-hidden="true" />}
+    </Button>
+  );
+}
+
+/** Rellena la selección con una variable de color: le pone el color y lo vincula. */
+const fillWithVariable = defineCommand<
+  { ids: readonly NodeId[]; variableId: string; color: Paint },
+  void
+>({
+  id: 'resources.fillWithVariable',
+  run(ctx, args) {
+    for (const id of args.ids) ctx.tx.set(id, 'fills', [args.color]);
+    bindVariable.run(ctx, { ids: args.ids, key: 'fills/0', variableId: args.variableId });
+  },
+});
+
+function Brand({ session }: { session: Session }) {
+  const { t } = useLingui();
+  useDocumentVersion(session);
+  const selection = useSelection(session);
+  const styles = stylesOf(session.doc).filter((style) => style.type === 'paint');
+  const collections = collectionsOf(session.doc);
+  const colors = variablesOf(session.doc).filter((variable) => variable.type === 'color');
+  const canApply = !session.readOnly && selection.length > 0;
+
+  const resolved = (value: VariableValue | undefined) =>
+    typeof value === 'object' && value !== null && 'r' in value ? value : undefined;
+
+  if (styles.length === 0 && colors.length === 0) {
+    return (
+      <div className="resources__content">
+        <p className="resources__empty">
+          {t`Los colores de la marca son los estilos de color y las variables de color del archivo. Créalos desde el panel Diseño o la pestaña Variables.`}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="resources__content">
+      <p className="resources__hint">
+        {canApply
+          ? t`Un clic rellena lo elegido con ese color.`
+          : t`Elige una capa para rellenarla con un color.`}
+      </p>
+      {styles.length > 0 ? (
+        <section className="resources__group">
+          <h3 className="resources__title">{t`Estilos de color`}</h3>
+          <div className="resources__swatches">
+            {styles.map((style) => {
+              const paint = style.type === 'paint' ? style.paints.at(-1) : undefined;
+              return (
+                <Button
+                  key={style.id}
+                  className="resources__swatch"
+                  aria-label={style.name}
+                  isDisabled={!canApply}
+                  style={paint?.type === 'solid' ? { background: colorCss(paint.color) } : {}}
+                  onPress={() =>
+                    session.execute(applyStyle, { ids: selection, kind: 'fill', styleId: style.id })
+                  }
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+      {colors.length > 0 ? (
+        <section className="resources__group">
+          <h3 className="resources__title">{t`Variables de color`}</h3>
+          <div className="resources__swatches">
+            {colors.map((variable) => {
+              const collection = collections.find((item) => item.id === variable.collectionId);
+              const color = resolved(
+                collection ? variable.valuesByMode[collection.defaultModeId] : undefined,
+              );
+              return (
+                <Button
+                  key={variable.id}
+                  className="resources__swatch"
+                  aria-label={variable.name}
+                  isDisabled={!canApply || !color}
+                  style={color ? { background: colorCss(color) } : {}}
+                  onPress={() =>
+                    color &&
+                    session.execute(fillWithVariable, {
+                      ids: selection,
+                      variableId: variable.id,
+                      color: solidPaint(color),
+                    })
+                  }
+                />
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function Ai() {
+  const { t } = useLingui();
+  return (
+    <div className="resources__content">
+      <p className="resources__hint">
+        {t`Genera imágenes con OBLICUA AI y colócalas en el lienzo.`}
+      </p>
+      <Button
+        className="ob-button resources__upload"
+        data-variant="primary"
+        onPress={() => useOblicuaAi.getState().setOpen(true)}
+      >
+        <Sparkles size={14} aria-hidden="true" />
+        {t`Abrir OBLICUA AI`}
+      </Button>
+    </div>
+  );
+}
