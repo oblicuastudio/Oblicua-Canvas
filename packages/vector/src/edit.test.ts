@@ -28,7 +28,7 @@ import {
 } from './edit';
 import { networkOutline, networkRegions } from './network';
 import { pathBounds } from './path';
-import { parseSvg, parseSvgColor, parseSvgPath } from './svg';
+import { colorAlpha, parseSvg, parseSvgColor, parseSvgPath, scaleSvgShapes } from './svg';
 
 const p = (x: number, y: number) => ({ x, y });
 const arch: Cubic = [p(0, 0), p(0, 100), p(100, 100), p(100, 0)];
@@ -240,6 +240,80 @@ describe('SVG', () => {
     expect(shapes[2]?.fill).toBe('none');
     expect(parseSvg('M0 0 L5 5')).toHaveLength(1);
     expect(parseSvg('hola')).toEqual([]);
+  });
+});
+
+describe('SVG con grupos', () => {
+  it('las figuras heredan el estilo del grupo, y lo propio gana', () => {
+    const [first, second] = parseSvg(
+      '<svg><g fill="none" stroke="#f00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L5 5"/><path d="M0 0L5 5" stroke="#00f"/></g></svg>',
+    );
+    expect(first).toMatchObject({
+      fill: 'none',
+      stroke: '#f00',
+      strokeWidth: 2,
+      strokeCap: 'round',
+      strokeJoin: 'round',
+    });
+    expect(second?.stroke).toBe('#00f');
+    // Al cerrar el grupo se deja de heredar.
+    expect(parseSvg('<svg><g fill="none"/><path d="M0 0L5 5"/></svg>')[0]?.fill).toBeUndefined();
+    expect(parseSvg('<svg><g fill="none"></g><path d="M0 0L5 5"/></svg>')[0]?.fill).toBeUndefined();
+  });
+
+  it('aplica transformaciones anidadas y opacidad', () => {
+    const [shape] = parseSvg(
+      '<svg><g transform="translate(10 20)" opacity=".5"><path transform="scale(2)" opacity=".5" stroke="#000" d="M1 1L2 2"/></g></svg>',
+    );
+    expect(shape?.commands).toEqual([
+      ['M', 12, 22],
+      ['L', 14, 24],
+    ]);
+    expect(shape?.strokeWidth).toBe(2);
+    expect(shape?.opacity).toBe(0.25);
+    const [turned] = parseSvg('<svg><path transform="rotate(90 5 5)" d="M0 0L10 0"/></svg>');
+    expect(turned?.commands[0]?.[1]).toBeCloseTo(10);
+    expect(turned?.commands[0]?.[2]).toBeCloseTo(0);
+  });
+
+  it('no dibuja lo que está en defs y ubica los degradados', () => {
+    const shapes = parseSvg(
+      '<svg><defs><clipPath id="c"><path d="M0 0L9 9"/></clipPath><linearGradient id="g"><stop stop-color="#0f0"/><stop stop-color="#00f"/></linearGradient></defs><rect width="10" height="10" rx="2" fill="url(#g)"/></svg>',
+    );
+    expect(shapes).toHaveLength(1);
+    expect(shapes[0]?.fill).toBe('#00ff00');
+    // Sin datos, un degradado lineal cruza la caja de izquierda a derecha.
+    expect(shapes[0]?.fillGradient?.matrix.map((value) => value + 0)).toEqual([
+      10, 0, 0, 10, 0, -5,
+    ]);
+    const session = Session.create({ idGenerator: sequentialIds('g') });
+    const id = session.execute(pasteSvg, {
+      shapes: scaleSvgShapes(shapes, 2),
+      center: p(50, 50),
+      name: 'Vector',
+      groupName: 'SVG',
+    });
+    const node = id && session.doc.get(id);
+    expect(node && 'fills' in node && node.fills[0]).toMatchObject({
+      type: 'linear-gradient',
+      transform: [1, 0, 0, 1, 0, -0.5],
+      stops: [{ position: 0, color: { g: 1 } }, { color: { b: 1 } }],
+    });
+    expect(shapes[0]?.commands.some((command) => command[0] === 'C')).toBe(true);
+  });
+
+  it('entiende rgb(), nombres y transparencias', () => {
+    expect(parseSvgColor('rgb(255, 0, 0)')).toEqual({ r: 1, g: 0, b: 0 });
+    expect(parseSvgColor('Orange')?.r).toBe(1);
+    expect(colorAlpha('#0008')).toBeCloseTo(0.533, 2);
+    expect(colorAlpha('rgba(0 0 0 / 50%)')).toBe(0.5);
+    expect(parseSvg('<svg><path d="M0 0L5 5" fill-opacity=".3"/></svg>')[0]?.fillOpacity).toBe(0.3);
+  });
+
+  it('agranda las figuras con su trazo', () => {
+    const [shape] = scaleSvgShapes(parseSvg('<svg><path stroke="#000" d="M1 1L2 2"/></svg>'), 3);
+    expect(shape?.commands[0]).toEqual(['M', 3, 3]);
+    expect(shape?.strokeWidth).toBe(3);
   });
 });
 

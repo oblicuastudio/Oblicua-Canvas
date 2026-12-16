@@ -83,4 +83,11 @@ export {
   starPoints,
 } from './shapes';
 export { type CreateStampArgs, createStamp, stampIconNetwork } from './stamps';
-export { arcToCubics, parseSvg, parseSvgColor, parseSvgPath, type SvgShape } from './svg';
+export {
+  arcToCubics,
+  parseSvg,
+  parseSvgColor,
+  parseSvgPath,
+  type SvgShape,
+  scaleSvgShapes,
+} from './svg';

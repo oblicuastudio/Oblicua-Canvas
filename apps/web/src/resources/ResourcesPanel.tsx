@@ -12,7 +12,7 @@ import {
   variablesOf,
 } from '@oblicua-canvas/core';
 import type { Paint, VariableValue } from '@oblicua-canvas/format';
-import { parseSvg, pasteSvg } from '@oblicua-canvas/vector';
+import { parseSvg, pasteSvg, scaleSvgShapes } from '@oblicua-canvas/vector';
 import {
   ArrowLeft,
   ArrowRight,
@@ -65,7 +65,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import { createElement, useMemo, useState } from 'react';
+import { type CSSProperties, createElement, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Input,
@@ -74,6 +74,8 @@ import {
   TabList,
   TabPanel,
   Tabs,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   TooltipTrigger,
 } from 'react-aria-components';
@@ -87,6 +89,14 @@ import { useAssetUrl } from '../images/react';
 import { type CreatableKind, creationArgs, nextName, readableInk } from '../nodes';
 import { colorCss } from '../panels/properties/VariablePicker';
 import { toHex } from '../panels/properties/values';
+import {
+  type FoundIcon,
+  type IconKind,
+  needsCredit,
+  type SearchResult,
+  searchIcons,
+} from './iconify';
+import { fold, toEnglish } from './words';
 
 /**
  * Panel de Recursos (ADR 0076), a la izquierda junto a Capas, como en el diseño nuevo:
@@ -217,11 +227,51 @@ const ICONS: readonly { name: string; Icon: LucideIcon; words: string }[] = [
   { name: 'Moon', Icon: Moon, words: 'luna oscuro noche' },
 ];
 
-const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
+/** Tamaño con el que entran los íconos. */
+const ICON_SIZE = 48;
+
+/** Coloca un ícono y le guarda de dónde salió (colección, autor y licencia). */
+const insertIconCommand = defineCommand<
+  Parameters<typeof pasteSvg.run>[1] & { source?: Record<string, string> },
+  void
+>({
+  id: 'resources.insertIcon',
+  run(ctx, { source, ...args }) {
+    const id = pasteSvg.run(ctx, args);
+    if (id && source) ctx.tx.set(id, 'pluginData', { iconify: source });
+  },
+});
+
+/** Dibuja un SVG de 24 × 24 (o del tamaño que diga su `viewBox`) en el centro de la vista. */
+function insertSvgIcon(session: Session, svg: string, name: string, icon?: FoundIcon) {
+  if (session.readOnly) return;
+  const parent = pasteParent(session);
+  const color = toHex(readableInk(session, parent));
+  const box = /viewBox="([^"]+)"/.exec(svg)?.[1]?.split(/\s+/).map(Number) ?? [];
+  const side = Math.max(box[2] ?? 24, box[3] ?? 24) || 24;
+  const shapes = scaleSvgShapes(
+    parseSvg(svg.replace(/currentColor/gi, color)),
+    ICON_SIZE / side,
+  ).map((shape) =>
+    // Sin relleno ni trazo propios, un ícono de un color usa el que se lee sobre el fondo.
+    shape.fill === undefined && !icon?.set.palette ? { ...shape, fill: color } : shape,
+  );
+  if (shapes.length === 0) return;
+  const credit = icon && {
+    icono: icon.id,
+    coleccion: icon.set.name,
+    autor: icon.set.author?.name ?? '',
+    licencia: icon.set.license.title,
+  };
+  session.execute(insertIconCommand, {
+    shapes,
+    parent,
+    center: viewCenter(),
+    name,
+    groupName: name,
+    ...(credit ? { source: credit } : {}),
+  });
+}
 
 function Elements({ session }: { session: Session }) {
   const { t } = useLingui();
@@ -246,28 +296,8 @@ function Elements({ session }: { session: Session }) {
     insertAtCenter(session, creationArgs(kind, 0, 0, nextName(session, kind, label), ''));
   };
 
-  const insertIcon = (name: string, Icon: LucideIcon) => {
-    if (session.readOnly) return;
-    const parent = pasteParent(session);
-    const color = toHex(readableInk(session, parent));
-    // Los íconos de Lucide se dibujan en 24 × 24, con el trazo puesto en el <svg> (que el
-    // importador no hereda): se agrandan al doble y se les pone el trazo, sin relleno.
-    const svg = renderToStaticMarkup(createElement(Icon, { size: 24 }));
-    const shapes = parseSvg(svg).map((shape) => ({
-      ...shape,
-      commands: shape.commands.map(
-        (command) =>
-          command.map((value) =>
-            typeof value === 'number' ? value * 2 : value,
-          ) as unknown as typeof command,
-      ),
-      fill: 'none',
-      stroke: color,
-      strokeWidth: 3,
-    }));
-    if (shapes.length === 0) return;
-    session.execute(pasteSvg, { shapes, parent, center: viewCenter(), name, groupName: name });
-  };
+  const insertIcon = (name: string, Icon: LucideIcon) =>
+    insertSvgIcon(session, renderToStaticMarkup(createElement(Icon, { size: 24 })), name);
 
   return (
     <div className="resources__content">
@@ -298,11 +328,9 @@ function Elements({ session }: { session: Session }) {
           </div>
         </section>
       ) : null}
-      <section className="resources__group">
-        <h3 className="resources__title">{t`Íconos`}</h3>
-        {icons.length === 0 ? (
-          <p className="resources__empty">{t`No hay íconos con ese nombre.`}</p>
-        ) : (
+      {icons.length === 0 ? null : (
+        <section className="resources__group">
+          <h3 className="resources__title">{t`Íconos`}</h3>
           <div className="resources__grid">
             {icons.map(({ name, Icon }) => (
               <TooltipTrigger key={name} delay={500}>
@@ -320,9 +348,137 @@ function Elements({ session }: { session: Session }) {
               </TooltipTrigger>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
+      <OnlineIcons session={session} query={query} />
     </div>
+  );
+}
+
+const FIRST_PAGE = 96;
+const FULL_PAGE = 480;
+
+/** Resultados de Iconify para lo que se busca (ADR 0081). */
+function OnlineIcons({ session, query }: { session: Session; query: string }) {
+  const { t } = useLingui();
+  const [kind, setKind] = useState<IconKind>('all');
+  const [limit, setLimit] = useState(FIRST_PAGE);
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<SearchResult | 'loading' | 'error'>('loading');
+  const words = toEnglish(query);
+  const active = words.length >= 2;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: otra búsqueda vuelve a la primera tanda.
+  useEffect(() => setLimit(FIRST_PAGE), [words, kind]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` es el botón Reintentar.
+  useEffect(() => {
+    if (!active) return;
+    let current = true;
+    setState((previous) =>
+      limit > FIRST_PAGE && typeof previous === 'object' ? previous : 'loading',
+    );
+    // Se espera a que se termine de escribir.
+    const timer = setTimeout(() => {
+      searchIcons(words, limit, kind).then(
+        (result) => current && setState(result),
+        () => current && setState('error'),
+      );
+    }, 350);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [words, active, limit, attempt, kind]);
+
+  if (!active) {
+    return (
+      <p className="resources__hint">
+        {t`Busca para ver miles de íconos más, de colecciones de uso libre.`}
+      </p>
+    );
+  }
+  const found = typeof state === 'object' ? state.icons : [];
+  return (
+    <section className="resources__group" aria-label={t`Más íconos`}>
+      <h3 className="resources__title">{t`Más íconos`}</h3>
+      <ToggleButtonGroup
+        aria-label={t`Tipo de ícono`}
+        className="resources__kinds"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[kind]}
+        onSelectionChange={(keys) => {
+          const [next] = keys;
+          if (next) setKind(next as IconKind);
+        }}
+      >
+        <ToggleButton id="all" className="resources__kind">{t`Todos`}</ToggleButton>
+        <ToggleButton id="mono" className="resources__kind">{t`Un color`}</ToggleButton>
+        <ToggleButton id="color" className="resources__kind">{t`A color`}</ToggleButton>
+      </ToggleButtonGroup>
+      {state === 'loading' ? (
+        <p className="resources__empty" role="status">{t`Buscando íconos…`}</p>
+      ) : state === 'error' ? (
+        <div className="resources__empty" role="alert">
+          <p>{t`No se pudo buscar en Iconify. Revisa tu conexión.`}</p>
+          <Button
+            className="ob-button"
+            data-variant="secondary"
+            onPress={() => setAttempt((value) => value + 1)}
+          >
+            {t`Reintentar`}
+          </Button>
+        </div>
+      ) : found.length === 0 ? (
+        <p className="resources__empty">{t`No hay íconos con ese nombre.`}</p>
+      ) : (
+        <>
+          <div className="resources__grid">
+            {found.map((icon) => (
+              <OnlineIcon key={icon.id} icon={icon} session={session} />
+            ))}
+          </div>
+          {state.more && limit < FULL_PAGE ? (
+            <Button
+              className="ob-button"
+              data-variant="secondary"
+              onPress={() => setLimit(FULL_PAGE)}
+            >
+              {t`Ver más íconos`}
+            </Button>
+          ) : null}
+        </>
+      )}
+      <p className="resources__hint">
+        {t`Íconos de Iconify. Pasa el cursor por uno para ver su colección y su licencia.`}
+      </p>
+    </section>
+  );
+}
+
+function OnlineIcon({ icon, session }: { icon: FoundIcon; session: Session }) {
+  const { t } = useLingui();
+  // Siempre como imagen: el SVG viene de afuera y así no puede ejecutar nada.
+  const url = `url("data:image/svg+xml,${encodeURIComponent(icon.svg)}")`;
+  const style: CSSProperties = icon.set.palette
+    ? { backgroundImage: url }
+    : { maskImage: url, backgroundColor: 'currentColor' };
+  const author = icon.set.author?.name ?? icon.set.name;
+  return (
+    <TooltipTrigger delay={500}>
+      <Button
+        className="resources__tile"
+        aria-label={t`Insertar el ícono ${icon.name} de ${icon.set.name}`}
+        isDisabled={session.readOnly}
+        onPress={() => insertSvgIcon(session, icon.svg, icon.name, icon)}
+      >
+        <span className="resources__icon" style={style} aria-hidden="true" />
+      </Button>
+      <Tooltip className="ob-toolrail__tooltip icon-choice__tooltip" offset={6}>
+        {icon.name} · {icon.set.name} · {icon.set.license.title}
+        {needsCredit(icon.set) ? ` · ${t`Nombra a ${author}`}` : ''}
+      </Tooltip>
+    </TooltipTrigger>
   );
 }
 

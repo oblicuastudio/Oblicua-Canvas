@@ -17,7 +17,7 @@ import { booleanResult, type PathBoolean } from './boolean';
 import { normalizeNetwork, pathToNetwork } from './edit';
 import type { PathCommand } from './path';
 import { ellipsePath, polygonPoints, roundedPolyline, roundedRectPath, starPoints } from './shapes';
-import { parseSvgColor, type SvgShape } from './svg';
+import { colorAlpha, parseSvgColor, type SvgGradient, type SvgShape } from './svg';
 
 /**
  * Comandos sobre vectores (ADR 0025). Viven en `@oblicua-canvas/vector` porque necesitan su geometría
@@ -258,13 +258,33 @@ export const pasteSvg = defineCommand<PasteSvgArgs, NodeId | undefined>({
       const normal = normalizeNetwork(pathToNetwork(shape.commands, shape.fillRule));
       const fill = parseSvgColor(shape.fill);
       const stroke = shape.stroke === undefined ? undefined : parseSvgColor(shape.stroke);
-      const paint = (color: { r: number; g: number; b: number }): Paint => ({
-        type: 'solid',
-        color: { ...color, a: 1 },
-        opacity: 1,
-        visible: true,
-        blendMode: 'normal',
-      });
+      const paint = (
+        color: { r: number; g: number; b: number },
+        opacity: number | undefined,
+        source: string | undefined,
+        gradient: SvgGradient | undefined,
+      ): Paint => {
+        const base = { opacity: opacity ?? 1, visible: true, blendMode: 'normal' } as const;
+        const { width, height } = normal.size;
+        if (gradient && width > 0 && height > 0) {
+          // De las coordenadas de la figura al espacio de 0 a 1 de su caja.
+          const [a, b, c, d, e, f] = gradient.matrix;
+          return {
+            ...base,
+            type: gradient.kind === 'linear' ? 'linear-gradient' : 'radial-gradient',
+            stops: gradient.stops.map((stop) => ({ ...stop })),
+            transform: [
+              a / width,
+              b / height,
+              c / width,
+              d / height,
+              (e - normal.offset.x) / width,
+              (f - normal.offset.y) / height,
+            ],
+          };
+        }
+        return { ...base, type: 'solid', color: { ...color, a: colorAlpha(source) } };
+      };
       const x = normal.offset.x - all.x;
       const y = normal.offset.y - all.y;
       created.push(
@@ -275,9 +295,14 @@ export const pasteSvg = defineCommand<PasteSvgArgs, NodeId | undefined>({
             transform: container ? [1, 0, 0, 1, x, y] : [1, 0, 0, 1, corner.x + x, corner.y + y],
             size: normal.size,
             network: normal.network,
-            fills: fill ? [paint(fill)] : [],
-            strokes: stroke ? [paint(stroke)] : [],
+            fills: fill ? [paint(fill, shape.fillOpacity, shape.fill, shape.fillGradient)] : [],
+            strokes: stroke
+              ? [paint(stroke, shape.strokeOpacity, shape.stroke, shape.strokeGradient)]
+              : [],
             strokeWeight: stroke ? (shape.strokeWidth ?? 1) : 1,
+            ...(stroke && shape.strokeCap ? { strokeCap: shape.strokeCap } : {}),
+            ...(stroke && shape.strokeJoin ? { strokeJoin: shape.strokeJoin } : {}),
+            ...(shape.opacity !== undefined ? { opacity: shape.opacity } : {}),
           },
           container ?? parent,
         ),

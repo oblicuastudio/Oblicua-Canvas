@@ -166,6 +166,10 @@ msgstr "1 resultado"
 msgid "1 voto"
 msgstr "1 voto"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "A color"
+msgstr "A color"
+
 #: apps/web/src/shortcuts.ts
 msgid "A la izquierda, al centro y a la derecha"
 msgstr "A la izquierda, al centro y a la derecha"
@@ -657,6 +661,14 @@ msgstr "Booleano {n}"
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Borrador"
 msgstr "Borrador"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Busca para ver miles de íconos más, de colecciones de uso libre."
+msgstr "Busca para ver miles de íconos más, de colecciones de uso libre."
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Buscando íconos…"
+msgstr "Buscando íconos…"
 
 #: apps/web/src/find/FindPanel.tsx
 msgid "Buscar"
@@ -2183,6 +2195,10 @@ msgstr "IA"
 msgid "Íconos"
 msgstr "Íconos"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Íconos de Iconify. Pasa el cursor por uno para ver su colección y su licencia."
+msgstr "Íconos de Iconify. Pasa el cursor por uno para ver su colección y su licencia."
+
 #: apps/web/src/whiteboard/StampBadge.tsx
 msgid "Idea"
 msgstr "Idea"
@@ -2255,6 +2271,12 @@ msgstr "Inicio, restaurante, carrito y seguimiento, con el prototipo armado."
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Insertar {0}"
 msgstr "Insertar {0}"
+
+#. placeholder {0}: icon.name
+#. placeholder {1}: icon.set.name
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Insertar el ícono {0} de {1}"
+msgstr "Insertar el ícono {0} de {1}"
 
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Insertar el ícono {name}"
@@ -2526,6 +2548,10 @@ msgstr "Margen interno vertical"
 msgid "Márgenes independientes"
 msgstr "Márgenes independientes"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Más íconos"
+msgstr "Más íconos"
+
 #. placeholder {0}: title(entry)
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Más opciones para {0}"
@@ -2788,6 +2814,10 @@ msgstr "No se pudo abrir el documento"
 msgid "No se pudo abrir el enlace"
 msgstr "No se pudo abrir el enlace"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "No se pudo buscar en Iconify. Revisa tu conexión."
+msgstr "No se pudo buscar en Iconify. Revisa tu conexión."
+
 #: apps/web/src/plugins/actions.ts
 msgid "No se pudo cargar el motor de plugins"
 msgstr "No se pudo cargar el motor de plugins"
@@ -2840,6 +2870,10 @@ msgstr "No se pudo iniciar el lienzo"
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo quitar el plugin: {reason}"
 msgstr "No se pudo quitar el plugin: {reason}"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Nombra a {author}"
+msgstr "Nombra a {author}"
 
 #: apps/web/src/account/AccountPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
@@ -3515,6 +3549,10 @@ msgstr "Rehacer"
 msgid "Reiniciar"
 msgstr "Reiniciar"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Reintentar"
+msgstr "Reintentar"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Rellenar"
 msgstr "Rellenar"
@@ -3997,6 +4035,10 @@ msgstr "Tipo de {name}"
 msgid "Tipo de forma"
 msgstr "Tipo de forma"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Tipo de ícono"
+msgstr "Tipo de ícono"
+
 #: apps/web/src/whiteboard/ConnectorToolbar.tsx
 msgid "Tipo de línea"
 msgstr "Tipo de línea"
@@ -4081,6 +4123,10 @@ msgstr "Todavía no importaste ningún plugin."
 msgid "Todo el documento"
 msgstr "Todo el documento"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Todos"
+msgstr "Todos"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Todos tus archivos, del más reciente al más viejo."
 msgstr "Todos tus archivos, del más reciente al más viejo."
@@ -4154,6 +4200,10 @@ msgstr "Tus archivos están en la nube"
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Un clic rellena lo elegido con ese color."
 msgstr "Un clic rellena lo elegido con ese color."
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Un color"
+msgstr "Un color"
 
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Un punto con nombre al que puedes volver cuando quieras. Lo ve toda la gente del archivo."
@@ -4302,6 +4352,10 @@ msgstr "Ver el historial de versiones"
 #: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Ver la selección"
 msgstr "Ver la selección"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Ver más íconos"
+msgstr "Ver más íconos"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/canvas/ViewMenu.tsx

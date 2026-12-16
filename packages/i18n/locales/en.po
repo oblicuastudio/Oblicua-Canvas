@@ -166,6 +166,10 @@ msgstr "1 result"
 msgid "1 voto"
 msgstr "1 vote"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "A color"
+msgstr "Multicolor"
+
 #: apps/web/src/shortcuts.ts
 msgid "A la izquierda, al centro y a la derecha"
 msgstr "Left, center and right"
@@ -657,6 +661,14 @@ msgstr "Boolean {n}"
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Borrador"
 msgstr "Eraser"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Busca para ver miles de íconos más, de colecciones de uso libre."
+msgstr "Search to see thousands more icons, from free-to-use collections."
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Buscando íconos…"
+msgstr "Searching icons…"
 
 #: apps/web/src/find/FindPanel.tsx
 msgid "Buscar"
@@ -2183,6 +2195,10 @@ msgstr "AI"
 msgid "Íconos"
 msgstr "Icons"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Íconos de Iconify. Pasa el cursor por uno para ver su colección y su licencia."
+msgstr "Icons from Iconify. Hover over one to see its collection and license."
+
 #: apps/web/src/whiteboard/StampBadge.tsx
 msgid "Idea"
 msgstr "Idea"
@@ -2255,6 +2271,12 @@ msgstr "Home, restaurant, cart and tracking, with the prototype wired up."
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Insertar {0}"
 msgstr "Insert {0}"
+
+#. placeholder {0}: icon.name
+#. placeholder {1}: icon.set.name
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Insertar el ícono {0} de {1}"
+msgstr "Insert the {0} icon from {1}"
 
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Insertar el ícono {name}"
@@ -2526,6 +2548,10 @@ msgstr "Vertical padding"
 msgid "Márgenes independientes"
 msgstr "Independent padding"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Más íconos"
+msgstr "More icons"
+
 #. placeholder {0}: title(entry)
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Más opciones para {0}"
@@ -2788,6 +2814,10 @@ msgstr "Couldn't open the document"
 msgid "No se pudo abrir el enlace"
 msgstr "Couldn't open the link"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "No se pudo buscar en Iconify. Revisa tu conexión."
+msgstr "Couldn't search Iconify. Check your connection."
+
 #: apps/web/src/plugins/actions.ts
 msgid "No se pudo cargar el motor de plugins"
 msgstr "Could not load the plugin engine"
@@ -2840,6 +2870,10 @@ msgstr "Couldn't start the canvas"
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo quitar el plugin: {reason}"
 msgstr "Could not remove the plugin: {reason}"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Nombra a {author}"
+msgstr "Credit {author}"
 
 #: apps/web/src/account/AccountPanel.tsx
 #: apps/web/src/VariablesDialog.tsx
@@ -3515,6 +3549,10 @@ msgstr "Redo"
 msgid "Reiniciar"
 msgstr "Restart"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Reintentar"
+msgstr "Retry"
+
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Rellenar"
 msgstr "Fill"
@@ -3997,6 +4035,10 @@ msgstr "{name} type"
 msgid "Tipo de forma"
 msgstr "Shape type"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Tipo de ícono"
+msgstr "Icon type"
+
 #: apps/web/src/whiteboard/ConnectorToolbar.tsx
 msgid "Tipo de línea"
 msgstr "Line type"
@@ -4081,6 +4123,10 @@ msgstr "You haven't imported any plugins yet."
 msgid "Todo el documento"
 msgstr "Entire document"
 
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Todos"
+msgstr "All"
+
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Todos tus archivos, del más reciente al más viejo."
 msgstr "All your files, newest first."
@@ -4154,6 +4200,10 @@ msgstr "Your files are in the cloud"
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Un clic rellena lo elegido con ese color."
 msgstr "One click fills the selection with that color."
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Un color"
+msgstr "One color"
 
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Un punto con nombre al que puedes volver cuando quieras. Lo ve toda la gente del archivo."
@@ -4302,6 +4352,10 @@ msgstr "Show version history"
 #: apps/web/src/topbar/ZoomMenu.tsx
 msgid "Ver la selección"
 msgstr "Show the selection"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Ver más íconos"
+msgstr "See more icons"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/canvas/ViewMenu.tsx

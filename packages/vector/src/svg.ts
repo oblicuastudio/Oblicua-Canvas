@@ -1,3 +1,4 @@
+import { exactPathBounds } from './bezier';
 import type { FillRule, PathCommand } from './path';
 
 /**
@@ -291,12 +292,36 @@ export interface SvgShape {
   readonly fill: string | undefined;
   readonly stroke: string | undefined;
   readonly strokeWidth: number | undefined;
+  /** Puntas y esquinas del trazo (`butt` y `miter` si no hay dato, como en SVG). */
+  readonly strokeCap?: 'round' | 'square';
+  readonly strokeJoin?: 'round' | 'bevel';
+  /** De 0 a 1; sin dato, 1. */
+  readonly opacity?: number;
+  readonly fillOpacity?: number;
+  readonly strokeOpacity?: number;
+  /** Degradados; `fill` y `stroke` traen su primer color, por si no se pueden ubicar. */
+  readonly fillGradient?: SvgGradient;
+  readonly strokeGradient?: SvgGradient;
+}
+
+export interface SvgGradient {
+  readonly kind: 'linear' | 'radial';
+  readonly stops: readonly {
+    readonly position: number;
+    readonly color: { r: number; g: number; b: number; a: number };
+  }[];
+  /**
+   * Del espacio del formato `.ocanvas` (lineal de (0, 0,5) a (1, 0,5); radial centrado en
+   * (0,5, 0,5) con radio 0,5) a las coordenadas de la figura.
+   */
+  readonly matrix: Affine;
 }
 
 /**
  * Figuras de un texto SVG: `<path>`, `<rect>`, `<circle>`, `<ellipse>`, `<line>`,
- * `<polyline>` y `<polygon>`. También acepta un `d` suelto. Ignora transformaciones y
- * estilos CSS (se pega la forma; el estilo se puede rehacer en el panel).
+ * `<polyline>` y `<polygon>`. También acepta un `d` suelto. El estilo y las
+ * transformaciones de los grupos llegan a sus figuras, con sus degradados (ADR 0081). Ignora
+ * hojas de estilo, máscaras y recortes.
  */
 export function parseSvg(text: string): SvgShape[] {
   const source = text.trim();
@@ -315,11 +340,34 @@ export function parseSvg(text: string): SvgShape[] {
       : [];
   }
   const shapes: SvgShape[] = [];
-  for (const match of source.matchAll(
-    /<(path|rect|circle|ellipse|line|polyline|polygon)\b([^>]*)>/gi,
-  )) {
-    const tag = (match[1] as string).toLowerCase();
-    const attrs = attributes(match[2] ?? '');
+  const gradients = readGradients(source);
+  const stack: Inherited[] = [{ style: {}, matrix: IDENTITY, opacity: 1 }];
+  /** Profundidad dentro de `<defs>`, máscaras y demás: lo de adentro no se dibuja. */
+  let hidden = 0;
+  for (const match of source
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)) {
+    const closing = match[1] === '/';
+    const tag = (match[2] as string).toLowerCase();
+    const selfClosing = (match[3] ?? '').trimEnd().endsWith('/');
+    if (HIDDEN_TAGS.has(tag)) {
+      if (closing) hidden = Math.max(0, hidden - 1);
+      else if (!selfClosing) hidden++;
+      continue;
+    }
+    if (hidden > 0) continue;
+    const isGroup = tag === 'g' || tag === 'svg' || tag === 'a';
+    if (closing) {
+      if (isGroup && stack.length > 1) stack.pop();
+      continue;
+    }
+    if (!isGroup && !SHAPE_TAGS.has(tag)) continue;
+    const attrs = attributes(match[3] ?? '');
+    const current = inherit(stack.at(-1) as Inherited, attrs);
+    if (isGroup) {
+      if (!selfClosing) stack.push(current);
+      continue;
+    }
     const num = (name: string, fallback = 0) => {
       const value = Number.parseFloat(attrs[name] ?? '');
       return Number.isFinite(value) ? value : fallback;
@@ -332,7 +380,10 @@ export function parseSvg(text: string): SvgShape[] {
       case 'rect': {
         const [x, y, w, h] = [num('x'), num('y'), num('width'), num('height')];
         if (w > 0 && h > 0) {
-          commands = [['M', x, y], ['L', x + w, y], ['L', x + w, y + h], ['L', x, y + h], ['Z']];
+          const given = attrs.rx ?? attrs.ry;
+          const rx = Math.min(given === undefined ? 0 : num('rx', num('ry')), w / 2);
+          const ry = Math.min(given === undefined ? 0 : num('ry', num('rx')), h / 2);
+          commands = rx > 0 && ry > 0 ? roundedRect(x, y, w, h, rx, ry) : rect(x, y, w, h);
         }
         break;
       }
@@ -371,18 +422,306 @@ export function parseSvg(text: string): SvgShape[] {
       }
     }
     if (commands.length < 2) continue;
-    const style = styleAttributes(attrs.style ?? '');
-    const fill = style.fill ?? attrs.fill;
+    const { style, matrix, opacity } = current;
+    const read = (value: string | undefined) => {
+      const id = /^url\(\s*['"]?#([^'")\s]+)/.exec(value ?? '')?.[1];
+      const source = id === undefined ? undefined : gradients.get(id);
+      if (!source) return { color: id === undefined ? value : 'none', gradient: undefined };
+      return { color: source.color, gradient: placeGradient(source, commands, matrix) };
+    };
+    const alpha = (key: string) => {
+      const value = Number.parseFloat(style[key] ?? '');
+      return Number.isFinite(value) && value < 1 ? Math.max(0, value) : undefined;
+    };
+    const [fillPaint, strokePaint] = [read(style.fill), read(style.stroke)];
+    const [fillOpacity, strokeOpacity] = [alpha('fill-opacity'), alpha('stroke-opacity')];
+    const fill = fillPaint.color;
+    const width = Number.parseFloat(style['stroke-width'] ?? '');
+    const cap = style['stroke-linecap'];
+    const join = style['stroke-linejoin'];
+    const [m11, m12, m21, m22] = matrix;
+    const scale = Math.sqrt(Math.abs(m11 * m22 - m12 * m21));
+    const stroke = strokePaint.color;
     shapes.push({
-      commands,
-      fillRule: (style['fill-rule'] ?? attrs['fill-rule']) === 'evenodd' ? 'evenodd' : 'nonzero',
-      fill: tag === 'line' || tag === 'polyline' ? (fill ?? 'none') : fill,
-      stroke: style.stroke ?? attrs.stroke,
-      strokeWidth:
-        Number.parseFloat(style['stroke-width'] ?? attrs['stroke-width'] ?? '') || undefined,
+      commands: matrix === IDENTITY ? commands : transformCommands(commands, matrix),
+      fillRule: style['fill-rule'] === 'evenodd' ? 'evenodd' : 'nonzero',
+      fill: tag === 'line' || (tag === 'polyline' && fill === undefined) ? 'none' : fill,
+      stroke,
+      // Sin dato, un trazo mide 1; en una figura sin trazo no importa.
+      strokeWidth: Number.isFinite(width)
+        ? width * scale || undefined
+        : stroke === undefined || scale === 1
+          ? undefined
+          : scale,
+      ...(cap === 'round' || cap === 'square' ? { strokeCap: cap } : {}),
+      ...(join === 'round' || join === 'bevel' ? { strokeJoin: join } : {}),
+      ...(opacity < 1 ? { opacity } : {}),
+      ...(fillOpacity !== undefined ? { fillOpacity } : {}),
+      ...(strokeOpacity !== undefined ? { strokeOpacity } : {}),
+      ...(fillPaint.gradient ? { fillGradient: fillPaint.gradient } : {}),
+      ...(strokePaint.gradient ? { strokeGradient: strokePaint.gradient } : {}),
     });
   }
   return shapes;
+}
+
+/** Agranda o achica figuras: los puntos y el grosor del trazo. */
+export function scaleSvgShapes(shapes: readonly SvgShape[], scale: number): SvgShape[] {
+  const scaled = (gradient: SvgGradient): SvgGradient => ({
+    ...gradient,
+    matrix: multiplyAffine([scale, 0, 0, scale, 0, 0], gradient.matrix),
+  });
+  return shapes.map((shape) => ({
+    ...shape,
+    commands: transformCommands(shape.commands, [scale, 0, 0, scale, 0, 0]),
+    strokeWidth:
+      shape.stroke === undefined || shape.stroke === 'none'
+        ? shape.strokeWidth
+        : (shape.strokeWidth ?? 1) * scale,
+    ...(shape.fillGradient ? { fillGradient: scaled(shape.fillGradient) } : {}),
+    ...(shape.strokeGradient ? { strokeGradient: scaled(shape.strokeGradient) } : {}),
+  }));
+}
+
+export type Affine = readonly [number, number, number, number, number, number];
+const IDENTITY: Affine = [1, 0, 0, 1, 0, 0];
+
+interface Inherited {
+  readonly style: Readonly<Record<string, string>>;
+  readonly matrix: Affine;
+  readonly opacity: number;
+}
+
+const SHAPE_TAGS = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon']);
+const HIDDEN_TAGS = new Set([
+  'defs',
+  'clippath',
+  'mask',
+  'symbol',
+  'pattern',
+  'marker',
+  'lineargradient',
+  'radialgradient',
+]);
+/** Propiedades que un grupo les pasa a sus figuras. */
+const INHERITED = [
+  'fill',
+  'fill-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'fill-opacity',
+  'stroke-opacity',
+];
+
+function inherit(parent: Inherited, attrs: Record<string, string>): Inherited {
+  const own = styleAttributes(attrs.style ?? '');
+  const style: Record<string, string> = { ...parent.style };
+  for (const key of INHERITED) {
+    const value = own[key] ?? attrs[key];
+    if (value !== undefined && value !== 'inherit') style[key] = value;
+  }
+  const opacity = Number.parseFloat(own.opacity ?? attrs.opacity ?? '');
+  return {
+    style,
+    matrix: attrs.transform
+      ? multiplyAffine(parent.matrix, parseTransform(attrs.transform))
+      : parent.matrix,
+    opacity: Number.isFinite(opacity)
+      ? parent.opacity * Math.min(1, Math.max(0, opacity))
+      : parent.opacity,
+  };
+}
+
+function multiplyAffine(m: Affine, n: Affine): Affine {
+  return [
+    m[0] * n[0] + m[2] * n[1],
+    m[1] * n[0] + m[3] * n[1],
+    m[0] * n[2] + m[2] * n[3],
+    m[1] * n[2] + m[3] * n[3],
+    m[0] * n[4] + m[2] * n[5] + m[4],
+    m[1] * n[4] + m[3] * n[5] + m[5],
+  ];
+}
+
+/** Atributo `transform`: matrix, translate, scale, rotate, skewX y skewY, en orden. */
+function parseTransform(text: string): Affine {
+  let result = IDENTITY;
+  for (const match of text.matchAll(/(\w+)\s*\(([^)]*)\)/g)) {
+    const values = (match[2]?.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? []).map(
+      Number,
+    );
+    const at = (index: number, fallback = 0) => values[index] ?? fallback;
+    let next = IDENTITY;
+    switch (match[1]?.toLowerCase()) {
+      case 'matrix':
+        if (values.length === 6) next = values as unknown as Affine;
+        break;
+      case 'translate':
+        next = [1, 0, 0, 1, at(0), at(1)];
+        break;
+      case 'scale':
+        next = [at(0, 1), 0, 0, at(1, at(0, 1)), 0, 0];
+        break;
+      case 'rotate': {
+        const angle = (at(0) * Math.PI) / 180;
+        const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+        const [cx, cy] = [at(1), at(2)];
+        next = [cos, sin, -sin, cos, cx - cos * cx + sin * cy, cy - sin * cx - cos * cy];
+        break;
+      }
+      case 'skewx':
+        next = [1, 0, Math.tan((at(0) * Math.PI) / 180), 1, 0, 0];
+        break;
+      case 'skewy':
+        next = [1, Math.tan((at(0) * Math.PI) / 180), 0, 1, 0, 0];
+        break;
+    }
+    result = multiplyAffine(result, next);
+  }
+  return result;
+}
+
+/** Los comandos solo traen pares de coordenadas (M, L, C) o nada (Z). */
+function transformCommands(commands: readonly PathCommand[], matrix: Affine): PathCommand[] {
+  const [a, b, c, d, e, f] = matrix;
+  return commands.map((command) => {
+    const result: (string | number)[] = [command[0]];
+    for (let i = 1; i + 1 < command.length; i += 2) {
+      const [x, y] = [command[i] as number, command[i + 1] as number];
+      result.push(a * x + c * y + e, b * x + d * y + f);
+    }
+    return result as unknown as PathCommand;
+  });
+}
+
+interface GradientSource {
+  readonly kind: SvgGradient['kind'];
+  readonly attrs: Readonly<Record<string, string>>;
+  readonly stops: SvgGradient['stops'];
+  readonly color: string;
+}
+
+/** Los degradados del documento, por id (completados con el que apunte su `href`). */
+function readGradients(source: string): Map<string, GradientSource> {
+  const raw = new Map<
+    string,
+    { kind: SvgGradient['kind']; attrs: Record<string, string>; stops: SvgGradient['stops'] }
+  >();
+  for (const match of source.matchAll(
+    /<(linearGradient|radialGradient)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/gi,
+  )) {
+    const attrs = attributes(match[2] ?? '');
+    if (!attrs.id) continue;
+    let last = 0;
+    const stops = [...(match[3] ?? '').matchAll(/<stop\b([^>]*)>/gi)].map((stop) => {
+      const own = attributes(stop[1] ?? '');
+      const style = styleAttributes(own.style ?? '');
+      const color = style['stop-color'] ?? own['stop-color'];
+      const opacity = Number.parseFloat(style['stop-opacity'] ?? own['stop-opacity'] ?? '1');
+      // Las paradas no pueden ir para atrás.
+      last = Math.max(last, Math.min(1, ratio(own.offset, 0)));
+      const value = parseSvgColor(color) ?? { r: 0, g: 0, b: 0 };
+      return {
+        position: last,
+        color: { ...value, a: colorAlpha(color) * (Number.isFinite(opacity) ? opacity : 1) },
+      };
+    });
+    raw.set(attrs.id, {
+      kind: (match[1] as string).toLowerCase() === 'lineargradient' ? 'linear' : 'radial',
+      attrs,
+      stops,
+    });
+  }
+  const result = new Map<string, GradientSource>();
+  for (const [id, own] of raw) {
+    let { attrs, stops } = own;
+    let link = attrs.href ?? attrs['xlink:href'];
+    for (let depth = 0; link && depth < 5; depth++) {
+      const target = raw.get(link.replace('#', ''));
+      if (!target) break;
+      attrs = { ...target.attrs, ...attrs };
+      if (stops.length === 0) stops = target.stops;
+      link = target.attrs.href ?? target.attrs['xlink:href'];
+    }
+    const first = stops[0];
+    const color = first ? toHexColor(first.color) : 'none';
+    result.set(id, { kind: own.kind, attrs, stops, color });
+  }
+  return result;
+}
+
+/** Un número o un porcentaje. */
+function ratio(text: string | undefined, fallback: number): number {
+  const value = Number.parseFloat(text ?? '');
+  if (!Number.isFinite(value)) return fallback;
+  return text?.trim().endsWith('%') ? value / 100 : value;
+}
+
+function toHexColor(color: { r: number; g: number; b: number }): string {
+  const hex = (value: number) =>
+    Math.round(value * 255)
+      .toString(16)
+      .padStart(2, '0');
+  return `#${hex(color.r)}${hex(color.g)}${hex(color.b)}`;
+}
+
+/** Ubica un degradado sobre una figura. `undefined` si tiene un solo color o no se puede. */
+function placeGradient(
+  source: GradientSource,
+  commands: readonly PathCommand[],
+  shapeMatrix: Affine,
+): SvgGradient | undefined {
+  const { attrs, stops, kind } = source;
+  if (stops.length < 2) return undefined;
+  let space = attrs.gradienttransform ? parseTransform(attrs.gradienttransform) : IDENTITY;
+  if (attrs.gradientunits !== 'userSpaceOnUse') {
+    const box = exactPathBounds(commands as PathCommand[]);
+    if (!box || box.width === 0 || box.height === 0) return undefined;
+    space = multiplyAffine([box.width, 0, 0, box.height, box.x, box.y], space);
+  }
+  const at = (key: string, fallback: number) => ratio(attrs[key], fallback);
+  let unit: Affine;
+  if (kind === 'linear') {
+    const [x1, y1, x2, y2] = [at('x1', 0), at('y1', 0), at('x2', 1), at('y2', 0)];
+    const [dx, dy] = [x2 - x1, y2 - y1];
+    if (dx === 0 && dy === 0) return undefined;
+    unit = [dx, dy, -dy, dx, x1 + dy / 2, y1 - dx / 2];
+  } else {
+    const radius = at('r', 0.5);
+    if (radius <= 0) return undefined;
+    unit = [2 * radius, 0, 0, 2 * radius, at('cx', 0.5) - radius, at('cy', 0.5) - radius];
+  }
+  return { kind, stops, matrix: multiplyAffine(shapeMatrix, multiplyAffine(space, unit)) };
+}
+
+function rect(x: number, y: number, w: number, h: number): PathCommand[] {
+  return [['M', x, y], ['L', x + w, y], ['L', x + w, y + h], ['L', x, y + h], ['Z']];
+}
+
+function roundedRect(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  rx: number,
+  ry: number,
+): PathCommand[] {
+  const corner = (x1: number, y1: number, x2: number, y2: number) =>
+    arcToCubics(x1, y1, rx, ry, 0, false, true, x2, y2);
+  return [
+    ['M', x + rx, y],
+    ['L', x + w - rx, y],
+    ...corner(x + w - rx, y, x + w, y + ry),
+    ['L', x + w, y + h - ry],
+    ...corner(x + w, y + h - ry, x + w - rx, y + h),
+    ['L', x + rx, y + h],
+    ...corner(x + rx, y + h, x, y + h - ry),
+    ['L', x, y + ry],
+    ...corner(x, y + ry, x + rx, y),
+    ['Z'],
+  ];
 }
 
 function attributes(text: string): Record<string, string> {
@@ -402,32 +741,71 @@ function styleAttributes(text: string): Record<string, string> {
   return result;
 }
 
-/** Color de SVG (`#rgb`, `#rrggbb`, `black`, `white`, `currentColor`) a canales de 0 a 1. */
+const NAMED: Readonly<Record<string, string>> = {
+  black: '#000000',
+  white: '#ffffff',
+  red: '#ff0000',
+  green: '#008000',
+  lime: '#00ff00',
+  blue: '#0000ff',
+  yellow: '#ffff00',
+  orange: '#ffa500',
+  purple: '#800080',
+  pink: '#ffc0cb',
+  brown: '#a52a2a',
+  gray: '#808080',
+  grey: '#808080',
+  silver: '#c0c0c0',
+  navy: '#000080',
+  teal: '#008080',
+  cyan: '#00ffff',
+  aqua: '#00ffff',
+  magenta: '#ff00ff',
+  gold: '#ffd700',
+};
+
+/** Transparencia escrita en el color (`rgba(…)`, `#rrggbbaa` o `#rgba`); si no hay, 1. */
+export function colorAlpha(value: string | undefined): number {
+  const text = (value ?? '').trim().toLowerCase();
+  if (text === 'transparent') return 0;
+  const hex = /^#(?:[0-9a-f]{6}([0-9a-f]{2})|[0-9a-f]{3}([0-9a-f]))$/.exec(text);
+  if (hex) return Number.parseInt(hex[1] ?? `${hex[2]}${hex[2]}`, 16) / 255;
+  const parts = /^rgba?\(([^)]*)\)$/
+    .exec(text)?.[1]
+    ?.split(/[\s,/]+/)
+    .filter(Boolean);
+  return parts?.[3] === undefined ? 1 : Math.min(1, Math.max(0, ratio(parts[3], 1)));
+}
+
+/**
+ * Color de SVG (`#rgb`, `#rrggbb`, con o sin transparencia, `rgb(…)`, los nombres más usados y
+ * `currentColor`) a canales de 0 a 1. Lo que no se entiende queda negro.
+ */
 export function parseSvgColor(
   value: string | undefined,
 ): { r: number; g: number; b: number } | undefined {
-  if (value === undefined) return { r: 0, g: 0, b: 0 };
-  const text = value.trim().toLowerCase();
-  if (text === 'none' || text === 'transparent') return undefined;
-  if (text === 'black' || text === 'currentcolor') return { r: 0, g: 0, b: 0 };
-  if (text === 'white') return { r: 1, g: 1, b: 1 };
-  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(text);
-  if (short) {
-    const [r, g, b] = short.slice(1).map((h) => Number.parseInt(`${h}${h}`, 16) / 255) as [
-      number,
-      number,
-      number,
-    ];
-    return { r, g, b };
-  }
+  const black = { r: 0, g: 0, b: 0 };
+  if (value === undefined) return black;
+  const given = value.trim().toLowerCase();
+  if (given === 'none' || given === 'transparent') return undefined;
+  const text = NAMED[given] ?? given;
+  const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])[0-9a-f]?$/.exec(text);
   const long = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/.exec(text);
-  if (long) {
-    const [r, g, b] = long.slice(1).map((h) => Number.parseInt(h, 16) / 255) as [
-      number,
-      number,
-      number,
-    ];
-    return { r, g, b };
+  const hex = short ? short.slice(1).map((digit) => digit + digit) : long?.slice(1);
+  if (hex) {
+    const [r, g, b] = hex.map((pair) => Number.parseInt(pair, 16) / 255);
+    return { r: r as number, g: g as number, b: b as number };
   }
-  return { r: 0, g: 0, b: 0 };
+  const parts = /^rgba?\(([^)]*)\)$/
+    .exec(text)?.[1]
+    ?.split(/[\s,/]+/)
+    .filter(Boolean);
+  if (parts && parts.length >= 3) {
+    const [r, g, b] = parts.map((part) => {
+      const channel = part.endsWith('%') ? ratio(part, 0) : Number.parseFloat(part) / 255;
+      return Number.isFinite(channel) ? Math.min(1, Math.max(0, channel)) : 0;
+    });
+    return { r: r as number, g: g as number, b: b as number };
+  }
+  return black;
 }
