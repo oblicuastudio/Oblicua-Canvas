@@ -82,5 +82,6 @@
 | 0079 | [Inicio nuevo](0079-inicio-nuevo.md)                                                                                    | Aceptada                                                  |
 | 0080 | [El nombre del archivo se edita con un clic](0080-nombre-del-archivo-editable.md)                                       | Aceptada                                                  |
 | 0081 | [Iconify en Recursos y mejor lectura de SVG](0081-iconify-en-recursos.md)                                               | Aceptada                                                  |
+| 0082 | [IA gratis con topes](0082-ia-gratis-con-topes.md)                                                                      | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

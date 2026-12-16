@@ -55,6 +55,7 @@ import {
   Share2,
   ShoppingCart,
   Sparkles,
+  SpellCheck,
   Star,
   Sun,
   ThumbsUp,
@@ -754,15 +755,23 @@ function Ai() {
   return (
     <div className="resources__content">
       <p className="resources__hint">
-        {t`Genera imágenes con OBLICUA AI y colócalas en el lienzo.`}
+        {t`Corrige los textos del diseño o crea imágenes, gratis con tu cuenta y con un tope por día.`}
       </p>
       <Button
         className="ob-button resources__upload"
         data-variant="primary"
-        onPress={() => useOblicuaAi.getState().setOpen(true)}
+        onPress={() => useOblicuaAi.getState().setOpen(true, 'images')}
       >
         <Sparkles size={14} aria-hidden="true" />
-        {t`Abrir OBLICUA AI`}
+        {t`Crear una imagen`}
+      </Button>
+      <Button
+        className="ob-button resources__upload"
+        data-variant="secondary"
+        onPress={() => useOblicuaAi.getState().setOpen(true, 'texts')}
+      >
+        <SpellCheck size={14} aria-hidden="true" />
+        {t`Corregir los textos`}
       </Button>
     </div>
   );

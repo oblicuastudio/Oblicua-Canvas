@@ -6,7 +6,18 @@ import { visibleRect } from '@oblicua-canvas/renderer/camera';
 import { Select, Button as UiButton } from '@oblicua-canvas/ui';
 import { ImagePlus, LogOut, PaintBucket, RefreshCw, Sparkles, X } from 'lucide-react';
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Checkbox, Input, Label, TextArea, TextField } from 'react-aria-components';
+import {
+  Button,
+  Checkbox,
+  Input,
+  Label,
+  Tab,
+  TabList,
+  TabPanel,
+  Tabs,
+  TextArea,
+  TextField,
+} from 'react-aria-components';
 import { create } from 'zustand';
 import { loadRenderEngine } from '../canvas/engine';
 import { useViewStore } from '../canvas/view-store';
@@ -14,6 +25,7 @@ import { useCollabStore } from '../collab/collab';
 import { useDocumentVersion, useSelection } from '../document';
 import { placeImageFiles } from '../images/place';
 import { IconChoice } from '../panels/properties/IconChoice';
+import { FreeAi } from './FreeAi';
 import {
   type Balance,
   type ImageFormat,
@@ -34,17 +46,25 @@ export const CONFIRM_ABOVE = 50;
 /** Datos guardados en cada capa generada, para poder variarla después. */
 const PLUGIN_KEY = 'oblicua-ai';
 
+/** Textos e imágenes son gratis con la cuenta de Canvas; `credits` usa la de OBLICUA AI. */
+export type AiTab = 'texts' | 'images' | 'credits';
+
 interface AiStore {
   open: boolean;
+  tab: AiTab;
   key: string | undefined;
-  setOpen(open: boolean): void;
+  /** Abre o cierra la ventana; con `tab`, en esa pestaña. */
+  setOpen(open: boolean, tab?: AiTab): void;
+  setTab(tab: AiTab): void;
   setKey(key: string | undefined, remember?: boolean): void;
 }
 
 export const useOblicuaAi = create<AiStore>((set) => ({
   open: false,
+  tab: 'texts',
   key: storedKey(),
-  setOpen: (open) => set({ open }),
+  setOpen: (open, tab) => set(tab ? { open, tab } : { open }),
+  setTab: (tab) => set({ tab }),
   setKey: (key, remember = true) => {
     rememberKey(remember ? key : undefined);
     set({ key });
@@ -83,14 +103,16 @@ const FORMATS: { id: ImageFormat; w: number; h: number }[] = [
 ];
 
 /**
- * Ventana de OBLICUA AI (ADR 0045): generar imágenes con la cuenta de la persona, verlas, y
- * colocarlas en el lienzo o usarlas como relleno. Una imagen generada se puede variar.
+ * Ventana de OBLICUA AI: textos e imágenes gratis con la cuenta de Canvas (ADR 0082) y, en
+ * "Con créditos", los modelos de OBLICUA AI con la cuenta de la persona (ADR 0045).
  */
 export function OblicuaPanel({ session }: { session: Session }) {
   const { t } = useLingui();
   const open = useOblicuaAi((state) => state.open);
   const key = useOblicuaAi((state) => state.key);
   const setOpen = useOblicuaAi((state) => state.setOpen);
+  const tab = useOblicuaAi((state) => state.tab);
+  const setTab = useOblicuaAi((state) => state.setTab);
   const panel = useRef<HTMLElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   // Con un enlace para ver no se edita: no hay nada que colocar.
@@ -137,7 +159,32 @@ export function OblicuaPanel({ session }: { session: Session }) {
               <X aria-hidden="true" />
             </Button>
           </header>
-          {key ? <Studio session={session} apiKey={key} /> : <Connect />}
+          <Tabs
+            className="ai-tabs"
+            selectedKey={tab}
+            onSelectionChange={(next) => setTab(next as AiTab)}
+          >
+            <TabList className="ai-tabs__list" aria-label={t`Qué hacer con la IA`}>
+              <Tab id="texts" className="ai-tabs__tab">
+                {t`Textos`}
+              </Tab>
+              <Tab id="images" className="ai-tabs__tab">
+                {t`Imágenes`}
+              </Tab>
+              <Tab id="credits" className="ai-tabs__tab">
+                {t`Con créditos`}
+              </Tab>
+            </TabList>
+            <TabPanel id="texts" className="ai-tabs__panel">
+              <FreeAi session={session} kind="texto" />
+            </TabPanel>
+            <TabPanel id="images" className="ai-tabs__panel">
+              <FreeAi session={session} kind="imagen" />
+            </TabPanel>
+            <TabPanel id="credits" className="ai-tabs__panel">
+              {key ? <Studio session={session} apiKey={key} /> : <Connect />}
+            </TabPanel>
+          </Tabs>
         </section>
       ) : null}
       {/* El botón para abrirlo está en la barra flotante de arriba (ADR 0062). */}

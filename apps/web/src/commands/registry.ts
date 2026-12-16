@@ -2,6 +2,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { type AlignEdge, type Session, updateNodes } from '@oblicua-canvas/core';
 import { i18n } from '@oblicua-canvas/i18n';
+import { useOblicuaAi } from '../ai/OblicuaPanel';
 import type { CanvasController } from '../canvas/controller';
 import type { ZoomAction } from '../canvas/navigation';
 import { useViewStore } from '../canvas/view-store';
@@ -544,6 +545,24 @@ function extraCommands(readOnly: boolean, session: Session | undefined): Palette
       keywords: 'new nuevo crear',
       run: () => void fileActions.create(),
     },
+    ...(readOnly || !session
+      ? []
+      : [
+          {
+            id: 'ai.texts',
+            label: t(msg`Corregir textos con IA…`),
+            section: t(S.edit),
+            keywords: 'ai ia corregir ortografia traducir translate acortar spelling',
+            run: () => useOblicuaAi.getState().setOpen(true, 'texts'),
+          },
+          {
+            id: 'ai.image',
+            label: t(msg`Crear una imagen con IA…`),
+            section: t(S.edit),
+            keywords: 'ai ia image generar imagen foto',
+            run: () => useOblicuaAi.getState().setOpen(true, 'images'),
+          },
+        ]),
     {
       id: 'file.home',
       label: t(msg`Ir al inicio`),

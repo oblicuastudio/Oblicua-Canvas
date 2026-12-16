@@ -163,6 +163,12 @@ export {
 export { fitTexts, type TextMeasurer } from './session/text';
 export * from './text/lists';
 export {
+  editableTexts,
+  type RewriteTextsArgs,
+  rewriteTexts,
+  wordChanges,
+} from './text/rewrite';
+export {
   applyRangeStyle,
   type CharacterStyle,
   normalizeRuns,

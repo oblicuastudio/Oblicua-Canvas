@@ -17,6 +17,11 @@ compatibility_flags = ["nodejs_compat"]
 # Navegador de Cloudflare (Browser Run) para importar páginas web.
 browser = { binding = "BROWSER" }
 
+# Modelos de Workers AI para la IA gratis con topes (ADR 0082). Para apagarla sin publicar:
+# `wrangler secret put OBLICUA_AI_OFF` (con cualquier valor); para prenderla, `secret delete`.
+[ai]
+binding = "AI"
+
 # El extractor se evalúa dentro de la página: se importa como texto.
 [[rules]]
 type = "Text"

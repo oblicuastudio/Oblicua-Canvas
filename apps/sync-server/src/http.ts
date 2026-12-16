@@ -8,6 +8,7 @@
  *   POST /api/oblicua             -> puente con OBLICUA AI (ver oblicua.ts)
  *   GET  /api/oblicua/archivo     -> descarga de un resultado de OBLICUA AI
  *   POST /api/web/capturar        -> captura una página web para importarla (solo en Node)
+ *   /api/ia...                    -> IA gratis con topes (ver ai.ts)
  *   /api/cuenta/...               -> archivos de la cuenta de OBLICUA (ver account-api.ts)
  *
  * Por ahora cualquiera puede crear una sala: no hay cuentas ni cuotas. Cuando haya cuentas, este
@@ -15,6 +16,7 @@
  */
 import { createAccountApi } from './account-api.ts';
 import type { AccountStore, UserStore } from './accounts.ts';
+import { type AiOptions, createAiApi } from './ai.ts';
 import { createOblicuaBridge, type OblicuaBridgeOptions } from './oblicua.ts';
 import { createSessionVerifier } from './sessions.ts';
 import { createToken, type RoomPermission, verifyToken } from './tokens.ts';
@@ -38,6 +40,8 @@ export interface HttpHandlerOptions {
   webCaptureNeedsAccount?: boolean;
   /** Cuentas (ADR 0055 y 0057): usuarios y sus archivos. Sin ellas, `/api/cuenta` da 501. */
   accounts?: { store: AccountStore; users: UserStore };
+  /** IA gratis (ADR 0082). Sin ella, `/api/ia` da 501. */
+  ai?: AiOptions;
 }
 
 /** Devuelve `undefined` cuando la ruta no es de esta API, para que el llamador siga con otra cosa. */
@@ -67,6 +71,13 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
   const fail = (status: number, error: string): Response => json(status, { error });
   const oblicua = createOblicuaBridge(options.oblicua ?? {}, corsHeaders, json);
   const verifySession = createSessionVerifier(options.secret, now);
+  const ai = createAiApi({
+    ai: options.accounts ? options.ai : undefined,
+    verify: verifySession,
+    now,
+    json,
+    corsHeaders,
+  });
   const account = options.accounts
     ? createAccountApi({
         secret: options.secret,
@@ -158,6 +169,9 @@ export function createHttpHandler(options: HttpHandlerOptions): HttpHandler {
     if (path === '/api/cuenta' || path.startsWith('/api/cuenta/')) {
       if (!account) return fail(501, 'Este servidor no tiene cuentas');
       return (await account(request, path)) ?? fail(404, 'No existe');
+    }
+    if (path === '/api/ia' || path.startsWith('/api/ia/')) {
+      return (await ai(request, path)) ?? fail(404, 'No existe');
     }
     if (path === '/api/web/capturar') {
       if (request.method !== 'POST') return fail(405, 'Método no permitido');

@@ -37,7 +37,7 @@ const WITH_SELECTION: readonly (readonly string[])[] = [
     'arrange.component',
     'arrange.detach',
   ],
-  ['arrange.toggle-visible', 'arrange.toggle-locked', 'arrange.rename'],
+  ['arrange.toggle-visible', 'arrange.toggle-locked', 'arrange.rename', 'ai.texts'],
   ['select.inverse', 'zoom.fit-selection'],
   ['file.export'],
 ];

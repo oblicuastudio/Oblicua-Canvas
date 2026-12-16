@@ -350,7 +350,7 @@ export function HomeScreen() {
   const startWithAi = () =>
     act(async () => {
       await newDesign();
-      useOblicuaAi.getState().setOpen(true);
+      useOblicuaAi.getState().setOpen(true, 'images');
     });
 
   const creates: readonly { id: string; label: string; icon: ReactNode; onPress: () => void }[] = [

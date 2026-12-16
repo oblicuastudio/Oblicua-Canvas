@@ -61,6 +61,21 @@ msgstr "«{name}» se borra de tu cuenta y de este dispositivo. No se puede desh
 msgid "{0, plural, one {# archivo} other {# archivos}}"
 msgstr "{0, plural, one {# archivo} other {# archivos}}"
 
+#. placeholder {0}: found.length
+#: apps/web/src/ai/FreeAi.tsx
+msgid "{0, plural, one {# texto elegido.} other {# textos elegidos.}}"
+msgstr "{0, plural, one {# texto elegido.} other {# textos elegidos.}}"
+
+#. placeholder {0}: found.length
+#: apps/web/src/ai/FreeAi.tsx
+msgid "{0, plural, one {# texto en la página. Elige capas para cambiar solo algunas.} other {# textos en la página. Elige capas para cambiar solo algunas.}}"
+msgstr "{0, plural, one {# texto en la página. Elige capas para cambiar solo algunas.} other {# textos en la página. Elige capas para cambiar solo algunas.}}"
+
+#. placeholder {0}: chosen.length
+#: apps/web/src/ai/FreeAi.tsx
+msgid "{0, plural, one {Aplicar # cambio} other {Aplicar # cambios}}"
+msgstr "{0, plural, one {Aplicar # cambio} other {Aplicar # cambios}}"
+
 #. placeholder {0}: formatWhen(entry.createdAt, i18n.locale)
 #. placeholder {1}: entry.author
 #: apps/web/src/versions/VersionsDialog.tsx
@@ -230,10 +245,6 @@ msgstr "Abrir la demostración"
 msgid "Abrir mis documentos"
 msgstr "Abrir mis documentos"
 
-#: apps/web/src/resources/ResourcesPanel.tsx
-msgid "Abrir OBLICUA AI"
-msgstr "Abrir OBLICUA AI"
-
 #: apps/web/src/shortcuts.ts
 msgid "Abrir un archivo"
 msgstr "Abrir un archivo"
@@ -291,6 +302,10 @@ msgstr "Acercar y alejar"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Aclarar"
 msgstr "Aclarar"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Acortar"
+msgstr "Acortar"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Adentro"
@@ -399,9 +414,17 @@ msgstr "Ajuste horizontal"
 msgid "Ajuste vertical"
 msgstr "Ajuste vertical"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Al español"
+msgstr "Al español"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Al hacer clic"
 msgstr "Al hacer clic"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Al inglés"
+msgstr "Al inglés"
 
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Al menos 8 caracteres. Guárdala bien: por ahora no se puede recuperar."
@@ -410,6 +433,10 @@ msgstr "Al menos 8 caracteres. Guárdala bien: por ahora no se puede recuperar."
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Al pasar el puntero"
 msgstr "Al pasar el puntero"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Al portugués"
+msgstr "Al portugués"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/canvas/ViewMenu.tsx
@@ -527,6 +554,10 @@ msgstr "Ancho automático"
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Ancho de la página"
 msgstr "Ancho de la página"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Antes de cambiar algo ves cómo queda. Los textos se envían a Cloudflare solo para esto: no se guardan ni se usan para entrenar."
+msgstr "Antes de cambiar algo ves cómo queda. Los textos se envían a Cloudflare solo para esto: no se guardan ni se usan para entrenar."
 
 #. placeholder {0}: title(point)
 #: apps/web/src/versions/VersionsDialog.tsx
@@ -723,6 +754,10 @@ msgstr "Cambiar el tamaño del marco"
 msgid "Cambiar la imagen"
 msgstr "Cambiar la imagen"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Cambios propuestos"
+msgstr "Cambios propuestos"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 #: apps/web/src/home/HomeDialogs.tsx
 #: apps/web/src/versions/VersionsDialog.tsx
@@ -884,6 +919,7 @@ msgstr "Colecciones"
 msgid "Colibrí"
 msgstr "Colibrí"
 
+#: apps/web/src/ai/FreeAi.tsx
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Colocar en el lienzo"
 msgstr "Colocar en el lienzo"
@@ -1021,6 +1057,10 @@ msgstr "Computadoras"
 msgid "Comunidad"
 msgstr "Comunidad"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Con créditos"
+msgstr "Con créditos"
+
 #: apps/web/src/comments/CommentLayer.tsx
 msgid "Con permiso para ver no se puede comentar."
 msgstr "Con permiso para ver no se puede comentar."
@@ -1122,9 +1162,33 @@ msgstr "Copiar propiedades"
 msgid "Copiar, cortar y pegar"
 msgstr "Copiar, cortar y pegar"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Corregir"
+msgstr "Corregir"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Corregir los textos"
+msgstr "Corregir los textos"
+
+#: apps/web/src/commands/registry.ts
+msgid "Corregir textos con IA…"
+msgstr "Corregir textos con IA…"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Corrige los textos del diseño o crea imágenes, gratis con tu cuenta y con un tope por día."
+msgstr "Corrige los textos del diseño o crea imágenes, gratis con tu cuenta y con un tope por día."
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Corrige, acorta o traduce los textos de tu diseño. Es gratis con tu cuenta de Oblicua Canvas, con un tope por día."
+msgstr "Corrige, acorta o traduce los textos de tu diseño. Es gratis con tu cuenta de Oblicua Canvas, con un tope por día."
+
 #: apps/web/src/commands/registry.ts
 msgid "Cortar"
 msgstr "Cortar"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Crea imágenes para tu diseño. Es gratis con tu cuenta de Oblicua Canvas, con un tope por día."
+msgstr "Crea imágenes para tu diseño. Es gratis con tu cuenta de Oblicua Canvas, con un tope por día."
 
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Créala en"
@@ -1199,6 +1263,14 @@ msgstr "Crear un diseño con esta idea"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Crear una cuenta"
 msgstr "Crear una cuenta"
+
+#: apps/web/src/resources/ResourcesPanel.tsx
+msgid "Crear una imagen"
+msgstr "Crear una imagen"
+
+#: apps/web/src/commands/registry.ts
+msgid "Crear una imagen con IA…"
+msgstr "Crear una imagen con IA…"
 
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Crear una instancia"
@@ -1314,10 +1386,15 @@ msgstr "Descargado «{name}»"
 msgid "Descargar .zip"
 msgstr "Descargar .zip"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Descartar"
+msgstr "Descartar"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Desconectar esta clave"
 msgstr "Desconectar esta clave"
 
+#: apps/web/src/ai/FreeAi.tsx
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Describe la imagen"
 msgstr "Describe la imagen"
@@ -1746,6 +1823,11 @@ msgstr "Enlace de la interacción {number}"
 msgid "Entra con tu cuenta de Oblicua Canvas para ver tus archivos en cualquier computadora."
 msgstr "Entra con tu cuenta de Oblicua Canvas para ver tus archivos en cualquier computadora."
 
+#. placeholder {0}: batch.length
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Entran {0} por pedido: sigue después con el resto."
+msgstr "Entran {0} por pedido: sigue después con el resto."
+
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Entrando…"
 msgstr "Entrando…"
@@ -1765,6 +1847,10 @@ msgstr "Envolver"
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Equipo"
 msgstr "Equipo"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Esa imagen no se puede generar. Prueba con otra descripción."
+msgstr "Esa imagen no se puede generar. Prueba con otra descripción."
 
 #: apps/web/src/panels/properties/ExportSection.tsx
 #: apps/web/src/panels/properties/LayoutSections.tsx
@@ -1818,6 +1904,10 @@ msgstr "Esta colección no tiene variables."
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Esta página está vacía."
 msgstr "Esta página está vacía."
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Esta página todavía no tiene textos."
+msgstr "Esta página todavía no tiene textos."
 
 #. placeholder {0}: t(entry.label)
 #: apps/web/src/commands/registry.ts
@@ -2013,14 +2103,11 @@ msgstr "Fuente"
 msgid "Fuente no disponible: se muestra con otra."
 msgstr "Fuente no disponible: se muestra con otra."
 
-#: apps/web/src/resources/ResourcesPanel.tsx
-msgid "Genera imágenes con OBLICUA AI y colócalas en el lienzo."
-msgstr "Genera imágenes con OBLICUA AI y colócalas en el lienzo."
-
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Genera imágenes con tu cuenta de OBLICUA AI y úsalas en el diseño. Cada generación gasta créditos de tu cuenta; antes de generar ves cuánto cuesta."
 msgstr "Genera imágenes con tu cuenta de OBLICUA AI y úsalas en el diseño. Cada generación gasta créditos de tu cuenta; antes de generar ves cuánto cuesta."
 
+#: apps/web/src/ai/FreeAi.tsx
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Generando…"
 msgstr "Generando…"
@@ -2028,6 +2115,10 @@ msgstr "Generando…"
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Generar"
 msgstr "Generar"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Generar gratis"
+msgstr "Generar gratis"
 
 #: apps/web/src/whiteboard/StampBadge.tsx
 msgid "Genial"
@@ -2052,6 +2143,12 @@ msgstr "Gradiente lineal"
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Gradiente radial"
 msgstr "Gradiente radial"
+
+#. placeholder {0}: quota.quedan
+#. placeholder {1}: quota.tope
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Gratis: quedan {0} de {1} hoy"
+msgstr "Gratis: quedan {0} de {1} hoy"
 
 #: apps/web/src/canvas/ViewMenu.tsx
 #: apps/web/src/commands/registry.ts
@@ -2183,6 +2280,14 @@ msgstr "Horizontal"
 msgid "Hornero"
 msgstr "Hornero"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Hoy se agotó la IA gratis para todos."
+msgstr "Hoy se agotó la IA gratis para todos."
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Hoy se agotó la IA gratis para todos. Vuelve mañana."
+msgstr "Hoy se agotó la IA gratis para todos. Vuelve mañana."
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "https://…"
 msgstr "https://…"
@@ -2214,6 +2319,15 @@ msgstr "Idioma"
 msgid "Imagen"
 msgstr "Imagen"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Imágenes"
+msgstr "Imágenes"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Imágenes cuadradas de 1024 × 1024. Para otros formatos y modelos, usa tus créditos de OBLICUA AI. La descripción se envía a Cloudflare y no se guarda."
+msgstr "Imágenes cuadradas de 1024 × 1024. Para otros formatos y modelos, usa tus créditos de OBLICUA AI. La descripción se envía a Cloudflare y no se guarda."
+
+#: apps/web/src/ai/FreeAi.tsx
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Imágenes generadas"
 msgstr "Imágenes generadas"
@@ -2252,6 +2366,7 @@ msgid "Incluido"
 msgstr "Incluido"
 
 #: apps/web/src/account/AccountPanel.tsx
+#: apps/web/src/ai/FreeAi.tsx
 msgid "Iniciar sesión"
 msgstr "Iniciar sesión"
 
@@ -2365,6 +2480,14 @@ msgstr "La capa elegida salió de OBLICUA AI."
 msgid "La clave empieza con obl_. Cópiala de OBLICUA → Cuenta."
 msgstr "La clave empieza con obl_. Cópiala de OBLICUA → Cuenta."
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "La IA gratis no está disponible en este momento."
+msgstr "La IA gratis no está disponible en este momento."
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "La IA no respondió bien. No se descontó de tu cupo: prueba otra vez."
+msgstr "La IA no respondió bien. No se descontó de tu cupo: prueba otra vez."
+
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "La página se abre en el servidor de Oblicua Canvas y llega como capas editables: secciones, textos, imágenes e íconos."
 msgstr "La página se abre en el servidor de Oblicua Canvas y llega como capas editables: secciones, textos, imágenes e íconos."
@@ -2402,9 +2525,17 @@ msgstr "Lenguaje"
 msgid "Leyenda"
 msgstr "Leyenda"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Leyendo tu cupo…"
+msgstr "Leyendo tu cupo…"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Leyendo tu saldo…"
 msgstr "Leyendo tu saldo…"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Leyendo tus textos…"
+msgstr "Leyendo tus textos…"
 
 #: apps/web/src/canvas/CanvasView.tsx
 msgid "Lienzo"
@@ -2439,6 +2570,10 @@ msgstr "Llenar"
 #: apps/web/src/home/templates.ts
 msgid "Lluvia de ideas"
 msgstr "Lluvia de ideas"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Lo elegido no tiene textos."
+msgstr "Lo elegido no tiene textos."
 
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Lo que estás viendo en el lienzo"
@@ -2548,6 +2683,14 @@ msgstr "Margen interno vertical"
 msgid "Márgenes independientes"
 msgstr "Márgenes independientes"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Más cercano"
+msgstr "Más cercano"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Más formal"
+msgstr "Más formal"
+
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Más íconos"
 msgstr "Más íconos"
@@ -2609,6 +2752,10 @@ msgstr "Medio"
 #: apps/web/src/shortcuts.ts
 msgid "Medir la distancia a otra capa"
 msgstr "Medir la distancia a otra capa"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Mejorar"
+msgstr "Mejorar"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Menos sangría"
@@ -2778,6 +2925,10 @@ msgstr "No"
 msgid "No hay archivos con ese nombre."
 msgstr "No hay archivos con ese nombre."
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "No hay cambios."
+msgstr "No hay cambios."
+
 #: apps/web/src/comments/CommentsPanel.tsx
 msgid "No hay comentarios"
 msgstr "No hay comentarios"
@@ -2793,6 +2944,10 @@ msgstr "No hay íconos con ese nombre."
 #: apps/web/src/files/actions.ts
 msgid "No hay nada para exportar"
 msgstr "No hay nada para exportar"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "No hay nada que corregir."
+msgstr "No hay nada que corregir."
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "No hay plantillas con ese nombre."
@@ -2841,6 +2996,10 @@ msgstr "No se pudo conectar con el servidor de Oblicua Canvas. ¿Está corriendo
 #: apps/web/src/account/AccountPanel.tsx
 msgid "No se pudo conectar con el servidor. Revisa tu conexión."
 msgstr "No se pudo conectar con el servidor. Revisa tu conexión."
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "No se pudo conectar. Revisa tu conexión."
+msgstr "No se pudo conectar. Revisa tu conexión."
 
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "No se pudo crear el enlace. Inténtalo de nuevo."
@@ -3344,6 +3503,14 @@ msgstr "Punta del inicio"
 msgid "Qué cambiar (opcional)"
 msgstr "Qué cambiar (opcional)"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Qué hacer con la IA"
+msgstr "Qué hacer con la IA"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Qué hacer con los textos"
+msgstr "Qué hacer con los textos"
+
 #: apps/web/src/home/templates.ts
 msgid "Qué salió bien, qué mejorar, qué aprendimos y acciones."
 msgstr "Qué salió bien, qué mejorar, qué aprendimos y acciones."
@@ -3657,6 +3824,10 @@ msgstr "Retrospectiva"
 msgid "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 msgstr "Revisa el mail y usa una contraseña de al menos 8 caracteres."
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Revisa los cambios y quita los que no quieras."
+msgstr "Revisa los cambios y quita los que no quieras."
+
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Rojo"
 msgstr "Rojo"
@@ -3720,6 +3891,14 @@ msgstr "Se borra para siempre el archivo de la papelera. No se puede deshacer."
 msgid "Se borran para siempre los {0} archivos de la papelera. No se puede deshacer."
 msgstr "Se borran para siempre los {0} archivos de la papelera. No se puede deshacer."
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Se cambiaron {count} textos"
+msgstr "Se cambiaron {count} textos"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Se cambió 1 texto"
+msgstr "Se cambió 1 texto"
+
 #: apps/web/src/find/FindPanel.tsx
 msgid "Se reemplazaron {count} coincidencias"
 msgstr "Se reemplazaron {count} coincidencias"
@@ -3727,6 +3906,10 @@ msgstr "Se reemplazaron {count} coincidencias"
 #: apps/web/src/find/FindPanel.tsx
 msgid "Se reemplazó 1 coincidencia"
 msgstr "Se reemplazó 1 coincidencia"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Se renueva a las {time}."
+msgstr "Se renueva a las {time}."
 
 #: apps/web/src/nodes.ts
 #: apps/web/src/shortcuts.ts
@@ -4023,6 +4206,10 @@ msgstr "Texto arriba"
 msgid "Texto en el medio"
 msgstr "Texto en el medio"
 
+#: apps/web/src/ai/OblicuaPanel.tsx
+msgid "Textos"
+msgstr "Textos"
+
 #: apps/web/src/collab/ShareDialog.tsx
 msgid "Tienes permiso para ver este documento. Puedes compartir el mismo enlace de solo lectura."
 msgstr "Tienes permiso para ver este documento. Puedes compartir el mismo enlace de solo lectura."
@@ -4189,6 +4376,10 @@ msgstr "Tu nombre"
 msgid "Tu nombre: {name}"
 msgstr "Tu nombre: {name}"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Tu sesión venció. Vuelve a entrar para seguir."
+msgstr "Tu sesión venció. Vuelve a entrar para seguir."
+
 #: apps/web/src/collab/presence.ts
 msgid "Tucán"
 msgstr "Tucán"
@@ -4213,6 +4404,7 @@ msgstr "Un punto con nombre al que puedes volver cuando quieras. Lo ve toda la g
 msgid "Un recorrido por lo que se puede hacer en Oblicua Canvas."
 msgstr "Un recorrido por lo que se puede hacer en Oblicua Canvas."
 
+#: apps/web/src/ai/FreeAi.tsx
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Una empanada salteña dorada sobre una mesa de madera, luz cálida"
 msgstr "Una empanada salteña dorada sobre una mesa de madera, luz cálida"
@@ -4252,6 +4444,7 @@ msgstr "Uniones del trazo"
 msgid "Usar como máscara"
 msgstr "Usar como máscara"
 
+#: apps/web/src/ai/FreeAi.tsx
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Usar como relleno de la selección"
 msgstr "Usar como relleno de la selección"
@@ -4496,6 +4689,10 @@ msgstr "Y"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Ya hay una cuenta con ese mail. Entra con tu contraseña."
 msgstr "Ya hay una cuenta con ese mail. Entra con tu contraseña."
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Ya usaste tu cupo gratis de hoy."
+msgstr "Ya usaste tu cupo gratis de hoy."
 
 #: apps/web/src/whiteboard/SessionStatus.tsx
 msgid "Ya usaste tus votos"

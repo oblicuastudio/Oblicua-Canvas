@@ -20,6 +20,15 @@ import {
   type StoredUser,
   type UserStore,
 } from './accounts.ts';
+import type { AiRunner } from './ai.ts';
+import {
+  type AiQuota,
+  type QuotaRequest,
+  type QuotaStatus,
+  type ReserveRequest,
+  type SettleRequest,
+  StoredAiQuota,
+} from './ai-quota.ts';
 import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
 import { workerLayoutEngine } from './layout-worker.ts';
@@ -45,6 +54,10 @@ export interface Env {
   OBLICUA_ACCOUNT: DurableObjectNamespace;
   /** Navegador de Cloudflare para importar páginas web (ADR 0056). */
   BROWSER?: unknown;
+  /** Modelos de Workers AI para la IA gratis (ADR 0082). */
+  AI?: AiRunner;
+  /** Con cualquier valor, apaga la IA gratis (`wrangler secret put OBLICUA_AI_OFF`). */
+  OBLICUA_AI_OFF?: string;
 }
 
 /** Cloudflare limita cada valor de `storage` a 128 KiB: los snapshots se guardan en trozos. */
@@ -197,9 +210,12 @@ export class OblicuaRoom {
  */
 export class OblicuaAccount {
   private readonly storage: DurableObjectStorage;
+  /** Solo se usa en el objeto de los cupos de IA (`ia:cupo`). */
+  private readonly quota: StoredAiQuota;
 
   constructor(state: DurableObjectState) {
     this.storage = state.storage;
+    this.quota = new StoredAiQuota(state.storage);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -243,6 +259,13 @@ export class OblicuaAccount {
       case 'updateUser':
         await this.storage.put({ user: call.user });
         return Response.json(true);
+      case 'aiStatus':
+        return Response.json(await this.quota.status(call.request));
+      case 'aiReserve':
+        return Response.json((await this.quota.reserve(call.request)) ?? null);
+      case 'aiSettle':
+        await this.quota.settle(call.request);
+        return Response.json(true);
     }
     return new Response('Operación desconocida', { status: 400 });
   }
@@ -256,7 +279,10 @@ type AccountCall =
   | { op: 'projects' }
   | { op: 'setProjects'; projects: AccountProject[] }
   | { op: 'findUser' }
-  | { op: 'createUser' | 'updateUser'; user: StoredUser };
+  | { op: 'createUser' | 'updateUser'; user: StoredUser }
+  | { op: 'aiStatus'; request: QuotaRequest }
+  | { op: 'aiReserve'; request: ReserveRequest }
+  | { op: 'aiSettle'; request: SettleRequest };
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -351,6 +377,39 @@ export class DurableUserStore implements UserStore {
   }
 }
 
+/** Los cupos de la IA gratis: un solo objeto para toda la app, así el tope es exacto. */
+export class DurableAiQuota implements AiQuota {
+  private readonly namespace: DurableObjectNamespace;
+
+  constructor(namespace: DurableObjectNamespace) {
+    this.namespace = namespace;
+  }
+
+  private async call(body: AccountCall): Promise<unknown> {
+    const stub = this.namespace.get(this.namespace.idFromName('ia:cupo'));
+    const response = await stub.fetch(
+      new Request('https://cuenta.interna/', { method: 'POST', body: JSON.stringify(body) }),
+    );
+    // Sin cupo confirmado no se llama al modelo.
+    if (!response.ok) throw new Error('No se pudo leer el cupo de la IA');
+    return response.json();
+  }
+
+  async status(request: QuotaRequest): Promise<QuotaStatus> {
+    return (await this.call({ op: 'aiStatus', request })) as QuotaStatus;
+  }
+
+  async reserve(request: ReserveRequest): Promise<'persona' | 'app' | undefined> {
+    return (
+      ((await this.call({ op: 'aiReserve', request })) as 'persona' | 'app' | null) ?? undefined
+    );
+  }
+
+  async settle(request: SettleRequest): Promise<void> {
+    await this.call({ op: 'aiSettle', request });
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const api = createHttpHandler({
@@ -360,6 +419,15 @@ export default {
         store: new DurableAccountStore(env.OBLICUA_ACCOUNT),
         users: new DurableUserStore(env.OBLICUA_ACCOUNT),
       },
+      ...(env.AI
+        ? {
+            ai: {
+              runner: env.AI,
+              quota: new DurableAiQuota(env.OBLICUA_ACCOUNT),
+              off: Boolean(env.OBLICUA_AI_OFF),
+            },
+          }
+        : {}),
       ...(env.BROWSER
         ? { webCapture: createWorkerCapture(env.BROWSER), webCaptureNeedsAccount: true }
         : {}),

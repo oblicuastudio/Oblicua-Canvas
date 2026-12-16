@@ -1,7 +1,7 @@
 # Plan: IA para todos, fotos y plugins de terceros
 
 - **Fecha:** 2026-12-15
-- **Estado:** propuesta. Iconify ya está hecho (ADR 0081).
+- **Estado:** Iconify (ADR 0081) y la IA gratis (ADR 0082) están hechas; los números medidos están en el ADR 0082. Fotos y plugins, pendientes.
 
 ## 1. IA gratis para todos, con tope
 

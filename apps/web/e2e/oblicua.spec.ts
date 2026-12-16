@@ -70,6 +70,7 @@ test.describe('OBLICUA AI', () => {
     await openEditor(page);
     await page.getByRole('button', { name: 'Usar OBLICUA AI' }).click();
     const panel = page.getByRole('region', { name: 'OBLICUA AI' });
+    await panel.getByRole('tab', { name: 'Con créditos' }).click();
 
     await panel.getByLabel('Clave de OBLICUA AI').fill('obl_mala1234567');
     await panel.getByRole('button', { name: 'Conectar' }).click();
@@ -128,6 +129,7 @@ test.describe('OBLICUA AI', () => {
     await openEditor(page);
     await page.getByRole('button', { name: 'Usar OBLICUA AI' }).click();
     const panel = page.getByRole('region', { name: 'OBLICUA AI' });
+    await panel.getByRole('tab', { name: 'Con créditos' }).click();
     await panel.getByLabel('Clave de OBLICUA AI').fill('obl_buena1234567');
     await panel.getByText('Recordar en este dispositivo').click();
     await panel.getByRole('button', { name: 'Conectar' }).click();
