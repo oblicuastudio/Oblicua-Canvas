@@ -8,6 +8,7 @@
  * es sin estado: cada pedido lee el documento de la sala en ese momento.
  */
 import { handleRoomMcp, parseErrorResponse, type RoomMcpOptions } from '@oblicua-canvas/mcp';
+import type { TakeScreenshot } from './screenshot.ts';
 import { type RoomPermission, verifyToken } from './tokens.ts';
 
 /** Un pedido MCP legítimo es chico; las respuestas pueden ser grandes, los pedidos no. */
@@ -77,12 +78,14 @@ export function hubRoom(
   hub: McpHub,
   roomId: string,
   layoutEngine?: RoomMcpOptions['layoutEngine'],
+  takeScreenshot?: TakeScreenshot,
 ): McpRoom {
   return {
     snapshot: () => hub.documentSnapshot(roomId),
     apply: (update) => hub.applyDocumentUpdate(roomId, update),
     announce: (key, value) => hub.announce(roomId, key, value),
     ...(layoutEngine ? { layoutEngine } : {}),
+    ...(takeScreenshot ? { screenshot: (nodeId) => takeScreenshot(roomId, nodeId) } : {}),
   };
 }
 

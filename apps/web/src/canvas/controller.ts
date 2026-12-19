@@ -425,6 +425,17 @@ export class CanvasController {
     return this.engine.module.encodePng(this.engine.ck, image);
   }
 
+  /** PNG de una capa, o de la página actual, para un agente (ADR 0085). */
+  capture(id: NodeId, maxSide: number, maxScale: number): Uint8Array | undefined {
+    const bounds =
+      id === this.page ? this.scene.visibleBounds(id) : this.session.doc.worldBounds(id);
+    if (!bounds || bounds.width <= 0 || bounds.height <= 0) return undefined;
+    const scale = Math.min(maxScale, maxSide / Math.max(bounds.width, bounds.height));
+    if (id !== this.page) return exportPng(this.engine.ck, this.renderer, [id], scale);
+    const image = this.renderer.rasterize({ page: id, rect: bounds, scale });
+    return this.engine.module.encodePng(this.engine.ck, image);
+  }
+
   /**
    * Exporta capas con una configuración (formato, escala y sufijo): PNG con el mismo motor
    * que la pantalla, SVG semántico o PDF vectorial. El nombre del archivo es el de la primera

@@ -33,7 +33,7 @@ export interface WebCaptureOptions {
   resolver?: Resolver;
 }
 
-async function defaultLaunch(): Promise<Browser> {
+export async function launchChromium(): Promise<Browser> {
   let chromium: typeof import('playwright-core').chromium;
   try {
     ({ chromium } = await import('playwright-core'));
@@ -54,7 +54,7 @@ async function defaultLaunch(): Promise<Browser> {
 export function createWebCapture(options: WebCaptureOptions): WebCapture {
   return createCaptureCore({
     allowPrivate: options.allowPrivate,
-    launch: options.launch ?? defaultLaunch,
+    launch: options.launch ?? launchChromium,
     resolver: options.resolver ?? resolveHost,
     extractor: EXTRACTOR,
   });

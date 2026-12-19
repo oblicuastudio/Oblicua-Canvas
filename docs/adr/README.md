@@ -85,5 +85,6 @@
 | 0082 | [IA gratis con topes](0082-ia-gratis-con-topes.md)                                                                      | Aceptada                                                  |
 | 0083 | [Encuadre al abrir y recuperarse de fallas](0083-encuadre-y-recuperacion.md)                                            | Aceptada                                                  |
 | 0084 | [Arrastrar recursos al lienzo](0084-arrastrar-recursos.md)                                                              | Aceptada                                                  |
+| 0085 | [Capturas para los agentes (MCP M4)](0085-capturas-para-agentes.md)                                                     | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

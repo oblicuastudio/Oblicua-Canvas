@@ -7,7 +7,8 @@
  * El día es el de UTC, el mismo con el que Cloudflare renueva lo gratuito.
  */
 
-export type AiKind = 'texto' | 'imagen';
+/** `captura` no gasta neurons: cuenta capturas para agentes (ADR 0085), por sala y en total. */
+export type AiKind = 'texto' | 'imagen' | 'captura';
 
 export interface AiLimits {
   /** Pedidos por persona y por día. */
@@ -16,10 +17,12 @@ export interface AiLimits {
   readonly app: number;
 }
 
-/** Suman 9.000: menos que las 10.000 neurons diarias que Cloudflare da gratis. */
+/** Textos e imágenes suman 9.000: menos que las 10.000 neurons diarias que Cloudflare da gratis. */
 export const AI_LIMITS: Readonly<Record<AiKind, AiLimits>> = {
   texto: { person: 20, app: 4000 },
   imagen: { person: 3, app: 5000 },
+  // El navegador gratis de Cloudflare da 10 minutos por día; una captura usa unos 10 segundos.
+  captura: { person: 15, app: 40 },
 };
 
 export interface KindQuota {
@@ -28,7 +31,7 @@ export interface KindQuota {
   /** Por qué no queda: el cupo de la persona o el de toda la app. */
   readonly agotado?: 'persona' | 'app';
 }
-export type QuotaStatus = Readonly<Record<AiKind, KindQuota>>;
+export type QuotaStatus = Readonly<Record<'texto' | 'imagen', KindQuota>>;
 
 export interface QuotaRequest {
   readonly day: string;
@@ -76,7 +79,7 @@ export function quotaDay(now: number): { day: string; renews: number } {
 }
 
 type Counts = Record<AiKind, number>;
-const ZERO: Counts = { texto: 0, imagen: 0 };
+const ZERO: Counts = { texto: 0, imagen: 0, captura: 0 };
 const PREFIX = 'cupo:';
 /** Un Durable Object borra hasta 128 claves por llamada. */
 const DELETE_BATCH = 100;
@@ -139,7 +142,7 @@ export class StoredAiQuota implements AiQuota {
       const { app, person } = await this.read(request);
       if (person[kind] >= AI_LIMITS[kind].person) return 'persona';
       if (app[kind] + neurons > AI_LIMITS[kind].app) return 'app';
-      if (app.texto === 0 && app.imagen === 0) await this.forgetOldDays(request.day);
+      if (Object.values(app).every((used) => used === 0)) await this.forgetOldDays(request.day);
       await this.write(
         request,
         { ...app, [kind]: app[kind] + neurons },

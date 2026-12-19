@@ -84,7 +84,7 @@ describe('IA gratis', () => {
       renueva: Date.UTC(2026, 11, 16),
     });
     expect(calls[0]?.model).toBe(TEXT_MODEL);
-    expect(storage.values.get(TODAY)).toEqual({ texto: 4, imagen: 0 });
+    expect(storage.values.get(TODAY)).toEqual({ texto: 4, imagen: 0, captura: 0 });
   });
 
   it('manda una sola vez los textos repetidos y los devuelve todos en orden', async () => {
@@ -139,7 +139,7 @@ describe('IA gratis', () => {
     expect((await call('/api/ia/textos', ana, fix)).status).toBe(502);
     const status = (await (await call('/api/ia', ana)).json()) as { cupo: { texto: unknown } };
     expect(status.cupo.texto).toEqual({ tope: 20, quedan: 20 });
-    expect(storage.values.get(TODAY)).toEqual({ texto: 6, imagen: 0 });
+    expect(storage.values.get(TODAY)).toEqual({ texto: 6, imagen: 0, captura: 0 });
   });
 
   it('un modelo que no contesta se corta y se cuenta lo peor', async () => {

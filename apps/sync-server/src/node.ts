@@ -7,6 +7,7 @@
  *   OBLICUA_SYNC_SECRET  secreto para firmar los tokens; obligatorio salvo con NODE_ENV=development
  *   OBLICUA_SYNC_DATA    carpeta donde se guardan las salas (./data por defecto)
  *   OBLICUA_SYNC_ORIGIN  origen permitido por CORS (* por defecto)
+ *   OBLICUA_EDITOR_URL   dirección del editor, para las capturas del MCP (necesita Chromium)
  *   OBLICUA_WEB_CAPTURE  0 para no importar páginas web (necesita Chromium de Playwright)
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -19,10 +20,11 @@ import { FileAccountStore, FileUserStore } from './accounts-file.ts';
 import { createHttpHandler } from './http.ts';
 import { type HubLogger, RoomHub } from './hub.ts';
 import { authorizeMcp, hubRoom, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
+import { createScreenshot } from './screenshot.ts';
 import type { Storage } from './storage.ts';
 import { FileStorage } from './storage-file.ts';
 import { verifyToken } from './tokens.ts';
-import { createWebCapture } from './web-capture.ts';
+import { createWebCapture, launchChromium } from './web-capture.ts';
 import type { WebCapture } from './web-capture-types.ts';
 
 export interface ServerOptions {
@@ -41,6 +43,8 @@ export interface ServerOptions {
   webCapture?: WebCapture;
   /** Cuentas y sus archivos (ADR 0055 y 0057). */
   accounts?: { store: AccountStore; users: UserStore };
+  /** Dirección del editor, para que los agentes pidan capturas (ADR 0085). */
+  editorUrl?: string;
 }
 
 export interface RunningServer {
@@ -136,13 +140,20 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   // MCP de Oblicua Canvas (ADR 0071): el token del enlace dice la sala y el permiso. El motor
   // de auto-layout se carga la primera vez que un agente edita (ADR 0072).
   const layoutEngine = async () => (await import('@oblicua-canvas/layout')).loadLayoutEngine();
+  const takeScreenshot = options.editorUrl
+    ? createScreenshot({
+        launch: launchChromium,
+        editorUrl: options.editorUrl,
+        secret: options.secret,
+      })
+    : undefined;
   const mcp = async (request: Request): Promise<Response> => {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: MCP_CORS_HEADERS });
     }
     const access = await authorizeMcp(request, options.secret);
     if (access instanceof Response) return access;
-    return serveMcp(request, access, hubRoom(hub, access.roomId, layoutEngine));
+    return serveMcp(request, access, hubRoom(hub, access.roomId, layoutEngine, takeScreenshot));
   };
 
   const server: Server = createServer((req, res) => {
@@ -241,6 +252,7 @@ export interface Config {
   secret: string;
   dataDir: string;
   allowedOrigin?: string;
+  editorUrl?: string;
   /** Importar páginas web; en desarrollo, también de la propia máquina y redes privadas. */
   webCapture: false | { allowPrivate: boolean };
 }
@@ -266,6 +278,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     secret,
     dataDir: resolve(env.OBLICUA_SYNC_DATA || './data'),
     ...(env.OBLICUA_SYNC_ORIGIN ? { allowedOrigin: env.OBLICUA_SYNC_ORIGIN } : {}),
+    ...(env.OBLICUA_EDITOR_URL ? { editorUrl: env.OBLICUA_EDITOR_URL } : {}),
     webCapture: env.OBLICUA_WEB_CAPTURE === '0' ? false : { allowPrivate: development },
   };
 }
@@ -282,6 +295,7 @@ async function main(): Promise<void> {
     storage: new FileStorage(config.dataDir),
     port: config.port,
     ...(config.allowedOrigin === undefined ? {} : { allowedOrigin: config.allowedOrigin }),
+    ...(config.editorUrl === undefined ? {} : { editorUrl: config.editorUrl }),
     ...(config.webCapture ? { webCapture: createWebCapture(config.webCapture) } : {}),
     accounts: {
       store: new FileAccountStore(join(config.dataDir, 'cuentas')),

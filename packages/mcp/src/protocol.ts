@@ -106,7 +106,10 @@ async function callTool(
   try {
     const result = await tool.run(args.data, options.context);
     return {
-      content: [{ type: 'text', text: result.text }],
+      content: [
+        { type: 'text', text: result.text },
+        ...(result.images ?? []).map((image) => ({ type: 'image', ...image })),
+      ],
       ...(result.structured === undefined ? {} : { structuredContent: result.structured }),
     };
   } catch (error) {

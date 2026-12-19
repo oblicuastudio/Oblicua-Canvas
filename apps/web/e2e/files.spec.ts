@@ -50,6 +50,8 @@ test.describe('archivos', () => {
     await menu(page).click();
     await page.getByRole('menuitem', { name: 'Documento nuevo' }).click();
     await expect(layer(page, 'Rectángulo 1')).toHaveCount(0);
+    // Mientras el menú termina de cerrarse, el teclado es suyo.
+    await expect(page.getByRole('menu')).toHaveCount(0);
     const choosing = page.waitForEvent('filechooser');
     await page.keyboard.press('ControlOrMeta+o');
     await (await choosing).setFiles(path);

@@ -14,7 +14,7 @@ const keyOf = (docId: string) => `oblicua-canvas.pendiente.${docId}`;
 /** El `localStorage` del navegador, si se puede usar. */
 export function browserRescue(): RescueStorage | undefined {
   try {
-    return globalThis.localStorage;
+    return (globalThis as { localStorage?: RescueStorage }).localStorage;
   } catch {
     return undefined;
   }

@@ -28,11 +28,13 @@ import { COLLAB_TOOLS } from './collab-tools';
 import { EDIT_TOOLS } from './edit-tools';
 import { handleMcpMessage, type ServerInfo } from './protocol';
 import { READ_TOOLS } from './read-tools';
+import { SCREENSHOT_TOOLS } from './screenshot-tool';
 import {
   type EditOutcome,
   type McpPermission,
   type McpTool,
   McpToolError,
+  type Screenshot,
   type ToolContext,
 } from './tool';
 
@@ -53,6 +55,7 @@ export {
   type McpPermission,
   type McpTool,
   McpToolError,
+  type Screenshot,
   type ToolContext,
   type ToolResult,
 } from './tool';
@@ -64,6 +67,7 @@ export const TOOLS: readonly McpTool[] = [
   ...BOARD_TOOLS,
   ...COLLAB_TOOLS,
   ...CODE_TOOLS,
+  ...SCREENSHOT_TOOLS,
 ];
 
 export const SERVER_INFO: ServerInfo = {
@@ -75,7 +79,7 @@ export const SERVER_INFO: ServerInfo = {
     'Esta conexión es a un solo archivo: el de la sala del enlace con el que te conectaste.',
     'Empezá por get_document para ver las páginas, después get_tree con poca profundidad y get_nodes para el detalle.',
     'Las posiciones son relativas al padre y las capas de cada contenedor van de abajo hacia arriba.',
-    'Si el enlace permite editar, cada herramienta de edición es un solo paso que se ve en vivo en el editor: leé antes de cambiar, preferí frames con auto-layout para armar pantallas y pasá colores en hex.',
+    'Si el enlace permite editar, cada herramienta de edición es un solo paso que se ve en vivo en el editor: leé antes de cambiar, preferí frames con auto-layout para armar pantallas y pasá colores en hex. Al terminar un grupo de cambios, mirá el marco con get_screenshot y corregí lo que no haya quedado bien.',
   ].join(' '),
 };
 
@@ -109,6 +113,8 @@ export interface RoomMcpOptions {
   announce?(key: string, state: Record<string, unknown>): Promise<void> | void;
   /** Motor de auto-layout; sin él, los auto-layout se acomodan cuando alguien abre el archivo. */
   layoutEngine?(): Promise<LayoutEngine | undefined>;
+  /** Captura una capa o una página con un navegador (M4). */
+  screenshot?(nodeId: string): Promise<Screenshot>;
 }
 
 /**
@@ -197,6 +203,7 @@ export function handleRoomMcp(options: RoomMcpOptions, body: unknown): Promise<u
     file: async () => fileFromSnapshot(await options.snapshot()),
     edit: (edit) => editRoom(options, edit),
     comments: (body) => editComments(options, body),
+    screenshot: options.screenshot?.bind(options),
   };
   return handleMcpMessage({ info: SERVER_INFO, tools: TOOLS, context }, body);
 }

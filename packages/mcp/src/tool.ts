@@ -18,6 +18,14 @@ export interface ToolContext {
   edit<R>(body: (ctx: CommandContext) => R): Promise<EditOutcome<R>>;
   /** Cambia los comentarios de la sala (abrir hilos, responder, resolver) y lo manda a la sala. */
   comments<R>(body: (store: CommentStore) => R): Promise<R>;
+  /** La imagen de una capa o una página (M4, ADR 0085), si el servidor tiene navegador. */
+  screenshot?: ((nodeId: NodeId) => Promise<Screenshot>) | undefined;
+}
+
+export interface Screenshot {
+  /** En base64. */
+  readonly data: string;
+  readonly mimeType: string;
 }
 
 export interface EditOutcome<R> {
@@ -33,6 +41,8 @@ export interface ToolResult {
   text: string;
   /** Los mismos datos en JSON, para clientes que los usan (`structuredContent`). */
   structured?: Record<string, unknown>;
+  /** Imágenes que el agente ve junto al texto. */
+  images?: readonly Screenshot[];
 }
 
 export interface McpTool<Args = unknown> {

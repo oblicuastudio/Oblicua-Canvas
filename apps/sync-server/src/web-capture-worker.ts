@@ -40,6 +40,11 @@ function cachedResolver(): Resolver {
   };
 }
 
+/** Abre el navegador de Cloudflare. */
+export async function launchWorkerBrowser(binding: unknown): Promise<Browser> {
+  return (await launch(binding as Parameters<typeof launch>[0])) as unknown as Browser;
+}
+
 /** Captura con el navegador de Cloudflare (`browser = { binding = "BROWSER" }`). */
 export function createWorkerCapture(binding: unknown): WebCapture {
   return createCaptureCore({
@@ -48,7 +53,7 @@ export function createWorkerCapture(binding: unknown): WebCapture {
     extractor: EXTRACTOR,
     launch: async () => {
       try {
-        return (await launch(binding as Parameters<typeof launch>[0])) as unknown as Browser;
+        return await launchWorkerBrowser(binding);
       } catch {
         throw new WebCaptureError(
           503,

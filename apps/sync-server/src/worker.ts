@@ -33,9 +33,10 @@ import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
 import { workerLayoutEngine } from './layout-worker.ts';
 import { authorizeMcp, hubRoom, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
+import { createScreenshot, type TakeScreenshot } from './screenshot.ts';
 import type { Storage } from './storage.ts';
 import { verifyToken } from './tokens.ts';
-import { createWorkerCapture } from './web-capture-worker.ts';
+import { createWorkerCapture, launchWorkerBrowser } from './web-capture-worker.ts';
 import type {
   DurableObjectNamespace,
   DurableObjectState,
@@ -141,9 +142,20 @@ export class DurableObjectSnapshotStorage implements Storage {
 /** Un objeto por sala: guarda su documento y la presencia de quienes están conectados. */
 export class OblicuaRoom {
   private readonly hub: RoomHub;
+  private readonly takeScreenshot: TakeScreenshot | undefined;
   private roomId: string | undefined;
 
   constructor(state: DurableObjectState, env: Env) {
+    const { BROWSER: browser, OBLICUA_SYNC_ORIGIN: editorUrl } = env;
+    this.takeScreenshot =
+      browser && editorUrl
+        ? createScreenshot({
+            launch: () => launchWorkerBrowser(browser),
+            editorUrl,
+            secret: env.OBLICUA_SYNC_SECRET,
+            quota: new DurableAiQuota(env.OBLICUA_ACCOUNT),
+          })
+        : undefined;
     this.hub = new RoomHub({
       storage: new DurableObjectSnapshotStorage(state.storage),
       // Un objeto atiende una sola sala, y el token tiene que ser de esa sala.
@@ -171,7 +183,7 @@ export class OblicuaRoom {
       return serveMcp(
         request,
         { roomId, permission },
-        hubRoom(this.hub, roomId, workerLayoutEngine),
+        hubRoom(this.hub, roomId, workerLayoutEngine, this.takeScreenshot),
       );
     }
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {

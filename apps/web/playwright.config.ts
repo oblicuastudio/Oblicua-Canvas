@@ -38,6 +38,7 @@ export default defineConfig({
       env: {
         NODE_ENV: 'development',
         PORT: '8787',
+        OBLICUA_EDITOR_URL: 'http://localhost:4173',
         OBLICUA_SYNC_DATA: join(tmpdir(), 'oblicua-canvas-e2e-sync'),
       },
     },

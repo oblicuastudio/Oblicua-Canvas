@@ -6,6 +6,7 @@ import { visibleRect } from '@oblicua-canvas/renderer/camera';
 import type { Peer, Presence, PresenceRect, RemoteConnection } from '@oblicua-canvas/sync';
 import { create } from 'zustand';
 import { useViewStore } from '../canvas/view-store';
+import { capturing } from '../capture';
 import { watchReactions } from '../whiteboard/reactions';
 import { useSessionTools, watchSpotlight } from '../whiteboard/session-tools';
 
@@ -86,7 +87,8 @@ export async function startPresence(
     color: undefined,
     following: undefined,
   });
-  if (!remote || !session) return;
+  // El navegador que captura para un agente no es una persona: no aparece en la sala.
+  if (!remote || !session || capturing) return;
 
   const { Presence, presenceTextColor } = await import('@oblicua-canvas/sync');
   if (current !== generation) return;
