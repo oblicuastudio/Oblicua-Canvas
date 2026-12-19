@@ -369,6 +369,11 @@ export class CanvasController {
     return screenToPage(this.camera, { x: clientX - box.left, y: clientY - box.top });
   }
 
+  /** El marco que hay bajo un punto de la página, o la página. */
+  containerAt(point: Vec2): NodeId {
+    return this.interaction.containerAt(point);
+  }
+
   zoom(action: ZoomAction): void {
     const center = { x: this.viewport.width / 2, y: this.viewport.height / 2 };
     switch (action) {

@@ -127,6 +127,49 @@ describe('LocalPersistence', () => {
   });
 });
 
+describe('cerrar la pestaña con cambios sin guardar', () => {
+  const memory = () => {
+    const values = new Map<string, string>();
+    return {
+      values,
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value),
+      removeItem: (key: string) => void values.delete(key),
+    };
+  };
+
+  it('lo último se recupera al volver a abrir, aunque IndexedDB no haya llegado', async () => {
+    const repo = await repository();
+    const doc = loroFromFile(exampleFile());
+    await repo.create('d', 'Doc', doc.export({ mode: 'snapshot' }));
+    const rescue = memory();
+    const persistence = new LocalPersistence(repo, 'd', doc, { debounceMs: 60_000, rescue });
+    // Sin cambios no se anota nada.
+    persistence.saveBeforeLeaving();
+    expect(rescue.values.size).toBe(0);
+
+    doc.getTree('nodes').getNodes()[0]?.data.set('name', 'Lo último');
+    doc.commit();
+    // La página se va: el guardado normal se corta.
+    vi.spyOn(repo, 'appendUpdate').mockImplementation(() => new Promise(() => undefined));
+    persistence.saveBeforeLeaving();
+    persistence.dispose();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    vi.restoreAllMocks();
+    expect(rescue.values.size).toBe(1);
+
+    const stored = await repo.load('d');
+    const again = new LoroDoc();
+    again.importBatch([stored?.snapshot as Uint8Array, ...(stored?.updates ?? [])]);
+    const next = new LocalPersistence(repo, 'd', again, { debounceMs: 5, rescue });
+    await next.recover();
+    expect(again.getTree('nodes').getNodes()[0]?.data.get('name')).toBe('Lo último');
+    expect((await repo.load('d'))?.updates).toHaveLength(1);
+    expect(rescue.values.size).toBe(0);
+    next.dispose();
+  });
+});
+
 describe('openDocument', () => {
   it('crea un documento nuevo y lo vuelve a abrir igual, con lo editado', async () => {
     const repo = await repository();

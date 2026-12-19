@@ -1,5 +1,6 @@
 import type { LoroDoc, VersionVector } from 'loro-crdt';
 import type { DocumentRepository } from './repository';
+import { browserRescue, clearRescue, type RescueStorage, readRescue, writeRescue } from './rescue';
 
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'error';
 
@@ -10,6 +11,8 @@ export interface PersistenceOptions {
   compactEvery?: number;
   /** Nombre del documento para la lista de recientes. */
   getName?: () => string;
+  /** Dónde anotar lo pendiente al cerrar la pestaña (`localStorage` por defecto). */
+  rescue?: RescueStorage;
 }
 
 /**
@@ -24,6 +27,7 @@ export class LocalPersistence {
   private readonly debounceMs: number;
   private readonly compactEvery: number;
   private readonly getName: () => string;
+  private readonly rescue: RescueStorage | undefined;
   private saved: VersionVector;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private chain: Promise<void> = Promise.resolve();
@@ -43,6 +47,7 @@ export class LocalPersistence {
     this.debounceMs = options.debounceMs ?? 250;
     this.compactEvery = options.compactEvery ?? 50;
     this.getName = options.getName ?? (() => '');
+    this.rescue = options.rescue ?? browserRescue();
     this.saved = doc.oplogVersion();
     this.unsubscribe = doc.subscribe(() => this.schedule());
   }
@@ -62,6 +67,31 @@ export class LocalPersistence {
     this.timer = undefined;
     this.chain = this.chain.then(() => this.save());
     return this.chain;
+  }
+
+  /**
+   * Para cuando la página se va: anota lo pendiente en el momento, sin esperar a IndexedDB, y
+   * además intenta guardarlo como siempre.
+   */
+  saveBeforeLeaving(): void {
+    if (this.rescue && this.doc.oplogVersion().compare(this.saved) !== 0) {
+      writeRescue(this.rescue, this.docId, this.doc.export({ mode: 'update', from: this.saved }));
+    }
+    void this.flush();
+  }
+
+  /** Suma lo que quedó anotado la última vez y lo guarda. */
+  async recover(): Promise<void> {
+    const update = this.rescue && readRescue(this.rescue, this.docId);
+    if (!this.rescue || !update) return;
+    try {
+      // Repetir cambios que ya estaban no hace nada.
+      this.doc.import(update);
+    } catch (error) {
+      console.error('Oblicua Canvas: no se pudo recuperar lo último de este documento', error);
+    }
+    await this.flush();
+    if (this.currentStatus !== 'error') clearRescue(this.rescue, this.docId);
   }
 
   dispose(): void {

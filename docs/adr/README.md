@@ -84,5 +84,6 @@
 | 0081 | [Iconify en Recursos y mejor lectura de SVG](0081-iconify-en-recursos.md)                                               | Aceptada                                                  |
 | 0082 | [IA gratis con topes](0082-ia-gratis-con-topes.md)                                                                      | Aceptada                                                  |
 | 0083 | [Encuadre al abrir y recuperarse de fallas](0083-encuadre-y-recuperacion.md)                                            | Aceptada                                                  |
+| 0084 | [Arrastrar recursos al lienzo](0084-arrastrar-recursos.md)                                                              | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

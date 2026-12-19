@@ -1,5 +1,6 @@
 import type { LoroDoc } from 'loro-crdt';
 import type { RemoteLink } from '../remote';
+import { browserRescue, clearRescue } from './rescue';
 
 /** Documento guardado en este dispositivo, tal como aparece en la lista de recientes. */
 export interface StoredDocument {
@@ -226,6 +227,8 @@ export class DocumentRepository {
   }
 
   async delete(id: string): Promise<void> {
+    const rescue = browserRescue();
+    if (rescue) clearRescue(rescue, id);
     const tx = this.db.transaction([DOCUMENTS, UPDATES], 'readwrite');
     tx.objectStore(DOCUMENTS).delete(id);
     const updates = tx.objectStore(UPDATES);

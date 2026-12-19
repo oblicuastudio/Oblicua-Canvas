@@ -580,6 +580,22 @@
   height: 20px;
 }
 
+/* Arrastrar un recurso al lienzo (ADR 0084): una copia sigue al puntero. */
+.draggable {
+  display: contents;
+}
+
+.resource-ghost {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  margin: 12px 0 0 12px;
+  box-shadow: var(--ob-shadow-dialog);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
 .resources__icon {
   width: 24px;
   height: 24px;

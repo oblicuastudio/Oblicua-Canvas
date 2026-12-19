@@ -1,10 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
 import {
   applyStyle,
+  applyToPoint,
   bindVariable,
   collectionsOf,
   createNode,
   defineCommand,
+  invert,
   type NodeId,
   placeImages,
   type Session,
@@ -82,14 +84,13 @@ import {
 } from 'react-aria-components';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useOblicuaAi } from '../ai/OblicuaPanel';
-import { useViewStore } from '../canvas/view-store';
-import { pasteParent } from '../clipboard';
 import { useDocumentVersion, useSelection } from '../document';
 import { pickImages, placeImageFiles } from '../images/place';
 import { useAssetUrl } from '../images/react';
 import { type CreatableKind, creationArgs, nextName, readableInk } from '../nodes';
 import { colorCss } from '../panels/properties/VariablePicker';
 import { toHex } from '../panels/properties/values';
+import { Draggable, defaultPlace, type Place } from './drag';
 import {
   type FoundIcon,
   type IconKind,
@@ -102,7 +103,7 @@ import { fold, toEnglish } from './words';
 /**
  * Panel de Recursos (ADR 0076), a la izquierda junto a Capas, como en el diseño nuevo:
  * elementos (formas e íconos), estilos de texto, imágenes subidas, colores de la marca y
- * OBLICUA AI. Un clic coloca el recurso en el centro de la vista.
+ * OBLICUA AI. Un clic coloca el recurso en el centro de la vista; arrastrarlo, donde se suelte.
  */
 export function ResourcesPanel({ session }: { session: Session }) {
   const { t } = useLingui();
@@ -142,31 +143,31 @@ export function ResourcesPanel({ session }: { session: Session }) {
   );
 }
 
-/** El centro de la vista, en coordenadas de la página. */
-function viewCenter(): { x: number; y: number } {
-  const view = useViewStore.getState().controller?.view;
-  return view ? { x: view.x + view.width / 2, y: view.y + view.height / 2 } : { x: 0, y: 0 };
-}
-
-/** Coloca un nodo nuevo centrado en la vista, dentro del marco elegido si hay uno. */
-function insertAtCenter(session: Session, args: ReturnType<typeof creationArgs>): NodeId {
-  const center = viewCenter();
+/** Coloca un nodo nuevo con su centro en ese lugar de la página. */
+function insertAt(
+  session: Session,
+  args: ReturnType<typeof creationArgs>,
+  { center, parent }: Place,
+): NodeId {
   const size = (args.props as { size?: { width: number; height: number } }).size ?? {
     width: 0,
     height: 0,
   };
+  // El lugar viene en coordenadas de la página; el nodo se ubica en las de su contenedor.
+  const inverse = invert(session.doc.worldTransform(parent));
+  const local = inverse ? applyToPoint(inverse, center) : center;
   const transform = [
     1,
     0,
     0,
     1,
-    Math.round(center.x - size.width / 2),
-    Math.round(center.y - size.height / 2),
+    Math.round(local.x - size.width / 2),
+    Math.round(local.y - size.height / 2),
   ] as [number, number, number, number, number, number];
   return session.execute(createNode, {
     ...args,
     props: { ...args.props, transform },
-    parent: pasteParent(session),
+    parent,
   } as Parameters<typeof createNode.run>[1]);
 }
 
@@ -243,10 +244,15 @@ const insertIconCommand = defineCommand<
   },
 });
 
-/** Dibuja un SVG de 24 × 24 (o del tamaño que diga su `viewBox`) en el centro de la vista. */
-function insertSvgIcon(session: Session, svg: string, name: string, icon?: FoundIcon) {
+/** Dibuja un SVG de 24 × 24 (o del tamaño que diga su `viewBox`) con su centro en ese lugar. */
+function insertSvgIcon(
+  session: Session,
+  svg: string,
+  name: string,
+  { center, parent }: Place,
+  icon?: FoundIcon,
+) {
   if (session.readOnly) return;
-  const parent = pasteParent(session);
   const color = toHex(readableInk(session, parent));
   const box = /viewBox="([^"]+)"/.exec(svg)?.[1]?.split(/\s+/).map(Number) ?? [];
   const side = Math.max(box[2] ?? 24, box[3] ?? 24) || 24;
@@ -267,7 +273,7 @@ function insertSvgIcon(session: Session, svg: string, name: string, icon?: Found
   session.execute(insertIconCommand, {
     shapes,
     parent,
-    center: viewCenter(),
+    center,
     name,
     groupName: name,
     ...(credit ? { source: credit } : {}),
@@ -291,14 +297,14 @@ function Elements({ session }: { session: Session }) {
     frame: t`Marco`,
   };
 
-  const insertShape = (kind: CreatableKind) => {
+  const insertShape = (kind: CreatableKind, place = defaultPlace(session)) => {
     if (session.readOnly) return;
     const label = shapeLabels[kind] ?? kind;
-    insertAtCenter(session, creationArgs(kind, 0, 0, nextName(session, kind, label), ''));
+    insertAt(session, creationArgs(kind, 0, 0, nextName(session, kind, label), ''), place);
   };
 
-  const insertIcon = (name: string, Icon: LucideIcon) =>
-    insertSvgIcon(session, renderToStaticMarkup(createElement(Icon, { size: 24 })), name);
+  const insertIcon = (name: string, Icon: LucideIcon, place = defaultPlace(session)) =>
+    insertSvgIcon(session, renderToStaticMarkup(createElement(Icon, { size: 24 })), name, place);
 
   return (
     <div className="resources__content">
@@ -316,15 +322,23 @@ function Elements({ session }: { session: Session }) {
           <h3 className="resources__title">{t`Formas`}</h3>
           <div className="resources__grid resources__grid--shapes">
             {SHAPES.map(({ kind }) => (
-              <Button
+              <Draggable
                 key={kind}
-                className="resources__tile"
-                aria-label={t`Insertar ${shapeLabels[kind] ?? kind}`}
-                isDisabled={session.readOnly}
-                onPress={() => insertShape(kind)}
+                disabled={session.readOnly}
+                onDrop={(place) => insertShape(kind, place)}
               >
-                <span className={`resources__shape resources__shape--${kind}`} aria-hidden="true" />
-              </Button>
+                <Button
+                  className="resources__tile"
+                  aria-label={t`Insertar ${shapeLabels[kind] ?? kind}`}
+                  isDisabled={session.readOnly}
+                  onPress={() => insertShape(kind)}
+                >
+                  <span
+                    className={`resources__shape resources__shape--${kind}`}
+                    aria-hidden="true"
+                  />
+                </Button>
+              </Draggable>
             ))}
           </div>
         </section>
@@ -334,19 +348,25 @@ function Elements({ session }: { session: Session }) {
           <h3 className="resources__title">{t`Íconos`}</h3>
           <div className="resources__grid">
             {icons.map(({ name, Icon }) => (
-              <TooltipTrigger key={name} delay={500}>
-                <Button
-                  className="resources__tile"
-                  aria-label={t`Insertar el ícono ${name}`}
-                  isDisabled={session.readOnly}
-                  onPress={() => insertIcon(name, Icon)}
-                >
-                  <Icon aria-hidden="true" />
-                </Button>
-                <Tooltip className="ob-toolrail__tooltip icon-choice__tooltip" offset={6}>
-                  {name}
-                </Tooltip>
-              </TooltipTrigger>
+              <Draggable
+                key={name}
+                disabled={session.readOnly}
+                onDrop={(place) => insertIcon(name, Icon, place)}
+              >
+                <TooltipTrigger delay={500}>
+                  <Button
+                    className="resources__tile"
+                    aria-label={t`Insertar el ícono ${name}`}
+                    isDisabled={session.readOnly}
+                    onPress={() => insertIcon(name, Icon)}
+                  >
+                    <Icon aria-hidden="true" />
+                  </Button>
+                  <Tooltip className="ob-toolrail__tooltip icon-choice__tooltip" offset={6}>
+                    {name}
+                  </Tooltip>
+                </TooltipTrigger>
+              </Draggable>
             ))}
           </div>
         </section>
@@ -465,21 +485,24 @@ function OnlineIcon({ icon, session }: { icon: FoundIcon; session: Session }) {
     ? { backgroundImage: url }
     : { maskImage: url, backgroundColor: 'currentColor' };
   const author = icon.set.author?.name ?? icon.set.name;
+  const insert = (place: Place) => insertSvgIcon(session, icon.svg, icon.name, place, icon);
   return (
-    <TooltipTrigger delay={500}>
-      <Button
-        className="resources__tile"
-        aria-label={t`Insertar el ícono ${icon.name} de ${icon.set.name}`}
-        isDisabled={session.readOnly}
-        onPress={() => insertSvgIcon(session, icon.svg, icon.name, icon)}
-      >
-        <span className="resources__icon" style={style} aria-hidden="true" />
-      </Button>
-      <Tooltip className="ob-toolrail__tooltip icon-choice__tooltip" offset={6}>
-        {icon.name} · {icon.set.name} · {icon.set.license.title}
-        {needsCredit(icon.set) ? ` · ${t`Nombra a ${author}`}` : ''}
-      </Tooltip>
-    </TooltipTrigger>
+    <Draggable disabled={session.readOnly} onDrop={insert}>
+      <TooltipTrigger delay={500}>
+        <Button
+          className="resources__tile"
+          aria-label={t`Insertar el ícono ${icon.name} de ${icon.set.name}`}
+          isDisabled={session.readOnly}
+          onPress={() => insert(defaultPlace(session))}
+        >
+          <span className="resources__icon" style={style} aria-hidden="true" />
+        </Button>
+        <Tooltip className="ob-toolrail__tooltip icon-choice__tooltip" offset={6}>
+          {icon.name} · {icon.set.name} · {icon.set.license.title}
+          {needsCredit(icon.set) ? ` · ${t`Nombra a ${author}`}` : ''}
+        </Tooltip>
+      </TooltipTrigger>
+    </Draggable>
   );
 }
 
@@ -494,39 +517,35 @@ function TextStyles({ session }: { session: Session }) {
   const textStyles = stylesOf(session.doc).filter((style) => style.type === 'text');
   useDocumentVersion(session);
 
-  const insert = (label: string, style: Record<string, unknown>) => {
+  const insert = (label: string, style: Record<string, unknown>, place = defaultPlace(session)) => {
     if (session.readOnly) return;
-    const parent = pasteParent(session);
     const args = creationArgs('text', 0, 0, label, label);
-    insertAtCenter(session, {
-      ...args,
-      props: {
-        ...args.props,
-        fills: [solidPaint(readableInk(session, parent))],
-        style,
-      },
-    } as ReturnType<typeof creationArgs>);
+    const props = {
+      ...args.props,
+      fills: [solidPaint(readableInk(session, place.parent))],
+      style,
+    };
+    insertAt(session, { ...args, props } as ReturnType<typeof creationArgs>, place);
   };
 
   return (
     <div className="resources__content">
       <section className="resources__group">
         <h3 className="resources__title">{t`Agregar texto`}</h3>
-        {presets.map((preset) => (
-          <Button
-            key={preset.label}
-            className="resources__text"
-            isDisabled={session.readOnly}
-            onPress={() =>
-              insert(preset.label, { fontSize: preset.fontSize, fontWeight: preset.fontWeight })
-            }
+        {presets.map(({ label, ...style }) => (
+          <Draggable
+            key={label}
+            disabled={session.readOnly}
+            onDrop={(place) => insert(label, style, place)}
           >
-            <span
-              style={{ fontSize: Math.min(preset.fontSize, 26), fontWeight: preset.fontWeight }}
+            <Button
+              className="resources__text"
+              isDisabled={session.readOnly}
+              onPress={() => insert(label, style)}
             >
-              {preset.label}
-            </span>
-          </Button>
+              <span style={{ ...style, fontSize: Math.min(style.fontSize, 26) }}>{label}</span>
+            </Button>
+          </Draggable>
         ))}
       </section>
       {textStyles.length > 0 ? (
@@ -534,17 +553,22 @@ function TextStyles({ session }: { session: Session }) {
           <h3 className="resources__title">{t`Estilos del archivo`}</h3>
           {textStyles.map((style) =>
             style.type === 'text' ? (
-              <Button
+              <Draggable
                 key={style.id}
-                className="resources__text"
-                isDisabled={session.readOnly}
-                onPress={() => insert(style.name, { ...style.style })}
+                disabled={session.readOnly}
+                onDrop={(place) => insert(style.name, { ...style.style }, place)}
               >
-                <span>{style.name}</span>
-                <span className="resources__meta">
-                  {style.style.fontFamily} · {style.style.fontSize}
-                </span>
-              </Button>
+                <Button
+                  className="resources__text"
+                  isDisabled={session.readOnly}
+                  onPress={() => insert(style.name, { ...style.style })}
+                >
+                  <span>{style.name}</span>
+                  <span className="resources__meta">
+                    {style.style.fontFamily} · {style.style.fontSize}
+                  </span>
+                </Button>
+              </Draggable>
             ) : null,
           )}
         </section>
@@ -593,7 +617,7 @@ function Uploads({ session }: { session: Session }) {
   const images = uploadedImages(session);
   const upload = async () => {
     const files = await pickImages();
-    if (files.length > 0) await placeImageFiles(session, files, viewCenter());
+    if (files.length > 0) await placeImageFiles(session, files, defaultPlace(session).center);
   };
   return (
     <div className="resources__content">
@@ -615,12 +639,8 @@ function Uploads({ session }: { session: Session }) {
               key={image.asset}
               image={image}
               disabled={session.readOnly}
-              onPress={() =>
-                session.execute(placeImages, {
-                  images: [image],
-                  parent: pasteParent(session),
-                  center: viewCenter(),
-                })
+              onInsert={(place = defaultPlace(session)) =>
+                session.execute(placeImages, { images: [image], ...place })
               }
             />
           ))}
@@ -633,23 +653,25 @@ function Uploads({ session }: { session: Session }) {
 function UploadedTile({
   image,
   disabled,
-  onPress,
+  onInsert,
 }: {
   image: Uploaded;
   disabled: boolean;
-  onPress: () => void;
+  onInsert: (place?: Place) => void;
 }) {
   const { t } = useLingui();
   const url = useAssetUrl(image.asset);
   return (
-    <Button
-      className="resources__photo"
-      aria-label={t`Insertar la imagen ${image.name}`}
-      isDisabled={disabled}
-      onPress={onPress}
-    >
-      {url ? <img src={url} alt="" /> : <ImageIcon aria-hidden="true" />}
-    </Button>
+    <Draggable disabled={disabled} onDrop={onInsert}>
+      <Button
+        className="resources__photo"
+        aria-label={t`Insertar la imagen ${image.name}`}
+        isDisabled={disabled}
+        onPress={() => onInsert()}
+      >
+        {url ? <img src={url} alt="" draggable={false} /> : <ImageIcon aria-hidden="true" />}
+      </Button>
+    </Draggable>
   );
 }
 

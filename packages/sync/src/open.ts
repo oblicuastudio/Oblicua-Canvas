@@ -234,6 +234,7 @@ export async function openDocument(options: OpenDocumentOptions): Promise<OpenDo
   });
   let opened: ReturnType<typeof openLoroSession>;
   try {
+    await persistence.recover();
     opened = openLoroSession(doc, {
       ...options.session,
       ...(options.onError ? { onError: options.onError } : {}),

@@ -129,9 +129,14 @@ async function openStored(target: OpenTarget): Promise<OpenDocument> {
       : {}),
   });
   writeLastDocument(document.id);
-  window.addEventListener('pagehide', () => {
-    void document.persistence.flush();
-  });
+  // Al cerrar o recargar, lo pendiente se anota en el momento (ADR 0083).
+  const leaving = () => document.persistence.saveBeforeLeaving();
+  window.addEventListener('pagehide', leaving);
+  const close = document.close.bind(document);
+  document.close = () => {
+    window.removeEventListener('pagehide', leaving);
+    return close();
+  };
   return document;
 }
 
