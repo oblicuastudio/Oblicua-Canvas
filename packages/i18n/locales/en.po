@@ -449,6 +449,10 @@ msgstr "Zoom out"
 msgid "Alfa"
 msgstr "Alpha"
 
+#: apps/web/src/recovery.tsx
+msgid "Algo falló en Canvas"
+msgstr "Something went wrong in Canvas"
+
 #: apps/web/src/images/place.ts
 msgid "Algunas imágenes no se pudieron abrir"
 msgstr "Some images could not be opened"
@@ -2452,6 +2456,7 @@ msgstr "Go to main component"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/recovery.tsx
 #: apps/web/src/topbar/MainMenu.tsx
 msgid "Ir al inicio"
 msgstr "Go to home"
@@ -3622,6 +3627,10 @@ msgstr "Independent corners"
 msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Reload the page to try again."
 
+#: apps/web/src/recovery.tsx
+msgid "Recargar"
+msgstr "Reload"
+
 #: apps/web/src/commands/CommandPalette.tsx
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/home/HomeScreen.tsx
@@ -4379,6 +4388,10 @@ msgstr "Your name: {name}"
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Tu sesión venció. Vuelve a entrar para seguir."
 msgstr "Your session expired. Sign in again to continue."
+
+#: apps/web/src/recovery.tsx
+msgid "Tu trabajo está guardado en este dispositivo. Recarga para seguir donde estabas."
+msgstr "Your work is saved on this device. Reload to pick up where you left off."
 
 #: apps/web/src/collab/presence.ts
 msgid "Tucán"

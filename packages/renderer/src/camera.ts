@@ -18,6 +18,8 @@ export interface Viewport {
 }
 
 export const MIN_ZOOM = 0.01;
+/** Lado libre mínimo, en píxeles, para encuadrar entre los paneles. */
+const MIN_FREE = 240;
 export const MAX_ZOOM = 256;
 export const DEFAULT_CAMERA: Camera = { x: 0, y: 0, zoom: 1 };
 
@@ -77,9 +79,17 @@ export interface FitOptions {
 
 /** Cámara que muestra el rectángulo entero y centrado. */
 export function fitRect(rect: Rect, viewport: Viewport, options: FitOptions = {}): Camera {
-  const padding = options.padding ?? 48;
   const maxZoom = options.maxZoom ?? 1;
-  const { left = 0, right = 0, top = 0, bottom = 0 } = options.insets ?? {};
+  let { left = 0, right = 0, top = 0, bottom = 0 } = options.insets ?? {};
+  // En una ventana angosta los paneles tapan casi todo: se encuadra en el lienzo entero, porque
+  // en lo poco que queda libre el contenido sería un punto.
+  if (viewport.width - left - right < MIN_FREE) left = right = 0;
+  if (viewport.height - top - bottom < MIN_FREE) top = bottom = 0;
+  const padding = Math.min(
+    options.padding ?? 48,
+    (viewport.width - left - right) / 6,
+    (viewport.height - top - bottom) / 6,
+  );
   const areaWidth = Math.max(1, viewport.width - left - right);
   const areaHeight = Math.max(1, viewport.height - top - bottom);
   const availableWidth = Math.max(1, areaWidth - padding * 2);

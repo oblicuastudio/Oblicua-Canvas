@@ -6,8 +6,10 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { startAccount } from './account/auth';
 import { startCloud } from './account/cloud';
+import { watchForNewVersion } from './recovery';
 
 async function start(): Promise<void> {
+  watchForNewVersion();
   await activateLocale(detectLocale());
   // La cuenta (H38) se lee en segundo plano: la interfaz no la espera.
   startCloud();

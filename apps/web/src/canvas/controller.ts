@@ -382,6 +382,11 @@ export class CanvasController {
         this.applyCamera(zoomAt(this.camera, center, 1));
         return;
       case 'fit-all': {
+        // El lienzo todavía no se midió (recién abre): se encuadra apenas se sepa su tamaño.
+        if (this.viewport.width === 0 || this.viewport.height === 0) {
+          this.provisional.add(this.page);
+          return;
+        }
         const content = this.scene.visibleBounds(this.page);
         if (content) {
           this.applyCamera(fitRect(content, this.viewport, { insets: this.safeInsets() }));

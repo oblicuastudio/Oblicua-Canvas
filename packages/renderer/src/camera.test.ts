@@ -98,6 +98,16 @@ describe('cámara', () => {
     });
   });
 
+  it('si los paneles tapan casi todo, encuadra en el lienzo entero', () => {
+    const rect = { x: 0, y: 0, width: 1440, height: 1024 };
+    const narrow = { width: 700, height: 600 };
+    const insets = { left: 300, right: 300, top: 60, bottom: 60 };
+    expect(fitRect(rect, narrow, { insets }).zoom).toBeGreaterThan(0.35);
+    // Con lugar de sobra, sí los esquiva.
+    const wide = fitRect(rect, { width: 1440, height: 900 }, { insets });
+    expect(pageToScreen(wide, { x: 0, y: 0 }).x).toBeGreaterThanOrEqual(300);
+  });
+
   it('los pasos de zoom son potencias de dos', () => {
     expect(zoomStep(1, 1)).toBe(2);
     expect(zoomStep(1, -1)).toBe(0.5);

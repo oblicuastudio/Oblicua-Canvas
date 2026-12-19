@@ -449,6 +449,10 @@ msgstr "Alejar"
 msgid "Alfa"
 msgstr "Alfa"
 
+#: apps/web/src/recovery.tsx
+msgid "Algo falló en Canvas"
+msgstr "Algo falló en Canvas"
+
 #: apps/web/src/images/place.ts
 msgid "Algunas imágenes no se pudieron abrir"
 msgstr "Algunas imágenes no se pudieron abrir"
@@ -2452,6 +2456,7 @@ msgstr "Ir al componente principal"
 
 #: apps/web/src/App.tsx
 #: apps/web/src/commands/registry.ts
+#: apps/web/src/recovery.tsx
 #: apps/web/src/topbar/MainMenu.tsx
 msgid "Ir al inicio"
 msgstr "Ir al inicio"
@@ -3622,6 +3627,10 @@ msgstr "Radios independientes"
 msgid "Recarga la página para intentarlo de nuevo."
 msgstr "Recarga la página para intentarlo de nuevo."
 
+#: apps/web/src/recovery.tsx
+msgid "Recargar"
+msgstr "Recargar"
+
 #: apps/web/src/commands/CommandPalette.tsx
 #: apps/web/src/files/FileMenu.tsx
 #: apps/web/src/home/HomeScreen.tsx
@@ -4379,6 +4388,10 @@ msgstr "Tu nombre: {name}"
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Tu sesión venció. Vuelve a entrar para seguir."
 msgstr "Tu sesión venció. Vuelve a entrar para seguir."
+
+#: apps/web/src/recovery.tsx
+msgid "Tu trabajo está guardado en este dispositivo. Recarga para seguir donde estabas."
+msgstr "Tu trabajo está guardado en este dispositivo. Recarga para seguir donde estabas."
 
 #: apps/web/src/collab/presence.ts
 msgid "Tucán"

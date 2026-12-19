@@ -58,6 +58,7 @@ import { PrototypeSection } from './panels/properties/PrototypeSection';
 import { VariablesTab } from './panels/VariablesTab';
 import { PluginsHost } from './plugins/PluginsHost';
 import { PrototypePlayer, usePlayer } from './prototype/PrototypePlayer';
+import { ErrorBoundary } from './recovery';
 import { ResourcesPanel } from './resources/ResourcesPanel';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useShortcuts } from './shortcuts';
@@ -76,7 +77,9 @@ import { ToolOptions } from './whiteboard/ToolOptions';
 export function App() {
   return (
     <LinguiProvider i18n={i18n}>
-      <WithDocument />
+      <ErrorBoundary>
+        <WithDocument />
+      </ErrorBoundary>
     </LinguiProvider>
   );
 }
