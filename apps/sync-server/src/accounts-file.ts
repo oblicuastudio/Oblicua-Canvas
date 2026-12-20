@@ -11,6 +11,16 @@ import {
   USER_ID_PATTERN,
   type UserStore,
 } from './accounts.ts';
+import {
+  changeInbox,
+  changeRoom,
+  EMPTY_INBOX,
+  EMPTY_ROOM,
+  type Inbox,
+  type InboxChange,
+  type RoomChange,
+  type RoomPeople,
+} from './notices.ts';
 
 /**
  * En disco, para Node y Docker: una carpeta por cuenta con `archivos.json` y las miniaturas.
@@ -124,6 +134,50 @@ export class FileAccountStore implements AccountStore {
       const temp = `${target}.${crypto.randomUUID()}.tmp`;
       await writeFile(temp, JSON.stringify(projects));
       await rename(temp, target);
+    });
+  }
+
+  private async readJson<T>(path: string, fallback: T): Promise<T> {
+    try {
+      return JSON.parse(await readFile(path, 'utf8')) as T;
+    } catch {
+      return fallback;
+    }
+  }
+
+  private async writeJson(path: string, value: unknown): Promise<void> {
+    await mkdir(join(path, '..'), { recursive: true });
+    const temp = `${path}.${crypto.randomUUID()}.tmp`;
+    await writeFile(temp, JSON.stringify(value));
+    await rename(temp, path);
+  }
+
+  private roomPath(roomId: string): string {
+    if (!ROOM_ID_PATTERN.test(roomId)) throw new Error('Id de sala inválido');
+    return join(this.dir, '_salas', `${roomId}.json`);
+  }
+
+  room(roomId: string): Promise<RoomPeople> {
+    return this.readJson(this.roomPath(roomId), EMPTY_ROOM);
+  }
+
+  changeRoom(roomId: string, change: RoomChange): Promise<RoomPeople> {
+    return this.serial(`sala:${roomId}`, async () => {
+      const next = changeRoom(await this.room(roomId), change);
+      await this.writeJson(this.roomPath(roomId), next);
+      return next;
+    });
+  }
+
+  inbox(userId: string): Promise<Inbox> {
+    return this.readJson(join(this.folder(userId), 'avisos.json'), EMPTY_INBOX);
+  }
+
+  changeInbox(userId: string, change: InboxChange): Promise<Inbox> {
+    return this.serial(userId, async () => {
+      const next = changeInbox(await this.inbox(userId), change);
+      await this.writeJson(join(this.folder(userId), 'avisos.json'), next);
+      return next;
     });
   }
 }

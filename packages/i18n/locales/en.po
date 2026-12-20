@@ -131,6 +131,22 @@ msgstr "{chip}, {label}"
 msgid "{count} votos"
 msgstr "{count} votes"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "{from} comentó en {file}"
+msgstr "{from} commented on {file}"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "{from} respondió en {file}"
+msgstr "{from} replied in {file}"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "{from} te mencionó en {file}"
+msgstr "{from} mentioned you in {file}"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "{label} (@ para mencionar)"
+msgstr "{label} (@ to mention)"
+
 #: apps/web/src/whiteboard/SessionTools.tsx
 msgid "{minutes} min"
 msgstr "{minutes} min"
@@ -582,6 +598,10 @@ msgstr "Delivery app"
 msgid "App móvil"
 msgstr "Mobile app"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Aquí verás cuando te mencionen o respondan en los archivos de tu cuenta."
+msgstr "You'll see here when someone mentions you or replies in your account's files."
+
 #: apps/web/src/panels/PagesList.tsx
 msgid "Archivada"
 msgstr "Archived"
@@ -663,6 +683,14 @@ msgstr "Auto"
 #: apps/web/src/panels/properties/ModeControls.tsx
 msgid "Automático ({inheritedName})"
 msgstr "Auto ({inheritedName})"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Avisos"
+msgstr "Notifications"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Avisos, {unread} sin leer"
+msgstr "Notifications, {unread} unread"
 
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Azul"
@@ -2648,6 +2676,10 @@ msgstr "Mind map"
 msgid "Marca"
 msgstr "Brand"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Marcar todo como leído"
+msgstr "Mark all as read"
+
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/nodes.ts
 #: apps/web/src/resources/ResourcesPanel.tsx
@@ -2761,6 +2793,10 @@ msgstr "Measure the distance to another layer"
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Mejorar"
 msgstr "Improve"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Mencionar"
+msgstr "Mention"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Menos sangría"
@@ -2974,6 +3010,10 @@ msgstr "Couldn't open the document"
 msgid "No se pudo abrir el enlace"
 msgstr "Couldn't open the link"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "No se pudo abrir ese archivo. Quizás ya no está en tu cuenta."
+msgstr "Couldn't open that file. It may no longer be in your account."
+
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "No se pudo buscar en Iconify. Revisa tu conexión."
 msgstr "Couldn't search Iconify. Check your connection."
@@ -3034,6 +3074,10 @@ msgstr "Couldn't start the canvas"
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo quitar el plugin: {reason}"
 msgstr "Could not remove the plugin: {reason}"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "No tienes avisos"
+msgstr "No notifications"
 
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Nombra a {author}"
@@ -4028,6 +4072,10 @@ msgstr "No status"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Sin extremo"
 msgstr "No cap"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Sin leer"
+msgstr "Unread"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Sin lista"

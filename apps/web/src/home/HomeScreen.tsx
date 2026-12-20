@@ -42,6 +42,7 @@ import {
 import { AccountButton } from '../account/AccountPanel';
 import { useAccount } from '../account/auth';
 import { refreshCloud, useCloud } from '../account/cloud';
+import { NoticesBell } from '../account/NoticesBell';
 import { useOblicuaAi } from '../ai/OblicuaPanel';
 import { SYNC_URL } from '../collab/collab';
 import { currentDocument, documentRepository, openDocumentTarget } from '../document';
@@ -610,6 +611,7 @@ export function HomeScreen() {
               <Sparkles aria-hidden="true" />
               OBLICUA AI
             </AriaButton>
+            <NoticesBell className="home__bell" />
           </div>
 
           {view.kind === 'recents' ? (

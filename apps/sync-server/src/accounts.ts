@@ -3,6 +3,16 @@
  * sync: acá solo se guarda qué salas tiene cada persona, con su nombre, su fecha y una
  * miniatura. El contenido sigue en la sala. También las cuentas (mail y contraseña, ADR 0057).
  */
+import {
+  changeInbox,
+  changeRoom,
+  EMPTY_INBOX,
+  EMPTY_ROOM,
+  type Inbox,
+  type InboxChange,
+  type RoomChange,
+  type RoomPeople,
+} from './notices.ts';
 import type { PasswordHash } from './passwords.ts';
 
 export interface AccountFile {
@@ -36,6 +46,12 @@ export interface AccountStore {
   /** Proyectos del Inicio de la cuenta. */
   projects(userId: string): Promise<AccountProject[]>;
   setProjects(userId: string, projects: AccountProject[]): Promise<void>;
+  /** Quiénes tienen la sala en su cuenta y quiénes escribieron en cada hilo (ADR 0086). */
+  room(roomId: string): Promise<RoomPeople>;
+  changeRoom(roomId: string, change: RoomChange): Promise<RoomPeople>;
+  /** Bandeja de avisos de la cuenta (ADR 0086). */
+  inbox(userId: string): Promise<Inbox>;
+  changeInbox(userId: string, change: InboxChange): Promise<Inbox>;
 }
 
 /** Tope de archivos por cuenta. */
@@ -52,6 +68,8 @@ export class MemoryAccountStore implements AccountStore {
   private readonly files = new Map<string, Map<string, AccountFile>>();
   private readonly thumbnails = new Map<string, Uint8Array>();
   private readonly projectLists = new Map<string, AccountProject[]>();
+  private readonly rooms = new Map<string, RoomPeople>();
+  private readonly inboxes = new Map<string, Inbox>();
 
   private of(userId: string): Map<string, AccountFile> {
     let files = this.files.get(userId);
@@ -93,6 +111,26 @@ export class MemoryAccountStore implements AccountStore {
 
   async setProjects(userId: string, projects: AccountProject[]): Promise<void> {
     this.projectLists.set(userId, [...projects]);
+  }
+
+  async room(roomId: string): Promise<RoomPeople> {
+    return this.rooms.get(roomId) ?? EMPTY_ROOM;
+  }
+
+  async changeRoom(roomId: string, change: RoomChange): Promise<RoomPeople> {
+    const next = changeRoom(await this.room(roomId), change);
+    this.rooms.set(roomId, next);
+    return next;
+  }
+
+  async inbox(userId: string): Promise<Inbox> {
+    return this.inboxes.get(userId) ?? EMPTY_INBOX;
+  }
+
+  async changeInbox(userId: string, change: InboxChange): Promise<Inbox> {
+    const next = changeInbox(await this.inbox(userId), change);
+    this.inboxes.set(userId, next);
+    return next;
   }
 }
 

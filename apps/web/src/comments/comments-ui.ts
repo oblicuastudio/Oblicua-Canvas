@@ -8,9 +8,10 @@ import {
 } from '@oblicua-canvas/core';
 import type { CommentThread } from '@oblicua-canvas/format';
 import type { CommentStore } from '@oblicua-canvas/sync';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { useViewStore } from '../canvas/view-store';
+import { useToolStore } from '../tools';
 
 /**
  * Comentarios en el editor (H21, ADR 0038), como en Figma: la herramienta Comentar (C) muestra
@@ -30,6 +31,9 @@ interface CommentsUiState {
   /** Comentario nuevo que se está escribiendo. */
   draft: CommentDraft | undefined;
   showResolved: boolean;
+  /** Hilo al que hay que ir apenas el documento esté listo (desde un aviso, ADR 0086). */
+  pending: string | undefined;
+  focusThread: (id: string | undefined) => void;
   setOpen: (id: string | undefined) => void;
   setDraft: (draft: CommentDraft | undefined) => void;
   setShowResolved: (show: boolean) => void;
@@ -39,6 +43,8 @@ export const useCommentsUi = create<CommentsUiState>((set) => ({
   open: undefined,
   draft: undefined,
   showResolved: false,
+  pending: undefined,
+  focusThread: (pending) => set({ pending }),
   setOpen: (open) => set({ open, draft: undefined }),
   setDraft: (draft) => set({ draft, open: undefined }),
   setShowResolved: (showResolved) => set({ showResolved }),
@@ -94,6 +100,28 @@ export function goToThread(session: Session, thread: CommentThread): void {
   }
   useViewStore.getState().controller?.centerOnPoint(threadPoint(session, thread));
   useCommentsUi.getState().setOpen(thread.id);
+}
+
+/**
+ * Va al hilo pendiente (el de un aviso) cuando el documento, sus comentarios y el lienzo están
+ * listos: con la herramienta Comentar, como en Figma. Si el hilo se borró, no hace nada.
+ */
+export function usePendingThread(
+  session: Session | undefined,
+  store: CommentStore | undefined,
+  ready: boolean,
+): void {
+  const pending = useCommentsUi((state) => state.pending);
+  const threads = useThreads(store);
+  useEffect(() => {
+    if (!pending || !session || !ready) return;
+    const thread = threads.find((item) => item.id === pending);
+    if (!thread) return;
+    useCommentsUi.getState().focusThread(undefined);
+    if (thread.resolved) useCommentsUi.getState().setShowResolved(true);
+    useToolStore.getState().setActive('comment');
+    goToThread(session, thread);
+  }, [pending, session, ready, threads]);
 }
 
 /** "hace 5 minutos", "ayer"… en el idioma de la interfaz. */

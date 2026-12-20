@@ -33,6 +33,16 @@ import { createHttpHandler } from './http.ts';
 import { RoomHub } from './hub.ts';
 import { workerLayoutEngine } from './layout-worker.ts';
 import { authorizeMcp, hubRoom, isMcpPath, MCP_CORS_HEADERS, serveMcp } from './mcp.ts';
+import {
+  changeInbox,
+  changeRoom,
+  EMPTY_INBOX,
+  EMPTY_ROOM,
+  type Inbox,
+  type InboxChange,
+  type RoomChange,
+  type RoomPeople,
+} from './notices.ts';
 import { createScreenshot, type TakeScreenshot } from './screenshot.ts';
 import type { Storage } from './storage.ts';
 import { verifyToken } from './tokens.ts';
@@ -271,6 +281,28 @@ export class OblicuaAccount {
       case 'updateUser':
         await this.storage.put({ user: call.user });
         return Response.json(true);
+      // Avisos (ADR 0086): la bandeja en el objeto de la cuenta; las personas de una sala, en
+      // un objeto `sala:<id>`.
+      case 'room':
+        return Response.json((await this.storage.get<RoomPeople>('room')) ?? EMPTY_ROOM);
+      case 'changeRoom': {
+        const next = changeRoom(
+          (await this.storage.get<RoomPeople>('room')) ?? EMPTY_ROOM,
+          call.change,
+        );
+        await this.storage.put({ room: next });
+        return Response.json(next);
+      }
+      case 'inbox':
+        return Response.json((await this.storage.get<Inbox>('inbox')) ?? EMPTY_INBOX);
+      case 'changeInbox': {
+        const next = changeInbox(
+          (await this.storage.get<Inbox>('inbox')) ?? EMPTY_INBOX,
+          call.change,
+        );
+        await this.storage.put({ inbox: next });
+        return Response.json(next);
+      }
       case 'aiStatus':
         return Response.json(await this.quota.status(call.request));
       case 'aiReserve':
@@ -292,6 +324,9 @@ type AccountCall =
   | { op: 'setProjects'; projects: AccountProject[] }
   | { op: 'findUser' }
   | { op: 'createUser' | 'updateUser'; user: StoredUser }
+  | { op: 'room' | 'inbox' }
+  | { op: 'changeRoom'; change: RoomChange }
+  | { op: 'changeInbox'; change: InboxChange }
   | { op: 'aiStatus'; request: QuotaRequest }
   | { op: 'aiReserve'; request: ReserveRequest }
   | { op: 'aiSettle'; request: SettleRequest };
@@ -317,6 +352,7 @@ export class DurableAccountStore implements AccountStore {
   }
 
   private call(userId: string, body: AccountCall): Promise<Response> {
+    // `userId` es un UUID; las salas van como `sala:<id>`, así no se mezclan.
     const stub = this.namespace.get(this.namespace.idFromName(userId));
     return stub.fetch(
       new Request('https://cuenta.interna/', { method: 'POST', body: JSON.stringify(body) }),
@@ -357,6 +393,23 @@ export class DurableAccountStore implements AccountStore {
 
   async setProjects(userId: string, projects: AccountProject[]): Promise<void> {
     await this.call(userId, { op: 'setProjects', projects });
+  }
+
+  async room(roomId: string): Promise<RoomPeople> {
+    return (await (await this.call(`sala:${roomId}`, { op: 'room' })).json()) as RoomPeople;
+  }
+
+  async changeRoom(roomId: string, change: RoomChange): Promise<RoomPeople> {
+    const response = await this.call(`sala:${roomId}`, { op: 'changeRoom', change });
+    return (await response.json()) as RoomPeople;
+  }
+
+  async inbox(userId: string): Promise<Inbox> {
+    return (await (await this.call(userId, { op: 'inbox' })).json()) as Inbox;
+  }
+
+  async changeInbox(userId: string, change: InboxChange): Promise<Inbox> {
+    return (await (await this.call(userId, { op: 'changeInbox', change })).json()) as Inbox;
   }
 }
 

@@ -23,6 +23,7 @@ import {
   Tabs,
 } from 'react-aria-components';
 import { AccountDialog } from './account/AccountPanel';
+import { NoticesBell } from './account/NoticesBell';
 import { OblicuaPanel, useOblicuaAi } from './ai/OblicuaPanel';
 import { useAppView } from './app-view';
 import { CanvasView } from './canvas/CanvasView';
@@ -220,6 +221,7 @@ function TopBar({ locale, documentName }: { locale: Locale; documentName: string
       <div className="topbar__end">
         {mode === 'whiteboard' ? <SessionTools /> : null}
         <Avatars />
+        <NoticesBell />
         <Button
           variant="ghost"
           onPress={() => usePlayer.getState().setOpen(true)}

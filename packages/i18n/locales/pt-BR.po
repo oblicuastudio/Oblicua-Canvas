@@ -131,6 +131,22 @@ msgstr "{chip}, {label}"
 msgid "{count} votos"
 msgstr "{count} votos"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "{from} comentó en {file}"
+msgstr "{from} comentou em {file}"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "{from} respondió en {file}"
+msgstr "{from} respondeu em {file}"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "{from} te mencionó en {file}"
+msgstr "{from} mencionou você em {file}"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "{label} (@ para mencionar)"
+msgstr "{label} (@ para mencionar)"
+
 #: apps/web/src/whiteboard/SessionTools.tsx
 msgid "{minutes} min"
 msgstr "{minutes} min"
@@ -582,6 +598,10 @@ msgstr "App de delivery"
 msgid "App móvil"
 msgstr "App mobile"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Aquí verás cuando te mencionen o respondan en los archivos de tu cuenta."
+msgstr "Aqui você verá quando alguém mencionar você ou responder nos arquivos da sua conta."
+
 #: apps/web/src/panels/PagesList.tsx
 msgid "Archivada"
 msgstr "Arquivada"
@@ -663,6 +683,14 @@ msgstr "Automático"
 #: apps/web/src/panels/properties/ModeControls.tsx
 msgid "Automático ({inheritedName})"
 msgstr "Automático ({inheritedName})"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Avisos"
+msgstr "Notificações"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Avisos, {unread} sin leer"
+msgstr "Notificações, {unread} não lidas"
 
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Azul"
@@ -2648,6 +2676,10 @@ msgstr "Mapa mental"
 msgid "Marca"
 msgstr "Marca"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Marcar todo como leído"
+msgstr "Marcar tudo como lido"
+
 #: apps/web/src/home/HomeScreen.tsx
 #: apps/web/src/nodes.ts
 #: apps/web/src/resources/ResourcesPanel.tsx
@@ -2761,6 +2793,10 @@ msgstr "Medir a distância até outra camada"
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Mejorar"
 msgstr "Melhorar"
+
+#: apps/web/src/comments/CommentLayer.tsx
+msgid "Mencionar"
+msgstr "Mencionar"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Menos sangría"
@@ -2974,6 +3010,10 @@ msgstr "Não foi possível abrir o documento"
 msgid "No se pudo abrir el enlace"
 msgstr "Não foi possível abrir o link"
 
+#: apps/web/src/account/NoticesBell.tsx
+msgid "No se pudo abrir ese archivo. Quizás ya no está en tu cuenta."
+msgstr "Não foi possível abrir esse arquivo. Talvez ele não esteja mais na sua conta."
+
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "No se pudo buscar en Iconify. Revisa tu conexión."
 msgstr "Não foi possível buscar no Iconify. Verifique sua conexão."
@@ -3034,6 +3074,10 @@ msgstr "Não foi possível iniciar a tela"
 #: apps/web/src/plugins/runtime.ts
 msgid "No se pudo quitar el plugin: {reason}"
 msgstr "Não foi possível remover o plugin: {reason}"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "No tienes avisos"
+msgstr "Nenhuma notificação"
 
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Nombra a {author}"
@@ -4028,6 +4072,10 @@ msgstr "Sem status"
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Sin extremo"
 msgstr "Sem extremidade"
+
+#: apps/web/src/account/NoticesBell.tsx
+msgid "Sin leer"
+msgstr "Não lida"
 
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Sin lista"

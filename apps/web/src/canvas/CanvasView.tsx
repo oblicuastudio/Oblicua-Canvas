@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { benchProbe } from '../bench';
 import { PresenceLayer } from '../collab/PresenceLayer';
 import { CommentLayer } from '../comments/CommentLayer';
+import { usePendingThread } from '../comments/comments-ui';
 import { useDevMode } from '../devmode/devmode';
 import { MeasureLayer } from '../devmode/MeasureLayer';
 import { useDocument, useDocumentVersion, useSelection } from '../document';
@@ -53,6 +54,8 @@ export function CanvasView({ session }: { session: Session | undefined }) {
   const documentState = useDocument();
   const devMode = useDevMode((state) => state.active);
   const comments = documentState.status === 'ready' ? documentState.document.comments : undefined;
+  // Un aviso de comentario lleva a su hilo cuando el lienzo está listo (ADR 0086).
+  usePendingThread(session, comments, ready);
   useDocumentVersion(session);
   const selection = useSelection(session);
   const selectionBounds = selection.length > 0 ? session?.selectionBounds() : undefined;

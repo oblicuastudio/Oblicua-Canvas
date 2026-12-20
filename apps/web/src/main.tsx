@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { startAccount } from './account/auth';
 import { startCloud } from './account/cloud';
+import { startNotices } from './account/notices';
 import { exposeCapture } from './capture';
 import { watchForNewVersion } from './recovery';
 
@@ -15,6 +16,7 @@ async function start(): Promise<void> {
   await activateLocale(detectLocale());
   // La cuenta (H38) se lee en segundo plano: la interfaz no la espera.
   startCloud();
+  startNotices();
   void startAccount().catch((error: unknown) => {
     console.error('Oblicua Canvas: no se pudo leer la sesión', error);
   });

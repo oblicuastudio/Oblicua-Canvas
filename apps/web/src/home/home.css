@@ -1495,3 +1495,12 @@
   font-size: var(--ob-text-md);
   font-weight: 650;
 }
+
+/* La campanita del Inicio, a la altura del buscador (ADR 0086). */
+.home__bell {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--ob-border);
+  border-radius: 12px;
+  background: var(--ob-surface-1);
+}

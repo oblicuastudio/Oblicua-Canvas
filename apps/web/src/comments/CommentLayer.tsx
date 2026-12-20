@@ -5,7 +5,9 @@ import { pageToScreen } from '@oblicua-canvas/renderer/camera';
 import type { CommentStore } from '@oblicua-canvas/sync';
 import { Button } from '@oblicua-canvas/ui';
 import { Check, Trash2, X } from 'lucide-react';
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { useAccount } from '../account/auth';
+import { notifyComment, type Person, useRoomPeople } from '../account/notices';
 import { useViewStore } from '../canvas/view-store';
 import { localName } from '../collab/presence';
 import { useSelection } from '../document';
@@ -18,6 +20,10 @@ import {
   useCommentsUi,
   useThreads,
 } from './comments-ui';
+import { mentionedIn, mentionQuery } from './mentions';
+
+/** Con la cuenta abierta se firma con su nombre (como en Figma y en las versiones); si no, el del dispositivo. */
+const authorName = () => useAccount.getState().profile?.name?.trim() || localName();
 
 /** Ancho del hilo abierto, para ponerlo del lado del marcador donde entra. */
 const POPOVER_WIDTH = 300;
@@ -44,6 +50,8 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
   const setDraft = useCommentsUi((state) => state.setDraft);
   useSelection(session);
   const page = session.currentPage;
+  // Con la cuenta, @ sugiere a quienes tienen el archivo, y publicar les avisa (ADR 0086).
+  const people = useRoomPeople();
 
   // Esc cierra el hilo o el comentario nuevo; sin nada abierto, sale de la herramienta.
   useEffect(() => {
@@ -172,15 +180,22 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
             label={t`Agregar un comentario`}
             submit={t`Publicar`}
             autoFocus
+            people={people}
             onSubmit={(body) => {
               const id = comments.create({
                 page: draft.page,
                 position: draft.position,
                 ...(draft.anchor ? { anchor: draft.anchor } : {}),
-                author: localName(),
+                author: authorName(),
                 body,
               });
               setOpen(id);
+              void notifyComment({
+                threadId: id,
+                isNew: true,
+                body,
+                mentions: mentionedIn(body, people),
+              });
             }}
             onCancel={() => setDraft(undefined)}
           />
@@ -191,7 +206,7 @@ export function CommentLayer({ session, comments }: CommentLayerProps) {
           at={toScreen(dragging?.id === opened.id ? dragging.point : threadPoint(session, opened))}
           width={viewport.width}
         >
-          <ThreadView thread={opened} comments={comments} />
+          <ThreadView thread={opened} comments={comments} people={people} />
         </Popover>
       ) : null}
     </div>
@@ -211,10 +226,18 @@ function Popover({ at, width, children }: { at: Vec2; width: number; children: R
   );
 }
 
-function ThreadView({ thread, comments }: { thread: CommentThread; comments: CommentStore }) {
+function ThreadView({
+  thread,
+  comments,
+  people,
+}: {
+  thread: CommentThread;
+  comments: CommentStore;
+  people: readonly Person[];
+}) {
   const { t, i18n } = useLingui();
   const setOpen = useCommentsUi((state) => state.setOpen);
-  const me = localName();
+  const me = authorName();
   const first = thread.messages[0];
   const writable = !comments.readOnly;
   return (
@@ -277,7 +300,16 @@ function ThreadView({ thread, comments }: { thread: CommentThread; comments: Com
         <Composer
           label={t`Responder`}
           submit={t`Responder`}
-          onSubmit={(body) => comments.reply(thread.id, me, body)}
+          people={people}
+          onSubmit={(body) => {
+            comments.reply(thread.id, me, body);
+            void notifyComment({
+              threadId: thread.id,
+              isNew: false,
+              body,
+              mentions: mentionedIn(body, people),
+            });
+          }}
         />
       ) : (
         <p className="comment-thread__readonly">{t`Con permiso para ver no se puede comentar.`}</p>
@@ -290,24 +322,83 @@ interface ComposerProps {
   label: string;
   submit: string;
   autoFocus?: boolean;
+  /** Personas para sugerir al escribir @. */
+  people?: readonly Person[];
   onSubmit: (body: string) => void;
   onCancel?: () => void;
 }
 
-/** Campo para escribir: Enter publica, Mayús+Enter salta de línea (como en Figma). */
-function Composer({ label, submit, autoFocus, onSubmit, onCancel }: ComposerProps) {
+/**
+ * Campo para escribir: Enter publica, Mayús+Enter salta de línea (como en Figma). Con @ sugiere
+ * a las personas del archivo: flechas para elegir, Enter o Tab para ponerla.
+ */
+function Composer({ label, submit, autoFocus, people = [], onSubmit, onCancel }: ComposerProps) {
+  const { t } = useLingui();
   const [body, setBody] = useState('');
+  const [caret, setCaret] = useState(0);
+  const [active, setActive] = useState(0);
+  const [dismissed, setDismissed] = useState<number>();
   const field = useRef<HTMLTextAreaElement>(null);
+  const listId = useId();
   useEffect(() => {
     if (autoFocus) field.current?.focus();
   }, [autoFocus]);
+  const mention = mentionQuery(body, caret);
+  const suggestions =
+    mention && mention.start !== dismissed
+      ? people
+          .filter((person) => person.name.toLowerCase().includes(mention.query.toLowerCase()))
+          .slice(0, 5)
+      : [];
+  const chosen = suggestions[Math.min(active, suggestions.length - 1)];
+  // Con personas para sugerir, el campo es un combobox (ARIA 1.2); si no, un campo común.
+  const combo =
+    people.length > 0
+      ? {
+          role: 'combobox' as const,
+          'aria-autocomplete': 'list' as const,
+          'aria-expanded': suggestions.length > 0,
+          ...(suggestions.length > 0 ? { 'aria-controls': listId } : {}),
+          ...(chosen ? { 'aria-activedescendant': `${listId}-${chosen.id}` } : {}),
+        }
+      : {};
+  const pick = (person: Person) => {
+    if (!mention) return;
+    const inserted = `@${person.name} `;
+    const next = body.slice(0, mention.start) + inserted + body.slice(caret);
+    const at = mention.start + inserted.length;
+    setBody(next);
+    setCaret(at);
+    setActive(0);
+    requestAnimationFrame(() => field.current?.setSelectionRange(at, at));
+  };
   const send = (event?: FormEvent) => {
     event?.preventDefault();
     if (!body.trim()) return;
     onSubmit(body);
     setBody('');
+    setCaret(0);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (chosen) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        setActive((suggestions.length + active + step) % suggestions.length);
+        return;
+      }
+      if (event.key === 'Enter' || event.key === 'Tab') {
+        event.preventDefault();
+        pick(chosen);
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        setDismissed(mention?.start);
+        return;
+      }
+    }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       send();
@@ -323,13 +414,43 @@ function Composer({ label, submit, autoFocus, onSubmit, onCancel }: ComposerProp
         ref={field}
         className="comment-composer__field"
         aria-label={label}
-        placeholder={label}
+        placeholder={people.length > 0 ? t`${label} (@ para mencionar)` : label}
         rows={2}
         maxLength={10_000}
         value={body}
-        onChange={(event) => setBody(event.target.value)}
+        {...combo}
+        onChange={(event) => {
+          setBody(event.target.value);
+          setCaret(event.target.selectionStart);
+          setActive(0);
+        }}
+        onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
         onKeyDown={onKeyDown}
       />
+      {suggestions.length > 0 ? (
+        <div id={listId} className="comment-mentions" role="listbox" aria-label={t`Mencionar`}>
+          {suggestions.map((person) => (
+            <div
+              key={person.id}
+              id={`${listId}-${person.id}`}
+              role="option"
+              aria-selected={person === chosen}
+              tabIndex={-1}
+              className="comment-mentions__item"
+              // El campo no pierde el foco al elegir con el mouse.
+              onMouseDown={(event) => {
+                event.preventDefault();
+                pick(person);
+              }}
+            >
+              <span className="comment-message__avatar" aria-hidden="true">
+                {initialOf(person.name)}
+              </span>
+              {person.name}
+            </div>
+          ))}
+        </div>
+      ) : null}
       <Button variant="primary" type="submit" isDisabled={!body.trim()}>
         {submit}
       </Button>

@@ -21,6 +21,14 @@
  *   PUT    /api/cuenta/proyectos                   { proyectos: [...] } -> { ok: true }
  *          Reemplaza la lista entera (crear, renombrar y borrar son cambios de la lista).
  *
+ * Avisos de comentarios (ADR 0086):
+ *
+ *   GET    /api/cuenta/avisos                      -> { avisos: [...], sinLeer }
+ *   POST   /api/cuenta/avisos/leidos               { ids? } -> { sinLeer }  (sin ids, todos)
+ *   POST   /api/cuenta/avisos/comentario           { roomId, threadId, nuevo, texto, menciones? }
+ *          -> { avisados }. El editor lo manda al publicar en un archivo de la cuenta.
+ *   GET    /api/cuenta/archivos/:roomId/personas   -> { personas: [{ id, name }] }  (para @)
+ *
  * El token de cada archivo lo firma el servidor al listar: quien tiene el archivo en su cuenta
  * puede editarlo.
  */
@@ -37,6 +45,14 @@ import {
   ROOM_ID_PATTERN,
   type UserStore,
 } from './accounts.ts';
+import {
+  MAX_EXCERPT,
+  MAX_SENT_PER_HOUR,
+  type Notice,
+  recipients,
+  THREAD_ID_PATTERN,
+  unreadCount,
+} from './notices.ts';
 import { hashPassword, verifyPassword } from './passwords.ts';
 import { type AccountUser, createSession, type VerifyAccount } from './sessions.ts';
 import { createToken, verifyToken } from './tokens.ts';
@@ -134,6 +150,8 @@ export function createAccountApi(options: AccountApiOptions) {
       name,
       updatedAt: validTime(body.updatedAt) ?? now(),
     });
+    // Desde ahora le llegan los avisos de los comentarios de esa sala.
+    await store.changeRoom(roomId, { type: 'join', member: memberOf(user) });
     const token = await createToken(options.secret, { roomId, permission: 'write' });
     return json(existing ? 200 : 201, { roomId, token });
   }
@@ -229,6 +247,104 @@ export function createAccountApi(options: AccountApiOptions) {
     return json(200, { ok: true });
   }
 
+  // ── Avisos (ADR 0086) ──────────────────────────────────────────────────────────
+
+  const memberOf = (user: AccountUser) => ({
+    id: user.id,
+    name: (user.name ?? user.email.split('@')[0] ?? '').slice(0, 64),
+  });
+
+  /** Las salas de los archivos que ya estaban antes de los avisos (las más recientes). */
+  async function joinExistingRooms(user: AccountUser): Promise<void> {
+    const files = await store.list(user.id);
+    files.sort((a, b) => b.updatedAt - a.updatedAt);
+    for (const file of files.slice(0, 100)) {
+      await store.changeRoom(file.roomId, { type: 'join', member: memberOf(user) });
+    }
+    await store.changeInbox(user.id, { type: 'synced' });
+  }
+
+  async function notices(user: AccountUser, path: string, request: Request): Promise<Response> {
+    if (path === '/api/cuenta/avisos') {
+      if (request.method !== 'GET') return fail(405, 'Método no permitido');
+      let inbox = await store.inbox(user.id);
+      if (!inbox.synced) {
+        await joinExistingRooms(user);
+        inbox = await store.inbox(user.id);
+      }
+      return json(200, { avisos: inbox.notices, sinLeer: unreadCount(inbox) });
+    }
+    if (request.method !== 'POST') return fail(405, 'Método no permitido');
+    const body = await readJson(request);
+    if (body === null) return fail(400, 'El cuerpo tiene que ser un objeto JSON');
+    if (path === '/api/cuenta/avisos/leidos') {
+      let ids: string[] | undefined;
+      if (body.ids !== undefined) {
+        if (!Array.isArray(body.ids) || body.ids.some((id) => typeof id !== 'string')) {
+          return fail(400, 'Lista de avisos inválida');
+        }
+        ids = (body.ids as string[]).slice(0, 500);
+      }
+      const inbox = await store.changeInbox(user.id, { type: 'read', ...(ids ? { ids } : {}) });
+      return json(200, { sinLeer: unreadCount(inbox) });
+    }
+    if (path !== '/api/cuenta/avisos/comentario') return fail(404, 'No existe');
+    return comment(user, body);
+  }
+
+  async function comment(user: AccountUser, body: Record<string, unknown>): Promise<Response> {
+    const { roomId, threadId } = body;
+    if (typeof roomId !== 'string' || !ROOM_ID_PATTERN.test(roomId)) {
+      return fail(400, 'Identificador de sala inválido');
+    }
+    if (typeof threadId !== 'string' || !THREAD_ID_PATTERN.test(threadId)) {
+      return fail(400, 'Identificador de hilo inválido');
+    }
+    const text = typeof body.texto === 'string' ? body.texto.trim() : '';
+    if (!text) return fail(400, 'Falta el texto');
+    const mentions = Array.isArray(body.menciones)
+      ? body.menciones.filter((id): id is string => typeof id === 'string').slice(0, 20)
+      : [];
+    // Solo avisa quien tiene el archivo en su cuenta (es quien puede comentarlo).
+    const file = await store.get(user.id, roomId);
+    if (!file) return fail(404, 'Ese archivo no está en tu cuenta');
+    const hour = Math.floor(now() / 3_600_000);
+    const sent = await store.changeInbox(user.id, { type: 'sent', hour });
+    if ((sent.sent?.count ?? 0) > MAX_SENT_PER_HOUR) {
+      return fail(429, 'Demasiados avisos seguidos. Prueba de nuevo en un rato');
+    }
+    const me = memberOf(user);
+    await store.changeRoom(roomId, { type: 'join', member: me });
+    const room = await store.changeRoom(roomId, { type: 'thread', threadId, userId: user.id });
+    const to = recipients(room, {
+      from: user.id,
+      threadId,
+      isNew: body.nuevo === true,
+      mentions,
+    });
+    const excerpt = [...text.replace(/\s+/g, ' ')].slice(0, MAX_EXCERPT).join('');
+    for (const [userId, kind] of to) {
+      const notice: Notice = {
+        id: crypto.randomUUID(),
+        kind,
+        roomId,
+        threadId,
+        fileName: file.name,
+        from: me.name,
+        excerpt,
+        createdAt: now(),
+      };
+      await store.changeInbox(userId, { type: 'deliver', notice });
+    }
+    return json(200, { avisados: to.size });
+  }
+
+  async function people(user: AccountUser, roomId: string): Promise<Response> {
+    if (!(await store.get(user.id, roomId))) return fail(404, 'Ese archivo no está en tu cuenta');
+    const room = await store.room(roomId);
+    return json(200, { personas: room.members });
+  }
+
   async function session(user: AccountUser, status: number): Promise<Response> {
     const { token, expiresAt } = await createSession(options.secret, user, now());
     return json(status, {
@@ -305,12 +421,15 @@ export function createAccountApi(options: AccountApiOptions) {
       return json(200, { id: user.id, email: user.email, name: user.name ?? null });
     }
     if (path === '/api/cuenta/proyectos') return projects(user, request);
+    if (path === '/api/cuenta/avisos' || path.startsWith('/api/cuenta/avisos/')) {
+      return notices(user, path, request);
+    }
     if (path === '/api/cuenta/archivos') {
       if (request.method === 'GET') return list(user);
       if (request.method === 'POST') return add(user, request);
       return fail(405, 'Método no permitido');
     }
-    const file = /^\/api\/cuenta\/archivos\/([^/]+)(\/miniatura)?$/.exec(path);
+    const file = /^\/api\/cuenta\/archivos\/([^/]+)(\/miniatura|\/personas)?$/.exec(path);
     if (file === null) return fail(404, 'No existe');
     let roomId: string;
     try {
@@ -319,10 +438,14 @@ export function createAccountApi(options: AccountApiOptions) {
       return fail(400, 'Identificador de sala inválido');
     }
     if (!ROOM_ID_PATTERN.test(roomId)) return fail(400, 'Identificador de sala inválido');
+    if (file[2] === '/personas') {
+      return request.method === 'GET' ? people(user, roomId) : fail(405, 'Método no permitido');
+    }
     if (file[2]) return thumbnail(user, roomId, request);
     if (request.method === 'PATCH') return update(user, roomId, request);
     if (request.method === 'DELETE') {
       const removed = await store.remove(user.id, roomId);
+      if (removed) await store.changeRoom(roomId, { type: 'leave', userId: user.id });
       return removed ? json(200, { ok: true }) : fail(404, 'Ese archivo no está en tu cuenta');
     }
     return fail(405, 'Método no permitido');
