@@ -14,7 +14,7 @@ import {
 import { cloudThumbnail } from '../account/cloud';
 import { type Entry, type Project, TRASH_DAYS } from './library';
 import type { Template } from './templates';
-import { loadThumbnail, renderFileThumbnail } from './thumbnails';
+import { loadThumbnail, onThumbnailSaved, renderFileThumbnail } from './thumbnails';
 
 /** Miniatura de un archivo que solo está en la cuenta. */
 function useCloudThumbnailUrl(roomId: string | undefined, updatedAt: number): string | undefined {
@@ -40,7 +40,13 @@ function useCloudThumbnailUrl(roomId: string | undefined, updatedAt: number): st
 /** URL de la miniatura guardada de un documento (se renueva cuando cambia su fecha). */
 function useThumbnailUrl(id: string | undefined, updatedAt: number): string | undefined {
   const [url, setUrl] = useState<string>();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `updatedAt` vuelve a leer la miniatura cuando el documento cambió.
+  // Una miniatura que se terminó de dibujar con el Inicio ya abierto.
+  const [saves, setSaves] = useState(0);
+  useEffect(
+    () => onThumbnailSaved((saved) => saved === id && setSaves((count) => count + 1)),
+    [id],
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `updatedAt` y `saves` vuelven a leer la miniatura cuando cambió.
   useEffect(() => {
     if (!id) return;
     let current: string | undefined;
@@ -54,7 +60,7 @@ function useThumbnailUrl(id: string | undefined, updatedAt: number): string | un
       cancelled = true;
       if (current) URL.revokeObjectURL(current);
     };
-  }, [id, updatedAt]);
+  }, [id, updatedAt, saves]);
   return url;
 }
 

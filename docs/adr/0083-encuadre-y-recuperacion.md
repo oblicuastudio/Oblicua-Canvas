@@ -17,3 +17,7 @@ Al revisar aparecieron otros dos problemas: una pestaña abierta durante una pub
 - **Recargar o cerrar enseguida no pierde lo último:** el autoguardado espera 250 ms y, si la página se iba en ese rato, el navegador cortaba la escritura en IndexedDB. Al salir, lo pendiente se anota en `localStorage`, que es inmediato, y se suma al volver a abrir.
 - **Errores de la interfaz:** en lugar de una pantalla en blanco, un aviso con Recargar e Ir al inicio. El trabajo ya está guardado en el dispositivo.
 - **Pruebas:** `e2e/recovery.spec.ts` crea cada formato con el motor ya cargado, como una persona, y mira el zoom. `e2e/journey.spec.ts` recorre crear, dibujar, volver, reabrir y recargar (con cuenta y sin ella), las 12 plantillas, la Pizarra y A medida.
+
+## Actualización (2026-12-20): la miniatura al volver enseguida
+
+Si se volvía al Inicio antes de que cargara el motor del lienzo (en compus lentas, unos segundos), el archivo quedaba sin miniatura hasta volver a abrirlo. Ahora volver no espera al motor: la miniatura se dibuja aparte con el mismo motor que dibuja las de las plantillas (`drawDocumentThumbnail`), y la tarjeta se actualiza sola cuando se guarda (`onThumbnailSaved`). La prueba demora el motor a propósito.

@@ -37,6 +37,28 @@ test.describe('inicio', () => {
     await expect(recientes.locator('img').first()).toBeVisible();
   });
 
+  test('volver al Inicio antes de que cargue el lienzo no deja la tarjeta sin miniatura', async ({
+    page,
+  }) => {
+    // Una compu lenta: el motor del lienzo tarda en llegar.
+    await page.route(/canvaskit.*\.wasm/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await route.continue();
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'App móvil', exact: true }).click();
+    await expect(page.getByRole('status')).toHaveText('Guardado en este dispositivo');
+    await expect(page.locator('[data-ready]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Oblicua Canvas' }).click();
+    const recientes = page.getByRole('list', { name: 'Archivos recientes' });
+    // Volver no espera al motor.
+    await expect(recientes.getByRole('button', { name: 'Abrir Sin título' }).first()).toBeVisible({
+      timeout: 1500,
+    });
+    // La miniatura llega sola cuando el motor termina de cargar.
+    await expect(recientes.locator('img').first()).toBeVisible({ timeout: 15_000 });
+  });
+
   test('escribir una idea abre un documento con su nombre y el tamaño que corresponde', async ({
     page,
   }) => {

@@ -17,14 +17,28 @@ import {
 } from '../document';
 import { importAssets } from '../files/files';
 import type { Template } from './templates';
-import { deleteThumbnail, saveThumbnail } from './thumbnails';
+import { deleteThumbnail, drawDocumentThumbnail, saveThumbnail } from './thumbnails';
 
-/** Guarda la miniatura del documento abierto (lo que se ve de su página actual). */
+/**
+ * Guarda la miniatura del documento abierto (lo que se ve de su página actual). Si el lienzo
+ * todavía no cargó, se dibuja aparte sin hacer esperar: la tarjeta del Inicio se actualiza sola.
+ */
 export async function captureThumbnail(): Promise<void> {
   const document = currentDocument();
-  const png = useViewStore.getState().controller?.thumbnail();
-  if (document && png) await saveThumbnail(document.id, png);
-  if (document) await syncCloudFile(document.session, png).catch(() => undefined);
+  if (!document) return;
+  const controller = useViewStore.getState().controller;
+  if (!controller) {
+    void drawDocumentThumbnail(document.session.doc)
+      .then(async (png) => {
+        if (png) await saveThumbnail(document.id, png);
+        await syncCloudFile(document.session, png);
+      })
+      .catch(() => undefined);
+    return;
+  }
+  const png = controller.thumbnail();
+  if (png) await saveThumbnail(document.id, png);
+  await syncCloudFile(document.session, png).catch(() => undefined);
 }
 
 let lastCloudThumbnail = 0;
