@@ -96,6 +96,8 @@ Los tipos completos están en [`packages/plugin-api/src/types.ts`](../../package
 | `oblicua.currentPage`            | La página actual.                                                    |
 | `oblicua.getPages()`             | Todas las páginas. Requiere `"access": "document"`.                  |
 | `oblicua.selection`              | La selección, en orden.                                              |
+| `oblicua.getBounds(id)`          | Lo que ocupa la capa en la página, o `null`.                         |
+| `oblicua.getViewport()`          | La parte de la página que se ve, sin lo que tapan los paneles.       |
 
 `query` acepta `type` (por ejemplo, `'text'`), `name` (exacto) y `nameContains` (sin distinguir mayúsculas).
 
@@ -105,6 +107,8 @@ Los tipos completos están en [`packages/plugin-api/src/types.ts`](../../package
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `oblicua.create(type, props?, { parent, index })` | Crea `frame`, `group`, `rectangle`, `ellipse`, `polygon`, `star`, `line`, `vector` o `text`. Devuelve la copia. Las formas empiezan en 100 × 100. |
 | `oblicua.update(id, props)`                       | Cambia propiedades. Devuelve la copia nueva.                                                                                                      |
+| `oblicua.duplicate(ids)`                          | Copia capas en el lugar, arriba de cada original. Devuelve las copias. Un componente principal se copia como instancia.                           |
+| `oblicua.zoomToSelection()`                       | Encuadra la selección cuando termina el turno, sin pasar del 100 % (o del zoom que ya había).                                                     |
 | `oblicua.remove(ids)`                             | Borra uno o varios nodos. Borrar páginas requiere `"access": "document"`.                                                                         |
 | `oblicua.move(ids, parent, index?)`               | Cambia de contenedor, sin moverlos visualmente.                                                                                                   |
 | `oblicua.group(ids, name?)`                       | Agrupa. Devuelve el grupo.                                                                                                                        |
@@ -166,12 +170,16 @@ oblicua.ui.onmessage = (mensaje) => {
 
 El panel se puede cerrar con la ×; eso cierra el plugin y dispara el evento `close`.
 
-## Ejemplos incluidos
+## Plugins incluidos
 
-El menú Plugins trae dos ejemplos, con el código en [`packages/plugin-api/src/examples.ts`](../../packages/plugin-api/src/examples.ts):
+Vienen 22, gratis y sin instalar nada ([ADR 0087](../adr/0087-plugins-incluidos.md)). Están en Recursos → Plugins, en el menú Plugins y en las acciones rápidas. Usan la misma API que cualquier otro, así que sirven de muestra: el código está en [`packages/plugin-api/src/builtin`](../../packages/plugin-api/src/builtin).
 
-- **Grilla de rectángulos:** con interfaz. Crea una grilla dentro de un marco.
-- **Renombrar en secuencia:** sin interfaz. Numera las capas seleccionadas de arriba hacia abajo.
+- **Contenido:** Texto de relleno, Datos de ejemplo, Gráfico, Tabla, Código QR y Calendario.
+- **Color y estilo:** Paleta de colores, Degradados, Sombras suaves y Escala tipográfica.
+- **Dibujar:** Manchas y ondas, Isométrico, Maqueta de dispositivo, Repetir, Grilla de rectángulos y Flechas de flujo.
+- **Revisar y ordenar:** Contraste, Revisar el diseño, Elegir parecidas, Renombrar capas, Renombrar en secuencia y Limpiar la página.
+
+Los dos más simples para empezar a leer son la Grilla (con interfaz) y Renombrar en secuencia (sin interfaz), en [`examples.ts`](../../packages/plugin-api/src/examples.ts).
 
 ## Compatibilidad
 

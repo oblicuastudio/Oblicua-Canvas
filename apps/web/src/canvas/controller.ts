@@ -374,7 +374,8 @@ export class CanvasController {
     return this.interaction.containerAt(point);
   }
 
-  zoom(action: ZoomAction): void {
+  /** `maxZoom`: hasta dónde puede acercarse al encuadrar la selección. */
+  zoom(action: ZoomAction, maxZoom = FIT_SELECTION_MAX_ZOOM): void {
     const center = { x: this.viewport.width / 2, y: this.viewport.height / 2 };
     switch (action) {
       case 'in':
@@ -403,7 +404,7 @@ export class CanvasController {
         if (bounds) {
           this.applyCamera(
             fitRect(bounds, this.viewport, {
-              maxZoom: FIT_SELECTION_MAX_ZOOM,
+              maxZoom,
               insets: this.safeInsets(),
             }),
           );

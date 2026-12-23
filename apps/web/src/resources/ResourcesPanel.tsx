@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Battery,
   Bell,
+  Blocks,
   Bookmark,
   Calendar,
   Camera,
@@ -98,12 +99,13 @@ import {
   type SearchResult,
   searchIcons,
 } from './iconify';
+import { PluginsSection } from './PluginsSection';
 import { fold, toEnglish } from './words';
 
 /**
  * Panel de Recursos (ADR 0076), a la izquierda junto a Capas, como en el diseño nuevo:
- * elementos (formas e íconos), estilos de texto, imágenes subidas, colores de la marca y
- * OBLICUA AI. Un clic coloca el recurso en el centro de la vista; arrastrarlo, donde se suelte.
+ * elementos (formas e íconos), estilos de texto, imágenes subidas, colores de la marca, plugins
+ * e IA. Un clic coloca el recurso en el centro de la vista; arrastrarlo, donde se suelte.
  */
 export function ResourcesPanel({ session }: { session: Session }) {
   const { t } = useLingui();
@@ -112,6 +114,7 @@ export function ResourcesPanel({ session }: { session: Session }) {
     { id: 'text', label: t`Texto`, Icon: Type },
     { id: 'uploads', label: t`Subidos`, Icon: Upload },
     { id: 'brand', label: t`Marca`, Icon: Palette },
+    { id: 'plugins', label: t`Plugins`, Icon: Blocks },
     { id: 'ai', label: t`IA`, Icon: Sparkles },
   ] as const;
   return (
@@ -135,6 +138,9 @@ export function ResourcesPanel({ session }: { session: Session }) {
       </TabPanel>
       <TabPanel id="brand" className="resources__body">
         <Brand session={session} />
+      </TabPanel>
+      <TabPanel id="plugins" className="resources__body">
+        <PluginsSection session={session} />
       </TabPanel>
       <TabPanel id="ai" className="resources__body">
         <Ai />

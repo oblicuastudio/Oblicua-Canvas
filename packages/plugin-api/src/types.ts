@@ -44,6 +44,14 @@ export interface PluginFindQuery {
   readonly nameContains?: string;
 }
 
+/** Rectángulo en coordenadas de la página. */
+export interface PluginRect {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface PluginNotifyOptions {
   readonly error?: boolean;
   /** Milisegundos en pantalla (por defecto, 3000). */
@@ -69,6 +77,10 @@ export interface OblicuaPluginApi {
   getPages(): PluginNode[];
   /** La selección actual, en orden. */
   readonly selection: PluginNode[];
+  /** Lo que ocupa la capa en la página, con todo lo que tiene adentro (`null` si nada). */
+  getBounds(id: string): PluginRect | null;
+  /** La parte de la página que se ve ahora. */
+  getViewport(): PluginRect;
 
   // ── Cambios (cada turno del plugin es un solo paso del historial) ──
   create(
@@ -77,11 +89,15 @@ export interface OblicuaPluginApi {
     options?: PluginCreateOptions,
   ): PluginNode;
   update(id: string, props: Record<string, unknown>): PluginNode;
+  /** Copia capas en el lugar, cada una arriba de su original. Devuelve las copias. */
+  duplicate(ids: string | readonly string[]): PluginNode[];
   remove(ids: string | readonly string[]): void;
   move(ids: string | readonly string[], parent: string, index?: number): void;
   group(ids: readonly string[], name?: string): PluginNode;
   ungroup(id: string): string[];
   setSelection(ids: readonly string[]): void;
+  /** Encuadra la selección cuando termina el turno. */
+  zoomToSelection(): void;
   /** Requiere acceso `document`. */
   createPage(name?: string): PluginNode;
   /** Requiere acceso `document`. */

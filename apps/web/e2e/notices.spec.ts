@@ -31,7 +31,8 @@ async function editLink(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Compartir', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Compartir' });
   const share = dialog.getByRole('button', { name: 'Compartir con un enlace' });
-  if (await share.isVisible()) await share.click();
+  // Con cuenta, el archivo se conecta solo: el botón puede irse antes del clic.
+  if (await share.isVisible()) await share.click({ timeout: 2_000 }).catch(() => {});
   await expect(dialog.getByText('Conectado')).toBeVisible({ timeout: 20_000 });
   await dialog.getByRole('button', { name: /Quien tenga el enlace/ }).click();
   await page.getByRole('option', { name: 'Puede editar' }).click();

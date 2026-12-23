@@ -5,7 +5,8 @@
  * en iframe aislado. Arquitectura: docs/arquitectura.md §4.10 y ADR 0043. Documentación para
  * quien escribe plugins: docs/plugins/README.md.
  */
-export { EXAMPLE_PLUGINS, gridExample, renameExample } from './examples';
+export { BUILTIN_PLUGINS } from './builtin/index';
+export { gridExample, renameExample } from './examples';
 export {
   MAX_PLUGIN_DATA,
   PluginApiError,
@@ -38,5 +39,6 @@ export type {
   PluginFindQuery,
   PluginNode,
   PluginNotifyOptions,
+  PluginRect,
 } from './types';
 export { buildPluginUiDocument, PLUGIN_IFRAME_SANDBOX, pluginUiCsp, readUiMessage } from './ui';

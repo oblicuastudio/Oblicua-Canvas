@@ -95,6 +95,52 @@ test.describe('recursos', () => {
     errors.check();
   });
 
+  test('los plugins incluidos están a un clic, sin cuenta ni instalación', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openEditor(page);
+    const left = page.getByRole('complementary', { name: 'Capas' });
+    await left.getByRole('tab', { name: 'Recursos' }).click();
+    await left.getByRole('tab', { name: 'Plugins' }).click();
+    const plugins = left.getByRole('tabpanel', { name: 'Plugins' });
+    const windows = page.getByRole('region', { name: /^Plugin:/ });
+
+    // El buscador también entiende otras palabras.
+    const search = plugins.getByRole('searchbox', { name: 'Buscar plugins' });
+    await search.fill('mockup');
+    await expect(plugins.getByRole('button', { name: /^Maqueta de dispositivo/ })).toBeVisible();
+    await expect(plugins.getByRole('button', { name: /^Gráfico/ })).toHaveCount(0);
+    await search.fill('');
+
+    // Un gráfico, con los datos que propone la ventana.
+    await plugins.getByRole('button', { name: /^Gráfico/ }).click();
+    await page.frameLocator('iframe[title="Gráfico"]').getByLabel('Dona').check();
+    await page
+      .frameLocator('iframe[title="Gráfico"]')
+      .getByRole('button', { name: 'Crear el gráfico' })
+      .click();
+    await expect(windows).toHaveCount(0);
+
+    // Un QR.
+    await plugins.getByRole('button', { name: /^Código QR/ }).click();
+    const qr = page.frameLocator('iframe[title="Código QR"]');
+    await qr.getByLabel('Enlace o texto').fill('https://example.com');
+    await qr.getByRole('button', { name: 'Crear el QR' }).click();
+    await expect(windows).toHaveCount(0);
+
+    // Las formas mandan lo que se ve en la vista previa.
+    await plugins.getByRole('button', { name: /^Manchas y ondas/ }).click();
+    const shapes = page.frameLocator('iframe[title="Manchas y ondas"]');
+    await expect(shapes.locator('#path')).toHaveAttribute('d', /^M.+Z$/);
+    await shapes.getByRole('button', { name: 'Crear' }).click();
+    await expect(windows).toHaveCount(0);
+
+    await left.getByRole('tab', { name: 'Capas' }).click();
+    await expect(layer(page, 'Gráfico de dona')).toBeVisible();
+    await expect(layer(page, 'Código QR')).toBeVisible();
+    await expect(layer(page, 'Mancha')).toBeVisible();
+    errors.check();
+  });
+
   test('insertar una forma, un ícono y un texto desde Recursos', async ({ page }) => {
     const errors = collectErrors(page);
     await openEditor(page);

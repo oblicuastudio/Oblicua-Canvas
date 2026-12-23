@@ -13,6 +13,7 @@ import {
   createPage,
   defineCommand,
   deleteNodes,
+  duplicateNodes,
   groupNodes,
   ModelError,
   moveNodes,
@@ -22,7 +23,7 @@ import {
   updateNodes,
 } from '@oblicua-canvas/core';
 import type { PluginManifest } from './manifest';
-import type { PluginCreatableType, PluginNode, PluginNotifyOptions } from './types';
+import type { PluginCreatableType, PluginNode, PluginNotifyOptions, PluginRect } from './types';
 
 /** Error que ve el plugin (un `Error` común dentro del sandbox). */
 export class PluginApiError extends Error {
@@ -35,6 +36,10 @@ export interface PluginEnvironment {
   postToUi?(message: unknown): void;
   resizeUi?(width: number, height: number): void;
   setUiVisible?(visible: boolean): void;
+  /** La parte de la página que se ve. */
+  viewport?(): PluginRect | undefined;
+  /** Encuadra la selección (después del turno: recién ahí queda aplicada). */
+  zoomToSelection?(): void;
   close?(message: string | undefined): void;
   log?(level: 'log' | 'info' | 'warn' | 'error', args: readonly string[]): void;
 }
@@ -201,6 +206,12 @@ export class PluginApiHost {
         .filter((id) => turn.ctx.doc.has(id) && this.readable(id))
         .map((id) => this.snapshot(id));
     },
+    getBounds: ([id]) => {
+      const box = this.current().ctx.doc.worldBounds(this.readableId(id));
+      return box ? { x: box.x, y: box.y, width: box.width, height: box.height } : null;
+    },
+    getViewport: () => this.env.viewport?.() ?? { x: 0, y: 0, width: 0, height: 0 },
+    zoomToSelection: () => this.env.zoomToSelection?.(),
     setSelection: ([ids]) => {
       const turn = this.current();
       const list = idList(ids).map((id) => this.readableId(id));
@@ -244,6 +255,11 @@ export class PluginApiHost {
       const clean = this.cleanProps(props, current);
       updateNodes.run(turn.inner, { ids: [nodeId], props: clean });
       return this.snapshot(nodeId);
+    },
+    duplicate: ([ids]) => {
+      const turn = this.writing();
+      const list = idList(ids).map((id) => this.writableId(id));
+      return duplicateNodes.run(turn.inner, { ids: list }).map((id) => this.snapshot(id));
     },
     remove: ([ids]) => {
       const turn = this.writing();

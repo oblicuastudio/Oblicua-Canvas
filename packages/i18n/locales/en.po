@@ -327,6 +327,10 @@ msgstr "Shorten"
 msgid "Adentro"
 msgstr "Inside"
 
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Administrar"
+msgstr "Manage"
+
 #: apps/web/src/commands/registry.ts
 #: apps/web/src/plugins/PluginsMenu.tsx
 msgid "Administrar plugins…"
@@ -761,6 +765,10 @@ msgstr "Find on the page…"
 msgid "Buscar en todas las páginas"
 msgstr "Find on all pages"
 
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Buscar plugins"
+msgstr "Search plugins"
+
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Buscar una fuente"
 msgstr "Search fonts"
@@ -825,6 +833,7 @@ msgstr "Loading the canvas…"
 
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/plugins/PluginsMenu.tsx
+#: apps/web/src/resources/PluginsSection.tsx
 msgid "Cargando…"
 msgstr "Loading…"
 
@@ -993,6 +1002,10 @@ msgstr "Stroke color"
 msgid "Color en hexadecimal"
 msgstr "Hex color"
 
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Color y estilo"
+msgstr "Color and style"
+
 #: apps/web/src/devmode/InspectPanel.tsx
 msgid "Colores"
 msgstr "Colors"
@@ -1144,6 +1157,10 @@ msgstr "Settings"
 #: apps/web/src/panels/properties/ComponentSection.tsx
 msgid "Conjunto de componentes"
 msgstr "Component set"
+
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Contenido"
+msgstr "Content"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Continuo"
@@ -1508,6 +1525,10 @@ msgstr "16:9 slides with cover, agenda and results."
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Dibujando…"
 msgstr "Drawing…"
+
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Dibujar"
+msgstr "Draw"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Diferencia"
@@ -2364,6 +2385,10 @@ msgstr "Square 1024 × 1024 images. For other formats and models, use your OBLIC
 msgid "Imágenes generadas"
 msgstr "Generated images"
 
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Importados"
+msgstr "Imported"
+
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Importando…"
 msgstr "Importing…"
@@ -2379,6 +2404,10 @@ msgstr "Import from files…"
 #: apps/web/src/plugins/PluginsMenu.tsx
 msgid "Importar plugin desde archivos…"
 msgstr "Import plugin from files…"
+
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Importar un plugin"
+msgstr "Import a plugin"
 
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Importar una página web"
@@ -2994,6 +3023,10 @@ msgstr "Nothing to correct."
 msgid "No hay plantillas con ese nombre."
 msgstr "No templates with that name."
 
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "No hay plugins con ese nombre."
+msgstr "No plugins match that name."
+
 #: apps/web/src/panels/properties/VariablePicker.tsx
 msgid "No hay variables de este tipo."
 msgstr "There are no variables of this type."
@@ -3402,6 +3435,7 @@ msgstr "Plugin: {name}"
 #: apps/web/src/context-menu/ContextMenu.tsx
 #: apps/web/src/plugins/PluginsDialog.tsx
 #: apps/web/src/plugins/PluginsMenu.tsx
+#: apps/web/src/resources/ResourcesPanel.tsx
 #: apps/web/src/shortcuts.ts
 msgid "Plugins"
 msgstr "Plugins"
@@ -3880,6 +3914,10 @@ msgstr "Check the email and use a password of at least 8 characters."
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Revisa los cambios y quita los que no quieras."
 msgstr "Review the changes and uncheck the ones you don't want."
+
+#: apps/web/src/resources/PluginsSection.tsx
+msgid "Revisar y ordenar"
+msgstr "Review and tidy"
 
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Rojo"

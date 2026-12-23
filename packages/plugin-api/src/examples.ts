@@ -26,7 +26,10 @@ oblicua.ui.onmessage = (message) => {
   const gap = Math.max(0, message.gap);
   const width = cols * size + (cols - 1) * gap;
   const height = rows * size + (rows - 1) * gap;
-  const frame = oblicua.create('frame', { name: 'Grilla', x: 0, y: 0, width, height });
+  const view = oblicua.getViewport();
+  const x = Math.round(view.x + (view.width - width) / 2);
+  const y = Math.round(view.y + (view.height - height) / 2);
+  const frame = oblicua.create('frame', { name: 'Grilla', x, y, width, height });
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       oblicua.create('rectangle', {
@@ -93,5 +96,3 @@ if (selection.length === 0) {
 oblicua.closePlugin();
 `,
 };
-
-export const EXAMPLE_PLUGINS: readonly PluginBundle[] = [gridExample, renameExample];

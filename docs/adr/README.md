@@ -87,5 +87,6 @@
 | 0084 | [Arrastrar recursos al lienzo](0084-arrastrar-recursos.md)                                                              | Aceptada                                                  |
 | 0085 | [Capturas para los agentes (MCP M4)](0085-capturas-para-agentes.md)                                                     | Aceptada                                                  |
 | 0086 | [Avisos de comentarios (la campanita)](0086-avisos-de-comentarios.md)                                                   | Aceptada                                                  |
+| 0087 | [Plugins incluidos para todos](0087-plugins-incluidos.md)                                                               | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

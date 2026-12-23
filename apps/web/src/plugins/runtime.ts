@@ -10,15 +10,16 @@ import { msg } from '@lingui/core/macro';
 import type { Session } from '@oblicua-canvas/core';
 import { i18n } from '@oblicua-canvas/i18n';
 import {
+  BUILTIN_PLUGINS,
   buildPluginUiDocument,
   bundleFromFiles,
-  EXAMPLE_PLUGINS,
   ManifestError,
   PLUGIN_IFRAME_SANDBOX,
   type PluginBundle,
   PluginSandbox,
   readUiMessage,
 } from '@oblicua-canvas/plugin-api';
+import { useViewStore } from '../canvas/view-store';
 import { currentDocument } from '../document';
 import { UiBridge } from './bridge';
 import { readPluginFiles } from './files';
@@ -39,23 +40,23 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 
 // ── Catálogo ────────────────────────────────────────────────────────────────────
 
-const builtinIds = new Set(EXAMPLE_PLUGINS.map((bundle) => bundle.manifest.id));
+const builtinIds = new Set(BUILTIN_PLUGINS.map((bundle) => bundle.manifest.id));
 
 async function storedPlugins(): Promise<PluginBundle[]> {
   try {
     return (await listStoredPlugins()).filter((bundle) => !builtinIds.has(bundle.manifest.id));
   } catch (error) {
-    // Sin IndexedDB (modo privado, por ejemplo) quedan solo los de ejemplo.
+    // Sin IndexedDB (modo privado, por ejemplo) quedan solo los incluidos.
     console.warn('Oblicua Canvas: no se pudieron leer los plugins del dispositivo', error);
     return [];
   }
 }
 
-/** Vuelve a leer los plugins instalados (los de ejemplo y los importados). */
+/** Vuelve a leer los plugins instalados (los incluidos y los importados). */
 export async function refreshCatalog(): Promise<void> {
   const stored = await storedPlugins();
   const entries: CatalogEntry[] = [
-    ...EXAMPLE_PLUGINS.map((bundle) => ({ manifest: bundle.manifest, builtin: true })),
+    ...BUILTIN_PLUGINS.map((bundle) => ({ manifest: bundle.manifest, builtin: true })),
     ...stored.map((bundle) => ({ manifest: bundle.manifest, builtin: false })),
   ];
   usePlugins.getState().setCatalog(entries);
@@ -63,9 +64,23 @@ export async function refreshCatalog(): Promise<void> {
 
 async function findBundle(id: string): Promise<PluginBundle | undefined> {
   return (
-    EXAMPLE_PLUGINS.find((bundle) => bundle.manifest.id === id) ??
+    BUILTIN_PLUGINS.find((bundle) => bundle.manifest.id === id) ??
     (await storedPlugins()).find((bundle) => bundle.manifest.id === id)
   );
+}
+
+/** Lo que se ve de la página, sin lo que tapan los paneles. */
+function freeView() {
+  const { controller, camera } = useViewStore.getState();
+  if (!controller) return undefined;
+  const { view } = controller;
+  const { left, right, top, bottom } = controller.safeInsets();
+  return {
+    x: view.x + left / camera.zoom,
+    y: view.y + top / camera.zoom,
+    width: Math.max(0, view.width - (left + right) / camera.zoom),
+    height: Math.max(0, view.height - (top + bottom) / camera.zoom),
+  };
 }
 
 // ── Ejecución ───────────────────────────────────────────────────────────────────
@@ -140,6 +155,14 @@ export async function runPlugin(session: Session, id: string): Promise<boolean> 
         postToUi: (message) => entry.bridge.post(message),
         resizeUi: (width, height) => patch({ width, height }),
         setUiVisible: (visible) => patch({ visible }),
+        viewport: freeView,
+        // La selección y las capas nuevas quedan aplicadas cuando termina el turno. Lo chico no
+        // se agranda: como mucho al 100 %, o al zoom que ya había.
+        zoomToSelection: () =>
+          setTimeout(() => {
+            const { controller, camera } = useViewStore.getState();
+            controller?.zoom('fit-selection', Math.max(1, camera.zoom));
+          }),
         close: (message) => finish(entry, message),
         log: (level, args) => logFromPlugin(manifest.id, level, args),
       },
