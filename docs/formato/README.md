@@ -376,6 +376,23 @@ Desde 1.10, cada capa puede tener `interactions` y cada página `prototypeStart`
 - `action`: `navigate` (a un marco de primer nivel, con `transition`), `back` (al marco anterior) u `open-url` (con `url`).
 - `transition.type`: `instant`, `dissolve`, `slide-in` o `push`; `direction` dice desde dónde entra el destino.
 
+## Guías de los marcos
+
+Desde 1.13, un marco (o componente, conjunto o instancia) puede tener `layoutGuides`: columnas, filas y cuadrículas que ayudan a diseñar. No acomodan a los hijos ni se exportan.
+
+```json
+{
+  "layoutGuides": [
+    { "type": "columns", "count": 12, "alignment": "stretch", "gutter": 24, "margin": 80 },
+    { "type": "grid", "size": 8, "color": { "r": 1, "g": 0, "b": 0, "a": 0.1 } }
+  ]
+}
+```
+
+- `columns` y `rows`: `count`, `gutter` (espacio entre ellas) y `margin` (desde el borde). Con `alignment: "stretch"` se reparten el marco; con `start`, `center` o `end` miden `size` y salen de ese lado (`center` no usa el margen).
+- `grid`: líneas cada `size` píxeles en los dos ejes.
+- `visible` y `color` son comunes a todas.
+
 ## Secciones y estado de página
 
 Desde 1.11 hay **secciones** (`section`): zonas con nombre del lienzo para ordenar marcos, como en Figma. Tienen caja (`size`), rellenos y trazos, y contienen cualquier nodo de escena. Van en la página o dentro de otra sección; un marco o un grupo no puede contener una sección. No recortan su contenido ni tienen auto-layout.
@@ -417,6 +434,7 @@ Un lector correcto también verifica:
 | 1.10    | 0.3.0          | Prototipado (`interactions`, `prototypeStart`)                                            |
 | 1.11    | —              | Secciones (`section`), estado de página (`status`) y vínculos en el texto (`link`)        |
 | 1.12    | —              | Pizarra: modo de la página (`mode`)                                                       |
+| 1.13    | —              | Guías de los marcos (`layoutGuides`)                                                      |
 
 Todas las versiones 1.x son compatibles hacia atrás: cada una solo agrega campos opcionales, y su migración solo cambia `formatVersion`.
 

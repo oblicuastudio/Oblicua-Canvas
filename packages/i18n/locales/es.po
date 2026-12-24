@@ -399,6 +399,10 @@ msgstr "Agregar un efecto"
 msgid "Agregar una exportación"
 msgstr "Agregar una exportación"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Agregar una guía"
+msgstr "Agregar una guía"
+
 #: apps/web/src/panels/properties/PrototypeSection.tsx
 msgid "Agregar una interacción"
 msgstr "Agregar una interacción"
@@ -438,6 +442,10 @@ msgstr "Ajuste horizontal"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Ajuste vertical"
 msgstr "Ajuste vertical"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Al centro"
+msgstr "Al centro"
 
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Al español"
@@ -548,6 +556,7 @@ msgid "Alternar punto recto y curvo"
 msgstr "Alternar punto recto y curvo"
 
 #: apps/web/src/devmode/InspectPanel.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Alto"
 msgstr "Alto"
@@ -571,6 +580,7 @@ msgid "Amarillo"
 msgstr "Amarillo"
 
 #: apps/web/src/devmode/InspectPanel.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Ancho"
@@ -818,6 +828,10 @@ msgstr "Cambios propuestos"
 msgid "Cancelar"
 msgstr "Cancelar"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Cantidad de {name}"
+msgstr "Cantidad de {name}"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Cantidad de columnas"
 msgstr "Cantidad de columnas"
@@ -1034,6 +1048,10 @@ msgstr "Colores"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Columna"
 msgstr "Columna"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Columnas"
+msgstr "Columnas"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Columnas ocupadas"
@@ -1358,6 +1376,7 @@ msgstr "Croma OKLCH"
 msgid "Cuadrado"
 msgstr "Cuadrado"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Cuadrícula"
 msgstr "Cuadrícula"
@@ -1469,9 +1488,25 @@ msgstr "Describe la imagen"
 msgid "Descripción (opcional)"
 msgstr "Descripción (opcional)"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Desde abajo"
+msgstr "Desde abajo"
+
 #: apps/web/src/App.tsx
 msgid "Desde acá se agregan interacciones y se elige dónde empieza el prototipo."
 msgstr "Desde acá se agregan interacciones y se elige dónde empieza el prototipo."
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Desde arriba"
+msgstr "Desde arriba"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Desde la derecha"
+msgstr "Desde la derecha"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Desde la izquierda"
+msgstr "Desde la izquierda"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
 msgid "Desenfoque"
@@ -1585,6 +1620,10 @@ msgstr "Disparador de la interacción {number}"
 msgid "Distinguir mayúsculas"
 msgstr "Distinguir mayúsculas"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Distintas en cada marco. Agrega una para reemplazarlas."
+msgstr "Distintas en cada marco. Agrega una para reemplazarlas."
+
 #: apps/web/src/panels/properties/EffectsSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Distintos en cada capa. Agrega uno para reemplazarlos."
@@ -1637,6 +1676,7 @@ msgid "Editado {when}"
 msgstr "Editado {when}"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 msgid "Editar {name}"
 msgstr "Editar {name}"
 
@@ -1944,6 +1984,7 @@ msgid "Espaciado entre letras"
 msgstr "Espaciado entre letras"
 
 #: apps/web/src/KeyCombo.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 msgid "Espacio"
 msgstr "Espacio"
 
@@ -2115,6 +2156,10 @@ msgstr "Fijo"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fila"
 msgstr "Fila"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Filas"
+msgstr "Filas"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Filas ocupadas"
@@ -2310,6 +2355,21 @@ msgstr "Guardar en el historial de versiones…"
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Guardar una versión"
 msgstr "Guardar una versión"
+
+#. placeholder {0}: index + 1
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Guía {0}"
+msgstr "Guía {0}"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Guías"
+msgstr "Guías"
+
+#: apps/web/src/canvas/ViewMenu.tsx
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/shortcuts.ts
+msgid "Guías de los marcos"
+msgstr "Guías de los marcos"
 
 #: apps/web/src/panels/properties/PropertiesPanel.tsx
 msgid "Guiones"
@@ -2742,6 +2802,10 @@ msgstr "Marcar todo como leído"
 msgid "Marco"
 msgstr "Marco"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Margen"
+msgstr "Margen"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Margen interno"
 msgstr "Margen interno"
@@ -2941,6 +3005,7 @@ msgstr "Mosaico"
 
 #: apps/web/src/panels/LayersPanel.tsx
 #: apps/web/src/panels/properties/EffectsSection.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Mostrar {name}"
 msgstr "Mostrar {name}"
@@ -2948,6 +3013,10 @@ msgstr "Mostrar {name}"
 #: apps/web/src/panels/properties/FontPicker.tsx
 msgid "Mostrar las fuentes"
 msgstr "Mostrar las fuentes"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Mostrar las guías"
+msgstr "Mostrar las guías"
 
 #: apps/web/src/find/FindPanel.tsx
 msgid "Mostrar reemplazar"
@@ -3268,6 +3337,7 @@ msgstr "OBLICUA rechazó la clave. Crea otra en OBLICUA → Cuenta."
 
 #: apps/web/src/panels/LayersPanel.tsx
 #: apps/web/src/panels/properties/EffectsSection.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Ocultar {name}"
 msgstr "Ocultar {name}"
@@ -3280,6 +3350,10 @@ msgstr "Ocultar o mostrar"
 #: apps/web/src/find/FindPanel.tsx
 msgid "Ocultar reemplazar"
 msgstr "Ocultar reemplazar"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Ocultar todas las guías"
+msgstr "Ocultar todas las guías"
 
 #: apps/web/src/panels/properties/PaintList.tsx
 msgid "Opacidad de {name}"
@@ -3649,6 +3723,7 @@ msgid "Quitar"
 msgstr "Quitar"
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 #: apps/web/src/panels/properties/PaintList.tsx
 #: apps/web/src/plugins/PluginsDialog.tsx
 msgid "Quitar {name}"
@@ -3880,6 +3955,10 @@ msgstr "Renombrar el proyecto"
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Renombrar…"
 msgstr "Renombrar…"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Repartidas"
+msgstr "Repartidas"
 
 #: apps/web/src/whiteboard/ToolOptions.tsx
 msgid "Resaltador"
@@ -4287,6 +4366,10 @@ msgstr "Tamaño a medida"
 msgid "Tamaño automático"
 msgstr "Tamaño automático"
 
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Tamaño de {name}"
+msgstr "Tamaño de {name}"
+
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Tamaño de la fuente"
 msgstr "Tamaño de la fuente"
@@ -4360,6 +4443,7 @@ msgid "Tienes permiso para ver este documento. Puedes compartir el mismo enlace 
 msgstr "Tienes permiso para ver este documento. Puedes compartir el mismo enlace de solo lectura."
 
 #: apps/web/src/panels/properties/EffectsSection.tsx
+#: apps/web/src/panels/properties/GuidesSection.tsx
 msgid "Tipo de {name}"
 msgstr "Tipo de {name}"
 
@@ -4536,6 +4620,10 @@ msgstr "Tucán"
 #: apps/web/src/account/AccountPanel.tsx
 msgid "Tus archivos están en la nube"
 msgstr "Tus archivos están en la nube"
+
+#: apps/web/src/panels/properties/GuidesSection.tsx
+msgid "Ubicación"
+msgstr "Ubicación"
 
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Un clic rellena lo elegido con ese color."

@@ -42,6 +42,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { from: '1.10', to: '1.11', migrate: (file) => ({ ...file, formatVersion: '1.11' }) },
   // 1.12 suma la pizarra: el modo de la página, notas, formas con texto y conectores.
   { from: '1.11', to: '1.12', migrate: (file) => ({ ...file, formatVersion: '1.12' }) },
+  // 1.13 suma las guías de los marcos (`layoutGuides`).
+  { from: '1.12', to: '1.13', migrate: (file) => ({ ...file, formatVersion: '1.13' }) },
 ];
 
 export function parseVersion(value: unknown): FormatVersion | undefined {

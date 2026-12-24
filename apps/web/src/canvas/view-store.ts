@@ -24,6 +24,8 @@ interface ViewState {
   pixelPreview: boolean;
   /** Grilla de píxeles desde 800 % (Mayús+'). */
   pixelGrid: boolean;
+  /** Guías de los marcos (Mayús+G), ADR 0092. */
+  layoutGuides: boolean;
   /** Cámara y tamaño de la vista, para dibujar las reglas. */
   camera: Camera;
   viewport: Viewport;
@@ -38,6 +40,7 @@ interface ViewState {
   toggleOutlines: () => void;
   togglePixelPreview: () => void;
   togglePixelGrid: () => void;
+  toggleLayoutGuides: () => void;
 }
 
 /** Estado de la vista que muestra la interfaz (barra de estado). No es parte del documento. */
@@ -52,6 +55,7 @@ export const useViewStore = create<ViewState>((set) => ({
   outlines: false,
   pixelPreview: false,
   pixelGrid: false,
+  layoutGuides: true,
   camera: { x: 0, y: 0, zoom: 1 },
   viewport: { width: 0, height: 0 },
   setView: (camera, viewport) => set({ camera, viewport }),
@@ -65,4 +69,5 @@ export const useViewStore = create<ViewState>((set) => ({
   toggleOutlines: () => set((state) => ({ outlines: !state.outlines })),
   togglePixelPreview: () => set((state) => ({ pixelPreview: !state.pixelPreview })),
   togglePixelGrid: () => set((state) => ({ pixelGrid: !state.pixelGrid })),
+  toggleLayoutGuides: () => set((state) => ({ layoutGuides: !state.layoutGuides })),
 }));

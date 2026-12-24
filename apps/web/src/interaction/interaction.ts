@@ -115,6 +115,8 @@ export interface InteractionHost {
   changed(): void;
   /** El punto (en la página) está sobre una regla: soltar ahí una guía la borra. */
   overRuler?(point: Vec2): boolean;
+  /** Líneas de las guías del marco bajo el punto (sin las de `exclude`), en la página. */
+  guideLines?(point: Vec2, exclude: readonly NodeId[]): { x: number[]; y: number[] };
   /** Marco de primer nivel cuyo nombre (sobre el lienzo) está bajo el punto. */
   titleAt?(point: Vec2): NodeId | undefined;
   /** Nombre de quien escribe, para firmar las notas adhesivas. */
@@ -258,6 +260,8 @@ export class Interaction {
   private cursor = 'default';
   /** El puntero está sobre el auto-layout elegido: se ven las manijas de sus espacios. */
   private spacingShown = false;
+  /** Última posición del puntero: de ahí sale a qué guías se ajusta lo que se mueve. */
+  private pointer: Vec2 | undefined;
   private spacingHover: string | undefined;
   private readonly host: InteractionHost;
   private readonly connectors: ConnectorTool;
@@ -304,6 +308,7 @@ export class Interaction {
   // ── Puntero ──────────────────────────────────────────────────────────────────
 
   pointerDown(pointer: PointerInfo): void {
+    this.pointer = pointer.page;
     if (this.busy) this.cancel();
     const tool = this.host.tool();
     const creatable = CREATION_TOOLS[tool];
@@ -455,6 +460,7 @@ export class Interaction {
   }
 
   pointerMove(pointer: PointerInfo): void {
+    this.pointer = pointer.page;
     const state = this.state;
     switch (state.kind) {
       case 'idle':
@@ -819,12 +825,14 @@ export class Interaction {
     return snapTargets(this.session.doc, this.page, this.host.view(), exclude);
   }
 
-  /** Guías de la página como líneas a las que se ajusta. */
+  /** Líneas a las que se ajusta: las guías de la página y las del marco bajo el puntero. */
   private lines(): { x: number[]; y: number[] } {
     const guides = this.pageGuides();
+    const moving = 'ids' in this.state ? this.state.ids : [];
+    const inside = this.pointer && this.host.guideLines?.(this.pointer, moving);
     return {
-      x: guides.filter((g) => g.axis === 'x').map((g) => g.offset),
-      y: guides.filter((g) => g.axis === 'y').map((g) => g.offset),
+      x: [...guides.filter((g) => g.axis === 'x').map((g) => g.offset), ...(inside?.x ?? [])],
+      y: [...guides.filter((g) => g.axis === 'y').map((g) => g.offset), ...(inside?.y ?? [])],
     };
   }
 

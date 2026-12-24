@@ -450,6 +450,14 @@ const DEFINITIONS: readonly Definition[] = [
     action: { type: 'view', option: 'pixel-preview' },
   },
   {
+    id: 'view.layout-guides',
+    label: msg`Guías de los marcos`,
+    section: S.view,
+    keywords: 'layout guide grid columnas filas cuadricula reticula',
+    keys: [['shift', 'G']],
+    action: { type: 'view', option: 'layout-guides' },
+  },
+  {
     id: 'view.pixel-grid',
     label: msg`Grilla de píxeles`,
     section: S.view,

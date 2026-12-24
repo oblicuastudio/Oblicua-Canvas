@@ -26,7 +26,7 @@ import fc from 'fast-check';
 import { isContainer, LoroDoc } from 'loro-crdt';
 import { describe, expect, it, vi } from 'vitest';
 import { LoroBackend } from './backend';
-import { documentRoot } from './document';
+import { documentRoot, nodesTree } from './document';
 import { fileFromLoro, loroFromFile, openLoroSession } from './session';
 
 /** Corridas del fuzzing de convergencia; OBLICUA_FUZZ_RUNS las aumenta para pruebas de estrés. */
@@ -381,6 +381,26 @@ function runScenario(steps: readonly Step[], peerIds?: readonly bigint[]): void 
   }
   for (const peer of peers) expectMirror(peer);
 }
+
+describe('LoroBackend: una versión más nueva del formato', () => {
+  it('una propiedad desconocida no corta los demás cambios ni se pierde', () => {
+    const [ana, beto] = network(2);
+    if (!ana || !beto) throw new Error('faltan pares');
+    // Ana usa una versión que ya tiene otra propiedad: la escribe junto con un cambio común.
+    const page = ana.session.currentPage;
+    const data = (peer: Peer) =>
+      nodesTree(peer.doc)
+        .getNodes({ withDeleted: false })
+        .find((node) => node.data.get('id') === page)?.data;
+    data(ana)?.set('delFuturo', 7);
+    data(ana)?.set('name', 'Otra');
+    ana.doc.commit();
+    deliverAll([ana, beto]);
+    expect(beto.errors).toEqual([]);
+    expect(beto.session.doc.get(page)?.name).toBe('Otra');
+    expect(data(beto)?.get('delFuturo')).toBe(7);
+  });
+});
 
 describe('LoroBackend: variables, estilos y propiedades por id (ADR 0046)', () => {
   /** Ana crea una colección y la comparte; devuelve los dos pares y el id de la colección. */

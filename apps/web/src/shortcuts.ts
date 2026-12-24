@@ -124,13 +124,14 @@ export type ShortcutAction =
   | { type: 'versions'; action: 'save' | 'show' };
 
 /** Opciones de cómo se ve el lienzo (H35, ADR 0051). */
-export type ViewOption = 'outlines' | 'pixel-preview' | 'pixel-grid';
+export type ViewOption = 'outlines' | 'pixel-preview' | 'pixel-grid' | 'layout-guides';
 
 export function toggleViewOption(option: ViewOption): void {
   const view = useViewStore.getState();
   if (option === 'outlines') view.toggleOutlines();
   else if (option === 'pixel-preview') view.togglePixelPreview();
-  else view.togglePixelGrid();
+  else if (option === 'pixel-grid') view.togglePixelGrid();
+  else view.toggleLayoutGuides();
 }
 
 export type ArrangeAction =
@@ -257,6 +258,9 @@ export function shortcutAction(event: FullKeyInfo): ShortcutAction | undefined {
   }
   if (!command && !event.altKey && event.shiftKey && event.code === 'Quote') {
     return { type: 'view', option: 'pixel-grid' };
+  }
+  if (!command && !event.altKey && event.shiftKey && event.code === 'KeyG') {
+    return { type: 'view', option: 'layout-guides' };
   }
   if (!command && !event.altKey && event.shiftKey && event.code === 'KeyD')
     return { type: 'devmode' };
@@ -477,6 +481,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
       { label: msg`Ver la selección`, keys: [['shift', '2']] },
       { label: msg`Desplazar la vista`, keys: [['space', 'drag'], ['wheel'], ['arrows']] },
       { label: msg`Mostrar u ocultar las reglas`, keys: [['shift', 'R']] },
+      { label: msg`Guías de los marcos`, keys: [['shift', 'G']] },
       { label: msg`Modo contornos`, keys: [['mod', 'Y']] },
       { label: msg`Grilla de píxeles (desde 800 %)`, keys: [['shift', "'"]] },
       { label: msg`Modo desarrollador`, keys: [['shift', 'D']] },

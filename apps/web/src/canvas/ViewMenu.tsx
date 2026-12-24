@@ -14,7 +14,7 @@ import type { KeyToken } from '../shortcuts';
 import type { ZoomAction } from './navigation';
 import { useViewStore } from './view-store';
 
-type ViewKey = 'rulers' | 'outlines' | 'pixel-preview' | 'pixel-grid';
+type ViewKey = 'rulers' | 'outlines' | 'pixel-preview' | 'pixel-grid' | 'layout-guides';
 
 /**
  * Menú Ver (H35, ADR 0051): reglas, contornos, vista previa y grilla de píxeles, y zoom, como
@@ -28,9 +28,11 @@ export function ViewMenu() {
   if (view.outlines) selected.add('outlines');
   if (view.pixelPreview) selected.add('pixel-preview');
   if (view.pixelGrid) selected.add('pixel-grid');
+  if (view.layoutGuides) selected.add('layout-guides');
 
   const toggles: { id: ViewKey; label: string; keys?: readonly KeyToken[] }[] = [
     { id: 'rulers', label: t`Reglas`, keys: ['shift', 'R'] },
+    { id: 'layout-guides', label: t`Guías de los marcos`, keys: ['shift', 'G'] },
     { id: 'outlines', label: t`Modo contornos`, keys: ['mod', 'Y'] },
     { id: 'pixel-preview', label: t`Vista previa de píxeles` },
     { id: 'pixel-grid', label: t`Grilla de píxeles`, keys: ['shift', "'"] },
@@ -53,6 +55,7 @@ export function ViewMenu() {
     flip('outlines', view.outlines, view.toggleOutlines);
     flip('pixel-preview', view.pixelPreview, view.togglePixelPreview);
     flip('pixel-grid', view.pixelGrid, view.togglePixelGrid);
+    flip('layout-guides', view.layoutGuides, view.toggleLayoutGuides);
   };
 
   return (

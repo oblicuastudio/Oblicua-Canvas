@@ -92,5 +92,6 @@
 | 0089 | [Escribir y mover sin trabas](0089-paneles-sin-trabas.md)                                                               | Aceptada                                                  |
 | 0090 | [Auto-layout, grilla y alineamientos como en Figma](0090-auto-layout-como-figma.md)                                     | Aceptada                                                  |
 | 0091 | [Espacios del auto-layout sobre el lienzo](0091-espacios-en-el-lienzo.md)                                               | Aceptada                                                  |
+| 0092 | [Guías de los marcos (formato 1.13)](0092-guias-de-los-marcos.md)                                                       | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

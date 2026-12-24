@@ -9,7 +9,13 @@ import {
 } from '@oblicua-canvas/core';
 import type { PathCommand } from '@oblicua-canvas/vector';
 import type { Canvas, CanvasKit, ClipOp, Paint } from 'canvaskit-wasm';
-import { HANDLE_SIZE, LABEL_FONT_SIZE, type Overlay, type OverlayLabel } from '../renderer';
+import {
+  HANDLE_SIZE,
+  LABEL_FONT_SIZE,
+  type Overlay,
+  type OverlayLabel,
+  type OverlayLayoutGuide,
+} from '../renderer';
 import type { Scene } from '../scene/scene';
 import type { RGBA, SceneChanges, SceneItem } from '../scene/types';
 import type { TextEngine, TextLayout } from '../text/engine';
@@ -164,6 +170,9 @@ export class SceneDrawer {
       path.delete();
     };
 
+    for (const guide of overlay.layoutGuides ?? []) {
+      this.drawLayoutGuide(canvas, guide, matrix, px);
+    }
     if (overlay.marquee) {
       const { x, y, width, height } = overlay.marquee;
       const corners = [
@@ -299,6 +308,61 @@ export class SceneDrawer {
         canvas.drawRect(rect, paint);
       }
     }
+  }
+
+  /** Una guía de un marco: todas sus bandas (o líneas) en un solo trazo. */
+  private drawLayoutGuide(
+    canvas: Canvas,
+    guide: OverlayLayoutGuide,
+    matrix: Matrix,
+    px: number,
+  ): void {
+    const ck = this.ck;
+    const paint = this.overlayPaint;
+    if (!paint) return;
+    const toScreen = multiply(matrix, guide.toPage);
+    const at = (x: number, y: number): [number, number] => [
+      toScreen[0] * x + toScreen[2] * y + toScreen[4],
+      toScreen[1] * x + toScreen[3] * y + toScreen[5],
+    ];
+    const commands: number[] = [];
+    const line = (from: [number, number], to: [number, number]) => {
+      // Derecha y en píxeles enteros: si no, cada línea queda partida en dos y borrosa.
+      const crisp = (value: number) => Math.floor(value) + 0.5;
+      const [x1, y1] = from;
+      const [x2, y2] = to;
+      if (Math.abs(x1 - x2) < 1e-6) {
+        commands.push(ck.MOVE_VERB, crisp(x1), y1, ck.LINE_VERB, crisp(x1), y2);
+      } else if (Math.abs(y1 - y2) < 1e-6) {
+        commands.push(ck.MOVE_VERB, x1, crisp(y1), ck.LINE_VERB, x2, crisp(y1));
+      } else commands.push(ck.MOVE_VERB, x1, y1, ck.LINE_VERB, x2, y2);
+    };
+    for (const { x, y, width, height } of guide.rects) {
+      commands.push(
+        ck.MOVE_VERB,
+        ...at(x, y),
+        ck.LINE_VERB,
+        ...at(x + width, y),
+        ck.LINE_VERB,
+        ...at(x + width, y + height),
+        ck.LINE_VERB,
+        ...at(x, y + height),
+        ck.CLOSE_VERB,
+      );
+    }
+    for (const x of guide.x) line(at(x, 0), at(x, guide.height));
+    for (const y of guide.y) line(at(0, y), at(guide.width, y));
+    if (commands.length === 0) return;
+    const path = ck.Path.MakeFromCmds(commands);
+    if (!path) return;
+    paint.setColor(toSkColor(ck, guide.color));
+    if (guide.rects.length > 0) paint.setStyle(ck.PaintStyle.Fill);
+    else {
+      paint.setStyle(ck.PaintStyle.Stroke);
+      paint.setStrokeWidth(px);
+    }
+    canvas.drawPath(path, paint);
+    path.delete();
   }
 
   /** Conectores: la línea resaltada, los anclajes (puntos blancos) y los extremos. */

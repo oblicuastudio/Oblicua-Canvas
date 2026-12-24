@@ -20,6 +20,7 @@ export {
   type Overlay,
   type OverlayConnectors,
   type OverlayLabel,
+  type OverlayLayoutGuide,
   type OverlayMeasure,
   type OverlayVectorEdit,
   outlineOf,

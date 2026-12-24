@@ -6,7 +6,7 @@ import type {
   RemoteChange,
   Transaction,
 } from '@oblicua-canvas/core';
-import type { NodeProps } from '@oblicua-canvas/format';
+import { type NodeProps, propertySchema } from '@oblicua-canvas/format';
 import type { LoroDoc, LoroEventBatch, LoroTree, LoroTreeNode, TreeID } from 'loro-crdt';
 import { aliveChildren, documentRoot, nodesTree, TREE_NAME } from './document';
 import { pickSurvivor, removeAllDuplicates } from './duplicates';
@@ -298,6 +298,9 @@ export class LoroBackend implements DocBackend {
       if (this.treeIds.get(id) !== treeId) continue;
       for (const [key, value] of Object.entries(changed)) {
         if (key === 'id' || key === 'type') continue;
+        // Una propiedad de una versión más nueva del formato: queda en Loro, sin tocar el modelo. Si
+        // se intentara aplicar, todo el lote fallaría y esta pestaña dejaría de recibir cambios.
+        if (!propertySchema(doc.typeOf(id), key)) continue;
         // Una clave borrada llega como `undefined`: la propiedad opcional se quita.
         if (value === undefined && (doc.get(id) as Record<string, unknown>)[key] === undefined)
           continue;

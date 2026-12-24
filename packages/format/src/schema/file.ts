@@ -4,7 +4,7 @@ import { DocumentNode } from './nodes';
 import { registry } from './primitives';
 
 /** Versión del formato que escribe esta versión del SDK (`mayor.menor`). */
-export const FORMAT_VERSION = '1.12';
+export const FORMAT_VERSION = '1.13';
 
 export const OblicuaFile = z
   .object({

@@ -2052,6 +2052,38 @@
   width: 100%;
 }
 
+.guide-row {
+  display: flex;
+}
+
+.guide-row .icon-choice {
+  flex: none;
+}
+
+.guide-row .number-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-row[data-hidden] .icon-choice,
+.guide-row[data-hidden] .number-field,
+.paint-list[data-dimmed] .guide-row {
+  opacity: 0.5;
+}
+
+.guide-editor__fields {
+  display: grid;
+  gap: var(--ob-space-1);
+}
+
+.guide-editor__field {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  align-items: center;
+  color: var(--ob-text-2);
+  font-size: var(--ob-text-sm);
+}
+
 /* Editor de color */
 .color-editor {
   display: flex;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { Effect } from './effect';
-import { AutoLayout, Constraints, LayoutChild } from './layout';
+import { AutoLayout, Constraints, LayoutChild, LayoutGuide } from './layout';
 import { Paint } from './paint';
 import {
   BlendMode,
@@ -256,6 +256,8 @@ const FrameProps = z.object({
   clipsContent: z.boolean().default(true),
   /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
   layout: AutoLayout.optional(),
+  /** Guías de columnas, filas y cuadrícula (desde 1.13). */
+  layoutGuides: z.array(LayoutGuide).optional(),
 });
 
 /** Componente principal (desde 1.3): un marco que se puede reutilizar como instancias. */
@@ -267,6 +269,8 @@ const ComponentProps = z.object({
   clipsContent: z.boolean().default(true),
   /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
   layout: AutoLayout.optional(),
+  /** Guías de columnas, filas y cuadrícula (desde 1.13). */
+  layoutGuides: z.array(LayoutGuide).optional(),
   description: z.string().default(''),
   /** Propiedades del componente, por nombre (en una variante, están en su conjunto). */
   propertyDefinitions: PropertyDefinitions.default(() => ({})),
@@ -285,6 +289,8 @@ const ComponentSetProps = z.object({
   clipsContent: z.boolean().default(true),
   /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
   layout: AutoLayout.optional(),
+  /** Guías de columnas, filas y cuadrícula (desde 1.13). */
+  layoutGuides: z.array(LayoutGuide).optional(),
   description: z.string().default(''),
   propertyDefinitions: PropertyDefinitions.default(() => ({})),
   codeBindings: CodeBindings.optional(),
@@ -303,6 +309,8 @@ const InstanceProps = z.object({
   clipsContent: z.boolean().default(true),
   /** Auto-layout (desde 1.6); sin él, los hijos se ubican libres. */
   layout: AutoLayout.optional(),
+  /** Guías de columnas, filas y cuadrícula (desde 1.13). */
+  layoutGuides: z.array(LayoutGuide).optional(),
   componentId: z.string(),
   /** Valores de las propiedades booleanas, de texto y de intercambio (desde 1.4). */
   propertyValues: z.record(z.string(), z.union([z.boolean(), z.string()])).optional(),

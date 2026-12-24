@@ -1,13 +1,28 @@
-import type { NodeId, Patch, Rect, Session, Vec2 } from '@oblicua-canvas/core';
+import {
+  guideShapes,
+  guideSnapLines,
+  type NodeId,
+  type Patch,
+  type Rect,
+  rectsIntersect,
+  type Session,
+  type Vec2,
+} from '@oblicua-canvas/core';
 // El PDF (pdf-lib y fontkit) se carga recién al exportar en PDF: no entra en la carga inicial.
 import { exportFileName } from '@oblicua-canvas/export/names';
 import { exportPng } from '@oblicua-canvas/export/png';
 import { exportSvg, subtreeBounds } from '@oblicua-canvas/export/svg';
-import { type ExportSetting, isFrameLike } from '@oblicua-canvas/format';
+import {
+  type ExportSetting,
+  isFrameLike,
+  type LayoutGuide,
+  type Size,
+} from '@oblicua-canvas/format';
 import type {
   CanvasKitRenderer,
   FrameStats,
   OverlayLabel,
+  OverlayLayoutGuide,
   RGBA,
   Scene,
 } from '@oblicua-canvas/renderer';
@@ -74,6 +89,15 @@ export interface CanvasControllerOptions {
 /** Tiempo y distancia para contar clics seguidos (doble y triple clic al editar texto). */
 const MULTI_CLICK_MS = 500;
 const MULTI_CLICK_PX = 4;
+
+/** Una cuadrícula más apretada que esto (en píxeles de pantalla) sería una mancha. */
+const MIN_GRID_PX = 4;
+
+interface GuidedFrame {
+  readonly id: NodeId;
+  readonly size: Size;
+  readonly guides: readonly LayoutGuide[];
+}
 
 /** Nombres de los marcos sobre el lienzo: gris, y con el acento si están elegidos. */
 const TITLE_COLOR: RGBA = { r: 0.62, g: 0.6, b: 0.67, a: 1 };
@@ -211,6 +235,7 @@ export class CanvasController {
         this.editor.begin(id, placement);
       },
       textEditing: () => this.editor.active,
+      guideLines: (point, exclude) => this.guideLinesAt(point, exclude),
       editSpacing: (field) => usePanelStore.getState().setSpacing(field),
       editVector: (id) => {
         this.lastClick = undefined;
@@ -253,7 +278,12 @@ export class CanvasController {
     this.applyCamera(this.initialCamera(this.page));
     // Contornos, vista previa y grilla de píxeles (H35): cómo se ve, no qué hay.
     // El modo Pizarra (página con `mode: whiteboard`) pone el lienzo claro con puntos.
-    this.cleanups.push(useViewStore.subscribe(() => this.refreshView()));
+    this.cleanups.push(
+      useViewStore.subscribe((state, previous) => {
+        this.refreshView();
+        if (state.layoutGuides !== previous.layoutGuides) this.updateOverlay();
+      }),
+    );
     this.refreshView();
 
     // Las fuentes que usa el documento se cargan en segundo plano; al llegar, los textos se
@@ -621,6 +651,73 @@ export class CanvasController {
     });
   }
 
+  // ── Guías de los marcos (ADR 0092) ───────────────────────────────────────────
+
+  private guided: { version: number; page: NodeId; frames: GuidedFrame[] } | undefined;
+
+  /** Los marcos de la página con guías visibles. Se buscan una vez por cambio del documento. */
+  private guidedFrames(): readonly GuidedFrame[] {
+    if (!useViewStore.getState().layoutGuides) return [];
+    const doc = this.session.doc;
+    if (this.guided?.version === doc.version && this.guided.page === this.page) {
+      return this.guided.frames;
+    }
+    const frames: GuidedFrame[] = [];
+    const visit = (id: NodeId) => {
+      const node = doc.require(id);
+      if ('visible' in node && !node.visible) return;
+      if ('layoutGuides' in node && node.layoutGuides?.some((guide) => guide.visible)) {
+        frames.push({
+          id,
+          size: node.size,
+          guides: node.layoutGuides.filter((guide) => guide.visible),
+        });
+      }
+      for (const child of doc.childrenOf(id)) visit(child);
+    };
+    if (doc.has(this.page)) visit(this.page);
+    this.guided = { version: doc.version, page: this.page, frames };
+    return frames;
+  }
+
+  /** Las guías que se ven ahora, listas para dibujar. */
+  private layoutGuides(): OverlayLayoutGuide[] {
+    const doc = this.session.doc;
+    const view = visibleRect(this.camera, this.viewport);
+    return this.guidedFrames().flatMap(({ id, size, guides }) => {
+      const box = doc.worldBounds(id);
+      if (!box || !rectsIntersect(box, view)) return [];
+      const toPage = doc.worldTransform(id);
+      return guides
+        .filter((guide) => guide.type !== 'grid' || guide.size * this.camera.zoom >= MIN_GRID_PX)
+        .map((guide) => ({ ...size, toPage, color: guide.color, ...guideShapes(guide, size) }));
+    });
+  }
+
+  /** Líneas de las guías del marco que está bajo el punto, para que las capas se ajusten. */
+  private guideLinesAt(point: Vec2, exclude: readonly NodeId[]): { x: number[]; y: number[] } {
+    const doc = this.session.doc;
+    const lines = { x: [] as number[], y: [] as number[] };
+    for (const { id, size, guides } of this.guidedFrames()) {
+      if (exclude.includes(id) || exclude.some((other) => doc.isAncestorOf(other, id))) continue;
+      const [a, b, c, d, e, f] = doc.worldTransform(id);
+      // En un marco girado las líneas no quedan derechas: ahí no se ajusta.
+      if (Math.abs(b) > 1e-9 || Math.abs(c) > 1e-9) continue;
+      const box = doc.worldBounds(id);
+      const inside =
+        box &&
+        point.x >= box.x &&
+        point.y >= box.y &&
+        point.x <= box.x + box.width &&
+        point.y <= box.y + box.height;
+      if (!inside) continue;
+      const own = guideSnapLines(guides, size);
+      for (const x of own.x) lines.x.push(a * x + e);
+      for (const y of own.y) lines.y.push(d * y + f);
+    }
+    return lines;
+  }
+
   private updateOverlay(): void {
     // La interacción se crea después del render: en ese momento todavía no hay ayudas.
     if (!this.interaction) return;
@@ -675,6 +772,7 @@ export class CanvasController {
       };
     });
     this.renderer.setOverlay({
+      layoutGuides: this.layoutGuides(),
       pageGuides,
       pageGuideColor: this.options.pageGuideColor,
       selection,

@@ -1,6 +1,7 @@
 import {
   applyToPoint,
   type DocumentStore,
+  type Matrix,
   type NodeId,
   type Rect,
   rectCorners,
@@ -56,6 +57,20 @@ export interface OverlayConnectors {
   readonly endpoints: readonly Vec2[];
 }
 
+/** Una guía de un marco: columnas o filas (bandas rellenas) o una cuadrícula (líneas). */
+export interface OverlayLayoutGuide {
+  /** Del marco a la página. */
+  readonly toPage: Matrix;
+  /** Caja del marco: lo que queda afuera no se dibuja. */
+  readonly width: number;
+  readonly height: number;
+  readonly color: RGBA;
+  /** En las coordenadas del marco. */
+  readonly rects: readonly Rect[];
+  readonly x: readonly number[];
+  readonly y: readonly number[];
+}
+
 /** Tamaño de letra de las etiquetas del overlay, en píxeles CSS. */
 export const LABEL_FONT_SIZE = 11;
 
@@ -96,6 +111,8 @@ export interface Overlay {
   readonly vectorEdit?: OverlayVectorEdit | undefined;
   /** Conectores: líneas resaltadas, anclajes y extremos. */
   readonly connectors?: OverlayConnectors | undefined;
+  /** Guías de los marcos (ADR 0092), debajo de las demás ayudas. */
+  readonly layoutGuides?: readonly OverlayLayoutGuide[] | undefined;
   /** Espacios de un auto-layout: las zonas activas (translúcidas) y las manijas. */
   readonly spacing?:
     | {

@@ -60,6 +60,7 @@ import { ComponentSection } from './ComponentSection';
 import { EffectsSection } from './EffectsSection';
 import { ExportSection } from './ExportSection';
 import { FramePresets } from './FramePresets';
+import { GuidesSection } from './GuidesSection';
 import { IconChoice, StrokeIcon } from './IconChoice';
 import { AutoLayoutSection, ConstraintsSection, ResizingSection } from './LayoutSections';
 import { LocalStyles } from './LocalStyles';
@@ -238,6 +239,9 @@ export function PropertiesPanel({ session }: { session: Session }) {
             update({ effects: next }, key ? `effects:${key}` : undefined)
           }
         />
+      ) : null}
+      {[...types].every((type) => isFrameLike(type)) ? (
+        <GuidesSection session={session} ids={ids} />
       ) : null}
       <ExportSection session={session} ids={ids} />
     </div>

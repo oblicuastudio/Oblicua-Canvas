@@ -138,6 +138,12 @@ export * from './geometry/matrix';
 export * from './geometry/rect';
 export { createId, sequentialIds } from './ids';
 export {
+  defaultGuide,
+  guideBands,
+  guideShapes,
+  guideSnapLines,
+} from './layout/guides';
+export {
   applyLayout,
   boxInParent,
   isUpright,

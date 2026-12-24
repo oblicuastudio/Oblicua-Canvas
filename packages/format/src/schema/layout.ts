@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { registry } from './primitives';
+import { Color, registry } from './primitives';
 
 const Padding = z.object({
   top: z.number().min(0).default(0),
@@ -77,6 +77,42 @@ export const Constraints = z
     description: 'Cómo sigue un hijo al marco cuando este cambia de tamaño (desde 1.6).',
   });
 
+const guideBase = {
+  visible: z.boolean().default(true),
+  color: Color.default(() => ({ r: 1, g: 0, b: 0, a: 0.1 })),
+};
+
+/**
+ * Guía de un marco (desde 1.13), como las de Figma: columnas, filas o una cuadrícula. Solo ayuda a
+ * diseñar: no se exporta ni acomoda a los hijos.
+ */
+export const LayoutGuide = z
+  .discriminatedUnion('type', [
+    z.object({
+      type: z.enum(['columns', 'rows']),
+      ...guideBase,
+      count: z.int().min(1).max(100).default(12),
+      /** `stretch`: se reparten el marco; las demás tienen un tamaño fijo desde ese lado. */
+      alignment: z.enum(['stretch', 'start', 'center', 'end']).default('stretch'),
+      /** Espacio entre columnas (o filas). */
+      gutter: z.number().min(0).default(20),
+      /** Desde el borde: a los dos lados con `stretch`; sin efecto con `center`. */
+      margin: z.number().min(0).default(0),
+      /** Ancho de cada columna (o alto de cada fila); con `stretch` se calcula. */
+      size: z.number().min(1).default(60),
+    }),
+    z.object({
+      type: z.literal('grid'),
+      ...guideBase,
+      size: z.number().min(1).default(8),
+    }),
+  ])
+  .register(registry, {
+    id: 'LayoutGuide',
+    description: 'Guía de un marco: columnas, filas o cuadrícula (desde 1.13).',
+  });
+
+export type LayoutGuide = z.output<typeof LayoutGuide>;
 export type AutoLayout = z.output<typeof AutoLayout>;
 export type GridTrack = z.output<typeof GridTrack>;
 export type GridPlacement = z.output<typeof GridPlacement>;
