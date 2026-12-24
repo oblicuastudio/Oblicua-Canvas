@@ -87,6 +87,17 @@ describe('IA gratis', () => {
     expect(storage.values.get(TODAY)).toEqual({ texto: 4, imagen: 0, captura: 0 });
   });
 
+  it('nombrar capas usa sus propias reglas y el mismo cupo', async () => {
+    const { runner, calls } = fakeRunner();
+    const { call, ana } = await setup(runner);
+    const textos = ['frame; 90x32; contains text "Comprar"'];
+    const response = await call('/api/ia/textos', ana, { accion: 'nombrar-es', textos });
+    expect(await response.json()).toMatchObject({ cupo: { texto: { quedan: 19 } } });
+    const messages = calls[0]?.input.messages as { content: string }[];
+    expect(messages[0]?.content).toContain('a layer name in Spanish');
+    expect(calls[0]?.input.max_completion_tokens).toBe(124);
+  });
+
   it('manda una sola vez los textos repetidos y los devuelve todos en orden', async () => {
     const { runner, calls } = fakeRunner();
     const { call, ana } = await setup(runner);

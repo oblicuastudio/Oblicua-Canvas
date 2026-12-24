@@ -76,6 +76,11 @@ msgstr "{0, plural, one {# text on this page. Select layers to change only some.
 msgid "{0, plural, one {Aplicar # cambio} other {Aplicar # cambios}}"
 msgstr "{0, plural, one {Apply # change} other {Apply # changes}}"
 
+#. placeholder {0}: Math.min(unnamed.length, MAX_TEXTS)
+#: apps/web/src/ai/FreeAi.tsx
+msgid "{0, plural, one {Nombrar # capa} other {Nombrar # capas}}"
+msgstr "{0, plural, one {Name # layer} other {Name # layers}}"
+
 #. placeholder {0}: formatWhen(entry.createdAt, i18n.locale)
 #. placeholder {1}: entry.author
 #: apps/web/src/versions/VersionsDialog.tsx
@@ -555,6 +560,10 @@ msgstr "Height (px)"
 msgid "Alto automático"
 msgstr "Auto height"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Alto de las filas"
+msgstr "Row heights"
+
 #: apps/web/src/whiteboard/ShapeToolbar.tsx
 #: apps/web/src/whiteboard/StickyToolbar.tsx
 #: apps/web/src/whiteboard/ToolOptions.tsx
@@ -578,6 +587,10 @@ msgstr "Auto width"
 #: apps/web/src/web-import/WebImportDialog.tsx
 msgid "Ancho de la página"
 msgstr "Page width"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Ancho de las columnas"
+msgstr "Column widths"
 
 #: apps/web/src/ai/FreeAi.tsx
 msgid "Antes de cambiar algo ves cómo queda. Los textos se envían a Cloudflare solo para esto: no se guardan ni se usan para entrenar."
@@ -805,6 +818,14 @@ msgstr "Suggested changes"
 msgid "Cancelar"
 msgstr "Cancel"
 
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Cantidad de columnas"
+msgstr "Number of columns"
+
+#: apps/web/src/panels/properties/LayoutSections.tsx
+msgid "Cantidad de filas"
+msgstr "Number of rows"
+
 #: apps/web/src/ai/OblicuaPanel.tsx
 msgid "Cantidad de variantes"
 msgstr "Number of variants"
@@ -1013,10 +1034,6 @@ msgstr "Colors"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Columna"
 msgstr "Column"
-
-#: apps/web/src/panels/properties/LayoutSections.tsx
-msgid "Columnas"
-msgstr "Columns"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Columnas ocupadas"
@@ -2083,6 +2100,14 @@ msgstr "Favorites"
 msgid "Festejo"
 msgstr "Celebrate"
 
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Fija un proyecto desde su menú, en Proyectos, para tenerlo a mano."
+msgstr "Pin a project from its menu, in Projects, to keep it handy."
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Fijar en el costado"
+msgstr "Pin to sidebar"
+
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fijo"
 msgstr "Fixed"
@@ -2090,10 +2115,6 @@ msgstr "Fixed"
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Fila"
 msgstr "Row"
-
-#: apps/web/src/panels/properties/LayoutSections.tsx
-msgid "Filas"
-msgstr "Rows"
 
 #: apps/web/src/panels/properties/LayoutSections.tsx
 msgid "Filas ocupadas"
@@ -2575,6 +2596,10 @@ msgstr "Layers you create will appear here."
 msgid "Las capas tienen exportaciones distintas."
 msgstr "The layers have different exports."
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Las capas ya tienen nombre"
+msgstr "Layers already have names"
+
 #: apps/web/src/resources/ResourcesPanel.tsx
 msgid "Las imágenes que subas al archivo aparecen aquí para volver a usarlas."
 msgstr "Images you upload to the file show up here so you can reuse them."
@@ -2854,6 +2879,10 @@ msgstr "Thumbnails and social"
 #: apps/web/src/panels/properties/TextSection.tsx
 msgid "Minúsculas"
 msgstr "Lowercase"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Mirando tus capas…"
+msgstr "Looking at your layers…"
 
 #: apps/web/src/home/HomeScreen.tsx
 msgid "Mis archivos"
@@ -3273,6 +3302,11 @@ msgstr "Options for page {name}"
 msgid "Operación booleana"
 msgstr "Boolean operation"
 
+#: apps/web/src/commands/registry.ts
+#: apps/web/src/panels/properties/PropertiesPanel.tsx
+msgid "Ordenar en fila, columna o grilla"
+msgstr "Tidy up into a row, column or grid"
+
 #: apps/web/src/panels/properties/FramePresets.tsx
 msgid "Orientación"
 msgstr "Orientation"
@@ -3623,6 +3657,10 @@ msgstr "Remove {name}"
 #: apps/web/src/home/HomeCards.tsx
 msgid "Quitar de favoritos"
 msgstr "Remove from favorites"
+
+#: apps/web/src/home/HomeScreen.tsx
+msgid "Quitar del costado"
+msgstr "Remove from sidebar"
 
 #: apps/web/src/versions/VersionsDialog.tsx
 msgid "Quitar del historial"
@@ -3990,6 +4028,14 @@ msgstr "{count} texts changed"
 msgid "Se cambió 1 texto"
 msgstr "1 text changed"
 
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Se nombraron {renamed} capas"
+msgstr "{renamed} layers named"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Se nombró 1 capa"
+msgstr "1 layer named"
+
 #: apps/web/src/find/FindPanel.tsx
 msgid "Se reemplazaron {count} coincidencias"
 msgstr "Replaced {count} matches"
@@ -4122,6 +4168,10 @@ msgstr "No list"
 #: apps/web/src/prototype/PrototypePlayer.tsx
 msgid "Sin marcos para mostrar"
 msgstr "No frames to show"
+
+#: apps/web/src/ai/FreeAi.tsx
+msgid "Sin nombre"
+msgstr "Unnamed"
 
 #: apps/web/src/whiteboard/ConnectorToolbar.tsx
 msgid "Sin punta"

@@ -2,11 +2,14 @@ import type { I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Plural, useLingui } from '@lingui/react/macro';
 import {
+  describeLayer,
   editableTexts,
   imageFill,
   type NodeId,
+  renameLayers,
   rewriteTexts,
   type Session,
+  unnamedLayers,
   updateNodes,
 } from '@oblicua-canvas/core';
 import { visibleRect } from '@oblicua-canvas/renderer/camera';
@@ -20,6 +23,7 @@ import {
   Smile,
   Sparkles,
   SpellCheck,
+  Tags,
   UserRoundCheck,
   WandSparkles,
 } from 'lucide-react';
@@ -28,8 +32,9 @@ import { Button, Checkbox, Label, TextArea, TextField } from 'react-aria-compone
 import { useAccount } from '../account/auth';
 import { loadRenderEngine } from '../canvas/engine';
 import { useViewStore } from '../canvas/view-store';
-import { useDocumentVersion, useSelection } from '../document';
+import { usePanelVersion, useSelection } from '../document';
 import { placeImageFiles } from '../images/place';
+import { isAutomaticName } from '../layer-names';
 import { pushToast } from '../plugins/store';
 import {
   editTexts,
@@ -37,6 +42,7 @@ import {
   generateImage,
   type KindQuota,
   MAX_PROMPT,
+  MAX_TEXTS,
   refreshQuota,
   type TextAction,
   takeBatch,
@@ -131,11 +137,13 @@ interface Proposal {
   readonly id: NodeId;
   readonly before: string;
   readonly after: string;
+  /** Cambia el nombre de la capa, no lo que dice. */
+  readonly name?: true;
 }
 
 function TextTools({ session }: { session: Session }) {
   const { t, i18n } = useLingui();
-  const version = useDocumentVersion(session);
+  const version = usePanelVersion(session);
   const selection = useSelection(session);
   const quota = useFreeAi((state) => state.quota?.cupo.texto);
   const [busy, setBusy] = useState<TextAction>();
@@ -153,6 +161,18 @@ function TextTools({ session }: { session: Session }) {
     });
   }, [session, version, selection]);
   const batch = useMemo(() => takeBatch(found), [found]);
+
+  // Capas que siguen con el nombre automático ("Marco 12"). Describirlas cuesta: recién al pedirlo.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `version` cambia con el documento.
+  const unnamed = useMemo(
+    () =>
+      unnamedLayers(
+        session.doc,
+        selection.length > 0 ? selection : [session.currentPage],
+        isAutomaticName,
+      ),
+    [session, version, selection],
+  );
 
   const actions: readonly { id: TextAction; label: string; icon: ReactNode }[] = [
     { id: 'corregir', label: t`Corregir`, icon: <SpellCheck aria-hidden="true" /> },
@@ -189,9 +209,51 @@ function TextTools({ session }: { session: Session }) {
     }
   };
 
+  const nameLayers = async () => {
+    const language = i18n.locale === 'en' ? 'en' : i18n.locale === 'pt-BR' ? 'pt' : 'es';
+    const action = `nombrar-${language}` as const;
+    setBusy(action);
+    setError(undefined);
+    setNote(undefined);
+    try {
+      const layers = takeBatch(
+        unnamed.slice(0, MAX_TEXTS).map((id) => ({
+          id,
+          name: session.doc.get(id)?.name ?? '',
+          before: describeLayer(session.doc, id, isAutomaticName),
+        })),
+      );
+      const names = await editTexts(
+        action,
+        layers.map((layer) => layer.before),
+      );
+      const changed = layers
+        .map(({ id, name }, index) => ({
+          id,
+          before: name,
+          after: (names[index] ?? '').trim(),
+          name: true as const,
+        }))
+        .filter((item) => item.after !== '' && item.after !== item.before);
+      setSkipped(new Set());
+      setProposals(changed.length > 0 ? changed : undefined);
+      if (changed.length === 0) setNote(t`No hay cambios.`);
+    } catch (caught) {
+      setError(describe(caught, i18n));
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
   const chosen = (proposals ?? []).filter((item) => !skipped.has(item.id));
   const apply = () => {
     if (session.readOnly || session.gestureActive) return;
+    if (chosen.some((item) => item.name)) {
+      const renamed = session.execute(renameLayers, { names: chosen });
+      setProposals(undefined);
+      pushToast(renamed === 1 ? t`Se nombró 1 capa` : t`Se nombraron ${renamed} capas`);
+      return;
+    }
     const count = session.execute(rewriteTexts, { texts: chosen });
     setProposals(undefined);
     pushToast(count === 1 ? t`Se cambió 1 texto` : t`Se cambiaron ${count} textos`);
@@ -218,7 +280,7 @@ function TextTools({ session }: { session: Session }) {
               >
                 <span className="checkbox__box" aria-hidden="true" />
                 <span className="ai-change__texts">
-                  <del>{item.before}</del>
+                  <del>{item.before || t`Sin nombre`}</del>
                   <ins>{item.after}</ins>
                 </span>
               </Checkbox>
@@ -241,7 +303,8 @@ function TextTools({ session }: { session: Session }) {
     );
   }
 
-  const ready = batch.length > 0 && !busy && (quota?.quedan ?? 0) > 0 && !session.readOnly;
+  const available = !busy && (quota?.quedan ?? 0) > 0 && !session.readOnly;
+  const ready = batch.length > 0 && available;
   return (
     <div className="ai-panel__body">
       <Quota quota={quota} />
@@ -279,9 +342,29 @@ function TextTools({ session }: { session: Session }) {
           </Button>
         ))}
       </div>
+      <Button
+        className="ai-action"
+        isDisabled={unnamed.length === 0 || !available}
+        onPress={() => void nameLayers()}
+      >
+        {busy?.startsWith('nombrar') ? (
+          <span className="ai-spinner" aria-hidden="true" />
+        ) : (
+          <Tags aria-hidden="true" />
+        )}
+        {unnamed.length === 0 ? (
+          t`Las capas ya tienen nombre`
+        ) : (
+          <Plural
+            value={Math.min(unnamed.length, MAX_TEXTS)}
+            one="Nombrar # capa"
+            other="Nombrar # capas"
+          />
+        )}
+      </Button>
       {busy ? (
         <p className="ai-panel__hint" role="status">
-          {t`Leyendo tus textos…`}
+          {busy.startsWith('nombrar') ? t`Mirando tus capas…` : t`Leyendo tus textos…`}
         </p>
       ) : null}
       {note ? (
@@ -311,7 +394,7 @@ interface FreeImage {
 
 function ImageTools({ session }: { session: Session }) {
   const { t, i18n } = useLingui();
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const selection = useSelection(session);
   const quota = useFreeAi((state) => state.quota?.cupo.imagen);
   const [prompt, setPrompt] = useState('');

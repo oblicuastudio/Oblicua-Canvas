@@ -1469,6 +1469,11 @@
   font-weight: 700;
 }
 
+.home__projects-grid .home__project-more {
+  top: 12px;
+  right: 12px;
+}
+
 /* Ventanas: tamaño a medida y Configuración */
 .home__size-fields {
   display: grid;

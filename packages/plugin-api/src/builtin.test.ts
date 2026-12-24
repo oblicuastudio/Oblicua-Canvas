@@ -2,11 +2,15 @@ import { createNode, type NodeId, Session, sequentialIds, updateNodes } from '@o
 import type { VectorNetwork } from '@oblicua-canvas/format';
 import { describe, expect, it } from 'vitest';
 import {
+  avatars,
   BUILTIN_PLUGINS,
+  buttonSet,
   calendar,
   chart,
   cleanUp,
+  confetti,
   contrastCheck,
+  darkMode,
   designReview,
   deviceMockup,
   fillerText,
@@ -15,14 +19,18 @@ import {
   isometric,
   organicShapes,
   palette,
+  patterns,
   qrCode,
+  redlines,
   renameLayers,
   repeat,
+  replaceFonts,
   sampleData,
   selectSimilar,
   softShadows,
   table,
   typeScale,
+  wireframes,
 } from './builtin/index';
 import type { PluginEnvironment } from './host';
 import type { PluginBundle } from './manifest';
@@ -515,6 +523,114 @@ describe('plugins incluidos', () => {
     }
     expect(s.doc.parentOf(design)).toBe(s.currentPage);
     expect(node(s, design).transform).toEqual(at(0, 0));
+  });
+
+  it('wireframes: los bloques se suman abajo, en el mismo marco', async () => {
+    const { session: s, send, notes } = await open(wireframes);
+    for (const block of ['header', 'hero', 'cards', 'form', 'pricing', 'footer']) {
+      send({ block, size: 'desktop' });
+    }
+    expect(notes).toEqual([]);
+    expect(top(s)).toHaveLength(1);
+    expect(s.doc.childrenOf(top(s)[0] as NodeId)).toHaveLength(6);
+    send({ block: 'cards', size: 'phone' });
+    expect(top(s)).toHaveLength(2);
+  });
+
+  it('patrones: cada dibujo es un solo vector, también en un marco enorme', async () => {
+    for (const kind of ['dots', 'lines', 'grid', 'zigzag', 'cross']) {
+      const s = Session.create({ idGenerator: sequentialIds('n') });
+      const frame = add(s, 'frame', { size: { width: 6000, height: 4000 } });
+      s.select([frame]);
+      const { send, notes } = await open(patterns, s);
+      send({ kind, step: 8, color: '#112233' });
+      expect(notes, kind).toEqual([{ message: 'Patrón creado', error: false }]);
+      expect(deep(s, frame).map((n) => n.name)).toEqual(['Patrón']);
+    }
+  });
+
+  it('avatares, botones y confeti: crean lo que dicen, en un paso', async () => {
+    const people = await open(avatars);
+    people.send({ kind: 'faces', count: 24 });
+    expect(people.session.doc.childrenOf(top(people.session)[0] as NodeId)).toHaveLength(24);
+    people.session.undo();
+    expect(top(people.session)).toHaveLength(0);
+    const letters = await open(avatars);
+    letters.send({ kind: 'letters', count: 3 });
+    expect(deep(letters.session, top(letters.session)[0] as NodeId)).toHaveLength(6);
+
+    const buttons = await open(buttonSet);
+    buttons.send({ text: 'Pagar', shape: 'round', color: '#ffee00' });
+    const texts = deep(buttons.session, top(buttons.session)[0] as NodeId);
+    expect(texts.filter((n) => n.characters === 'Pagar')).toHaveLength(9);
+
+    const party = await open(confetti);
+    party.send({ palette: 'gold', count: 200 });
+    const [frame] = top(party.session) as [NodeId];
+    expect(deep(party.session, frame).filter((n) => n.name === 'Papelito')).toHaveLength(200);
+  });
+
+  it('modo oscuro: da vuelta la claridad en una copia y respeta los colores vivos', async () => {
+    const s = Session.create({ idGenerator: sequentialIds('n') });
+    const screen = add(s, 'frame', { name: 'Inicio', fills: solid(1) });
+    add(s, 'text', { characters: 'Hola', fills: solid(0) }, screen);
+    add(s, 'rectangle', { fills: solid(0.5, 0.1, 0.95) }, screen);
+    add(
+      s,
+      'text',
+      { characters: 'Pagar', fills: solid(1), size: { width: 20, height: 9 } },
+      screen,
+    );
+    const before = JSON.stringify(deep(s, screen));
+    s.select([screen]);
+    const { send } = await open(darkMode, s);
+    send({});
+    const copy = s.selection[0] as NodeId;
+    const colorOf = (n: Loose) => (n.fills as { color: { r: number; g: number } }[])[0]?.color;
+    const [text, brand, onBrand] = deep(s, copy) as [Loose, Loose, Loose];
+    expect(colorOf(onBrand)?.r).toBe(1);
+    expect(node(s, copy).name).toBe('Inicio · oscuro');
+    expect(colorOf(node(s, copy))?.r).toBeLessThan(0.1);
+    expect(colorOf(text)?.r).toBeGreaterThan(0.9);
+    expect(colorOf(brand)).toMatchObject({ r: 0.5, g: 0.1 });
+    expect(JSON.stringify(deep(s, screen))).toBe(before);
+  });
+
+  it('medidas: ancho y alto de una capa, o la distancia entre dos', async () => {
+    const s = Session.create({ idGenerator: sequentialIds('n') });
+    const a = add(s, 'rectangle', { size: { width: 120, height: 40 } });
+    const b = add(s, 'rectangle', { size: { width: 50, height: 40 }, transform: at(150, 0) });
+    const labels = () => deep(s, s.selection[0] as NodeId).flatMap((n) => n.characters ?? []);
+    const { send, notes } = await open(redlines, s);
+    s.select([a]);
+    send({ kind: 'distance', color: '#ff0000' });
+    expect(notes.at(-1)?.error).toBe(true);
+    send({ kind: 'size', color: '#ff0000' });
+    expect(labels()).toEqual(['120', '40']);
+    s.select([b, a]);
+    send({ kind: 'distance', color: '#ff0000' });
+    expect(labels()).toEqual(['30']);
+  });
+
+  it('cambiar letras: cambia solo la elegida, también en los tramos con otro estilo', async () => {
+    const s = Session.create({ idGenerator: sequentialIds('n') });
+    const styleRuns = [{ start: 0, end: 2, style: { fontFamily: 'Lora' } }];
+    const mixed = add(s, 'text', {
+      characters: 'Hola',
+      style: { fontFamily: 'Roboto' },
+      styleRuns,
+    });
+    const other = add(s, 'text', { characters: 'Chau', style: { fontFamily: 'Poppins' } });
+    const { send, toUi } = await open(replaceFonts, s);
+    expect(toUi.at(-1)).toEqual({
+      fonts: ['Roboto', 'Lora', 'Poppins'].map((name) => ({ name, total: 1 })),
+    });
+    send({ from: 'Lora', to: 'Inter' });
+    expect(node(s, mixed)).toMatchObject({
+      style: { fontFamily: 'Roboto' },
+      styleRuns: [{ start: 0, end: 2, style: { fontFamily: 'Inter' } }],
+    });
+    expect(node(s, other)).toMatchObject({ style: { fontFamily: 'Poppins' } });
   });
 
   it('lo nuevo no tapa lo que ya está en la vista', async () => {

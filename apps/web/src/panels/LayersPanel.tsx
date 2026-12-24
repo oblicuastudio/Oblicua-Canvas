@@ -22,7 +22,7 @@ import {
   Virtualizer,
 } from 'react-aria-components';
 import { useContextMenu } from '../context-menu/store';
-import { useDocumentVersion, useSelection } from '../document';
+import { usePanelVersion, useSelection } from '../document';
 import { NODE_KINDS } from '../nodes';
 import { ancestorsToExpand, dropMove, type LayerItem, layerItems } from './layer-tree';
 import { usePanelStore } from './panel-store';
@@ -37,7 +37,7 @@ const LAYER_TYPE = 'application/x-oblicua-canvas-layer';
  */
 export function LayersPanel({ session }: { session: Session }) {
   const { t } = useLingui();
-  const version = useDocumentVersion(session);
+  const version = usePanelVersion(session);
   const selection = useSelection(session);
   const page = session.currentPage;
   const [expanded, setExpanded] = useState<Set<NodeId>>(() => new Set());

@@ -190,7 +190,11 @@ export class Session {
       if (this.measurer) fitAllTexts(tx, this.measurer, options.measureText);
       fitStickies(tx, true);
       fitShapesWithText(tx, true);
-      if (this.layoutEngine) applyLayoutEverywhere(tx, this.layoutEngine);
+      if (this.layoutEngine) {
+        const start = tx.patches.length;
+        applyLayoutEverywhere(tx, this.layoutEngine);
+        this.refitTexts(tx, this.layoutEngine, start);
+      }
       fitConnectors(tx, true);
     } catch (error) {
       tx.rollback();
@@ -387,7 +391,11 @@ export class Session {
       fitStickies(tx);
       fitShapesWithText(tx);
       // Auto-layout después de medir textos: un hijo que se ajusta usa su tamaño medido.
-      if (this.layoutEngine) applyLayout(tx, this.layoutEngine);
+      if (this.layoutEngine) {
+        const start = tx.patches.length;
+        applyLayout(tx, this.layoutEngine);
+        this.refitTexts(tx, this.layoutEngine, start);
+      }
       // Conectores y sellos al final: siguen a los objetos ya acomodados.
       fitConnectors(tx);
       followStamps(tx);
@@ -399,6 +407,17 @@ export class Session {
       tx.rollback();
       throw error;
     }
+  }
+
+  /**
+   * Un texto que llena el ancho cambia de alto con el ancho que le dio el auto-layout: se vuelve
+   * a medir y se acomoda de nuevo con ese alto. Los anchos ya no cambian: alcanza con una vez.
+   */
+  private refitTexts(tx: Transaction, engine: LayoutEngine, from: number): void {
+    if (!this.measurer) return;
+    const measured = tx.patches.length;
+    fitTexts(tx, this.measurer, from);
+    if (tx.patches.length > measured) applyLayout(tx, engine, measured);
   }
 
   /** Reglas que se aplican al terminar cada cambio local. */

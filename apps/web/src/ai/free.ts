@@ -16,7 +16,10 @@ export type TextAction =
   | 'cercano'
   | 'traducir-es'
   | 'traducir-en'
-  | 'traducir-pt';
+  | 'traducir-pt'
+  | 'nombrar-es'
+  | 'nombrar-en'
+  | 'nombrar-pt';
 
 /** Los mismos topes por pedido que aplica el servidor. */
 export const MAX_TEXTS = 60;

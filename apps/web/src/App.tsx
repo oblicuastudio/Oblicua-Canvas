@@ -41,7 +41,8 @@ import {
   DocumentProvider,
   leaveRoomLink,
   useDocument,
-  useDocumentVersion,
+  useDocumentValue,
+  usePanelVersion,
   useSaveStatus,
   useSelection,
   useSession,
@@ -116,8 +117,7 @@ function Editor() {
   const mode = useEditorMode(session);
   const documentState = useDocument();
   const versions = documentState.status === 'ready' ? documentState.document.versions : undefined;
-  useDocumentVersion(session);
-  const name = session ? session.doc.require(session.doc.rootId).name : '';
+  const name = useDocumentValue(session, () => session?.doc.get(session.doc.rootId)?.name ?? '');
 
   useShortcuts({ session, controller: currentController, openHelp, openPalette });
   useThumbnailAutosave(session);
@@ -573,7 +573,7 @@ function StatusBar() {
 function PrototypePanel({ session }: { session: NonNullable<ReturnType<typeof useSession>> }) {
   const { t } = useLingui();
   const selection = useSelection(session);
-  useDocumentVersion(session);
+  usePanelVersion(session);
   if (selection.length !== 1) {
     return (
       <EmptyState

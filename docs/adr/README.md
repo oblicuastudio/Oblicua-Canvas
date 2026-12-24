@@ -88,5 +88,8 @@
 | 0085 | [Capturas para los agentes (MCP M4)](0085-capturas-para-agentes.md)                                                     | Aceptada                                                  |
 | 0086 | [Avisos de comentarios (la campanita)](0086-avisos-de-comentarios.md)                                                   | Aceptada                                                  |
 | 0087 | [Plugins incluidos para todos](0087-plugins-incluidos.md)                                                               | Aceptada                                                  |
+| 0088 | [Nombrar capas con la IA y proyectos fijados](0088-nombrar-capas-y-proyectos-fijados.md)                                | Aceptada                                                  |
+| 0089 | [Escribir y mover sin trabas](0089-paneles-sin-trabas.md)                                                               | Aceptada                                                  |
+| 0090 | [Auto-layout, grilla y alineamientos como en Figma](0090-auto-layout-como-figma.md)                                     | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

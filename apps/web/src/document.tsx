@@ -12,6 +12,7 @@ import { useAppView } from './app-view';
 import { type BenchConfig, benchConfig } from './bench';
 import { SYNC_URL, trackRemote } from './collab/collab';
 import { clearRoomLink, type RoomLinkParams, readRoomLink } from './collab/link';
+import { type TextEditing, useTextEditStore } from './text/edit-store';
 
 /** Documento abierto en el editor: guardado en el dispositivo o, al medir, solo en memoria. */
 export type EditorDocument = Pick<OpenDocument, 'id' | 'session' | 'close'> & {
@@ -247,6 +248,135 @@ export function useDocumentVersion(session: Session | undefined): number {
       : noop,
     () => session?.doc.version ?? -1,
   );
+}
+
+/**
+ * Un dato chico del documento (un texto, un número): el componente se vuelve a pintar solo cuando
+ * ese dato cambia, no con cada cambio del documento.
+ */
+export function useDocumentValue<T extends string | number | boolean | undefined>(
+  session: Session | undefined,
+  read: () => T,
+): T {
+  return useSyncExternalStore(
+    session
+      ? (notify) => {
+          const stop = session.onChange(notify);
+          return () => {
+            stop();
+          };
+        }
+      : noop,
+    read,
+  );
+}
+
+/** Dos cambios más juntos que esto (sin contar lo que tardó en pintar) son una ráfaga. */
+const BURST_MS = 300;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** ¿El teclado está en el lienzo? (la edición de textos también vive ahí) */
+const canvasHasKeyboard = () => document.activeElement?.closest('main') instanceof Element;
+
+const bursts = new WeakMap<Session, (notify: () => void) => () => void>();
+
+/**
+ * Avisos para los paneles (ADR 0089). El primer cambio avisa enseguida; si siguen otros pegados
+ * (escribir un texto, mover con las flechas), se juntan: pintar los paneles cuesta mucho más que
+ * el cambio, y con cada letra trababa las computadoras lentas. La pausa sale de lo que tarda en
+ * pintar esta computadora: en una rápida casi no se nota. Con el foco en un panel no se junta
+ * nada: un campo o un deslizador tiene que mostrar al instante lo que cambia.
+ */
+function panelChanges(session: Session): (notify: () => void) => () => void {
+  const known = bursts.get(session);
+  if (known) return known;
+  const listeners = new Set<() => void>();
+  let stop: (() => void) | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let waitingSince: number | undefined;
+  /** Lo que tardó en pintar la última vez; mientras se mide, `painting`. */
+  let cost = 40;
+  let painting = false;
+  let quietSince = Number.NEGATIVE_INFINITY;
+  const reset = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    waitingSince = undefined;
+  };
+  const flush = () => {
+    reset();
+    const start = performance.now();
+    for (const listener of [...listeners]) listener();
+    if (painting) return;
+    painting = true;
+    // React pinta antes de la próxima tarea.
+    setTimeout(() => {
+      quietSince = performance.now();
+      cost = quietSince - start;
+      painting = false;
+    });
+  };
+  const onChange = () => {
+    const now = performance.now();
+    const inBurst = painting || now - quietSince < BURST_MS;
+    quietSince = now;
+    if (!inBurst || !canvasHasKeyboard()) {
+      flush();
+      return;
+    }
+    waitingSince ??= now;
+    clearTimeout(timer);
+    const pause = clamp(cost * 1.5, 50, 250);
+    const longest = waitingSince + clamp(cost * 8, 250, 1000);
+    timer = setTimeout(flush, Math.max(0, Math.min(pause, longest - now)));
+  };
+  /** Antes de un clic o de cambiar el foco se ve lo pendiente: un botón no actúa sobre algo viejo. */
+  const settle = () => {
+    if (timer !== undefined) flush();
+  };
+  const subscribe = (notify: () => void) => {
+    listeners.add(notify);
+    if (!stop) {
+      const stopDocument = session.onChange(onChange);
+      const stopEditing = useTextEditStore.subscribe((state, previous) => {
+        if (state.editing === previous.editing) return;
+        // Empezar o terminar de editar se ve enseguida; mover el cursor es parte de la ráfaga.
+        if (state.editing?.id !== previous.editing?.id) flush();
+        else onChange();
+      });
+      window.addEventListener('pointerdown', settle, true);
+      window.addEventListener('focusin', settle, true);
+      stop = () => {
+        window.removeEventListener('pointerdown', settle, true);
+        window.removeEventListener('focusin', settle, true);
+        stopDocument();
+        stopEditing();
+      };
+    }
+    return () => {
+      listeners.delete(notify);
+      if (listeners.size > 0) return;
+      stop?.();
+      stop = undefined;
+      reset();
+    };
+  };
+  bursts.set(session, subscribe);
+  return subscribe;
+}
+
+/** Como `useDocumentVersion`, pero en una ráfaga de cambios desde el lienzo pinta cada tanto. */
+export function usePanelVersion(session: Session | undefined): number {
+  return useSyncExternalStore(
+    session ? panelChanges(session) : noop,
+    () => session?.doc.version ?? -1,
+  );
+}
+
+/** El texto que se está editando, para los paneles: al ritmo de `usePanelVersion`. */
+export function usePanelTextEditing(session: Session): TextEditing | undefined {
+  return useSyncExternalStore(panelChanges(session), () => useTextEditStore.getState().editing);
 }
 
 const EMPTY: readonly NodeId[] = [];

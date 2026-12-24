@@ -3,6 +3,16 @@ import type { PluginBundle } from '../manifest';
 import { cleanUp } from './clean';
 import { contrastCheck, palette } from './color';
 import { calendar, chart, table } from './data';
+import {
+  avatars,
+  buttonSet,
+  confetti,
+  darkMode,
+  patterns,
+  redlines,
+  replaceFonts,
+  wireframes,
+} from './extra';
 import { designReview, flowArrows, renameLayers, repeat, selectSimilar } from './layers';
 import { qrCode } from './qr';
 import { organicShapes } from './shapes';
@@ -17,16 +27,24 @@ export const BUILTIN_PLUGINS: readonly PluginBundle[] = [
   table,
   qrCode,
   calendar,
+  avatars,
+  wireframes,
+  buttonSet,
   palette,
   gradients,
   softShadows,
   typeScale,
+  darkMode,
+  replaceFonts,
   organicShapes,
+  patterns,
+  confetti,
   isometric,
   deviceMockup,
   repeat,
   gridExample,
   flowArrows,
+  redlines,
   contrastCheck,
   designReview,
   selectSimilar,
@@ -36,10 +54,14 @@ export const BUILTIN_PLUGINS: readonly PluginBundle[] = [
 ];
 
 export {
+  avatars,
+  buttonSet,
   calendar,
   chart,
   cleanUp,
+  confetti,
   contrastCheck,
+  darkMode,
   designReview,
   deviceMockup,
   fillerText,
@@ -48,12 +70,16 @@ export {
   isometric,
   organicShapes,
   palette,
+  patterns,
   qrCode,
+  redlines,
   renameLayers,
   repeat,
+  replaceFonts,
   sampleData,
   selectSimilar,
   softShadows,
   table,
   typeScale,
+  wireframes,
 };

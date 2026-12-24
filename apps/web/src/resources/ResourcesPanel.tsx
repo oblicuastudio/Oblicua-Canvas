@@ -85,7 +85,7 @@ import {
 } from 'react-aria-components';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useOblicuaAi } from '../ai/OblicuaPanel';
-import { useDocumentVersion, useSelection } from '../document';
+import { usePanelVersion, useSelection } from '../document';
 import { pickImages, placeImageFiles } from '../images/place';
 import { useAssetUrl } from '../images/react';
 import { type CreatableKind, creationArgs, nextName, readableInk } from '../nodes';
@@ -521,7 +521,7 @@ function TextStyles({ session }: { session: Session }) {
     { label: t`Leyenda`, fontSize: 12, fontWeight: 500 },
   ];
   const textStyles = stylesOf(session.doc).filter((style) => style.type === 'text');
-  useDocumentVersion(session);
+  usePanelVersion(session);
 
   const insert = (label: string, style: Record<string, unknown>, place = defaultPlace(session)) => {
     if (session.readOnly) return;
@@ -619,7 +619,7 @@ function uploadedImages(session: Session): Uploaded[] {
 
 function Uploads({ session }: { session: Session }) {
   const { t } = useLingui();
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const images = uploadedImages(session);
   const upload = async () => {
     const files = await pickImages();
@@ -695,7 +695,7 @@ const fillWithVariable = defineCommand<
 
 function Brand({ session }: { session: Session }) {
   const { t } = useLingui();
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const selection = useSelection(session);
   const styles = stylesOf(session.doc).filter((style) => style.type === 'paint');
   const collections = collectionsOf(session.doc);

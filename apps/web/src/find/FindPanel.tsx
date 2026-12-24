@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useRef } from 'react';
 import { Input, SearchField, TextField, ToggleButton } from 'react-aria-components';
 import { useViewStore } from '../canvas/view-store';
-import { useDocumentVersion } from '../document';
+import { usePanelVersion } from '../document';
 import { pushToast } from '../plugins/store';
 import { useToolStore } from '../tools';
 import { useFindStore } from './store';
@@ -33,7 +33,7 @@ function FindPanelContent({ session }: { session: Session }) {
   const { t } = useLingui();
   const find = useFindStore();
   const readOnly = useToolStore((state) => state.readOnly);
-  const version = useDocumentVersion(session);
+  const version = usePanelVersion(session);
   const input = useRef<HTMLInputElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `version` cambia con el documento.

@@ -212,6 +212,17 @@ export async function renameProject(id: string, name: string): Promise<void> {
   );
 }
 
+/** Fija el proyecto en el costado del Inicio, o lo saca (sigue en Proyectos). */
+export async function pinProject(id: string, pinned: boolean): Promise<void> {
+  await saveProjects(
+    useProjects.getState().projects.map((project) => {
+      if (project.id !== id) return project;
+      const { pinned: _pinned, ...rest } = project;
+      return pinned ? rest : { ...rest, pinned: false };
+    }),
+  );
+}
+
 /** Borra el proyecto; sus archivos quedan en Tus archivos, sin proyecto. */
 export async function deleteProject(id: string, entries: readonly Entry[]): Promise<void> {
   await saveProjects(useProjects.getState().projects.filter((project) => project.id !== id));

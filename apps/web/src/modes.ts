@@ -1,7 +1,7 @@
 import { createPage, defineCommand, type NodeId, type Session } from '@oblicua-canvas/core';
 import { create } from 'zustand';
 import { setDevMode, useDevMode } from './devmode/devmode';
-import { useDocumentVersion, useSelection } from './document';
+import { useDocumentValue, useSelection } from './document';
 import type { ToolId } from './tools';
 
 /**
@@ -82,8 +82,9 @@ export function currentMode(session: Session | undefined): EditorMode {
 export function useEditorMode(session: Session | undefined): EditorMode {
   useDevMode((state) => state.active);
   useModeStore((state) => state.prototype);
-  useDocumentVersion(session);
+  // Cambiar de página también avisa por la selección.
   useSelection(session);
+  useDocumentValue(session, () => isWhiteboardPage(session));
   return currentMode(session);
 }
 

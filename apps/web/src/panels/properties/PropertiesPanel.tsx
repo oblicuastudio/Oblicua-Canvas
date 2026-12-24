@@ -6,6 +6,8 @@ import {
   type AlignEdge,
   alignNodes,
   type Command,
+  canAlign,
+  canDistribute,
   distributeNodes,
   type Gesture,
   invert,
@@ -38,6 +40,7 @@ import {
   AlignStartHorizontal,
   AlignStartVertical,
   AlignVerticalDistributeCenter,
+  Grid2x2,
   type LucideIcon,
   RotateCw,
   Scan,
@@ -46,8 +49,8 @@ import {
 import { useRef, useState } from 'react';
 import { Button, Checkbox, Dialog, DialogTrigger, Popover } from 'react-aria-components';
 import { useViewStore } from '../../canvas/view-store';
-import { useDocumentVersion, useSelection } from '../../document';
-import { rotateEach } from '../../interaction/commands';
+import { usePanelTextEditing, usePanelVersion, useSelection } from '../../document';
+import { rotateEach, tidyNodes } from '../../interaction/commands';
 import { frameAngle, type SelectionFrame, selectionFrame } from '../../interaction/frame';
 import { useTextEditStore } from '../../text/edit-store';
 import { useToolStore } from '../../tools';
@@ -98,13 +101,13 @@ const numeric = (value: Mixed<number> | undefined): number | null =>
  */
 export function PropertiesPanel({ session }: { session: Session }) {
   const { t } = useLingui();
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const selection = useSelection(session);
   const tool = useToolStore((state) => state.active);
   const doc = session.doc;
   const ids = selection.filter((id) => doc.has(id));
 
-  const editing = useTextEditStore((state) => state.editing);
+  const editing = usePanelTextEditing(session);
   const applyTextStyle = useTextEditStore((state) => state.applyStyle);
 
   // Con la herramienta Marco, el panel ofrece tamaños predefinidos (como en Figma).
@@ -314,6 +317,9 @@ const ALIGN_BUTTONS: { edge: AlignEdge; label: MessageDescriptor; Icon: LucideIc
 function AlignBar({ session, ids }: { session: Session; ids: readonly NodeId[] }) {
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
+  // Lo que no haría nada se ve apagado: una capa sola en la página, o las de un auto-layout.
+  const canMove = canAlign(session.doc, ids);
+  const canSpread = canDistribute(session.doc, ids);
   return (
     <div className="align-bar" role="toolbar" aria-label={t`Alinear y distribuir`}>
       {ALIGN_BUTTONS.map(({ edge, label, Icon }) => (
@@ -321,6 +327,7 @@ function AlignBar({ session, ids }: { session: Session; ids: readonly NodeId[] }
           key={edge}
           className="icon-button"
           aria-label={i18n._(label)}
+          isDisabled={!canMove}
           onPress={() => run(session, alignNodes, { ids, edge })}
         >
           <Icon aria-hidden="true" />
@@ -329,7 +336,7 @@ function AlignBar({ session, ids }: { session: Session; ids: readonly NodeId[] }
       <Button
         className="icon-button"
         aria-label={t`Distribuir en horizontal`}
-        isDisabled={ids.length < 3}
+        isDisabled={!canSpread}
         onPress={() => run(session, distributeNodes, { ids, axis: 'x' })}
       >
         <AlignHorizontalDistributeCenter aria-hidden="true" />
@@ -337,10 +344,18 @@ function AlignBar({ session, ids }: { session: Session; ids: readonly NodeId[] }
       <Button
         className="icon-button"
         aria-label={t`Distribuir en vertical`}
-        isDisabled={ids.length < 3}
+        isDisabled={!canSpread}
         onPress={() => run(session, distributeNodes, { ids, axis: 'y' })}
       >
         <AlignVerticalDistributeCenter aria-hidden="true" />
+      </Button>
+      <Button
+        className="icon-button"
+        aria-label={t`Ordenar en fila, columna o grilla`}
+        isDisabled={ids.length < 2 || !canMove}
+        onPress={() => run(session, tidyNodes, { ids })}
+      >
+        <Grid2x2 aria-hidden="true" />
       </Button>
     </div>
   );

@@ -33,6 +33,8 @@ export interface AccountProject {
   readonly id: string;
   readonly name: string;
   readonly createdAt: number;
+  /** `false`: no se ve en el costado del Inicio. Sin el dato, está fijado. */
+  readonly pinned?: false;
 }
 
 export interface AccountStore {

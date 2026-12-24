@@ -42,7 +42,7 @@ import {
 } from '../nodes';
 import type { EditPlacement } from '../text/editor';
 import type { ToolId } from '../tools';
-import { type DragNodesArgs, dragNodes } from './commands';
+import { type DragNodesArgs, dragNodes, stepInLayout, stepsInLayout } from './commands';
 import { ConnectorTool, type ConnectorView } from './connector-tool';
 import { type DrawSettings, DrawTool } from './draw-tool';
 import {
@@ -613,7 +613,10 @@ export class Interaction {
   /** Empuja la selección (flechas): 1 px, o 10 con Mayús. */
   nudge(dx: number, dy: number): boolean {
     if (this.session.selection.length === 0 || this.busy) return false;
-    this.session.execute(translateNodes, { dx, dy });
+    // Dentro de un auto-layout la posición no se elige: las flechas cambian el orden.
+    const ids = this.session.selection;
+    if (stepsInLayout(this.session.doc, ids)) this.session.execute(stepInLayout, { ids, dx, dy });
+    else this.session.execute(translateNodes, { dx, dy });
     return true;
   }
 

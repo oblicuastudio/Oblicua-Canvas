@@ -91,7 +91,7 @@ if (selection.length === 0) {
   const sorted = [...selection].sort((a, b) => (a.y - b.y) || (a.x - b.x));
   const base = sorted[0].name.replace(/\\s*\\d+$/, '') || 'Capa';
   sorted.forEach((node, i) => oblicua.update(node.id, { name: base + ' ' + (i + 1) }));
-  oblicua.notify(sorted.length + ' capas renombradas');
+  oblicua.notify(sorted.length === 1 ? '1 capa renombrada' : sorted.length + ' capas renombradas');
 }
 oblicua.closePlugin();
 `,

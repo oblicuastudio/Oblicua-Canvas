@@ -39,7 +39,9 @@ async function fakeAi(page: Page, options: { images?: number } = {}) {
     const body = route.request().postDataJSON() as { accion: string; textos: string[] };
     asked.push(body);
     texts--;
-    const fixed = body.textos.map((text) => text.replace('sesion', 'sesión'));
+    const fixed = body.accion.startsWith('nombrar')
+      ? body.textos.map((_, index) => `Tarjeta ${'abc'[index]}`)
+      : body.textos.map((text) => text.replace('sesion', 'sesión'));
     return route.fulfill({ json: { textos: fixed, ...quota() } });
   });
   await page.route('**/api/ia/imagen', (route) => {
@@ -96,6 +98,32 @@ test.describe('IA gratis', () => {
     await page.keyboard.press('Control+z');
     await panel.getByRole('button', { name: 'Corregir' }).click();
     await expect(changes.getByRole('listitem')).toHaveCount(1);
+    errors.check();
+  });
+
+  test('nombrar las capas que nadie nombró, y deshacer', async ({ page }) => {
+    const errors = collectErrors(page);
+    await signedIn(page);
+    const asked = await fakeAi(page);
+    await page.goto('/?editor');
+    await expect(canvas(page)).toHaveAttribute('data-ready', '');
+    await page.keyboard.press('r');
+    await canvas(page).click({ position: { x: 420, y: 200 } });
+    await page.keyboard.press('Escape');
+    await expect(layer(page, 'Rectángulo 1')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Usar OBLICUA AI' }).click();
+    const panel = page.getByRole('region', { name: 'OBLICUA AI' });
+    await panel.getByRole('button', { name: 'Nombrar 1 capa' }).click();
+    const changes = panel.getByRole('list', { name: 'Cambios propuestos' });
+    await expect(changes).toContainText('Rectángulo 1');
+    expect(asked).toEqual([{ accion: 'nombrar-es', textos: ['rectangle; 100x100; top level'] }]);
+    await panel.getByRole('button', { name: 'Aplicar 1 cambio' }).click();
+    await expect(layer(page, 'Tarjeta a')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Las capas ya tienen nombre' })).toBeDisabled();
+    await canvas(page).focus();
+    await page.keyboard.press('Control+z');
+    await expect(layer(page, 'Rectángulo 1')).toBeVisible();
     errors.check();
   });
 

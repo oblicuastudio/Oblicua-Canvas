@@ -7,7 +7,7 @@ import { Button, EmptyState } from '@oblicua-canvas/ui';
 import { Check, MousePointerClick } from 'lucide-react';
 import { useState } from 'react';
 import { useViewStore } from '../canvas/view-store';
-import { useDocumentVersion, useSelection } from '../document';
+import { usePanelVersion, useSelection } from '../document';
 import { download } from '../files/files';
 import { NODE_KINDS } from '../nodes';
 import { CodeSection } from './CodeSection';
@@ -43,7 +43,7 @@ export function InspectPanel({ session }: { session: Session }) {
   const { t } = useLingui();
   const { i18n: runtime } = useLinguiRuntime();
   const selection = useSelection(session);
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const [copied, copy] = useCopy();
   const [exporting, setExporting] = useState(false);
 

@@ -410,6 +410,16 @@ const DEFINITIONS: readonly Definition[] = [
     needsSelection: true,
     edits: true,
   },
+  {
+    id: 'tidy',
+    label: msg`Ordenar en fila, columna o grilla`,
+    section: S.align,
+    keywords: 'tidy up grilla grid emparejar espaciado',
+    keys: [],
+    action: { type: 'tidy' },
+    needsSelection: true,
+    edits: true,
+  },
   // Vista
   zoom('in', msg`Acercar`, [['mod', '+']]),
   zoom('out', msg`Alejar`, [['mod', '−']]),

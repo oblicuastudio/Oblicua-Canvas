@@ -28,6 +28,8 @@ export interface CloudProject {
   id: string;
   name: string;
   createdAt: number;
+  /** `false`: no se ve en el costado del Inicio. Sin el dato, está fijado. */
+  pinned?: false;
 }
 
 interface CloudState {

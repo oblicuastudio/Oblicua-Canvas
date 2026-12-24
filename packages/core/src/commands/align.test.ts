@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sequentialIds } from '../ids';
 import { Session } from '../session/session';
 import { exampleFile } from '../testing/fixtures';
-import { alignNodes, distributeNodes } from './align';
+import { alignNodes, canAlign, distributeNodes } from './align';
 import { createNode } from './nodes';
 
 function session() {
@@ -37,6 +37,31 @@ describe('alinear', () => {
     const before = s.toFile();
     s.execute(alignNodes, { ids: ['vector000001'], edge: 'left' });
     expect(s.toFile()).toEqual(before);
+  });
+});
+
+describe('qué se puede alinear', () => {
+  it('una capa sola en la página no, y las de un auto-layout tampoco', () => {
+    const s = Session.create({ idGenerator: sequentialIds('q') });
+    const size = { width: 100, height: 100 };
+    const frame = s.execute(createNode, {
+      type: 'frame',
+      props: { size, layout: { mode: 'vertical' } },
+    });
+    const make = (props: object = {}) =>
+      s.execute(createNode, {
+        type: 'rectangle',
+        parent: frame,
+        props: { size: { width: 11, height: 11 }, ...props },
+      });
+    const [a, b] = [make(), make()];
+    const free = make({ layoutChild: { absolute: true } });
+    expect(canAlign(s.doc, [frame])).toBe(false);
+    expect(canAlign(s.doc, [a, b])).toBe(false);
+    expect(canAlign(s.doc, [free])).toBe(true);
+    // Centrar 11 en 100 da 44,5: queda en un píxel entero.
+    s.execute(alignNodes, { ids: [free], edge: 'center' });
+    expect(box(s, free)?.x).toBe(45);
   });
 });
 

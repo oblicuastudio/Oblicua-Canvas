@@ -147,6 +147,19 @@ test.describe('inicio', () => {
     await expect(proyecto.getByRole('listitem')).toHaveCount(1);
     await expect(proyecto.getByRole('button', { name: 'Abrir Pitch' })).toBeVisible();
 
+    // Quitarlo del costado no lo borra: sigue en Proyectos, y desde ahí se vuelve a fijar.
+    const costado = page.getByRole('complementary', { name: 'Navegación del inicio' });
+    const menu = 'Más opciones para el proyecto Clientes';
+    await costado.getByRole('button', { name: menu }).click();
+    await page.getByRole('menuitem', { name: 'Quitar del costado' }).click();
+    await expect(costado.getByRole('button', { name: /^Clientes/ })).toHaveCount(0);
+    await page.reload();
+    await expect(costado.getByText('Fija un proyecto desde su menú')).toBeVisible();
+    await costado.getByRole('button', { name: 'Proyectos', exact: true }).click();
+    await page.getByRole('main').getByRole('button', { name: menu }).click();
+    await page.getByRole('menuitem', { name: 'Fijar en el costado' }).click();
+    await costado.getByRole('button', { name: /^Clientes/ }).click();
+
     // Abrir el archivo renombrado muestra el nombre nuevo.
     await proyecto.getByRole('button', { name: 'Abrir Pitch' }).click();
     await expect(page).toHaveTitle('Pitch — Oblicua Canvas');

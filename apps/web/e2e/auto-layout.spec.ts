@@ -15,10 +15,10 @@ import {
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Propiedades' });
 const field = (page: Page, name: string) => panel(page).getByRole('textbox', { name, exact: true });
 
-/** Dos rectángulos de 100 × 100 en la misma fila (x = 100 y x = 300, y = 100). */
+/** Dos rectángulos de 100 × 100 en la misma fila, con 10 px entre ellos (x = 100 y x = 210). */
 async function twoRectangles(page: Page): Promise<void> {
   await createWith(page, 'r', 100, 100);
-  await createWith(page, 'r', 300, 100);
+  await createWith(page, 'r', 210, 100);
 }
 
 /** Elige una capa dentro de un marco con Ctrl/⌘ + clic en el lienzo. */
@@ -39,21 +39,24 @@ test.describe('auto-layout', () => {
   });
 
   test('Mayús+A envuelve la selección en un marco que la acomoda', async ({ page }) => {
-    await twoRectangles(page);
-    await expectPixel(page, 350, 150, SHAPE);
+    await createWith(page, 'r', 100, 100);
+    await createWith(page, 'r', 240, 100);
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.press('Shift+a');
 
+    // Horizontal y con el espacio que ya tenían: no se mueve nada.
     await expect(layer(page, 'Marco 1')).toBeVisible();
-    // Horizontal, espacio de 10 y sin margen: el segundo empieza 10 px después del primero.
+    await expect(field(page, 'Espacio entre elementos')).toHaveValue('40');
     await expectPixel(page, 150, 150, SHAPE);
-    await expectPixel(page, 205, 150, BACKGROUND);
-    await expectPixel(page, 260, 150, SHAPE);
-    await expectPixel(page, 350, 150, BACKGROUND);
+    await expectPixel(page, 220, 150, BACKGROUND);
+    await expectPixel(page, 290, 150, SHAPE);
 
-    await pickAt(page, 260, 150);
-    await expect(field(page, 'Posición X')).toHaveValue('210');
-    await expect(field(page, 'Posición Y')).toHaveValue('100');
+    // Con las flechas cambia el orden.
+    await pickAt(page, 290, 150);
+    await expect(field(page, 'Posición X')).toHaveValue('240');
+    await canvas(page).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(field(page, 'Posición X')).toHaveValue('100');
   });
 
   test('el espacio entre elementos del panel reacomoda y se deshace', async ({ page }) => {
@@ -111,11 +114,32 @@ test.describe('auto-layout', () => {
     await expect(field(page, 'Ancho')).toHaveValue('100');
 
     await panel(page)
-      .getByRole('button', { name: /Ajuste horizontal/ })
+      .getByRole('radiogroup', { name: 'Ajuste horizontal' })
+      .getByRole('radio', { name: 'Llenar' })
       .click();
-    await page.getByRole('option', { name: 'Llenar' }).click();
     await expect(field(page, 'Ancho')).toHaveValue('200');
     await expect(field(page, 'Alto')).toHaveValue('100');
+  });
+
+  test('una grilla: columnas por cantidad y alineación en la celda', async ({ page }) => {
+    await createWith(page, 'f', 100, 100);
+    await page.keyboard.press('Shift+a');
+    await createWith(page, 'r', 120, 120);
+    await page.keyboard.press('Shift+Enter');
+    await panel(page).getByRole('radio', { name: 'Cuadrícula' }).click();
+    const columns = field(page, 'Cantidad de columnas');
+    await expect(columns).toHaveValue('2');
+    await columns.fill('1');
+    await columns.press('Enter');
+    await expect(field(page, 'Ancho de las columnas')).toHaveValue('1fr');
+    // El marco mide 200: en el centro de su única columna, x = 100 + (200 − 100) / 2.
+    await panel(page).getByRole('button', { name: 'Arriba al centro' }).click();
+    await pickAt(page, 200, 150);
+    await expect(field(page, 'Posición X')).toHaveValue('150');
+    // Un hijo de un auto-layout no se alinea suelto.
+    await expect(
+      panel(page).getByRole('button', { name: 'Alinear a la izquierda', exact: true }),
+    ).toBeDisabled();
   });
 
   test('Alt+Mayús+A y el botón − quitan el auto-layout, el + lo vuelve a agregar', async ({

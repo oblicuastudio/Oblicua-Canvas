@@ -229,13 +229,13 @@ describe('organizar el Inicio con la cuenta', () => {
     expect(await (await call(api, 'GET', path, ana)).json()).toEqual({ proyectos: [] });
     const proyectos = [
       { id: 'p-1', name: '  Clientes  ', createdAt: 1_000 },
-      { id: 'p-2', name: 'Personal', createdAt: 2_000 },
+      { id: 'p-2', name: 'Personal', createdAt: 2_000, pinned: false },
     ];
     expect((await call(api, 'PUT', path, ana, { proyectos })).status).toBe(200);
     expect(await (await call(api, 'GET', path, ana)).json()).toEqual({
       proyectos: [
         { id: 'p-1', name: 'Clientes', createdAt: 1_000 },
-        { id: 'p-2', name: 'Personal', createdAt: 2_000 },
+        { id: 'p-2', name: 'Personal', createdAt: 2_000, pinned: false },
       ],
     });
     expect(await (await call(api, 'GET', path, beto)).json()).toEqual({ proyectos: [] });

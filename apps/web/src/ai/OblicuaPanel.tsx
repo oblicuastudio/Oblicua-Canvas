@@ -22,7 +22,7 @@ import { create } from 'zustand';
 import { loadRenderEngine } from '../canvas/engine';
 import { useViewStore } from '../canvas/view-store';
 import { useCollabStore } from '../collab/collab';
-import { useDocumentVersion, useSelection } from '../document';
+import { usePanelVersion, useSelection } from '../document';
 import { placeImageFiles } from '../images/place';
 import { IconChoice } from '../panels/properties/IconChoice';
 import { FreeAi } from './FreeAi';
@@ -273,7 +273,7 @@ function Studio({ session, apiKey }: { session: Session; apiKey: string }) {
   const { t, i18n } = useLingui();
   const setKey = useOblicuaAi((state) => state.setKey);
   const client = useMemo(() => new OblicuaClient({ key: apiKey }), [apiKey]);
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const selection = useSelection(session);
   const selected = selection.length === 1 ? selection[0] : undefined;
   const origin = provenanceOf(session, selected);

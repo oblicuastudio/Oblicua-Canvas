@@ -5,7 +5,7 @@ import { Button, Select } from '@oblicua-canvas/ui';
 import { Check, Copy, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useViewStore } from '../canvas/view-store';
-import { useDocumentVersion } from '../document';
+import { usePanelVersion } from '../document';
 import { download } from '../files/files';
 import { assetStore, extensionOf } from '../images/assets';
 
@@ -52,7 +52,7 @@ const assetFileName = (key: string) => {
  */
 export function CodeSection({ session, id, css, tokens, copied, copy }: CodeSectionProps) {
   const { t } = useLingui();
-  const version = useDocumentVersion(session);
+  const version = usePanelVersion(session);
   const [language, setLanguage] = useState<Language>('css');
   const [files, setFiles] = useState<readonly CodeFile[]>([]);
 

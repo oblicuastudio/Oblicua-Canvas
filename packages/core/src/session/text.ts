@@ -27,10 +27,10 @@ const EPSILON = 1e-3;
  * contenido, estilo o modo cambiado; en "alto automático", también su ancho) y guarda su
  * tamaño. Solo se mide lo que se editó: los demás textos conservan su tamaño guardado.
  */
-export function fitTexts(tx: Transaction, measurer: TextMeasurer): void {
+export function fitTexts(tx: Transaction, measurer: TextMeasurer, from = 0): void {
   const doc = tx.doc;
   const touched = new Set<NodeId>();
-  for (const patch of tx.patches) {
+  for (const patch of tx.patches.slice(from)) {
     if (patch.op === 'create' && patch.node.type === 'text') touched.add(patch.node.id);
     if (patch.op !== 'set') continue;
     if (MEASURED_KEYS.has(patch.key)) touched.add(patch.id);

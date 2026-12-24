@@ -40,7 +40,7 @@ import { useContextMenu } from './context-menu/store';
 import { toggleDevMode } from './devmode/devmode';
 import { fileActions } from './files/actions';
 import { useFindStore } from './find/store';
-import { addAutoLayout } from './interaction/commands';
+import { addAutoLayout, tidyNodes } from './interaction/commands';
 import { CREATION_TOOLS, nextName } from './nodes';
 import { usePanelStore } from './panels/panel-store';
 import { pluginActions } from './plugins/actions';
@@ -114,6 +114,7 @@ export type ShortcutAction =
   | { type: 'arrange'; action: ArrangeAction }
   | { type: 'align'; edge: AlignEdge }
   | { type: 'distribute'; axis: 'x' | 'y' }
+  | { type: 'tidy' }
   | { type: 'rulers' }
   | { type: 'view'; option: ViewOption }
   | { type: 'devmode' }
@@ -629,6 +630,10 @@ export function performAction(action: ShortcutAction, context: ActionContext): b
     case 'distribute':
       if (busy || !selected) return selected;
       session.execute(distributeNodes, { axis: action.axis });
+      return true;
+    case 'tidy':
+      if (busy || !selected) return selected;
+      session.execute(tidyNodes, { ids: session.selection });
       return true;
     case 'layout':
       if (busy || !selected) return selected;

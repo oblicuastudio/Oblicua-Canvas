@@ -216,7 +216,12 @@ export function createAccountApi(options: AccountApiOptions) {
         return fail(400, 'Proyecto inválido');
       }
       ids.add(entry.id);
-      list.push({ id: entry.id, name, createdAt: validTime(entry.createdAt) ?? now() });
+      list.push({
+        id: entry.id,
+        name,
+        createdAt: validTime(entry.createdAt) ?? now(),
+        ...(entry.pinned === false ? { pinned: false } : {}),
+      });
     }
     await store.setProjects(user.id, list);
     return json(200, { ok: true });

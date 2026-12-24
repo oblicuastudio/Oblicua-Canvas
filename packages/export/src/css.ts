@@ -260,6 +260,10 @@ export function nodeCss(doc: DocumentStore, id: NodeId, options: NodeCssOptions 
       if (layout.rows.length > 0) add('grid-template-rows', layout.rows.map(track).join(' '));
       if (layout.gap) add('column-gap', px(layout.gap));
       if (layout.counterGap) add('row-gap', px(layout.counterGap));
+      if (layout.primaryAlign === 'center' || layout.primaryAlign === 'end') {
+        add('justify-items', layout.primaryAlign);
+      }
+      if (layout.counterAlign !== 'start') add('align-items', layout.counterAlign);
     } else {
       add('display', 'flex');
       add('flex-direction', layout.mode === 'horizontal' ? 'row' : 'column');

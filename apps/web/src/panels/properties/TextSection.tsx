@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button, Group, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
+import { usePanelTextEditing } from '../../document';
 import { useFonts } from '../../fonts/react';
 import type { FontService } from '../../fonts/service';
 import { WEIGHT_NAMES } from '../../fonts/sources';
@@ -80,7 +81,7 @@ type TextNode = NodePropsOf<'text'>;
 export function TextSection({ session, ids }: { session: Session; ids: readonly NodeId[] }) {
   const { t } = useLingui();
   const fonts = useFonts();
-  const editing = useTextEditStore((state) => state.editing);
+  const editing = usePanelTextEditing(session);
   const applyStyle = useTextEditStore((state) => state.applyStyle);
   const texts = ids
     .map((id) => session.doc.get(id))

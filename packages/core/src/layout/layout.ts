@@ -1,5 +1,6 @@
+import { type Rect, transformRect } from '../geometry/rect';
 import type { NodeId, Patch } from '../model/patch';
-import type { DocumentStore } from '../model/store';
+import { type DocumentStore, transformOf } from '../model/store';
 import type { Transaction } from '../model/transaction';
 
 /**
@@ -22,6 +23,22 @@ export interface LayoutEngine {
 function hasLayout(doc: DocumentStore, id: NodeId): boolean {
   const node = doc.get(id) as { layout?: unknown } | undefined;
   return node?.layout !== undefined && node.layout !== null;
+}
+
+/** Sin girar ni espejar, y con tamaño propio (los grupos no tienen): su origen es su esquina. */
+export function isUpright(doc: DocumentStore, id: NodeId): boolean {
+  const node = doc.require(id);
+  const transform = transformOf(node);
+  if (!('size' in node) || !transform) return false;
+  const [a, b, c, d] = transform;
+  return a > 0 && d > 0 && Math.abs(b) < 1e-9 && Math.abs(c) < 1e-9;
+}
+
+/** La caja que ocupa un nodo dentro de su contenedor. */
+export function boxInParent(doc: DocumentStore, id: NodeId): Rect | undefined {
+  const local = doc.localBounds(id);
+  const transform = transformOf(doc.require(id));
+  return local && transform ? transformRect(transform, local) : undefined;
 }
 
 /** El marco con auto-layout más alto que contiene (o es) el nodo, contando la cadena entera. */
@@ -101,33 +118,31 @@ function layoutRoots(tx: Transaction, engine: LayoutEngine, roots: Iterable<Node
     for (const [id, box] of boxes) {
       const node = doc.get(id) as
         | {
-            transform?: readonly number[];
             size?: { width: number; height: number };
             layoutChild?: { absolute?: boolean };
           }
         | undefined;
-      if (!node?.transform) continue;
+      if (!node) continue;
       const round = (value: number) => Math.round(value * 100) / 100;
-      // La raíz se queda donde está; los hijos absolutos, también.
-      if (id !== root && !node.layoutChild?.absolute) {
-        const [a, b, c, d, e, f] = node.transform as [
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-        ];
-        if (round(e) !== round(box.x) || round(f) !== round(box.y)) {
-          tx.set(id, 'transform', [a, b, c, d, round(box.x), round(box.y)]);
-        }
-      }
-      if (node.size) {
+      const upright = isUpright(doc, id);
+      if (node.size && (upright || hasLayout(doc, id))) {
         const width = round(box.width);
         const height = round(box.height);
         if (node.size.width !== width || node.size.height !== height) {
           tx.set(id, 'size', { width, height });
         }
+      }
+      // La raíz se queda donde está; los hijos absolutos, también.
+      if (id === root || node.layoutChild?.absolute) continue;
+      const transform = transformOf(doc.require(id));
+      const bounds = upright ? undefined : boxInParent(doc, id);
+      if (!transform) continue;
+      const [a, b, c, d, e, f] = transform;
+      // Un grupo o una capa girada se ubican por la caja que ocupan, no por su origen.
+      const x = bounds ? e + box.x + (box.width - bounds.width) / 2 - bounds.x : box.x;
+      const y = bounds ? f + box.y + (box.height - bounds.height) / 2 - bounds.y : box.y;
+      if (round(e) !== round(x) || round(f) !== round(y)) {
+        tx.set(id, 'transform', [a, b, c, d, round(x), round(y)]);
       }
     }
   }

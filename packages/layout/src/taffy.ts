@@ -1,4 +1,11 @@
-import type { DocumentStore, LayoutBox, LayoutEngine, NodeId } from '@oblicua-canvas/core';
+import {
+  boxInParent,
+  type DocumentStore,
+  isUpright,
+  type LayoutBox,
+  type LayoutEngine,
+  type NodeId,
+} from '@oblicua-canvas/core';
 import type { AutoLayout, GridTrack, LayoutChild } from '@oblicua-canvas/format';
 import type * as Taffy from 'taffy-layout';
 
@@ -53,15 +60,43 @@ export class TaffyLayoutEngine implements LayoutEngine {
     const styles: Taffy.Style[] = [];
     const keys = new Map<NodeId, bigint>();
 
+    /** ¿Hay algún hijo del marco que le dé un tamaño en ese eje, sin llenarlo? */
+    const definesSize = (id: NodeId, axis: Axis) =>
+      doc.childrenOf(id).some((child) => {
+        const node = doc.get(child) as LayoutProps | undefined;
+        return (
+          node?.visible !== false &&
+          !node?.layoutChild?.absolute &&
+          node?.layoutChild?.[axis] !== 'fill'
+        );
+      });
+
     const build = (id: NodeId, parent: AutoLayout | undefined): bigint => {
       const node = doc.require(id) as LayoutProps;
       const style = new t.Style();
       styles.push(style);
-      const size = node.size ?? { width: 0, height: 0 };
       const layout = node.layout;
+      // Un grupo, o una capa girada, ocupa su caja (como en Figma).
+      const upright = isUpright(doc, id);
+      const size = (upright || layout ? node.size : boxInParent(doc, id)) ?? {
+        width: 0,
+        height: 0,
+      };
+      const container = parent ? doc.parentOf(id) : undefined;
+      /**
+       * Llenar un marco que se ajusta a su contenido no tiene de dónde sacar el tamaño: en el eje
+       * principal, nunca; en el otro, solo si un hermano se lo da. Si no, conserva el suyo.
+       */
+      const canFill = (axis: Axis) => {
+        if (!parent || container === undefined || node.layoutChild?.absolute) return false;
+        const outer = doc.get(container) as LayoutProps;
+        const stretched = container !== frameId && outer.layoutChild?.[axis] === 'fill';
+        if (parent.mode === 'grid' || parent.sizing[axis] !== 'hug' || stretched) return true;
+        return parent.mode !== axis && definesSize(container, axis);
+      };
       const sizing = (axis: Axis): 'fixed' | 'hug' | 'fill' => {
         const child = node.layoutChild?.[axis];
-        if (parent && child === 'fill') return 'fill';
+        if (parent && child === 'fill' && (upright || layout) && canFill(axis)) return 'fill';
         if (layout?.sizing[axis] === 'hug') return 'hug';
         return 'fixed';
       };
@@ -116,6 +151,18 @@ export class TaffyLayoutEngine implements LayoutEngine {
         style.gridAutoRows = [track('auto')];
         style.gap = { width: layout.gap, height: layout.counterGap };
         style.padding = { ...layout.padding };
+        // Dónde queda en su celda lo que no la llena.
+        style.justifyItems = {
+          start: t.AlignItems.Start,
+          center: t.AlignItems.Center,
+          end: t.AlignItems.End,
+          'space-between': t.AlignItems.Start,
+        }[layout.primaryAlign];
+        style.alignItems = {
+          start: t.AlignItems.Start,
+          center: t.AlignItems.Center,
+          end: t.AlignItems.End,
+        }[layout.counterAlign];
         const grid = tree.newWithChildren(
           style,
           children.map((child) => build(child, layout)),
@@ -145,12 +192,12 @@ export class TaffyLayoutEngine implements LayoutEngine {
         end: t.AlignItems.FlexEnd,
       }[layout.counterAlign];
       style.alignContent = t.AlignContent.FlexStart;
-      const container = tree.newWithChildren(
+      const flex = tree.newWithChildren(
         style,
         children.map((child) => build(child, layout)),
       );
-      keys.set(id, container);
-      return container;
+      keys.set(id, flex);
+      return flex;
     };
 
     try {

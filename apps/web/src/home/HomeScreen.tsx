@@ -72,6 +72,8 @@ import {
   loadProjects,
   moveToProject,
   moveToTrash,
+  type Project,
+  pinProject,
   renameEntry,
   renameProject,
   restoreFromTrash,
@@ -465,6 +467,40 @@ export function HomeScreen() {
     );
   };
 
+  const pinned = projects.filter((project) => project.pinned !== false);
+  /** El color sale del lugar en la lista completa: el mismo en el costado y en Proyectos. */
+  const toneOf = (id: string) => projects.findIndex((project) => project.id === id) % 3;
+  const projectMenu = (project: Project) => (
+    <MenuTrigger>
+      <Button
+        className="icon-button home__project-more"
+        aria-label={t`Más opciones para el proyecto ${project.name}`}
+      >
+        <MoreHorizontal aria-hidden="true" />
+      </Button>
+      <Popover className="file-menu__popover" placement="bottom end">
+        <Menu
+          className="file-menu"
+          onAction={(key) => {
+            if (key === 'pin') change(() => pinProject(project.id, project.pinned === false));
+            else if (key === 'rename') askRenameProject(project.id, project.name);
+            else if (key === 'delete') askDeleteProject(project.id, project.name);
+          }}
+        >
+          <MenuItem id="pin" className="file-menu__item">
+            {project.pinned === false ? t`Fijar en el costado` : t`Quitar del costado`}
+          </MenuItem>
+          <MenuItem id="rename" className="file-menu__item">
+            {t`Renombrar…`}
+          </MenuItem>
+          <MenuItem id="delete" className="file-menu__item">
+            {t`Eliminar…`}
+          </MenuItem>
+        </Menu>
+      </Popover>
+    </MenuTrigger>
+  );
+
   const searching = view.kind === 'recents' && query.trim() !== '';
 
   return (
@@ -509,13 +545,15 @@ export function HomeScreen() {
                 <Plus aria-hidden="true" />
               </Button>
             </div>
-            {projects.length === 0 ? (
+            {pinned.length === 0 ? (
               <p className="home__projects-empty">
-                {t`Agrupa tus archivos en proyectos: uno por cliente, tema o equipo.`}
+                {projects.length === 0
+                  ? t`Agrupa tus archivos en proyectos: uno por cliente, tema o equipo.`
+                  : t`Fija un proyecto desde su menú, en Proyectos, para tenerlo a mano.`}
               </p>
             ) : (
               <ul className="home__projects-list">
-                {projects.map((project, index) => {
+                {pinned.map((project) => {
                   const current = view.kind === 'project' && view.id === project.id;
                   const count = counts.byProject.get(project.id) ?? 0;
                   return (
@@ -529,35 +567,12 @@ export function HomeScreen() {
                         <Folder
                           aria-hidden="true"
                           className="home__project-icon"
-                          data-tone={index % 3}
+                          data-tone={toneOf(project.id)}
                         />
                         <span className="home__project-name">{project.name}</span>
                         {count > 0 ? <span className="home__nav-count">{count}</span> : null}
                       </Button>
-                      <MenuTrigger>
-                        <Button
-                          className="icon-button home__project-more"
-                          aria-label={t`Más opciones para el proyecto ${project.name}`}
-                        >
-                          <MoreHorizontal aria-hidden="true" />
-                        </Button>
-                        <Popover className="file-menu__popover" placement="bottom end">
-                          <Menu
-                            className="file-menu"
-                            onAction={(key) => {
-                              if (key === 'rename') askRenameProject(project.id, project.name);
-                              else if (key === 'delete') askDeleteProject(project.id, project.name);
-                            }}
-                          >
-                            <MenuItem id="rename" className="file-menu__item">
-                              {t`Renombrar…`}
-                            </MenuItem>
-                            <MenuItem id="delete" className="file-menu__item">
-                              {t`Eliminar…`}
-                            </MenuItem>
-                          </Menu>
-                        </Popover>
-                      </MenuTrigger>
+                      {projectMenu(project)}
                     </li>
                   );
                 })}
@@ -761,8 +776,8 @@ export function HomeScreen() {
                 <p className="home__empty">{t`Todavía no hay proyectos.`}</p>
               ) : (
                 <ul className="home__projects-grid" aria-label={t`Proyectos`}>
-                  {projects.map((project, index) => (
-                    <li key={project.id}>
+                  {projects.map((project) => (
+                    <li key={project.id} className="home__project">
                       <Button
                         className="home__project-card"
                         onPress={() => go({ kind: 'project', id: project.id })}
@@ -770,7 +785,7 @@ export function HomeScreen() {
                         <Folder
                           aria-hidden="true"
                           className="home__project-icon"
-                          data-tone={index % 3}
+                          data-tone={toneOf(project.id)}
                         />
                         <span className="home__project-card-name">{project.name}</span>
                         <span className="home__section-note">
@@ -781,6 +796,7 @@ export function HomeScreen() {
                           />
                         </span>
                       </Button>
+                      {projectMenu(project)}
                     </li>
                   ))}
                 </ul>

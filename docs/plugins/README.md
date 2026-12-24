@@ -172,12 +172,12 @@ El panel se puede cerrar con la ×; eso cierra el plugin y dispara el evento `cl
 
 ## Plugins incluidos
 
-Vienen 22, gratis y sin instalar nada ([ADR 0087](../adr/0087-plugins-incluidos.md)). Están en Recursos → Plugins, en el menú Plugins y en las acciones rápidas. Usan la misma API que cualquier otro, así que sirven de muestra: el código está en [`packages/plugin-api/src/builtin`](../../packages/plugin-api/src/builtin).
+Vienen 30, gratis y sin instalar nada ([ADR 0087](../adr/0087-plugins-incluidos.md)). Están en Recursos → Plugins, en el menú Plugins y en las acciones rápidas. Usan la misma API que cualquier otro, así que sirven de muestra: el código está en [`packages/plugin-api/src/builtin`](../../packages/plugin-api/src/builtin).
 
-- **Contenido:** Texto de relleno, Datos de ejemplo, Gráfico, Tabla, Código QR y Calendario.
-- **Color y estilo:** Paleta de colores, Degradados, Sombras suaves y Escala tipográfica.
-- **Dibujar:** Manchas y ondas, Isométrico, Maqueta de dispositivo, Repetir, Grilla de rectángulos y Flechas de flujo.
-- **Revisar y ordenar:** Contraste, Revisar el diseño, Elegir parecidas, Renombrar capas, Renombrar en secuencia y Limpiar la página.
+- **Contenido:** Texto de relleno, Datos de ejemplo, Gráfico, Tabla, Código QR, Calendario, Avatares, Wireframes y Botones.
+- **Color y estilo:** Paleta de colores, Degradados, Sombras suaves, Escala tipográfica, Modo oscuro y Cambiar letras.
+- **Dibujar:** Manchas y ondas, Patrones, Confeti, Isométrico, Maqueta de dispositivo, Repetir, Grilla de rectángulos y Flechas de flujo.
+- **Revisar y ordenar:** Medidas, Contraste, Revisar el diseño, Elegir parecidas, Renombrar capas, Renombrar en secuencia y Limpiar la página.
 
 Los dos más simples para empezar a leer son la Grilla (con interfaz) y Renombrar en secuencia (sin interfaz), en [`examples.ts`](../../packages/plugin-api/src/examples.ts).
 

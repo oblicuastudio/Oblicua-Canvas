@@ -69,6 +69,16 @@ function applyLocal(tx: Transaction, id: NodeId, desired: Matrix): void {
     return;
   }
   if (sx === 1 && sy === 1) return;
+  const child = 'layoutChild' in node ? node.layoutChild : undefined;
+  if (child) {
+    // Lo mismo con un hijo que llenaba su contenedor (o un texto ajustado): si no, el
+    // auto-layout le devolvería el tamaño de antes.
+    const horizontal = sx !== 1 ? 'fixed' : child.horizontal;
+    const vertical = sy !== 1 ? 'fixed' : child.vertical;
+    if (horizontal !== child.horizontal || vertical !== child.vertical) {
+      tx.set(id, 'layoutChild', { ...child, horizontal, vertical });
+    }
+  }
   if (isFrameLike(node.type) && 'size' in node) {
     const layout = 'layout' in node ? node.layout : undefined;
     if (layout) {

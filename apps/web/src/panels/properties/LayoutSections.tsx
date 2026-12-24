@@ -16,13 +16,19 @@ import {
   ArrowDown,
   ArrowRight,
   Columns3,
+  FoldHorizontal,
+  FoldVertical,
   Grid3x3,
+  type LucideIcon,
   Maximize,
   Minus,
   Plus,
   Rows3,
+  RulerDimensionLine,
   SeparatorHorizontal,
   SeparatorVertical,
+  UnfoldHorizontal,
+  UnfoldVertical,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Button, Checkbox, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
@@ -32,6 +38,7 @@ import {
   patchLayout,
   setResizing,
 } from '../../interaction/commands';
+import { IconChoice } from './IconChoice';
 import { NumberField } from './NumberField';
 import { runCommand } from './run-command';
 
@@ -48,6 +55,11 @@ interface LayoutProps {
 
 const propsOf = (session: Session, id: NodeId): LayoutProps =>
   (session.doc.get(id) as LayoutProps | undefined) ?? {};
+
+const textModeOf = (session: Session, id: NodeId) => {
+  const node = session.doc.get(id);
+  return node?.type === 'text' ? node.autoResize : undefined;
+};
 
 /** Auto-layout del contenedor de un nodo, si lo tiene. */
 function parentLayoutOf(session: Session, id: NodeId): AutoLayout | undefined {
@@ -84,6 +96,18 @@ export function parseTracks(raw: string): GridTrack[] | undefined {
   return tracks;
 }
 
+const MAX_TRACKS = 48;
+
+/** Más o menos columnas (o filas): las que estaban conservan su medida. */
+export function resizeTracks(
+  tracks: readonly GridTrack[],
+  count: number,
+  added: GridTrack,
+): GridTrack[] {
+  const size = Math.min(MAX_TRACKS, Math.max(0, Math.round(count)));
+  return Array.from({ length: size }, (_, i) => tracks[i] ?? added);
+}
+
 // ── Piezas ────────────────────────────────────────────────────────────────────
 
 /** Lista desplegable que muestra "Mixto" cuando los nodos difieren. */
@@ -113,6 +137,11 @@ function ChoiceSelect<T extends string>({
     />
   );
 }
+
+const SIZING_ICONS: Record<LayoutAxis, Record<Sizing, LucideIcon>> = {
+  horizontal: { fixed: RulerDimensionLine, hug: FoldHorizontal, fill: UnfoldHorizontal },
+  vertical: { fixed: RulerDimensionLine, hug: FoldVertical, fill: UnfoldVertical },
+};
 
 /** Campo de texto que se confirma con Enter o al salir (pistas de la grilla). */
 function TracksInput({
@@ -236,15 +265,59 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
     value: number | null,
     onChange: (next: number) => void,
     prefix: ReactNode,
+    emptyLabel = t`Mixto`,
   ) => (
     <NumberField
       label={label}
       prefix={prefix}
       value={value}
-      mixedLabel={t`Mixto`}
+      mixedLabel={emptyLabel}
       minValue={0}
       onChange={onChange}
     />
+  );
+
+  const alignment = (
+    <div className="layout-align-row">
+      <div className="layout-align" role="toolbar" aria-label={t`Alineación`}>
+        {[0, 1, 2].flatMap((row) =>
+          [0, 1, 2].map((column) => {
+            // En horizontal, la columna es el eje principal; en vertical, la fila.
+            const along = ALIGN_STEPS[horizontal ? column : row] as (typeof ALIGN_STEPS)[number];
+            const across = ALIGN_STEPS[horizontal ? row : column] as (typeof ALIGN_STEPS)[number];
+            const selected =
+              counter === across && (primary === along || primary === 'space-between');
+            return (
+              <Button
+                key={`${row}-${column}`}
+                className="layout-align__cell"
+                aria-label={i18n._(ALIGN_LABELS[row]?.[column] as MessageDescriptor)}
+                aria-pressed={selected}
+                onPress={() => patch({ primaryAlign: along, counterAlign: across })}
+              >
+                <span aria-hidden="true" />
+              </Button>
+            );
+          }),
+        )}
+      </div>
+      {grid ? null : (
+        <Button
+          className="icon-button layout-align__spread"
+          aria-label={t`Espacio distribuido`}
+          aria-pressed={primary === 'space-between'}
+          onPress={() =>
+            patch({ primaryAlign: primary === 'space-between' ? 'start' : 'space-between' })
+          }
+        >
+          {horizontal ? (
+            <SeparatorVertical aria-hidden="true" />
+          ) : (
+            <SeparatorHorizontal aria-hidden="true" />
+          )}
+        </Button>
+      )}
+    </div>
   );
 
   return (
@@ -259,10 +332,19 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
         onSelectionChange={(keys) => {
           const [next] = [...keys];
           if (next === 'grid') {
+            // Una grilla nueva arranca pareja: tantas columnas como para quedar casi cuadrada.
+            const count = Math.max(...withLayout.map((id) => session.doc.childrenOf(id).length));
             patch({
               mode: 'grid',
               ...(layouts.every((layout) => layout.columns.length === 0)
-                ? { columns: ['1fr', '1fr'] }
+                ? {
+                    columns: Array(Math.min(12, Math.max(2, Math.ceil(Math.sqrt(count))))).fill(
+                      '1fr',
+                    ),
+                  }
+                : {}),
+              ...(layouts.every((layout) => layout.counterGap === 0) && first.gap > 0
+                ? { counterGap: first.gap }
                 : {}),
             });
           } else if (next === 'horizontal' || next === 'vertical') patch({ mode: next });
@@ -281,14 +363,35 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
 
       {grid ? (
         <>
+          <div className="prop-grid">
+            <NumberField
+              label={t`Cantidad de columnas`}
+              prefix={<Columns3 aria-hidden="true" />}
+              value={common(layouts, (layout) => layout.columns.length)}
+              mixedLabel={t`Mixto`}
+              minValue={1}
+              maxValue={MAX_TRACKS}
+              onChange={(count) => patch({ columns: resizeTracks(first.columns, count, '1fr') })}
+            />
+            <NumberField
+              label={t`Cantidad de filas`}
+              prefix={<Rows3 aria-hidden="true" />}
+              value={common(layouts, (layout) => layout.rows.length || null)}
+              mixedLabel={t`Auto`}
+              minValue={0}
+              maxValue={MAX_TRACKS}
+              onChange={(count) => patch({ rows: resizeTracks(first.rows, count, 'auto') })}
+            />
+          </div>
+          {alignment}
           <div className="layout-tracks">
             <TracksInput
-              label={t`Columnas`}
+              label={t`Ancho de las columnas`}
               value={common(layouts, (layout) => tracksText(layout.columns))}
               onCommit={(columns) => patch({ columns })}
             />
             <TracksInput
-              label={t`Filas`}
+              label={t`Alto de las filas`}
               value={common(layouts, (layout) => tracksText(layout.rows))}
               onCommit={(rows) => patch({ rows })}
             />
@@ -310,54 +413,19 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
         </>
       ) : (
         <>
-          <div className="layout-align-row">
-            <div className="layout-align" role="toolbar" aria-label={t`Alineación`}>
-              {[0, 1, 2].flatMap((row) =>
-                [0, 1, 2].map((column) => {
-                  // En horizontal, la columna es el eje principal; en vertical, la fila.
-                  const along = ALIGN_STEPS[
-                    horizontal ? column : row
-                  ] as (typeof ALIGN_STEPS)[number];
-                  const across = ALIGN_STEPS[
-                    horizontal ? row : column
-                  ] as (typeof ALIGN_STEPS)[number];
-                  const selected =
-                    counter === across && (primary === along || primary === 'space-between');
-                  return (
-                    <Button
-                      key={`${row}-${column}`}
-                      className="layout-align__cell"
-                      aria-label={i18n._(ALIGN_LABELS[row]?.[column] as MessageDescriptor)}
-                      aria-pressed={selected}
-                      onPress={() => patch({ primaryAlign: along, counterAlign: across })}
-                    >
-                      <span aria-hidden="true" />
-                    </Button>
-                  );
-                }),
-              )}
-            </div>
-            <Button
-              className="icon-button layout-align__spread"
-              aria-label={t`Espacio distribuido`}
-              aria-pressed={primary === 'space-between'}
-              onPress={() =>
-                patch({ primaryAlign: primary === 'space-between' ? 'start' : 'space-between' })
-              }
-            >
-              {horizontal ? (
-                <SeparatorVertical aria-hidden="true" />
-              ) : (
-                <SeparatorHorizontal aria-hidden="true" />
-              )}
-            </Button>
-          </div>
+          {alignment}
           <div className="prop-grid">
             {number(
               t`Espacio entre elementos`,
-              common(layouts, (layout) => layout.gap),
-              (gap) => patch({ gap }, 'layout-gap'),
+              primary === 'space-between' ? null : common(layouts, (layout) => layout.gap),
+              // Escribir un número deja de repartir el espacio (como "Auto" en Figma).
+              (gap) =>
+                patch(
+                  { gap, ...(primary === 'space-between' ? { primaryAlign: 'start' } : {}) },
+                  'layout-gap',
+                ),
               horizontal ? <Columns3 aria-hidden="true" /> : <Rows3 aria-hidden="true" />,
+              primary === 'space-between' ? t`Auto` : undefined,
             )}
           </div>
           {mode === 'horizontal' ? (
@@ -453,12 +521,12 @@ export function ResizingSection({ session, ids }: { session: Session; ids: reado
   const infos = ids.map((id) => ({
     id,
     ...propsOf(session, id),
-    text: session.doc.typeOf(id) === 'text',
+    text: textModeOf(session, id),
     parent: parentLayoutOf(session, id),
   }));
   const inLayout = infos.every((info) => info.parent !== undefined);
   const hasLayout = infos.every((info) => info.layout !== undefined);
-  const canHug = infos.every((info) => info.layout !== undefined || info.text);
+  const canHug = infos.every((info) => info.layout !== undefined || info.text !== undefined);
   if (!inLayout && !hasLayout) return null;
 
   const absolute = common(infos, (info) =>
@@ -467,16 +535,33 @@ export function ResizingSection({ session, ids }: { session: Session; ids: reado
   const allAbsolute = absolute === true;
   const stateOf = (info: (typeof infos)[number], axis: LayoutAxis): Sizing => {
     if (info.parent && info.layoutChild?.[axis] === 'fill') return 'fill';
+    // Un texto se ajusta según su modo: solo, crece con lo escrito.
+    if (info.text) {
+      const hugs = axis === 'horizontal' ? info.text === 'width-and-height' : info.text !== 'none';
+      return hugs ? 'hug' : 'fixed';
+    }
     if (info.layout ? info.layout.sizing[axis] === 'hug' : info.layoutChild?.[axis] === 'hug') {
       return 'hug';
     }
     return 'fixed';
   };
-  const options: { id: Sizing; label: string }[] = [
-    { id: 'fixed', label: t`Fijo` },
-    ...(canHug ? [{ id: 'hug' as const, label: t`Ajustar al contenido` }] : []),
-    ...(inLayout ? [{ id: 'fill' as const, label: t`Llenar` }] : []),
-  ];
+  const sizingOptions = (axis: LayoutAxis) => {
+    const icon = (id: Sizing) => {
+      const Icon = SIZING_ICONS[axis][id];
+      // La regla del alto va parada.
+      const turned = axis === 'vertical' && id === 'fixed';
+      return (
+        <Icon aria-hidden="true" {...(turned ? { style: { transform: 'rotate(90deg)' } } : {})} />
+      );
+    };
+    return [
+      { id: 'fixed' as const, label: t`Fijo`, icon: icon('fixed') },
+      ...(canHug
+        ? [{ id: 'hug' as const, label: t`Ajustar al contenido`, icon: icon('hug') }]
+        : []),
+      ...(inLayout ? [{ id: 'fill' as const, label: t`Llenar`, icon: icon('fill') }] : []),
+    ];
+  };
   const patchChild = (change: PatchLayoutArgs['patch'], mergeKey?: string) =>
     runCommand(session, patchLayout, {
       ids,
@@ -498,18 +583,18 @@ export function ResizingSection({ session, ids }: { session: Session; ids: reado
       <h3 className="prop-section__title">{t`Redimensionar`}</h3>
       {allAbsolute ? null : (
         <div className="prop-grid">
-          <ChoiceSelect
+          <IconChoice
             label={t`Ajuste horizontal`}
-            options={options}
-            value={common(infos, (info) => stateOf(info, 'horizontal'))}
+            options={sizingOptions('horizontal')}
+            value={common(infos, (info) => stateOf(info, 'horizontal')) ?? undefined}
             onChange={(value) =>
               runCommand(session, setResizing, { ids, axis: 'horizontal', value })
             }
           />
-          <ChoiceSelect
+          <IconChoice
             label={t`Ajuste vertical`}
-            options={options}
-            value={common(infos, (info) => stateOf(info, 'vertical'))}
+            options={sizingOptions('vertical')}
+            value={common(infos, (info) => stateOf(info, 'vertical')) ?? undefined}
             onChange={(value) => runCommand(session, setResizing, { ids, axis: 'vertical', value })}
           />
         </div>

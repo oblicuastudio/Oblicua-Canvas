@@ -239,10 +239,13 @@ oblicua.ui.onmessage = (message) => {
   const overhang = device === 'laptop' ? bodyWidth * 0.09 : 0, base = device === 'laptop' ? u * 2.4 : 0;
   const width = bodyWidth + overhang * 2, height = bodyHeight + base;
   const at = placeFor(width, height);
-  const frame = oblicua.create('frame', { name: NAMES[device], x: at.x, y: at.y, width, height, fills: [], clipsContent: false });
-  const inside = { parent: frame.id };
+  // Solo la notebook lleva un marco que la envuelve, por la base; en el resto, el cuerpo es la
+  // maqueta: así un relleno o una sombra siguen su forma.
+  const wrapped = device === 'laptop';
+  const frame = wrapped && oblicua.create('frame', { name: NAMES[device], x: at.x, y: at.y, width, height, fills: [], clipsContent: false });
+  const inside = wrapped ? { parent: frame.id } : undefined;
   const body = oblicua.create('frame', {
-    name: 'Cuerpo', x: overhang, y: 0, width: bodyWidth, height: bodyHeight, cornerRadius: shape.radius,
+    name: wrapped ? 'Cuerpo' : NAMES[device], x: wrapped ? overhang : at.x, y: wrapped ? 0 : at.y, width: bodyWidth, height: bodyHeight, cornerRadius: shape.radius,
     fills: paint(device === 'browser' ? '#e9e6ee' : DARK), strokes: paint(device === 'browser' ? '#cfc9d8' : EDGE), strokeWeight: Math.max(1, u * 0.12), strokeAlign: 'inside',
     clipsContent: device === 'browser',
   }, inside);
@@ -266,7 +269,7 @@ oblicua.ui.onmessage = (message) => {
     ['#ff6b61', '#f7bd45', '#4fc65a'].forEach((color, i) => dot(body.id, 'Botón', u * (1.9 + i * 1.5), shape.top / 2, u * 0.45, color));
     oblicua.create('rectangle', { name: 'Dirección', x: bodyWidth * 0.25, y: shape.top * 0.2, width: bodyWidth * 0.5, height: shape.top * 0.6, cornerRadius: shape.top * 0.3, fills: paint(WHITE) }, { parent: body.id });
   }
-  finish(frame.id, 'Maqueta creada: ' + NAMES[device].toLowerCase());
+  finish((frame || body).id, 'Maqueta creada: ' + NAMES[device].toLowerCase());
 };
 `,
   html: `

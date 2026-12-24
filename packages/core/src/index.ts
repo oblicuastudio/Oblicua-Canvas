@@ -12,6 +12,8 @@ export {
   type AlignEdge,
   type AlignNodesArgs,
   alignNodes,
+  canAlign,
+  canDistribute,
   type DistributeNodesArgs,
   distributeNodes,
 } from './commands/align';
@@ -34,6 +36,12 @@ export {
   placedSize,
   placeImages,
 } from './commands/images';
+export {
+  describeLayer,
+  type RenameLayersArgs,
+  renameLayers,
+  unnamedLayers,
+} from './commands/names';
 export * from './commands/nodes';
 export {
   COPYABLE_PROPERTIES,
@@ -129,7 +137,13 @@ export {
 export * from './geometry/matrix';
 export * from './geometry/rect';
 export { createId, sequentialIds } from './ids';
-export { applyLayout, type LayoutBox, type LayoutEngine } from './layout/layout';
+export {
+  applyLayout,
+  boxInParent,
+  isUpright,
+  type LayoutBox,
+  type LayoutEngine,
+} from './layout/layout';
 export { ModelError, type ModelErrorCode } from './model/errors';
 export type { NodeId, Patch } from './model/patch';
 export { type AppliedPatch, DocumentStore, transformOf } from './model/store';

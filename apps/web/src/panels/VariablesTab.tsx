@@ -4,7 +4,7 @@ import type { Variable, VariableValue } from '@oblicua-canvas/format';
 import { Button, EmptyState } from '@oblicua-canvas/ui';
 import { Braces, Hash, Table2, ToggleLeft, Type } from 'lucide-react';
 import { useViewStore } from '../canvas/view-store';
-import { useDocumentVersion } from '../document';
+import { usePanelVersion } from '../document';
 import { colorCss } from './properties/VariablePicker';
 import { toHex } from './properties/values';
 
@@ -14,7 +14,7 @@ import { toHex } from './properties/values';
  */
 export function VariablesTab({ session }: { session: Session }) {
   const { t } = useLingui();
-  useDocumentVersion(session);
+  usePanelVersion(session);
   const collections = collectionsOf(session.doc);
   const variables = variablesOf(session.doc);
   const openTable = () => useViewStore.getState().setVariablesOpen(true);

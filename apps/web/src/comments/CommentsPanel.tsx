@@ -4,7 +4,7 @@ import type { CommentStore } from '@oblicua-canvas/sync';
 import { EmptyState } from '@oblicua-canvas/ui';
 import { MessageCircle } from 'lucide-react';
 import { Checkbox } from 'react-aria-components';
-import { useDocumentVersion } from '../document';
+import { usePanelVersion } from '../document';
 import { goToThread, initialOf, relativeTime, useCommentsUi, useThreads } from './comments-ui';
 
 /**
@@ -17,7 +17,7 @@ export function CommentsPanel({ session, comments }: { session: Session; comment
   const showResolved = useCommentsUi((state) => state.showResolved);
   const setShowResolved = useCommentsUi((state) => state.setShowResolved);
   const open = useCommentsUi((state) => state.open);
-  useDocumentVersion(session);
+  usePanelVersion(session);
 
   const page = session.currentPage;
   const listed = threads

@@ -24,7 +24,7 @@ import {
   Separator,
   useDragAndDrop,
 } from 'react-aria-components';
-import { useDocumentVersion, useSelection } from '../document';
+import { usePanelVersion, useSelection } from '../document';
 import { createSpacePage, isWhiteboardPage, spacePages } from '../modes';
 import { usePanelStore } from './panel-store';
 import { RenameInput } from './RenameInput';
@@ -51,7 +51,7 @@ export function isDivider(name: string): boolean {
  */
 export function PagesList({ session }: { session: Session }) {
   const { t } = useLingui();
-  useDocumentVersion(session);
+  usePanelVersion(session);
   useSelection(session);
   const doc = session.doc;
   // Solo las páginas del espacio de ahora: las de la Pizarra o las de diseño (ADR 0074).

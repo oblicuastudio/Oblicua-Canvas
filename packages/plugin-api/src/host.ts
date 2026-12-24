@@ -230,11 +230,10 @@ export class PluginApiHost {
       }
       const opts = (options ?? {}) as { parent?: unknown; index?: unknown };
       const parent = opts.parent === undefined ? turn.page : this.writableId(opts.parent);
-      const input = this.cleanProps(
-        props,
-        type === 'text' ? {} : { size: { width: 100, height: 100 } },
-      );
-      if (type !== 'text' && input.size === undefined) input.size = { width: 100, height: 100 };
+      // El tamaño de un texto se ajusta solo a lo que dice; este es el de partida.
+      const size = type === 'text' ? { width: 100, height: 20 } : { width: 100, height: 100 };
+      const input = this.cleanProps(props, { size });
+      input.size ??= size;
       const id = createNode.run(turn.inner, {
         type: type as PluginCreatableType,
         props: input as never,

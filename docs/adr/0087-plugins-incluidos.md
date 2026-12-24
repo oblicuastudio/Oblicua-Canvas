@@ -31,6 +31,8 @@ Los plugins de Figma no se pueden traer: su código es de sus autores y usa la A
 
 **La IA gratis no cambia:** sigue abierta a cualquier cuenta, con los topes del ADR 0082, que son los que evitan que genere gastos.
 
+**Segunda tanda (2026-12-24), 30 en total:** Avatares, Wireframes, Botones, Modo oscuro, Cambiar letras, Patrones, Confeti y Medidas. `create('text')` ya no pide un tamaño: el texto se ajusta solo.
+
 ## Consecuencias
 
 - Los nombres y las ventanas de los plugins están solo en español. Para traducirlos, la API tendría que decirles el idioma.
