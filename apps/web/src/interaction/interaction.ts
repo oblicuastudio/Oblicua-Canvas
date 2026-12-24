@@ -1,5 +1,6 @@
 import {
   addConnectorLabel,
+  applyToPoint,
   type CreateNodeArgs,
   connectorLabelOf,
   createNode,
@@ -29,7 +30,7 @@ import {
   updateNodes,
   type Vec2,
 } from '@oblicua-canvas/core';
-import type { Guide as PageGuide } from '@oblicua-canvas/format';
+import type { Guide as PageGuide, Size } from '@oblicua-canvas/format';
 import { isFrameLike, isGroupLike } from '@oblicua-canvas/format';
 import { hitTest, outlineOf, type Scene, sectionsAt } from '@oblicua-canvas/renderer';
 import {
@@ -42,7 +43,14 @@ import {
 } from '../nodes';
 import type { EditPlacement } from '../text/editor';
 import type { ToolId } from '../tools';
-import { type DragNodesArgs, dragNodes, stepInLayout, stepsInLayout } from './commands';
+import {
+  type DragNodesArgs,
+  dragNodes,
+  type PatchLayoutArgs,
+  patchLayout,
+  stepInLayout,
+  stepsInLayout,
+} from './commands';
 import { ConnectorTool, type ConnectorView } from './connector-tool';
 import { type DrawSettings, DrawTool } from './draw-tool';
 import {
@@ -68,6 +76,16 @@ import {
   snapRect,
   snapTargets,
 } from './snapping';
+import {
+  roomForSpacing,
+  type SpacingField,
+  type SpacingZone,
+  spacingAt,
+  spacingHandle,
+  spacingPatch,
+  spacingZones,
+  zoneCorners,
+} from './spacing';
 import { clickTarget, enterTarget, marqueeScope } from './targets';
 
 /** Lo que el lienzo le cuenta a la interacción de cada evento del puntero. */
@@ -120,10 +138,20 @@ export interface InteractionHost {
   editText?(id: NodeId, placement: EditPlacement): void;
   /** Texto que se está editando (mientras tanto no hay manijas). */
   textEditing?(): NodeId | undefined;
+  /** Un clic en la manija de un espacio: escribir su valor en el panel. */
+  editSpacing?(field: SpacingField): void;
   /** Empieza a editar los puntos de un vector. */
   editVector?(id: NodeId): void;
   /** Vector cuyos puntos se están editando (mientras tanto no hay manijas). */
   vectorEditing?(): NodeId | undefined;
+}
+
+/** Manijas de los espacios de un auto-layout, en coordenadas de la página. */
+export interface SpacingView {
+  readonly handles: readonly (readonly [Vec2, Vec2])[];
+  /** Las zonas que cambian con la manija que se toca o se arrastra. */
+  readonly zones: readonly (readonly Vec2[])[];
+  readonly label: { readonly at: Vec2; readonly value: number } | undefined;
 }
 
 /** Ayudas que la interacción quiere dibujar, en coordenadas de la página. */
@@ -139,6 +167,8 @@ export interface InteractionView {
   measures: readonly Measure[];
   /** Conectores: anclajes, líneas resaltadas y extremos (ADR 0065). */
   connectors: ConnectorView;
+  /** Espacios del auto-layout elegido: sus manijas y la zona activa (ADR 0091). */
+  spacing: SpacingView | undefined;
   cursor: string;
 }
 
@@ -195,6 +225,15 @@ type State =
       ids: readonly NodeId[];
       gesture: Gesture<TransformNodesArgs>;
     }
+  | {
+      kind: 'spacing';
+      id: NodeId;
+      zone: SpacingZone;
+      /** Los campos que se están cambiando (con Alt, más de uno). */
+      fields: readonly string[];
+      start: Vec2;
+      gesture: Gesture<PatchLayoutArgs> | undefined;
+    }
   | { kind: 'marquee'; start: Vec2; base: readonly NodeId[]; scope: NodeId; rect: Rect }
   | {
       kind: 'create';
@@ -217,6 +256,9 @@ export class Interaction {
   private guides: readonly Guide[] = [];
   private measures: readonly Measure[] = [];
   private cursor = 'default';
+  /** El puntero está sobre el auto-layout elegido: se ven las manijas de sus espacios. */
+  private spacingShown = false;
+  private spacingHover: string | undefined;
   private readonly host: InteractionHost;
   private readonly connectors: ConnectorTool;
   private readonly drawing: DrawTool;
@@ -346,6 +388,21 @@ export class Interaction {
       return;
     }
 
+    const spacing = this.spacingTarget(pointer.page);
+    if (spacing?.zone) {
+      this.spacingShown = true;
+      this.state = {
+        kind: 'spacing',
+        id: spacing.id,
+        zone: spacing.zone,
+        fields: [spacing.zone.field],
+        start: pointer.page,
+        gesture: undefined,
+      };
+      this.host.changed();
+      return;
+    }
+
     // El nombre de un marco de primer nivel lo elige (y arrastrarlo lo mueve), como en Figma.
     const titled = this.host.titleAt?.(pointer.page);
     if (titled !== undefined) {
@@ -428,6 +485,9 @@ export class Interaction {
         });
         this.host.changed();
         return;
+      case 'spacing':
+        this.updateSpacing(state, pointer);
+        return;
       case 'marquee':
         this.updateMarquee(state, pointer.page);
         return;
@@ -464,6 +524,10 @@ export class Interaction {
       case 'resize':
       case 'rotate':
         state.gesture.commit();
+        break;
+      case 'spacing':
+        if (state.gesture) state.gesture.commit();
+        else this.host.editSpacing?.(state.zone.field);
         break;
       case 'create':
         this.finishCreate(state);
@@ -603,8 +667,10 @@ export class Interaction {
   /** El puntero salió del lienzo. */
   leave(): void {
     this.connectors.clearHover();
-    if (this.hover === undefined) return;
+    if (this.hover === undefined && !this.spacingShown) return;
     this.hover = undefined;
+    this.spacingShown = false;
+    this.spacingHover = undefined;
     this.host.changed();
   }
 
@@ -730,6 +796,7 @@ export class Interaction {
       guides: this.guides,
       measures: this.measures,
       connectors: this.connectors.view(showFrame && state.kind !== 'connector'),
+      spacing: showFrame ? this.spacingView() : undefined,
       cursor: this.cursor,
     };
   }
@@ -900,8 +967,90 @@ export class Interaction {
     );
   }
 
+  // ── Espacios del auto-layout ─────────────────────────────────────────────────
+
+  /** El marco con auto-layout elegido, si sus espacios se pueden tocar en el lienzo. */
+  private spacingFrame():
+    | { id: NodeId; size: Size; toPage: Matrix; zones: SpacingZone[] }
+    | undefined {
+    const [id, ...rest] = this.session.selection;
+    const { doc, readOnly } = this.session;
+    if (id === undefined || rest.length > 0 || readOnly || !doc.has(id)) return undefined;
+    const node = doc.require(id);
+    if (!('size' in node) || ('locked' in node && node.locked)) return undefined;
+    if (!roomForSpacing(node.size, this.host.zoom())) return undefined;
+    const zones = spacingZones(doc, id);
+    const { size } = node;
+    return zones.length > 0 ? { id, size, toPage: doc.worldTransform(id), zones } : undefined;
+  }
+
+  /** Qué hay bajo el punto: el marco (adentro) y, si toca una manija, su zona. */
+  private spacingTarget(point: Vec2): { id: NodeId; zone: SpacingZone | undefined } | undefined {
+    if (this.host.textEditing?.() !== undefined || this.host.vectorEditing?.() !== undefined) {
+      return undefined;
+    }
+    const frame = this.spacingFrame();
+    const back = frame && invert(frame.toPage);
+    if (!frame || !back) return undefined;
+    const local = applyToPoint(back, point);
+    const { size } = frame;
+    const inside = local.x >= 0 && local.y >= 0 && local.x <= size.width && local.y <= size.height;
+    if (!inside) return undefined;
+    return { id: frame.id, zone: spacingAt(frame.zones, local, this.host.zoom()) };
+  }
+
+  private updateSpacing(state: Extract<State, { kind: 'spacing' }>, pointer: PointerInfo): void {
+    if (!state.gesture && !this.dragged(state.start, pointer.page)) return;
+    state.gesture ??= this.session.beginGesture(patchLayout);
+    const back = invert(this.session.doc.worldTransform(state.id));
+    if (!back) return;
+    const from = applyToPoint(back, state.start);
+    const to = applyToPoint(back, pointer.page);
+    const delta = state.zone.axis === 'x' ? to.x - from.x : to.y - from.y;
+    const { patch } = spacingPatch(state.zone, delta, pointer);
+    state.fields = Object.keys((patch.padding as object | undefined) ?? patch);
+    state.gesture.update({ ids: [state.id], key: 'layout', patch });
+    this.host.changed();
+  }
+
+  private spacingView(): SpacingView | undefined {
+    const state = this.state.kind === 'spacing' ? this.state : undefined;
+    if (!this.spacingShown || (this.state.kind !== 'idle' && !state)) return undefined;
+    const frame = this.spacingFrame();
+    if (!frame) return undefined;
+    const zoom = this.host.zoom();
+    const page = (point: Vec2) => applyToPoint(frame.toPage, point);
+    const key = state?.zone.key ?? this.spacingHover;
+    const active = frame.zones.find((zone) => zone.key === key);
+    // Todos los espacios iguales cambian juntos: se marcan todos.
+    const fields = state?.fields ?? (active ? [active.field] : []);
+    const middle = active && spacingHandle(active, zoom);
+    return {
+      handles: frame.zones.map((zone) => {
+        const [from, to] = spacingHandle(zone, zoom);
+        return [page(from), page(to)] as const;
+      }),
+      zones: frame.zones
+        .filter((zone) => fields.includes(zone.field))
+        .map((zone) => zoneCorners(zone, frame.toPage)),
+      label:
+        active && middle
+          ? {
+              // Al lado de la manija, para no taparla.
+              at: page(
+                active.axis === 'x'
+                  ? { x: middle[0].x, y: middle[1].y + 14 / zoom }
+                  : { x: middle[1].x + 20 / zoom, y: middle[0].y },
+              ),
+              value: active.value,
+            }
+          : undefined,
+    };
+  }
+
   private updateHover(point: Vec2): void {
     if (this.host.tool() !== 'connector') this.connectors.clearHover();
+    const spacing = this.host.tool() === 'move' ? this.spacingTarget(point) : undefined;
     const selection = this.session.selection;
     let cursor = 'default';
     let hover: NodeId | undefined;
@@ -913,6 +1062,8 @@ export class Interaction {
         cursor = onFrame.kind === 'resize' ? resizeCursor(frame, onFrame.handle) : ROTATE_CURSOR;
       } else if (guide) {
         cursor = guide.axis === 'x' ? 'ew-resize' : 'ns-resize';
+      } else if (spacing?.zone) {
+        cursor = spacing.zone.axis === 'x' ? 'ew-resize' : 'ns-resize';
       } else {
         const titled = this.host.titleAt?.(point);
         const hit = titled === undefined ? this.hitAt(point)[0] : undefined;
@@ -929,9 +1080,18 @@ export class Interaction {
     } else if (this.host.tool() === 'marker' || this.host.tool() === 'stamp') {
       cursor = 'crosshair';
     }
-    if (hover !== this.hover || cursor !== this.cursor) {
+    const shown = spacing !== undefined;
+    const over = spacing?.zone?.key;
+    if (
+      hover !== this.hover ||
+      cursor !== this.cursor ||
+      shown !== this.spacingShown ||
+      over !== this.spacingHover
+    ) {
       this.hover = hover;
       this.cursor = cursor;
+      this.spacingShown = shown;
+      this.spacingHover = over;
       this.host.changed();
     }
   }

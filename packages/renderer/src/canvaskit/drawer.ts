@@ -242,6 +242,22 @@ export class SceneDrawer {
       }
     }
 
+    if (overlay.spacing) {
+      const color = overlay.guideColor ?? overlay.color;
+      fill({ ...color, a: 0.18 });
+      for (const zone of overlay.spacing.zones) polygon(zone, true);
+      // Un borde claro para que la manija se vea sobre cualquier color.
+      paint.setStrokeCap(ck.StrokeCap.Round);
+      for (const [tone, width] of [
+        [{ r: 1, g: 1, b: 1, a: 1 }, 5],
+        [color, 3],
+      ] as const) {
+        stroke(tone, width * px);
+        for (const handle of overlay.spacing.handles) polygon(handle, false);
+      }
+      paint.setStrokeCap(ck.StrokeCap.Butt);
+    }
+
     if (overlay.labels) {
       for (const label of overlay.labels) this.drawLabel(canvas, label, toScreen, pixelRatio);
     }

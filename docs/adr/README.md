@@ -91,5 +91,6 @@
 | 0088 | [Nombrar capas con la IA y proyectos fijados](0088-nombrar-capas-y-proyectos-fijados.md)                                | Aceptada                                                  |
 | 0089 | [Escribir y mover sin trabas](0089-paneles-sin-trabas.md)                                                               | Aceptada                                                  |
 | 0090 | [Auto-layout, grilla y alineamientos como en Figma](0090-auto-layout-como-figma.md)                                     | Aceptada                                                  |
+| 0091 | [Espacios del auto-layout sobre el lienzo](0091-espacios-en-el-lienzo.md)                                               | Aceptada                                                  |
 
 Para una decisión nueva, copiá el formato de cualquier ADR y usá el número siguiente.

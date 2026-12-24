@@ -96,6 +96,13 @@ export interface Overlay {
   readonly vectorEdit?: OverlayVectorEdit | undefined;
   /** Conectores: líneas resaltadas, anclajes y extremos. */
   readonly connectors?: OverlayConnectors | undefined;
+  /** Espacios de un auto-layout: las zonas activas (translúcidas) y las manijas. */
+  readonly spacing?:
+    | {
+        readonly zones: readonly (readonly Vec2[])[];
+        readonly handles: readonly (readonly [Vec2, Vec2])[];
+      }
+    | undefined;
 }
 
 export const EMPTY_OVERLAY: Overlay = { selection: [], color: { r: 0, g: 0, b: 0, a: 0 } };

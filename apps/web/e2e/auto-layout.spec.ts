@@ -92,6 +92,38 @@ test.describe('auto-layout', () => {
     await expect(field(page, 'Posición X')).toHaveValue('210');
   });
 
+  test('el espacio y los márgenes se arrastran en el lienzo, y un clic los escribe', async ({
+    page,
+  }) => {
+    await twoRectangles(page);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.press('Shift+a');
+    const gap = field(page, 'Espacio entre elementos');
+    await expect(gap).toHaveValue('10');
+
+    // La manija del espacio está en su centro: x = 205, y = 150.
+    await dragOnCanvas(page, [205, 150], [235, 150]);
+    await expect(gap).toHaveValue('40');
+    await expectPixel(page, 225, 180, BACKGROUND);
+    await expectPixel(page, 260, 180, SHAPE);
+    await canvas(page).focus();
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(gap).toHaveValue('10');
+
+    // Un margen en cero tiene su manija apenas adentro del borde.
+    await dragOnCanvas(page, [114, 150], [134, 150]);
+    await panel(page).getByRole('button', { name: 'Márgenes independientes' }).click();
+    await expect(field(page, 'Margen interno a la izquierda')).toHaveValue('20');
+    await expect(field(page, 'Margen interno a la derecha')).toHaveValue('0');
+
+    // Un clic sin arrastrar lleva al campo, listo para escribir.
+    await canvas(page).click({ position: { x: 225, y: 150 } });
+    await expect(gap).toBeFocused();
+    await page.keyboard.type('25');
+    await page.keyboard.press('Enter');
+    await expect(gap).toHaveValue('25');
+  });
+
   test('la dirección vertical apila los elementos', async ({ page }) => {
     await twoRectangles(page);
     await page.keyboard.press('ControlOrMeta+a');

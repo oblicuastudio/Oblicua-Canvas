@@ -33,6 +33,7 @@ import { VectorEditor } from '../interaction/vector-edit';
 import { isWhiteboardPage, WHITEBOARD_CANVAS } from '../modes';
 import type { CreatableKind } from '../nodes';
 import { nextName } from '../nodes';
+import { usePanelStore } from '../panels/panel-store';
 import { shouldIgnoreShortcut } from '../shortcuts';
 import { TextEditor } from '../text/editor';
 import {
@@ -210,6 +211,7 @@ export class CanvasController {
         this.editor.begin(id, placement);
       },
       textEditing: () => this.editor.active,
+      editSpacing: (field) => usePanelStore.getState().setSpacing(field),
       editVector: (id) => {
         this.lastClick = undefined;
         this.vectorEdit.begin(id);
@@ -688,7 +690,19 @@ export class CanvasController {
       composition: editing?.composition,
       vectorEdit,
       connectors: view.connectors,
-      labels,
+      spacing: view.spacing,
+      labels: view.spacing?.label
+        ? [
+            ...labels,
+            {
+              at: view.spacing.label.at,
+              text: formatDistance(view.spacing.label.value),
+              color: { r: 1, g: 1, b: 1, a: 1 },
+              background: this.options.guideColor,
+              anchor: 'center',
+            },
+          ]
+        : labels,
       measures: view.measures.map((measure) => ({
         from: measure.from,
         to: measure.to,

@@ -35,5 +35,5 @@ El equipo pidió que el auto-layout funcionara como el de Figma. Se encontraron 
 ## Consecuencias
 
 - El formato de archivo no cambia.
-- Pendientes: arrastrar el espacio y los márgenes sobre el lienzo, el espacio negativo, la alineación por línea base y las **guías de columnas** de los marcos (estas dos últimas y los márgenes negativos piden cambiar el formato).
+- Arrastrar el espacio y los márgenes sobre el lienzo llegó con el [ADR 0091](0091-espacios-en-el-lienzo.md). Pendientes: el espacio negativo, la alineación por línea base y las **guías de columnas** de los marcos (estas dos últimas y los márgenes negativos piden cambiar el formato).
 - Una grilla vieja que tuviera guardada otra alineación la empieza a respetar.

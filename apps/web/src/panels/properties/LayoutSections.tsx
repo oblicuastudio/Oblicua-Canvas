@@ -30,7 +30,7 @@ import {
   UnfoldHorizontal,
   UnfoldVertical,
 } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, ToggleButton, ToggleButtonGroup } from 'react-aria-components';
 import {
   addLayoutToFrames,
@@ -38,6 +38,8 @@ import {
   patchLayout,
   setResizing,
 } from '../../interaction/commands';
+import type { SpacingField } from '../../interaction/spacing';
+import { usePanelStore } from '../panel-store';
 import { IconChoice } from './IconChoice';
 import { NumberField } from './NumberField';
 import { runCommand } from './run-command';
@@ -188,6 +190,14 @@ const ALIGN_LABELS: MessageDescriptor[][] = [
   [msg`Abajo a la izquierda`, msg`Abajo al centro`, msg`Abajo a la derecha`],
 ];
 
+/** Campo que muestra cada margen mientras no están los cuatro por separado. */
+const SIDE_FIELDS: Partial<Record<SpacingField, string>> = {
+  top: 'padding-y',
+  bottom: 'padding-y',
+  left: 'padding-x',
+  right: 'padding-x',
+};
+
 // ── Auto-layout del marco ─────────────────────────────────────────────────────
 
 /**
@@ -198,6 +208,24 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
   const [independent, setIndependent] = useState(false);
+  // Un clic en la manija de un espacio, en el lienzo, lleva a escribir su valor.
+  const section = useRef<HTMLElement>(null);
+  const spacing = usePanelStore((state) => state.spacing);
+  useEffect(() => {
+    if (!spacing) return;
+    const side = SIDE_FIELDS[spacing];
+    const find = (field: string) =>
+      section.current?.querySelector<HTMLInputElement>(`[data-field="${field}"] input`);
+    const input = find(spacing) ?? (side ? find(side) : undefined);
+    // Con márgenes distintos en cada lado, el campo que los junta no dice cuánto mide este.
+    if (side && !find(spacing) && input?.value === '') {
+      setIndependent(true);
+      return;
+    }
+    usePanelStore.getState().setSpacing(undefined);
+    input?.focus();
+    input?.select();
+  });
   if (!ids.every((id) => isFrameLike(session.doc.typeOf(id)))) return null;
 
   const withLayout = ids.filter((id) => propsOf(session, id).layout !== undefined);
@@ -261,6 +289,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
   const showSides = independent;
 
   const number = (
+    field: SpacingField,
     label: string,
     value: number | null,
     onChange: (next: number) => void,
@@ -268,6 +297,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
     emptyLabel = t`Mixto`,
   ) => (
     <NumberField
+      field={field}
       label={label}
       prefix={prefix}
       value={value}
@@ -321,7 +351,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
   );
 
   return (
-    <section className="prop-section" aria-label={t`Auto-layout`}>
+    <section className="prop-section" aria-label={t`Auto-layout`} ref={section}>
       {header}
       <ToggleButtonGroup
         className="toggle-group layout-mode"
@@ -398,12 +428,14 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
           </div>
           <div className="prop-grid">
             {number(
+              'gap',
               t`Espacio entre columnas`,
               common(layouts, (layout) => layout.gap),
               (gap) => patch({ gap }, 'layout-gap'),
               <Columns3 aria-hidden="true" />,
             )}
             {number(
+              'counterGap',
               t`Espacio entre filas`,
               common(layouts, (layout) => layout.counterGap),
               (counterGap) => patch({ counterGap }, 'layout-counter-gap'),
@@ -416,6 +448,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
           {alignment}
           <div className="prop-grid">
             {number(
+              'gap',
               t`Espacio entre elementos`,
               primary === 'space-between' ? null : common(layouts, (layout) => layout.gap),
               // Escribir un número deja de repartir el espacio (como "Auto" en Figma).
@@ -442,6 +475,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
               {wrap === true ? (
                 <div className="prop-grid">
                   {number(
+                    'counterGap',
                     t`Espacio entre filas`,
                     common(layouts, (layout) => layout.counterGap),
                     (counterGap) => patch({ counterGap }, 'layout-counter-gap'),
@@ -477,6 +511,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
           ).map(([side, label]) => (
             <NumberField
               key={side}
+              field={side}
               label={label}
               value={padding(side)}
               mixedLabel={t`Mixto`}
@@ -488,6 +523,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
       ) : (
         <div className="prop-grid">
           <NumberField
+            field="padding-x"
             label={t`Margen interno horizontal`}
             prefix={<SeparatorVertical aria-hidden="true" />}
             value={sidesOf('left', 'right')}
@@ -496,6 +532,7 @@ export function AutoLayoutSection({ session, ids }: { session: Session; ids: rea
             onChange={(next) => patch({ padding: { left: next, right: next } }, 'layout-padding-x')}
           />
           <NumberField
+            field="padding-y"
             label={t`Margen interno vertical`}
             prefix={<SeparatorHorizontal aria-hidden="true" />}
             value={sidesOf('top', 'bottom')}

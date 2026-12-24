@@ -4,6 +4,8 @@ import { NumberField as AriaNumberField, Group, Input } from 'react-aria-compone
 import { useSession } from '../../document';
 
 export interface NumberFieldProps {
+  /** Marca el campo para llevarle el foco desde el lienzo. */
+  field?: string;
   /** Nombre accesible (también el texto de la etiqueta si no hay `prefix`). */
   label: string;
   /** Etiqueta visible corta ("X", "W", un ícono); el nombre accesible sigue siendo `label`. */
@@ -35,6 +37,7 @@ export interface NumberFieldProps {
  * del historial (ADR 0078).
  */
 export function NumberField({
+  field,
   label,
   prefix,
   value,
@@ -66,6 +69,7 @@ export function NumberField({
     <AriaNumberField
       className="number-field"
       aria-label={label}
+      data-field={field}
       value={value ?? Number.NaN}
       {...(minValue !== undefined ? { minValue } : {})}
       {...(maxValue !== undefined ? { maxValue } : {})}
