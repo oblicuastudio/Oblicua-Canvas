@@ -12,6 +12,7 @@ import {
   multiply,
   type NodeId,
   type Rect,
+  rectsIntersect,
   rotation,
   sceneTargets,
   transformNodes,
@@ -327,9 +328,50 @@ function layoutFrame(ctx: CommandContext, id: NodeId): void {
       screen,
     );
   }
+  // Lo intercalado (hay capas de un mismo bloque atrás y adelante suyo) va en un grupo con ellas,
+  // también fuera del flujo: si no, taparía o quedaría tapado.
+  const rank = new Map(placed.map((item, index) => [item.id, index]));
+  const under = (a: Placed, b: Placed) =>
+    (rank.get(a.id) ?? 0) < (rank.get(b.id) ?? 0) && rectsIntersect(a.box, b.box);
+  for (;;) {
+    const units = unitsOf(flow, items);
+    const mixed = backgrounds.find((back) => {
+      const behind = units.findLastIndex((unit) => unit.some((item) => under(item, back)));
+      const ahead = units.findIndex((unit) => unit.some((item) => under(back, item)));
+      return behind >= 0 && ahead >= 0 && ahead <= behind;
+    });
+    if (!mixed) break;
+    const together = [mixed];
+    for (const member of together) {
+      for (const item of items) {
+        if (!together.includes(item) && rectsIntersect(item.box, member.box)) together.push(item);
+      }
+    }
+    const ids = together
+      .map((item) => item.id)
+      .sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0));
+    const group = groupNodes.run(ctx, { ids });
+    rank.set(group, rank.get(ids[0] as NodeId) ?? 0);
+    backgrounds = [
+      ...backgrounds.filter((item) => item !== mixed),
+      { id: group, box: boxInParent(doc, group) as Rect },
+    ];
+    items = items.filter((item) => !together.includes(item));
+    if (items.length === 0) break;
+    flow = buildFlow(
+      items.map((item) => item.box),
+      screen,
+    );
+  }
   for (const { id: child } of backgrounds) {
     const before = (doc.require(child) as LayoutHost).layoutChild;
     tx.set(child, 'layoutChild', LayoutChild.parse({ ...before, absolute: true }));
+  }
+  if (items.length === 0) {
+    // Todo quedó fuera del flujo: el marco queda listo para lo que se agregue.
+    const sizing = { horizontal: 'fixed', vertical: 'fixed' };
+    tx.set(id, 'layout', AutoLayout.parse({ mode: 'vertical', gap: DEFAULT_LAYOUT_GAP, sizing }));
+    return;
   }
   const boxes = items.map((item) => item.box);
   const bounds = unionRects(boxes) as Rect;
@@ -349,6 +391,19 @@ function layoutFrame(ctx: CommandContext, id: NodeId): void {
     };
   }
   fillStack(ctx, id, flow, items, { x: 0, y: 0 }, screen);
+  // Cada capa fuera del flujo vuelve a su lugar: adelante de las que tenía atrás.
+  const known = new Map([...items, ...backgrounds].map((item) => [item.id, item]));
+  const byRank = [...backgrounds].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
+  for (const back of byRank) {
+    const others = doc.childrenOf(id).filter((other) => other !== back.id);
+    const behind = others.findLastIndex((other) =>
+      [other, ...doc.descendants(other)].some((member) => {
+        const item = known.get(member);
+        return item !== undefined && under(item, back);
+      }),
+    );
+    tx.move(back.id, id, behind + 1);
+  }
   const x = inferPadding(bounds.x, width - bounds.x - bounds.width);
   const y = inferPadding(bounds.y, height - bounds.y - bounds.height);
   // Con un fondo atrás, o en una pantalla, el marco conserva su tamaño.
@@ -373,6 +428,16 @@ interface Placed {
   readonly box: Rect;
 }
 type Stack = Extract<Flow, { kind: 'stack' }>;
+
+/** Las capas de cada bloque del primer nivel. */
+function unitsOf(flow: Flow, items: readonly Placed[]): Placed[][] {
+  const members = (part: Flow): Placed[] => {
+    if (part.kind === 'leaf') return [items[part.index] as Placed];
+    if (part.kind === 'pile') return part.indexes.map((index) => items[index] as Placed);
+    return part.children.flatMap(members);
+  };
+  return flow.kind === 'stack' ? flow.children.map(members) : [members(flow)];
+}
 
 /** Corrimiento que se nota: con menos, no vale la pena otro marco. */
 const OFFSET = 0.5;

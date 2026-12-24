@@ -23,7 +23,7 @@ El equipo pidió que el auto-layout funcionara como el de Figma. Se encontraron 
 
 **Agregar (Mayús+A):** la dirección, el orden, el espacio, los márgenes y la alineación salen de dónde están las capas.
 
-- **Una pantalla entera** se divide cortando por los espacios vacíos: secciones, filas y columnas, cada una con su auto-layout. Lo encimado va en un grupo, y los fondos quedan en posición absoluta. **En las 13 pantallas de las plantillas no se mueve ninguna capa** (hay una prueba que lo cuida).
+- **Una pantalla entera** se divide cortando por los espacios vacíos: secciones, filas y columnas, cada una con su auto-layout. Lo encimado va en un grupo, y los fondos quedan en posición absoluta. Lo que está fuera del flujo conserva su lugar adelante o atrás; si queda intercalado entre capas encimadas, va con ellas en un grupo. **En las 13 pantallas de las plantillas no se mueve ni se tapa ninguna capa** (hay una prueba que lo cuida).
 - Una selección común se envuelve en un marco, como en Figma. Un rectángulo con un texto encima pasa a ser un botón que crece con lo escrito.
 
 **Uso:** las flechas cambian el orden (en una grilla, también de fila); lo que se suelta entra donde está el puntero, también en grillas y con varias filas. Fijo, ajustar y llenar son íconos a la vista. Con el espacio repartido, el campo dice "Auto".

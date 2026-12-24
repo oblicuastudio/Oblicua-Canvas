@@ -161,6 +161,23 @@ describe('auto-layout como en Figma', () => {
     expect(session.doc.childrenOf(screen)).toEqual(ids);
   });
 
+  it('un adorno que se sale del marco sigue adelante y atrás de lo mismo', () => {
+    const { session, add, box } = setup();
+    const screen = add('frame', r(0, 0, 402, 874));
+    const cover = add('rectangle', r(0, 0, 402, 300), {}, screen);
+    const glow = add('ellipse', r(-60, -40, 260, 260), {}, screen);
+    const plate = add('ellipse', r(120, 80, 160, 160), {}, screen);
+    const title = add('rectangle', r(24, 340, 200, 40), {}, screen);
+    const badge = add('rectangle', r(-10, 345, 60, 20), {}, screen);
+    const all = [cover, glow, plate, title, badge];
+    const before = all.map(box);
+    session.execute(addAutoLayout, { ids: [screen], name: 'Marco' });
+    expect(all.map(box)).toEqual(before);
+    expect(session.doc.descendants(screen).filter((id) => all.includes(id))).toEqual(all);
+    session.undo();
+    expect(session.doc.childrenOf(screen)).toEqual(all);
+  });
+
   it('un fondo con un texto encima pasa a ser un botón que crece', () => {
     const { session, add, box } = setup();
     const back = add('rectangle', r(0, 0, 80, 40), { cornerRadius: 12 });
